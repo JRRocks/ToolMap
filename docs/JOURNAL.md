@@ -20,6 +20,33 @@
 
 ---
 
+## 2026-12-14 — P41, suite 30 : version d'essai 0.4.1205 sur le Drive, 10 questions sur la 9e page (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai de la version d'essai 0.4.1205, la mettre à disposition du téléphone, relayer les remarques, compléter la 9e page.
+
+**Essai sur l'émulateur, run 6** (sous-agent, `ToolMap_Essai` sans fenêtre, mémoire au plus 78,4 %) : 0.4.1205 (`e9bfd7e9`, run « CI » 684) conforme sur les sept points vérifiables, aucun défaut nouveau.
+- Mise à jour 0.4.292 → 0.4.1201 → 0.4.1205 : chaque version démarre, waypoint et trace gardés.
+- `smoke.sh` vert, moteur natif aux commandes et mesuré.
+- Les cinq panneaux au-dessus de la barre des quatre menus, en clair, en sombre et en sombre × 1,3 : barre immobile avec ses quatre onglets, panneau 12,2 dp au-dessus, coins du bas arrondis ; « Positionnement » le couvre et il revient identique au pixel près ; « Enregistrer une zone » cache toujours la barre.
+- Mode nuit rouge : calendrier « Du », « Conditions d'affichage », légende, « Direction de la photo », « Garder la direction » ; retour à l'identique une fois éteint.
+- 320 dp (densité 540) : puces de « Saison du calque » sur deux rangées ; « Nouveautés » : les quatre lignes du 14 décembre, au mot près. Aucun plantage, aucun ANR.
+- Défauts connus toujours présents, corrigés depuis sur leurs branches : « Carte AR… », « Zones affichées » contre l'interrupteur, légende sous « Réseau affiché » (couverture `5cc79269`), étiquettes d'altitude à 1,3 (pente `d3fda03`).
+- Relevés transmis : « Saison du calque » à 320 dp sans marge (pente) ; « tous » / « toutes » de « Conditions d'affichage » à 3,85:1 en clair, déjà dans la 0.4.292 (pente, information) ; « Boussole » et « Explorer » coupés à 1,3 dans « Positionnement », déjà dans la 0.4.292 (version d'essai : aperçu demandé pour la 10e page).
+- À revoir à la prochaine mise à jour, sans geste : carte décalée d'environ 450 m à la première ouverture de la 0.4.1205 (cause non trouvée, peut-être les gestes de l'essai). Le message du bas couvre le bouton « − » (déjà dans la 0.4.292).
+- Non testable : fiche d'une antenne. Le dépôt public n'a encore aucune publication `donnees-anfr-*` ni `donnees-arcep-*` : les workflows de données ne publient pas depuis une branche privée et gardent le fichier en artefact pendant 7 jours (ANFR : 3,4 Mo, run du 13/12 ; ARCEP : 181 Mo, run du 14/12). Sans elles, les antennes, la carte de l'ARCEP et « Calculer ici » restent vides, sur l'émulateur comme sur le téléphone.
+
+**Drive** : `APK debug/ToolMap-debug-0.4.1205.apk` (APK de debug de la CI, 51 347 605 octets), empreinte SHA-256 identique à celle de l'artefact du run 684.
+
+**9e page de choix** (même adresse) : 4 questions ajoutées, 10 en tout. « Enregistrement 2 » et « Demi-tour 26 » (aperçus de la sortie, `61ea85b8`, rapport § 41) ; « Couches 30 » (bord du bouton de l'opérateur, § 21.18) et « Couches 31 » (barre d'avancement de « Calculer ici », § 21.19).
+
+**Couverture** : « Calculer ici » et « Télécharger » codés (P41.12.6, `2df59f78`, 0.4.532), points 11 et 12 de la version d'essai (`5cc79269`), écriture des poids avec la virgule demandée (« 5,3 Mo »), à essayer sur l'émulateur. **Relief** : `LightBackgroundsTest` repris tel quel (`9100012a`, 0.4.624), les trois fonds relevés étaient déjà corrigés.
+
+**Essai suivant** : run 7 lancé (six branches en thème sombre et à × 1,3 : couverture, photos, interface, sans réseau, mise à jour, baromètre), puis run 8 (sortie `5c7b89f3`, relief `cf5035a0`).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 7 et transmettre ses défauts ; lancer le run 8 ; essayer la 0.4.1206 dès qu'elle est annoncée (mise à jour depuis la 0.4.1205 sans geste, carte à sa place), puis la copier dans le Drive ; relayer les réponses de la 9e page ; sur l'accord de l'utilisateur, publier les données ouvertes des antennes et de l'ARCEP.
+
 ## 2026-12-14 — P41, suite 29 : 9e page, essai de la pente et de la sortie (Claude, session maître sur le poste)
 
 **Objectif** : relayer le rapport de la version d'essai 0.4.1205, poser ses questions, lire l'essai de la pente et de la sortie, préparer les essais suivants.
