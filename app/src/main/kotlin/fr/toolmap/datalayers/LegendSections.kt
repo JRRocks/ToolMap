@@ -230,14 +230,15 @@ internal fun rememberSunQuery(
     shown: Boolean,
     lat: Double,
     lon: Double,
+    clock: () -> Long = System::currentTimeMillis,
 ): String? {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // Read when the layer comes on, in the same composition: the layer may come on long after the map was opened, and
+    // a shadow of then, even for one frame, would have all its tiles computed for nothing.
+    var now by remember(shown) { mutableLongStateOf(clock()) }
     LaunchedEffect(shown) {
-        // The layer may come on long after the map was opened: the shadow is that of now, not of then.
-        now = System.currentTimeMillis()
         while (shown) {
-            delay(ReliefTiles.STEP_MS - Math.floorMod(System.currentTimeMillis(), ReliefTiles.STEP_MS))
-            now = System.currentTimeMillis()
+            delay(ReliefTiles.STEP_MS - Math.floorMod(clock(), ReliefTiles.STEP_MS))
+            now = clock()
         }
     }
     val step = Math.floorDiv(now, ReliefTiles.STEP_MS)
