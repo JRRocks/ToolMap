@@ -1710,3 +1710,9 @@ de la version d'essai les fait en réunissant cette branche. Rien d'autre ne blo
 - « Soleil et vue » donne deux lignes à son sous-titre : au texte agrandi, « Ombre du relief · mar. 8 déc. 2026 » passe
   à la ligne avec son année.
 - La place du panneau par rapport à la barre n'a pas changé.
+
+**CI** : run 49395502097 (cf5035a0) vert, contrôle sur émulateur compris (application au premier plan, aucun plantage ni
+ANR, moteur natif aux commandes) ; il contient aussi e52ab52 (§ 36), dont le run a été remplacé par ce push. Le calque
+de la pile (point 1) reste au raccord décrit plus haut.
+
+Code prêt pour l'essai : P41.5.2 (thème sombre et grand texte, 84d96ec), P41.4.5 (épingle qui reste, point touché partout, alerte de nuit, panneau réduit, e52ab52), P41.4.4 (ombre de maintenant et altitudes manquantes pour la pile, bande réduite commune) (cf5035a0)
