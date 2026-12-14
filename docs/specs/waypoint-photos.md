@@ -282,8 +282,10 @@ droit seul qu'il le montre ensuite (Q17 B, pas de copie). Android limite le nomb
 application (128 jusqu'à Android 10, 512 ensuite, pour les documents ; le sélecteur de photos peut avoir sa propre
 règle : à vérifier, § 14) et retire les plus anciens au-delà : la photo passe alors « Dans la galerie » (`LOST`, § 11),
 et « Choisir de nouveau dans la galerie… » la relie. Les photos prises depuis ToolMap ne prennent aucun de ces droits
-(`OWNED`). Date, lieu et direction viennent de l'EXIF s'ils y sont (`GPSImgDirection`, `FROM_EXIF`) ; **Android retire
-souvent la position des images passées par le sélecteur** : à vérifier sur téléphone. Pas d'écran de direction (la photo
+(`OWNED`). Date, lieu et direction viennent de l'EXIF s'ils y sont (`GPSImgDirection`, `FROM_EXIF`) ; **Android efface
+la position et la direction des images choisies** par une application sans `ACCESS_MEDIA_LOCATION` (vu sur l'émulateur le
+2026-12-14 : direction 0 sans référence, position 0, 0), et ToolMap ne la demande pas (réponse de l'utilisateur du
+2026-12-14, « Waypoints 23 : a ») : ces valeurs effacées comptent comme absentes. Pas d'écran de direction (la photo
 peut être ancienne et prise ailleurs) : sans direction, la photo n'a pas de cône ; « Régler la direction » (visionneuse)
 la donne à la main.
 

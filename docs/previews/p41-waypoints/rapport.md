@@ -1800,5 +1800,8 @@ Choix proposés : a) ne pas la demander (état actuel : direction à régler à 
 b) la demander au premier choix d'une photo dans la galerie, après un aperçu de la fenêtre d'Android pris sur
 l'émulateur. En attendant, a) est en place.
 
-Question pour l'utilisateur : Waypoints 23. photos de la galerie : a) ne pas demander l'autorisation de lire leur position et leur direction (direction à régler à la main), ou b) la demander au premier choix d'une photo, après un aperçu de la fenêtre d'Android ?
+Réponse de l'utilisateur (2026-12-14, 7e page de choix, transmise par la session maître) : « Waypoints 23. autorisation
+« position des photos » : a, ne pas demander ». ToolMap ne demande pas `ACCESS_MEDIA_LOCATION` : ce qui est en place
+reste tel quel (direction et position effacées par Android comptées comme absentes, direction d'une photo de la galerie
+à régler à la main). Spec § 6 mise à jour.
 

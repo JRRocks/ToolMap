@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : réponse « Waypoints 23 » consignée
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : consigner la réponse de l'utilisateur sur l'autorisation « position des photos ».
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Réponse du 2026-12-14 (transmise par la session maître) : « Waypoints 23. autorisation « position des photos » : a, ne pas demander ».
+  - `ACCESS_MEDIA_LOCATION` n'est pas demandée ; le code en place reste tel quel. Rapport et spec § 6 mis à jour.
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : états B et C de « Direction de la photo » à voir sur un téléphone.
+- **Prochaine étape recommandée** : aucune tâche restante du brief ; essai sur téléphone par l'utilisateur.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : troisième essai sur l'émulateur conforme
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : consigner le résultat du troisième essai de la session maître (37f31f9, 0.4.917).
