@@ -3,7 +3,8 @@
 Branche `claude/determined-bell-eysbyw`, partie de `conception/groupes-hierarchiques`. Demande de l'utilisateur à la
 session maître, le 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des
 questions/changement sont à venir ». Une seule version d'essai qui réunit le dernier commit vert en CI des neuf branches
-de codage P41, refaite à la demande (« Refais la version d'essai »), numéros 0.4.1200 et suivants.
+de codage P41, refaite à la demande (« Refais la version d'essai »), numéros 0.4.1200 et suivants. La 0.4.1201
+n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la légende commune des couches (§ 3.9).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -136,6 +137,43 @@ de Compose (13 imports relevés par le test) ; elles passent par les enveloppes 
 4. Fenêtres hors du filtre rouge du mode nuit (§ 3.6).
 5. Tests à compléter (§ 3.7).
 
+### 3.9 Le liant : la légende commune (0.4.1201)
+
+Demande de la session maître, le 2026-12-14 : coder ici, seule branche qui réunit les trois morceaux, la légende
+validée en entier (aperçus `15-legende` et `15-legende-sombre` des couches, note 9 de l'utilisateur, « a, oui, c'est
+bon », 2026-12-12) : les sections « Ombre du soleil » (spec du relief § 13) et « Risque d'avalanche » (spec de la pente
+§ 5.12), et le bandeau du risque qui cède la place à la légende quand la pastille « Légende » est à l'écran (réponse
+19 a des couches ; « Pente 21 » a pour IGN Pentes, « comme le risque » ; spec des couches § 3.6).
+
+- **Sections**, toujours dans l'ordre de la pile (`LegendKind` de `:core`, à côté des deux jeux de données) : le
+  réseau et les zones de quiétude comme avant ; « Risque d'avalanche · Mont-Blanc » pour le calque `bera`, « Bulletin »
+  à droite du titre dans la couleur des actions (`#163A4A`, `#7FD6D1` en sombre), les cases des niveaux du bandeau
+  (34 × 19 dp, ceux du bulletin pleins et cerclés), la ligne des niveaux du jour, la source et la pente minimale
+  réglée, tirées des fonctions du bandeau ; « IGN Pentes · bulletin Mont-Blanc » pour IGN Pentes « selon le
+  bulletin », sur le même modèle (question 4) ; « Ombre du soleil » : « Ombre du relief à 13:00 » (l'heure de l'ombre
+  de maintenant, au pas de 5 minutes) et « Soleil de face », carrés `#9AA4B4` et `#F9D08D`, la nuit « Soleil couché »
+  seul, « Altitudes manquantes ici » quand le calque le dit.
+- **Sans bulletin valable** : la section du risque garde son titre et prend l'action et les lignes du bandeau gris,
+  avec l'entrée grise (`#6B737A` à 42 %, question 3) ; hors de tout massif, pas de section, comme pas de bandeau.
+- **Pastille et bandeau** : la pastille se montre dès qu'un calque de données sans bandeau est dessiné (réseau, zones,
+  ombre du soleil) ; tant qu'elle est là, le bandeau du risque et celui d'IGN Pentes ne se montrent pas, leurs lignes
+  et leur action sont dans la légende. Seuls calques de données à l'écran, le risque et IGN Pentes « selon le
+  bulletin » gardent leur bandeau, sans pastille ; une légende ouverte se ferme quand la pastille s'en va.
+- **Saisons** (défaut de la seule réunion, corrigé ici) : la légende comptait un calque hors de sa saison (P41.2.4 de
+  la pente), que la carte ne dessine pas : elle suit maintenant la règle de la carte (`LayerSeason.isDrawnAt`).
+- **« Ombre du soleil » reste invisible** dans la version d'essai : le calque de la pile qu'elle décrit n'existe dans
+  aucune branche (§ 5.3). La section est prête : elle se montre dès qu'un calque de source `relief-shadow`
+  (`DataLegend.SUN_SOURCE_ID`, l'id des tuiles de l'ombre, qu'un test de `:data` garde égal à
+  `ReliefTiles.SHADOW_SOURCE_ID`) est dans la pile.
+- **Comparaison** (rendus Robolectric à 2 px par dp, 411 dp de large comme le téléphone des aperçus) :
+  `img/comparaison-15-legende.png` et `img/comparaison-15-legende-sombre.png`, l'aperçu validé à gauche, le code à
+  droite : mêmes sections, mots, cases et couleurs ; les marges verticales des sections, celles du code de la légende
+  des couches, sont un peu plus grandes que sur l'aperçu. Variantes qui n'ont pas d'aperçu à elles :
+  `img/legende-risque-expire.png`, `img/legende-ign-pentes.png`, `img/legende-soleil-couche.png`. Pas d'émulateur dans
+  le conteneur cloud : la capture de l'émulateur viendra de la session maître (`branch-check.sh`).
+- **Nouveautés** : aucune ligne ajoutée ; la pastille et sa légende ont la leur dans celles de la couverture, à
+  réunir à la prochaine version d'essai (§ 5.4).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses : elle suit à chaque fois le choix recommandé.
@@ -161,6 +199,25 @@ lignes juste sous « Écart toléré ».
    « Vibration » et « Son » : les alertes de la sortie restent près de celles du trajet.
 2. Les trois lignes de la pression d'abord, puis « Heure de demi-tour » et « Rentrer avant ».
 
+**Question 3 : la section du risque d'avalanche dans la légende, sans bulletin valable.** L'aperçu `15-legende` montre
+un bulletin valable ; le bandeau gris a son aperçu (`06-sans-bulletin` de la pente), sa section dans la légende n'en a
+pas.
+1. (recommandé, dans la version d'essai) La section garde le nom du calque, « Risque d'avalanche · Mont-Blanc », avec
+   à droite l'action du bandeau gris (« Réessayer », ou « Réglages » sans clé) ; puis la première ligne du bandeau
+   (« Bulletin du 7 déc. expiré », « Pas de clé Météo-France », « Pas de bulletin (hors saison) » ou « Pas de bulletin
+   valable ») ; l'entrée grise et ses mots, « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. » ;
+   puis sa dernière ligne, en petit (« Connectez-vous pour le mettre à jour. ») : `img/legende-risque-expire.png`.
+2. La section prend pour titre celui du bandeau gris (« Bulletin du 7 déc. expiré »), puis l'entrée grise et la
+   dernière ligne : comme le bandeau, sans le nom du calque.
+
+**Question 4 : IGN Pentes « selon le bulletin » dans la légende.** Sa section n'a pas d'aperçu ; la réponse « Pente
+21 » dit « comme le risque ».
+1. (recommandé, dans la version d'essai) Comme le risque : « IGN Pentes · bulletin Mont-Blanc » et « Bulletin », les
+   quatre classes de son bandeau, la ligne des opacités, la source (`img/legende-ign-pentes.png`) ; sans bulletin
+   valable, pas de section, comme pas de bandeau (la couche garde partout l'opacité de sa fiche).
+2. Sans bulletin valable, la section grise que propose la spec de la pente (§ 5.12 : les quatre classes et « Opacité
+   30 % partout : aucun bulletin valable » sur fond gris), à montrer d'abord en aperçu, comme le demande la spec.
+
 ## 5. À transmettre aux sessions
 
 Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à une session.
@@ -173,18 +230,19 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
 2. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`, commit `91645187` [P41.9.3]) : « Partager »
    a quitté la rangée d'icônes du point central (`CenterPointTest`), mais la ligne G12 de `docs/specs/ui-index.md`
    dit toujours « Copier · Partager · Ouvrir avec ».
-3. **Légende des calques** (couverture, pente, relief) : la légende validée (aperçu `15-legende` des couches, note 9)
-   a aussi les sections « Ombre du soleil » (relief) et « Risque d'avalanche » (pente), et le bandeau du risque cède la
-   place à la légende quand la pastille « Légende » est à l'écran (réponse 19 a ; spec de la pente § 5.12, des couches
-   § 3.6). Aucune branche ne l'a codé : celle des couches ne connaît que le réseau et les zones de quiétude
-   (`DataSet`), celle de la pente n'a pas la pastille (son commentaire : « not in this branch yet »), alors que son
-   P41.1.7.4.3 est marqué ✅ avec « caché quand la pastille « Légende » est là ». Dans la version d'essai, avec le
-   risque et un calque de la couverture à l'écran, le bandeau du risque et la pastille se montrent tous les deux : le
-   bandeau est gardé pour que le bulletin reste joignable. À coder par la session des couches avec la pente et le
-   relief : les deux sections et le bandeau caché quand la pastille est là.
-4. **Nouveautés** : `app/src/main/assets/nouveautes.md` n'a que les lignes de la mise à jour (2026-12-13). La règle
-   (la session qui fait un changement visible y écrit sa ligne, `docs/specs/app-update.md` § 3.5) est venue avec cette
-   branche : les huit autres n'ont pas encore écrit les leurs, la version d'essai n'en invente aucune.
+3. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`) : le calque « Ombre du soleil » de la pile
+   n'est codé dans aucune branche, alors que le rapport du relief donne prêtes pour l'essai P41.4.4 (« l'ombre de
+   maintenant dans le favori « Couverture », au pas de 5 minutes ») et P41.4.5 (« ligne « Ombre du soleil » au
+   catalogue, dans le groupe « Données ouvertes » ») : seul l'outil « Soleil et vue » dessine l'ombre
+   (`ReliefOverlay`, hors de la pile). La légende de la version d'essai a sa section prête (§ 3.9) : elle attend un
+   calque de source `relief-shadow` (un autre id se change dans `DataLegend.SUN_SOURCE_ID` seul), qui dise les
+   altitudes manquantes par `SunFacts.missing`. Le favori « Couverture » (P41.12.11, couverture) l'attend aussi. Le
+   reste de la légende (risque, IGN Pentes, bandeau caché sous la pastille), qu'aucune branche n'avait codé, l'est dans
+   la version d'essai (§ 3.9) : la pente et les couches n'ont rien à y refaire.
+4. **Nouveautés** : `app/src/main/assets/nouveautes.md` n'a que les lignes de la mise à jour (2026-12-13). Les
+   sessions écrivent leurs lignes dans une section « Nouveautés » de leur rapport, sans créer le fichier (consigne de
+   la session maître, 2026-12-14) ; la version d'essai les réunira à la prochaine refonte (déjà écrites : relief § 33,
+   SMS § 28) et n'en invente aucune.
 5. **Dialogues et menus de la pente et de la sortie en style « Crête »** (§ 3.6) : à comparer à leurs aperçus validés.
 
 ## 6. Vérifications
@@ -220,5 +278,17 @@ Sur GitHub :
   à l'APK de la version d'essai.
 - Après le dernier build, `aa431881` de la couverture (corrections de l'essai) est devenu vert (run 651) : la prochaine
   version d'essai le prendra, avec les commits `[skip ci]` du § 1.
+
+Version 0.4.1201 (le liant, § 3.9), en local :
+
+- Tests ciblés : `DataLayersTest` (13, dont 2 nouveaux : risque, IGN Pentes et soleil, pastille et bandeaux ;
+  saisons), `SunLegendSourceTest` (nouveau), `LegendPanelTest` (9, nouveau), `RiskBannerTest`, `SlopesBannerTest` :
+  verts. Rendus `-Ptoolmap.renders` comparés aux aperçus validés : le titre du risque passait d'abord sur deux lignes
+  (place gardée pour l'action trop grande, désormais mesurée sur son mot) ; rendus à 411 dp, la largeur du téléphone
+  des aperçus.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 9 min 14 s. Tests : `:core` 1893
+  (4 sautés), `:app` 1017 (270 rendus sautés), `:data` 558, `:p2p` 35, `:engine` 24 dont `EngineParityTest` 16 (moteur
+  natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1201.apk`.
+- `CI=true ./gradlew help` : vert.
 
 Code prêt pour l'essai : version 0.4.1200, commit 4dd89d50, run « CI » n° 652 vert (contrôle sur émulateur compris).

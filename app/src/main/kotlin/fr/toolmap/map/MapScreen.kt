@@ -121,6 +121,7 @@ import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LegendKind
 import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
@@ -192,6 +193,7 @@ import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.data.weather.WeatherStatus
+import fr.toolmap.datalayers.LegendActions
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
@@ -199,6 +201,7 @@ import fr.toolmap.datalayers.NetworkSettingsPanel
 import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
+import fr.toolmap.datalayers.rememberSunFacts
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -696,11 +699,16 @@ fun MapScreen(
     }
     // The data layers drawn at the zoom of the map, from the top of the stack down: the sections of the legend, and
     // whether its pill shows (P41.12, spec § 3.6). Recomputed when the zoom changes, kept when the list does not.
-    val legendSections by remember(state.stack, sources) {
-        derivedStateOf { DataLegend.sections(state.stack, liveTileZoom) { id -> sources.firstOrNull { it.id == id } } }
+    // Out of its season a layer is not drawn (P41.2.4).
+    val legendDay = LocalToday.current
+    val legendSections by remember(state.stack, sources, legendDay) {
+        derivedStateOf {
+            DataLegend.sections(state.stack, liveTileZoom, { id -> sources.firstOrNull { it.id == id } }, legendDay)
+        }
     }
     val legendPill = DataLegend.showsPill(legendSections)
-    if (legendOpen && legendSections.isEmpty()) legendOpen = false
+    // Without the pill there is no legend: no data layer, or only those that keep their banner (choice 19 a).
+    if (legendOpen && !legendPill) legendOpen = false
     // The quiet zones (P41.13): asked for the screen, alert on entry, taps on a zone; out of this (too long) function.
     QuietZoneEffects(controller, vm, alerts, state.stack, legendSections, state.camera) {
         navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
@@ -2268,16 +2276,18 @@ fun MapScreen(
                                             }
                                         },
                                 )
-                                // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
-                                // session of the layers (§ 5.12), not in this branch yet.
-                                BulletinBanner(
-                                    stack = state.stack,
-                                    centre = riskCentre,
-                                    minSlope = minSlope,
-                                    onBulletin = { avalanche.openBulletin(it) },
-                                    onRetry = avalanche::retry,
-                                    onSettings = onOpenAvalancheSettings,
-                                )
+                                // Under the pills, 8 dp below the third (spec § 5.6). While the « Légende » pill is on
+                                // screen, the banner gives way to its section of the legend (§ 5.12, choice 19 a).
+                                if (!legendPill) {
+                                    BulletinBanner(
+                                        stack = state.stack,
+                                        centre = riskCentre,
+                                        minSlope = minSlope,
+                                        onBulletin = { avalanche.openBulletin(it) },
+                                        onRetry = avalanche::retry,
+                                        onSettings = onOpenAvalancheSettings,
+                                    )
+                                }
                             }
                         }
                     },
@@ -2731,9 +2741,23 @@ fun MapScreen(
                 )
             }
             if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
-                LegendLayer(controller, vm, legendSections, state, quietGeneration, { legendOpen = false }) {
-                    legendPanelHeight = it
-                }
+                LegendLayer(
+                    controller,
+                    vm,
+                    legendSections,
+                    state,
+                    quietGeneration,
+                    RiskFacts(
+                        riskCentre,
+                        minSlope,
+                        LegendActions(
+                            onBulletin = { avalanche.openBulletin(it) },
+                            onRetry = avalanche::retry,
+                            onSettings = onOpenAvalancheSettings,
+                        ),
+                    ),
+                    { legendOpen = false },
+                ) { legendPanelHeight = it }
             }
             dataLayer?.let { layer ->
                 DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
@@ -3929,7 +3953,17 @@ private fun QuietZoneTaps(
     }
 }
 
-/** The « Légende » panel (spec § 3.6), with the dates and the network of the centre of the screen. */
+/** What the sections of the risk and of IGN Pentes « selon le bulletin » show and do (slope spec § 5.12). */
+private class RiskFacts(
+    val centre: RiskBulletins.Centre?,
+    val minSlope: Int,
+    val actions: LegendActions,
+)
+
+/**
+ * The « Légende » panel (spec § 3.6), with the dates and the network of the centre of the screen, the bulletin of its
+ * massif ([risk]) and the shadow of the sun layer.
+ */
 @Composable
 private fun BoxScope.LegendLayer(
     controller: MapController,
@@ -3937,6 +3971,7 @@ private fun BoxScope.LegendLayer(
     legendSections: List<LegendSection>,
     state: WorkState,
     quietGeneration: Long,
+    risk: RiskFacts,
     onClose: () -> Unit,
     onHeight: (Int) -> Unit,
 ) {
@@ -3953,6 +3988,8 @@ private fun BoxScope.LegendLayer(
     val network by produceState(NetworkFacts(), state.camera) {
         value = vm.networkFacts(state.camera.lat, state.camera.lon)
     }
+    val sun =
+        rememberSunFacts(legendSections.any { it.kind == LegendKind.SUN }, state.camera.lat, state.camera.lon)
     val facts =
         LegendFacts(
             antennasDate = network.antennasDate,
@@ -3961,12 +3998,16 @@ private fun BoxScope.LegendLayer(
             arcepHere = network.arcepHere,
             quietDate = quietDate,
             sim = sim,
+            riskCentre = risk.centre,
+            minSlope = risk.minSlope,
+            sun = sun,
         )
     LegendPanel(
         sections = legendSections,
         favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
         facts = facts,
         onClose = onClose,
+        actions = risk.actions,
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)

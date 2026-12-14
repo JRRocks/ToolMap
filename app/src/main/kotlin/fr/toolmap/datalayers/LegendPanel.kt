@@ -1,13 +1,17 @@
 package fr.toolmap.datalayers
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
@@ -23,20 +27,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
-import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.LegendKind
 import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.datalayer.QuietParams
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.map.PanelBand
 import fr.toolmap.ui.theme.toolMap
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * What the data on the device says for the legend (dates of the data, whether the network is computed here). Until the
@@ -55,7 +66,46 @@ data class LegendFacts(
     val sim: NetworkParams.Operator = NetworkParams.Operator.ALL,
     /** The current month, 1 to 12: the zones shown by default (choice 5 a). */
     val month: Int = LocalDate.now().monthValue,
+    /**
+     * The bulletin of the massif at the centre of the screen, for the avalanche risk and IGN Pentes « selon le
+     * bulletin » (slope spec § 5.12); null outside every massif, as for their banner.
+     */
+    val riskCentre: RiskBulletins.Centre? = null,
+    /** The minimum slope of the risk layer, in degrees (slope spec § 5.6). */
+    val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
+    /** The shadow the sun layer draws (relief spec § 13); null while unknown. */
+    val sun: SunFacts? = null,
 )
+
+/**
+ * The shadow of the sun layer « Ombre du soleil » (relief spec § 13): that of [time], now on its step of 5 minutes;
+ * [up] false at night, when nothing is drawn (« Soleil couché »); [missing] when the altitudes are missing here, where
+ * nothing is drawn either (« Altitudes manquantes ici »).
+ */
+data class SunFacts(
+    val time: LocalTime,
+    val up: Boolean = true,
+    val missing: Boolean = false,
+)
+
+/** What the actions of the sections do (slope spec § 5.12): « Bulletin », « Réessayer » and « Réglages » of the risk. */
+data class LegendActions(
+    val onBulletin: (massif: Int) -> Unit = {},
+    val onRetry: (massif: Int) -> Unit = {},
+    val onSettings: () -> Unit = {},
+)
+
+/**
+ * Whether [section] has something to say: like their banner, the risk says nothing outside every massif, IGN Pentes
+ * « selon le bulletin » nothing without a valid bulletin (it keeps its own opacity everywhere).
+ */
+fun LegendFacts.shows(section: LegendSection): Boolean =
+    when (section.kind) {
+        LegendKind.RISK -> riskCentre != null
+        LegendKind.SLOPES -> riskCentre?.summary != null
+        LegendKind.SUN -> sun != null
+        LegendKind.NETWORK, LegendKind.QUIET_ZONES -> true
+    }
 
 /**
  * The « Légende » panel (spec § 3.6, aperçus 15-legende and 15-legende-sombre, validated on 2026-12-12): at the bottom
@@ -69,8 +119,10 @@ fun LegendPanel(
     facts: LegendFacts,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    actions: LegendActions = LegendActions(),
 ) {
-    val count = pluralStringResource(R.plurals.legend_layers, sections.size, sections.size)
+    val shown = sections.filter(facts::shows)
+    val count = pluralStringResource(R.plurals.legend_layers, shown.size, shown.size)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
@@ -92,9 +144,9 @@ fun LegendPanel(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             ) {
-                sections.forEachIndexed { index, section ->
+                shown.forEachIndexed { index, section ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    LegendSectionView(section, facts)
+                    LegendSectionView(section, facts, actions)
                 }
             }
         }
@@ -103,6 +155,11 @@ fun LegendPanel(
 
 private val MAX_BODY = 420.dp
 private const val HALF = 0.5f
+private const val PERCENT = 100f
+
+private val SECTION_PADDING = 12.dp
+private val ACTION_GAP = 8.dp
+private val TOUCH = 48.dp
 
 /** The words and squares of one data layer. */
 private data class SectionText(
@@ -110,16 +167,6 @@ private data class SectionText(
     val entries: List<Pair<Swatch, String>>,
     val source: String?,
 )
-
-@Composable
-private fun sectionText(
-    section: LegendSection,
-    facts: LegendFacts,
-): SectionText =
-    when (section.dataSet) {
-        DataSet.NETWORK -> networkText(section, facts)
-        DataSet.QUIET_ZONES -> quietText(section, facts)
-    }
 
 @Composable
 private fun networkText(
@@ -213,28 +260,111 @@ private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.FRENCH)
 /** A date of the data, as the legend writes it: « 03/12/2026 ». */
 fun date(day: LocalDate): String = day.format(DATE)
 
-@OptIn(ExperimentalLayoutApi::class)
+/** One section, by what it shows (spec § 3.6; slope spec § 5.12; relief spec § 13). */
 @Composable
 private fun LegendSectionView(
     section: LegendSection,
     facts: LegendFacts,
+    actions: LegendActions,
 ) {
-    val text = sectionText(section, facts)
-    val dark = MaterialTheme.toolMap.panel.luminance() < HALF
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text.title, style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            text.entries.forEach { (swatch, word) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    LegendSwatch(swatch, dark)
-                    Text(word, style = MaterialTheme.typography.bodyMedium)
-                }
+    when (section.kind) {
+        LegendKind.NETWORK -> {
+            TextSection(networkText(section, facts))
+        }
+
+        LegendKind.QUIET_ZONES -> {
+            TextSection(quietText(section, facts))
+        }
+
+        LegendKind.SUN -> {
+            facts.sun?.let { SunSection(it) }
+        }
+
+        LegendKind.RISK -> {
+            facts.riskCentre?.let { RiskSection(it, facts.minSlope, actions) }
+        }
+
+        LegendKind.SLOPES -> {
+            facts.riskCentre?.summary?.let {
+                SlopesSection(it, (section.opacity * PERCENT).roundToInt(), actions)
             }
         }
-        text.source?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = muted) }
     }
+}
+
+@Composable
+private fun TextSection(text: SectionText) {
+    LegendSectionFrame(text.title) {
+        LegendEntries(text.entries)
+        text.source?.let { LegendSource(it) }
+    }
+}
+
+/**
+ * The frame of a section: its title in `titleMedium`, an action at its right in the colour of the actions (« Bulletin
+ * »), then its [content], 6 dp apart.
+ */
+@Composable
+internal fun LegendSectionFrame(
+    title: String,
+    action: String? = null,
+    onAction: () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    val style = MaterialTheme.typography.titleMedium
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    // The title keeps the room of the action and a gap of 8 dp; the action takes no more.
+    val room = action?.let { with(density) { measurer.measure(it, style).size.width.toDp() } + ACTION_GAP }
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = SECTION_PADDING),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(title, style = style, modifier = room?.let { Modifier.padding(end = it) } ?: Modifier)
+            content()
+        }
+        if (action != null) {
+            // The action at the right of the title, in a touch target of 48 dp centred on its first line.
+            val line = if (style.lineHeight.isSp) with(density) { style.lineHeight.toDp() } else TOUCH / 2
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 8.dp, y = SECTION_PADDING + line / 2 - TOUCH / 2)
+                    .sizeIn(minHeight = TOUCH)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(action, style = style, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+/** The squares of a section and their words, on lines (16 dp between two entries, 8 dp between square and word). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun LegendEntries(entries: List<Pair<Swatch, String>>) {
+    val dark = MaterialTheme.toolMap.panel.luminance() < HALF
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        entries.forEach { (swatch, word) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LegendSwatch(swatch, dark)
+                Text(word, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** A line of a section in the words of its entries (« 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E »). */
+@Composable
+internal fun LegendLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** The source line of a section, in `bodySmall` and grey. */
+@Composable
+internal fun LegendSource(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

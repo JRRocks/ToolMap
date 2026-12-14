@@ -3253,6 +3253,10 @@
   <string name="network_summary_no_arcep_here">pas de carte de l\'ARCEP ici</string>
   <string name="network_summary_antennas">Antennes ANFR du %1$s</string>
   <string name="legend_quiet_title">Zones de quiétude · %1$s</string>
+  <!-- « Ombre du soleil » in the legend (layers spec § 3.6, relief spec § 13, aperçu 15-legende). -->
+  <string name="legend_sun_title">Ombre du soleil</string>
+  <string name="legend_sun_shadow">Ombre du relief à %1$s</string>
+  <string name="legend_sun_missing">Altitudes manquantes ici</string>
   <string name="quiet_class_active">en vigueur</string>
   <string name="quiet_class_off">autre saison</string>
   <string name="quiet_class_rule">règle</string>

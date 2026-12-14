@@ -152,7 +152,7 @@ fun SlopesBanner(
 
 /** The four slope classes of IGN Pentes (aperçu `08-ign-bulletin`): their colours, ringed, in degrees (Q2). */
 @Composable
-private fun SlopeCases(modifier: Modifier = Modifier) {
+internal fun SlopeCases(modifier: Modifier = Modifier) {
     val labels = stringArrayResource(R.array.slopes_banner_classes)
     val description = stringResource(R.string.slopes_banner_classes_desc, labels.joinToString(", "))
     val shape = RoundedCornerShape(4.dp)
@@ -186,7 +186,7 @@ private fun SlopeCases(modifier: Modifier = Modifier) {
  * the bulletin puts each opacity, as `BulletinRaster` draws it.
  */
 @Composable
-private fun slopesLine(
+internal fun slopesLine(
     summary: RiskSummary,
     opacity: Int,
 ): String {
@@ -428,7 +428,7 @@ internal fun LevelCase(
 }
 
 @Composable
-private fun levelsLine(summary: RiskSummary): String {
+internal fun levelsLine(summary: RiskSummary): String {
     val levels = riskLevelsText(summary.split)
     return if (summary.aspects == 0) {
         levels
@@ -483,7 +483,7 @@ private fun halfText(half: Char): String =
     )
 
 @Composable
-private fun sourceLine(
+internal fun sourceLine(
     summary: RiskSummary,
     minSlope: Int,
 ): String =

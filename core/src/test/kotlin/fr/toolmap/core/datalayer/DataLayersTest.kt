@@ -1,11 +1,13 @@
 package fr.toolmap.core.datalayer
 
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerField
 import fr.toolmap.core.layers.LayerStack
+import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.layers.StyleSources
 import fr.toolmap.core.layers.Workspace
@@ -14,6 +16,8 @@ import fr.toolmap.core.maps.MapCatalog
 import fr.toolmap.core.source.BuiltinSources
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.source.TileSetIdentity
+import fr.toolmap.core.source.TileSource
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -145,6 +149,57 @@ class DataLayersTest {
         assertFalse(
             DataLegend.showsPill(DataLegend.sections(LayerStack(listOf(LayerConfig("l1", "osm"))), 14.0, ::find)),
         )
+    }
+
+    @Test
+    fun `the risk, IGN Pentes after the bulletin and the sun have a section, the first two alone keep their banner`() {
+        val sun = TileSource(id = DataLegend.SUN_SOURCE_ID, name = "Ombre du soleil", isLayer = true)
+        val withSun = { id: String -> if (id == sun.id) sun else find(id) }
+        val stack =
+            LayerStack(
+                listOf(
+                    LayerConfig("l1", "osm"),
+                    LayerConfig("l2", BulletinTargets.IGN_SLOPES, opacity = 0.3f, bulletinOpacity = true),
+                    LayerConfig("l3", RiskLayer.SOURCE_ID),
+                    LayerConfig("l4", DataLegend.SUN_SOURCE_ID),
+                ),
+            )
+        val sections = DataLegend.sections(stack, 14.0, withSun)
+        assertEquals(listOf(LegendKind.SUN, LegendKind.RISK, LegendKind.SLOPES), sections.map { it.kind })
+        assertEquals(0.3f, sections.last().opacity)
+        assertNull(sections.first().dataSet)
+        // The sun has no banner of its own: the pill shows, and the banners give way to it (choice 19 a).
+        assertTrue(DataLegend.showsPill(sections))
+        // The risk and IGN Pentes « selon le bulletin » alone keep their banner, without a pill (answer « Pente 21 »).
+        val banners = DataLegend.sections(stack.setVisible("l4", false), 14.0, withSun)
+        assertEquals(listOf(LegendKind.RISK, LegendKind.SLOPES), banners.map { it.kind })
+        assertFalse(DataLegend.showsPill(banners))
+        // With a data set, the pill again.
+        val coverage = LayerConfig("l5", network)
+        assertTrue(DataLegend.showsPill(DataLegend.sections(LayerStack(stack.layers + coverage), 14.0, withSun)))
+        // IGN Pentes that does not follow the bulletin is a layer of the user: no section.
+        val plain = LayerStack(listOf(LayerConfig("l2", BulletinTargets.IGN_SLOPES)))
+        assertEquals(emptyList(), DataLegend.sections(plain, 14.0, withSun))
+        // While the sun is not in the catalogue, its layer has no section.
+        assertEquals(
+            listOf(LegendKind.RISK, LegendKind.SLOPES),
+            DataLegend.sections(stack, 14.0, ::find).map {
+                it.kind
+            },
+        )
+    }
+
+    @Test
+    fun `out of its season a data layer is not drawn and has no section`() {
+        val stack =
+            LayerStack(listOf(LayerConfig("l1", "osm"), LayerConfig("l2", network, displaySeason = Season.WINTER)))
+        assertEquals(
+            listOf("l2"),
+            DataLegend.sections(stack, 14.0, ::find, LocalDate.of(2026, 12, 9)).map { it.layerId },
+        )
+        assertEquals(emptyList(), DataLegend.sections(stack, 14.0, ::find, LocalDate.of(2026, 7, 14)))
+        // Without a date, every layer is in season.
+        assertEquals(listOf("l2"), DataLegend.sections(stack, 14.0, ::find).map { it.layerId })
     }
 
     @Test

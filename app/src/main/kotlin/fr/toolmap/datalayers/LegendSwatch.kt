@@ -41,7 +41,7 @@ sealed interface Swatch {
     data object Rule : Swatch
 }
 
-/** Colours of the squares of the legend (spec § 4.7, § 5.2; aperçu 15-legende). */
+/** Colours of the squares of the legend (spec § 3.6, § 4.7, § 5.2; aperçu 15-legende). */
 object SwatchColors {
     val NETWORK_GOOD = Color(0xFFBDD9FA)
     val NETWORK_MEDIUM = Color(0xFFD6EAFC)
@@ -55,6 +55,13 @@ object SwatchColors {
     val RULE_FILL = Color(0x128E24AA)
     val RULE_HATCH = Color(0xBF8E24AA)
     val RULE_EDGE = Color(0xFF8E24AA)
+
+    /** The shadow of the relief, `#23395B` at 46 %, and the sun ahead, `#F5B041` at 60 %, on white (relief § 13). */
+    val SUN_SHADOW = Color(0xFF9AA4B4)
+    val SUN_AHEAD = Color(0xFFF9D08D)
+
+    /** The slopes without a valid bulletin, grey `#6B737A` at 42 %, on white (slope spec § 5.12). */
+    val RISK_GREY = Color(0xFFC1C4C7)
 }
 
 /** One square of the legend, 16 dp with 4 dp corners; [dark] only lightens its thin edge. */

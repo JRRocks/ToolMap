@@ -1,12 +1,15 @@
 package fr.toolmap.core.datalayer
 
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
-import fr.toolmap.core.layers.LayerElevation
+import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import java.time.LocalDate
 
 /**
  * The data sets the app draws itself as map layers (« Données ouvertes », P41.12 and P41.13, ADR-171): their tiles
@@ -17,11 +20,6 @@ enum class DataSet(
     val key: String,
     /** The id of its built-in source. */
     val sourceId: String,
-    /**
-     * True for a layer that shows a banner of its own on the map when it is the only data layer drawn (the avalanche
-     * risk of P41.1, spec § 3.6): then there is no « Légende » pill. None of the sets of this spec has one.
-     */
-    val hasBanner: Boolean = false,
 ) {
     /** Mobile network coverage (P41.12): computed from the ANFR antennas, or the ARCEP maps. */
     NETWORK("reseau", "donnees-reseau"),
@@ -191,32 +189,115 @@ object DataLayers {
         }
 }
 
+/**
+ * What a section of the « Légende » panel shows (spec § 3.6): a data set of this spec, or a layer that another design
+ * computes on the phone: the avalanche risk and IGN Pentes « selon le bulletin » (`slope-zone-maps.md` § 5.12), the sun
+ * layer « Ombre du soleil » (`relief-soleil-vue.md` § 13).
+ */
+enum class LegendKind(
+    /**
+     * True for a layer that shows a banner of its own on the map (`slope-zone-maps.md` § 5.6, § 5.9): while the
+     * « Légende » pill is on screen, the banner gives way to the section; when such layers are the only data layers
+     * drawn, they keep their banner and there is no pill (choice 19 a, answer « Pente 21 » a).
+     */
+    val hasBanner: Boolean = false,
+) {
+    /** « Ombre du soleil »: the shadow of the relief now, and the sun ahead. */
+    SUN,
+
+    /** Mobile network coverage (P41.12). */
+    NETWORK,
+
+    /** Quiet zones for wildlife (P41.13). */
+    QUIET_ZONES,
+
+    /** « Risque d'avalanche »: the levels of the bulletin on the slopes. */
+    RISK(hasBanner = true),
+
+    /** IGN Pentes « selon le bulletin »: a layer of the user whose opacity follows the bulletin. */
+    SLOPES(hasBanner = true),
+}
+
 /** One section of the « Légende » panel: a data layer of the stack drawn at the zoom of the map (spec § 3.6). */
 data class LegendSection(
     val layerId: String,
-    val dataSet: DataSet,
+    val kind: LegendKind,
     val params: DataParams,
-)
+    /** The opacity of the layer, 0 to 1: IGN Pentes « selon le bulletin » keeps it where the bulletin marks nothing. */
+    val opacity: Float = 1f,
+) {
+    /** The data set of this spec the section shows; null for the layers of the other designs. */
+    val dataSet: DataSet?
+        get() =
+            when (kind) {
+                LegendKind.NETWORK -> DataSet.NETWORK
+                LegendKind.QUIET_ZONES -> DataSet.QUIET_ZONES
+                LegendKind.SUN, LegendKind.RISK, LegendKind.SLOPES -> null
+            }
+}
 
 object DataLegend {
     /**
+     * The source of the sun layer « Ombre du soleil » (`relief-soleil-vue.md` § 13), not in the catalogue yet: the id
+     * of the shadow tiles of the relief (`ReliefTiles.SHADOW_SOURCE_ID`, kept equal to it by a test of `:data`).
+     */
+    const val SUN_SOURCE_ID = "relief-shadow"
+
+    /**
      * The sections of the legend, from the top of the stack down (the order the user set, answer 20): one per data
-     * layer that is visible and drawn at the displayed zoom [displayedZoom]. A hidden layer has none.
+     * layer that is visible and drawn at the displayed zoom [displayedZoom] on [today] (out of its season, P41.2.4, a
+     * layer is not drawn; `null` = every layer in season). A hidden layer has none.
      */
     fun sections(
         stack: LayerStack,
         displayedZoom: Double,
         find: (String) -> TileSource?,
+        today: LocalDate? = null,
     ): List<LegendSection> =
         stack.topToBottom().mapNotNull { layer ->
-            val set = DataLayers.dataSetOf(find(layer.sourceId)) ?: return@mapNotNull null
-            if (!layer.visible || !LayerElevation.isDrawnAt(layer, displayedZoom)) return@mapNotNull null
-            LegendSection(layer.id, set, DataParams.parse(layer.dataParams))
+            val kind = kindOf(layer, find(layer.sourceId)) ?: return@mapNotNull null
+            if (!layer.visible || !LayerSeason.isDrawnAt(layer, displayedZoom, today)) return@mapNotNull null
+            LegendSection(layer.id, kind, DataParams.parse(layer.dataParams), layer.opacity)
         }
 
     /**
-     * Whether the « Légende » pill shows: as soon as a section is that of a layer without a banner of its own; a layer
-     * with a banner (the avalanche risk) alone keeps its banner and gets no pill (choice 19 a).
+     * The kind of section of [layer], drawn from [source]; null for a layer without one: a map, a layer of the user,
+     * IGN Pentes that does not follow the bulletin, a source missing from the catalogue.
      */
-    fun showsPill(sections: List<LegendSection>): Boolean = sections.any { !it.dataSet.hasBanner }
+    fun kindOf(
+        layer: LayerConfig,
+        source: TileSource?,
+    ): LegendKind? =
+        when {
+            source == null -> {
+                null
+            }
+
+            source.id == RiskLayer.SOURCE_ID -> {
+                LegendKind.RISK
+            }
+
+            source.id == BulletinTargets.IGN_SLOPES -> {
+                if (layer.bulletinOpacity) LegendKind.SLOPES else null
+            }
+
+            source.id == SUN_SOURCE_ID -> {
+                LegendKind.SUN
+            }
+
+            else -> {
+                when (DataLayers.dataSetOf(source)) {
+                    DataSet.NETWORK -> LegendKind.NETWORK
+                    DataSet.QUIET_ZONES -> LegendKind.QUIET_ZONES
+                    null -> null
+                }
+            }
+        }
+
+    /**
+     * Whether the « Légende » pill shows: as soon as a section is that of a layer without a banner of its own; the
+     * layers with one (the avalanche risk, IGN Pentes « selon le bulletin ») alone keep their banner and get no pill
+     * (choice 19 a, answer « Pente 21 » a).
+     */
+    fun showsPill(sections: List<LegendSection>): Boolean = sections.any { !it.kind.hasBanner }
 }
