@@ -1824,3 +1824,62 @@ P41.12.6), puis les antennes à partir du zoom 13 et leur fiche (aperçu 06).
 
 Code prêt pour l'essai : corrections de l'essai de `3e3299e2` (légende en Carte ARCEP, panneau compact, « Voir » des
 zones évitées, sens interdit écarté des étapes) (`aa431881`)
+
+### 21.14 — 2026-12-14 : antennes à partir du zoom 13 et leur fiche (P41.12.5)
+
+**Ce qui marche** :
+- À partir du zoom 13, un petit pylône par support de l'ANFR à l'écran, sur un disque turquoise s'il porte
+  l'opérateur dessiné, gris sinon. Les supports sont relus quand la carte s'arrête. Ils se cachent par l'interrupteur
+  « Antennes sur la carte », et d'office en mode Carte ARCEP.
+- Un appui ouvre la fiche (aperçu 06-fiche-antenne) :
+  - « Antenne · <lieu-dit> » et les coordonnées ;
+  - une ligne par groupe d'opérateurs ayant les mêmes générations, l'opérateur dessiné d'abord (« Free : 4G, 5G »,
+    « Bouygues Telecom et SFR : 2G, 3G, 4G, 5G ») ;
+  - « Hauteur 21 m · 3 secteurs : 200°, 240°, 340° » ;
+  - en petit, les dates de mise en service, le numéro du support et la date du fichier ;
+  - la distance et le cap depuis la position ;
+  - « Aller vers ce point », « Alerte de proximité » et « Créer un waypoint ».
+- « Créer un waypoint » ouvre la fenêtre d'un nouveau waypoint, remplie du nom de la fiche et, en description, du texte
+  de l'ANFR.
+
+**Écarts avec l'aperçu 06** (petits, sans question bloquante) :
+1. « Aller vers ce point » a la forme de pilule du bouton de la fiche d'un waypoint de l'application, au lieu du
+   rectangle arrondi de l'aperçu. L'aperçu dit « la fiche d'un waypoint » : j'ai suivi la fiche réelle.
+2. Le disque porte l'icône d'antenne déjà utilisée dans le panneau « Réseau affiché ». Elle est proche du pylône à
+   ondes de l'aperçu, sans être la même.
+3. « Alerte de proximité » : les alertes de ToolMap suivent des waypoints. Le bouton demande donc le rayon, puis
+   enregistre l'antenne en waypoint et le surveille. Rien n'est enregistré si la fenêtre est fermée sans confirmer.
+   Recommandation : garder ce fonctionnement. L'autre choix, une alerte sur un point sans waypoint, demanderait de
+   changer le moteur des alertes.
+
+**Comment c'est vérifié** :
+- `AntennaSummaryTest` (`:core`) : groupes d'opérateurs, secteurs, dates, points de la carte ;
+- `AntennaSheetTest` : fiche complète, et support sans lieu, sans hauteur ni azimut ;
+- rendu `img/code-06-fiche-antenne.png`, à comparer à `img/06-fiche-antenne.png` ;
+- `./gradlew check assembleDebug` vert, CI verte, émulateur compris (`c4014b05`).
+
+**À l'essai sur l'émulateur** : il faut le fichier des antennes, que l'application télécharge avec le calque « Réseau
+mobile » quand la release `donnees-anfr-<date>` existe. Sans cette release, aucun pylône ne s'affiche. Sur le
+téléphone, à Chamonix au zoom 13 : pylônes, appui, fiche et ses trois actions.
+
+**Légende (point 1 de la session maître)** : je n'y code ni « Ombre du soleil » ni « Risque d'avalanche », ni le
+bandeau du risque. `LegendPanel` reste une liste de sections (`LegendSection`), à laquelle on ajoute une section par
+un cas de plus dans `DataLegend.sections` (`:core`, `DataLayers.kt`) et son rendu dans `LegendPanel`.
+
+### Nouveautés
+
+Lignes au format de `docs/specs/app-update.md` § 3.5, pour `nouveautes.md` de la version d'essai :
+
+```markdown
+- 🗺️ Calque « Réseau mobile » : où votre opérateur passe, selon le relief
+- 🗺️ Antennes sur la carte dès le zoom 13 : touchez-en une pour sa fiche
+- 🗺️ Calque « Zones de quiétude » : la faune à préserver ce mois-ci
+- 🚶 Un itinéraire signale les zones de quiétude et peut les éviter
+```
+
+La première ligne ne sera tout à fait vraie qu'avec le calcul d'une zone (P41.12.6, pas encore codé). D'ici là, le
+calque montre la carte de l'ARCEP là où elle est enregistrée. L'alerte à l'entrée d'une zone, éteinte au départ, n'a
+pas de ligne (quatre lignes au plus par date) ; si une place se libère : « 🗺️ Alerte à l'entrée d'une zone de
+quiétude, à activer dans « Zones affichées » ».
+
+Code prêt pour l'essai : P41.12.5 (antennes à partir du zoom 13 et leur fiche) (`f13a8a14`, CI de `c4014b05`)
