@@ -68,6 +68,7 @@ class GoToService : Service() {
     private var observer: Job? = null
     private val wakeLock by lazy { ServiceWakeLock(this, "ToolMap:goto") }
     private var lastText = ""
+    private val notice = TurnNotice()
     private val clock = DateTimeFormatter.ofPattern("HH:mm")
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -124,6 +125,7 @@ class GoToService : Service() {
                 launch { turnaround.ui.collect { turn -> catchReported("goto.turn.notify") { onTurn(turn) } } }
                 controller.ui.combine(turnaround.ui) { ui, turn -> ui to turn }.collect { (ui, turn) ->
                     if (ui.target == null || ui.previewing) {
+                        notice.reset()
                         notifier.clearTurnaround()
                         stopSelf()
                         return@collect
@@ -140,16 +142,50 @@ class GoToService : Service() {
 
     /** The notification of a new state of the turnaround time, once per state and per outing (§ 2.5). */
     private fun onTurn(turn: TurnaroundUi?) {
-        val phase = turn?.state?.notify ?: return
-        val (title, body) = turnTexts.notification(turn.state, phase, turn.nowMs) ?: return
-        val actions =
-            buildList {
-                if (phase == TurnaroundPhase.NOW) add(action(ACTION_CONTINUE, R.string.turn_continue))
-                if (turn.recording) add(action(ACTION_RETURN, R.string.turn_return_same_way))
-                if (phase != TurnaroundPhase.NOW) add(openAction())
+        if (turn == null || turn.state.silenced) {
+            notice.reset()
+            return
+        }
+        val step =
+            notice.next(turn.state.notify, turn.state.phase) {
+                turnTexts.notification(turn.state, it, turn.nowMs)
             }
-        notifier.raiseTurnaround(title, body, actions)
+        when (step) {
+            null -> {
+                return
+            }
+
+            is TurnNotice.Step.Raise -> {
+                notifier.raiseTurnaround(step.text.first, step.text.second, turnActions(turn, step.phase))
+            }
+
+            is TurnNotice.Step.Update -> {
+                // Only the one still on the screen: one the walker swiped away stays away.
+                if (notifier.turnaroundShown()) {
+                    notifier.raiseTurnaround(
+                        step.text.first,
+                        step.text.second,
+                        turnActions(turn, step.phase),
+                        quiet = true,
+                    )
+                }
+            }
+
+            TurnNotice.Step.Clear -> {
+                notifier.clearTurnaround()
+            }
+        }
     }
+
+    private fun turnActions(
+        turn: TurnaroundUi,
+        phase: TurnaroundPhase,
+    ): List<NotificationCompat.Action> =
+        buildList {
+            if (phase == TurnaroundPhase.NOW) add(action(ACTION_CONTINUE, R.string.turn_continue))
+            if (turn.recording) add(action(ACTION_RETURN, R.string.turn_return_same_way))
+            if (phase != TurnaroundPhase.NOW) add(openAction())
+        }
 
     private fun action(
         name: String,

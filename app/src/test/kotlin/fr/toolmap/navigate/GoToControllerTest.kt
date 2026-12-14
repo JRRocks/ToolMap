@@ -130,9 +130,14 @@ class GoToControllerTest {
         assertEquals(2, engine.asked.size, "two minutes later")
         assertEquals(45.003, engine.asked.last().first.lat, 1e-9)
 
+        assertEquals(45.003, assertNotNull(controller.ui.value.livePosition).lat, 1e-9)
         controller.stop()
         assertNull(controller.ui.value.target)
         assertFalse(platform.running)
+        // Défaut 1: once stopped, its last position no longer stands for the walker's (a waypoint's sheet used it).
+        assertNull(controller.ui.value.livePosition)
+        at(45.01, 6.0)
+        assertNull(controller.ui.value.livePosition, "nothing listens any more")
     }
 
     @Test

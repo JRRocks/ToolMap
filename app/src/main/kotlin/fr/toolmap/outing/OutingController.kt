@@ -255,9 +255,9 @@ class OutingController(
         val g = goTo.value
         val rec = recording.value
         val first = rec.trackId?.let { firstPoint(it) }?.let { LonLat(it.lon, it.lat) }
-        val start = first ?: position ?: g.position?.let { LonLat(it.lon, it.lat) } ?: return null
+        val start = first ?: position ?: g.livePosition?.let { LonLat(it.lon, it.lat) } ?: return null
         val ahead = g.remaining?.takeIf { g.target != null && !g.previewing && it.size >= 2 }
-        val walked = Leg(rec.live.distanceMeters, rec.live.ascentMeters, rec.live.descentMeters)
+        val walked = rec.wayBack
         val proposed = ahead?.let { OutingPlan.proposedReturnMs(now, Leg.of(it), walked, pace()) }
         val returnMs = proposed ?: OutingPlan.roundUp(now + DEFAULT_OUTING_MS)
         val target = g.target?.takeIf { !g.previewing }

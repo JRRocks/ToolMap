@@ -12,6 +12,8 @@ import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.record.RecordingSession
 import fr.toolmap.core.record.SignalWatch
 import fr.toolmap.core.settings.RecorderSettings
+import fr.toolmap.core.sortie.Leg
+import fr.toolmap.core.sortie.ReturnWay
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.tracks.RecordingSessionStore
@@ -38,6 +40,17 @@ data class RecordingUi(
     val trackId: Long? = null,
     val profile: RecorderProfile = RecorderProfile.WALK,
     val live: LiveStats = LiveStats(),
+    /**
+     * The whole recording, never reset by a new segment: the way back counts every metre since the start, even after a
+     * gap of the GPS (« Réinitialiser les statistiques du segment » only resets [live], what the panel shows).
+     */
+    val whole: LiveStats = LiveStats(),
+    /**
+     * The way back by the same path as « Retour au départ » follows it ([ReturnWay], as walked out: reverse it): the
+     * straight line over a gap counts, the dead ends do not. Measured again every [WAY_MILLIS], the metres walked since
+     * added on.
+     */
+    val wayBack: Leg = Leg.ZERO,
     /** A recording the process died in the middle of: the user chooses to carry on or to keep what there is. */
     val recoverable: RecordingSession? = null,
     /** The GPS could not be started (no permission, no receiver). */
@@ -83,6 +96,13 @@ class RecordingController(
     /** The statistics of the segment in progress, when « Réinitialiser les statistiques du segment » is on. */
     private var segmentBase: LiveStats? = null
 
+    /** The points recorded, part by part, for [RecordingUi.wayBack]. */
+    private val walked = ArrayList<MutableList<TrackPoint>>()
+
+    /** The last measure of the way back, with the figures of the recording it was taken at. */
+    private var way: Pair<Leg, LiveStats>? = null
+    private var wayAt = 0L
+
     /** The recording that just ended, which « Reprendre » can open again (P29.5). */
     private var lastFinished: RecordingSession? = null
 
@@ -107,6 +127,7 @@ class RecordingController(
             pending.clear()
             lastFlush = now
             segmentBase = null
+            walkedFrom(emptyList())
             mutableState.value = RecordingUi(profile = profile, trackId = id)
             writeSession()
             listen()
@@ -156,6 +177,7 @@ class RecordingController(
             store.clear()
             trackId = null
             segmentBase = null
+            walkedFrom(emptyList())
             core = RecorderCore()
             mutableState.value = RecordingUi(profile = profile, finishedTrackId = id)
             id
@@ -176,6 +198,7 @@ class RecordingController(
             core = RecorderCore(profile.settings)
             core.replay(track.segments, last.activeMillis)
             core.resume(clock())
+            walkedFrom(track.segments)
             trackId = id
             startedAt = last.startedAtMillis
             pending.clear()
@@ -220,6 +243,7 @@ class RecordingController(
             core = RecorderCore(profile.settings)
             core.replay(track.segments, session.activeMillis)
             core.resume(clock())
+            walkedFrom(track.segments)
             trackId = session.trackId
             startedAt = session.startedAtMillis
             pending.clear()
@@ -297,7 +321,14 @@ class RecordingController(
                 if (decision.newSegment && pending.isNotEmpty()) flush()
                 if (pending.isEmpty()) pendingNewSegment = decision.newSegment
                 pending += decision.point
-                if (decision.newSegment && options().resetStatsOnSegment) segmentBase = before
+                if (decision.newSegment || walked.isEmpty()) {
+                    walked += ArrayList<TrackPoint>()
+                    // A new part: the line over the gap joins the way back at the next publish.
+                    way = null
+                }
+                walked.last() += decision.point
+                // A pause the user made starts the figures again (the setting); a gap of the GPS never does.
+                if (decision.afterPause && options().resetStatsOnSegment) segmentBase = before
                 if (pending.size >= flushEveryPoints) flush()
             }
 
@@ -371,6 +402,29 @@ class RecordingController(
         }
     }
 
+    private fun walkedFrom(segments: List<List<TrackPoint>>) {
+        walked.clear()
+        segments.filter { it.isNotEmpty() }.forEach { walked += ArrayList(it) }
+        way = null
+    }
+
+    /** [RecordingUi.wayBack]: measured again every [WAY_MILLIS], what was walked since added on meanwhile. */
+    private fun wayBack(total: LiveStats): Leg {
+        val now = clock()
+        val measured =
+            way?.takeIf { now - wayAt < WAY_MILLIS } ?: (ReturnWay.leg(walked) to total).also {
+                way = it
+                wayAt = now
+            }
+        val (leg, at) = measured
+        return leg +
+            Leg(
+                (total.distanceMeters - at.distanceMeters).coerceAtLeast(0.0),
+                (total.ascentMeters - at.ascentMeters).coerceAtLeast(0.0),
+                (total.descentMeters - at.descentMeters).coerceAtLeast(0.0),
+            )
+    }
+
     private fun publish() {
         val total = core.stats(clock())
         mutableState.value =
@@ -379,6 +433,8 @@ class RecordingController(
                 trackId = trackId,
                 profile = profile,
                 live = segmentBase?.let { since(total, it) } ?: total,
+                whole = total,
+                wayBack = wayBack(total),
             )
     }
 
@@ -386,5 +442,8 @@ class RecordingController(
         const val FLUSH_POINTS = 10
         const val FLUSH_MILLIS = 15_000L
         private const val TICK_MILLIS = 1_000L
+
+        /** How often the way back is measured again (its dead ends looked for over the whole track). */
+        const val WAY_MILLIS = 30_000L
     }
 }

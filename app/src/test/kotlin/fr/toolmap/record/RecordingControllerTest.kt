@@ -5,6 +5,7 @@ import fr.toolmap.core.record.Fix
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.settings.RecorderSettings
+import fr.toolmap.core.sortie.ReturnWay
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.RecordingSessionStore
@@ -216,6 +217,44 @@ class RecordingControllerTest {
         runBlocking { c.stop() }
         assertTrue(!runBlocking { c.reopen(id) })
         assertTrue(other != id)
+    }
+
+    @Test
+    fun `a gap of the GPS opens a segment but never starts the figures again, a pause does`() {
+        // Answer Enregistrement 1 A (2026-12-14): the pill, the panel and the notification all read `live`.
+        val c = controller(flushEveryPoints = 50)
+        val id = runBlocking { c.start("Coupure", RecorderProfile.WALK) }
+        feed(c, 0, 4)
+        eventually("four points") { c.state.value.whole.pointCount == 4 }
+        // Nine minutes without a fix (more than the 5 min of a new segment), then the fixes come back, still walking.
+        for (k in 140 until 143) {
+            now = 1_000_000L + k * 4_000L
+            gps.flow.tryEmit(Fix(45.0 + (k - 136) * 0.00005, 6.0, 1000.0, now, accuracyMeters = 5.0))
+        }
+        eventually("points after the gap") { c.state.value.whole.pointCount == 7 }
+        val ui = c.state.value
+        assertEquals(7, ui.live.pointCount, "the gap does not start the figures again (setting on by default)")
+        assertEquals(ui.whole.distanceMeters, ui.live.distanceMeters, 1e-9)
+        assertEquals(2, ui.live.segmentCount)
+        // A pause the user makes still starts them again, as before.
+        runBlocking { c.pause() }
+        // The way back is the line « Retour au départ » follows, the stretch over the gap included (essai of 0.4.717,
+        // point 1): the Position menu and the panel of the way back give one distance.
+        val paused = c.state.value
+        assertEquals(ReturnWay.leg(stored(id)).meters, paused.wayBack.meters, 1e-6)
+        assertTrue(paused.wayBack.meters > paused.whole.distanceMeters + 1.0, "the gap is walked back too")
+        eventually("receiver stopped") { gps.collectors == 0 }
+        now += 60_000
+        runBlocking { c.resume() }
+        eventually("receiver back") { gps.collectors > 0 }
+        for (k in 200 until 202) {
+            now = 1_000_000L + k * 4_000L
+            gps.flow.tryEmit(Fix(45.0 + (k - 190) * 0.00005, 6.0, 1000.0, now, accuracyMeters = 5.0))
+        }
+        eventually("points after the pause") { c.state.value.whole.pointCount == 9 }
+        assertEquals(2, c.state.value.live.pointCount, "the pause starts the figures again")
+        runBlocking { c.stop() }
+        assertEquals(listOf(4, 3, 2), stored(id).map { it.size })
     }
 
     @Test

@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The words of the turnaround time (docs/specs/sortie.md § 2.5, § 2.6), on the example of § 2.4. */
 @RunWith(RobolectricTestRunner::class)
@@ -73,6 +74,25 @@ class TurnaroundTextsTest {
             "Il est 13:00 : faites demi-tour" to "En revenant maintenant, au départ vers 16:05.",
             texts.nowBanner(state(TurnaroundPhase.NOW, tue(16, 5)), tue(13, 0)),
         )
+    }
+
+    @Test
+    fun `too late never reads at or before the limit it comes after`() {
+        // 20 s past the last sun (16:06): the clock would say 16:06, « after 16:06 »; it says 16:07.
+        val justLate = state(TurnaroundPhase.TOO_LATE, tue(16, 6) + 20_000L)
+        assertEquals(
+            "Même en faisant demi-tour maintenant, au départ vers 16:07, après le dernier soleil (16:06).",
+            texts.notification(justLate, TurnaroundPhase.TOO_LATE, tue(13, 0))?.second,
+        )
+        assertEquals("16:07", texts.lateTime(lastSun, tue(16, 6) + 59_000L))
+        // Later arrivals, and arrivals before the limit (a margin's deadline), keep their own time.
+        assertEquals("16:09", texts.lateTime(lastSun, tue(16, 9) + 30_000L))
+        assertEquals("16:05", texts.lateTime(lastSun, tue(16, 5)))
+        // The chart of the sheet says the same time as its head; an arrival in time keeps its own.
+        assertEquals("16:07", texts.chartTime(lastSun, tue(16, 6) + 20_000L))
+        assertEquals("16:06", texts.chartTime(lastSun, tue(16, 6)))
+        // After the night, the night is the reference.
+        assertEquals("17:23", texts.lateTime(lastSun, tue(17, 22) + 5_000L))
     }
 
     @Test
@@ -150,5 +170,29 @@ class TurnaroundTextsTest {
         assertEquals("Le dernier soleil, derrière les crêtes · pas connu ici", texts.limitRow(noRelief))
         assertEquals(true, texts.noReliefNote(noRelief)?.startsWith("Sans les altitudes autour du départ"))
         assertEquals(null, texts.noReliefNote(lastSun))
+        // Image 7b names the start: « autour du parking ».
+        assertEquals(
+            true,
+            texts.noReliefNote(
+                noRelief,
+                "Parking des Granges",
+            )?.startsWith("Sans les altitudes autour de « Parking des Granges »,"),
+        )
+    }
+
+    @Test
+    fun `a band too long for one line breaks before its dot, which goes`() {
+        assertEquals(
+            "À « Parking des Granges » vers 16:12\ncoucher 16:47",
+            bandLines("À « Parking des Granges » vers 16:12 · coucher 16:47"),
+        )
+        assertEquals("Au départ vers 16:12", bandLines("Au départ vers 16:12"))
+    }
+
+    @Test
+    fun `on the way back the head of the sheet says the arrival at the start, not the objective behind`() {
+        val back = state(TurnaroundPhase.RETURNING, tue(16, 8))
+        assertEquals(texts.band(back), texts.header(back))
+        assertTrue(!texts.header(back).contains("13:00"))
     }
 }

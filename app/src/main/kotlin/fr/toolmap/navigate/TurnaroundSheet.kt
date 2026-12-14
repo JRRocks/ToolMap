@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -49,6 +48,7 @@ import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnMode
+import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.core.sortie.TurnaroundResult
 import fr.toolmap.core.sortie.TurnaroundState
 import fr.toolmap.operation.OperationIcons
@@ -147,7 +147,7 @@ fun TurnaroundSheetContent(
                 )
             }
         }
-        texts.noReliefNote(state.limit)?.let {
+        texts.noReliefNote(state.limit, state.startName)?.let {
             TurnSheetLine(
                 TurnTone.SOON,
                 it,
@@ -241,6 +241,7 @@ private fun paceDetail(pace: PaceModel): String {
  * The time line of the sheet: now, the two ways back (turning at the time, or by the objective), the time after the
  * limit and the night (from the end of the civil dusk), named by the key under the axis.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TurnChart(
     state: TurnaroundState,
@@ -277,6 +278,7 @@ private fun TurnChart(
             val nightX = night?.let(::x) ?: size.width
             shadeFrom?.let { drawRect(shadeColor, Offset(x(it), 0f), Size(nightX - x(it), axisY)) }
             if (night != null) drawRect(nightColor, Offset(nightX, 0f), Size(size.width - nightX, axisY))
+            val shadedX = shadeFrom?.let(::x) ?: nightX
             drawLine(
                 scheme.outline,
                 Offset(x(nowMs), 0f),
@@ -308,10 +310,19 @@ private fun TurnChart(
                 )
                 drawCircle(Color.White, h * 0.45f, Offset(x(bar.turn), y + h / 2))
                 val t = measurer.measure(bar.title, strong)
-                drawText(
-                    t,
-                    topLeft = Offset(x0.coerceAtMost(size.width - t.size.width), y - t.size.height - 3.dp.toPx()),
-                )
+                val title = Offset(x0.coerceAtMost(size.width - t.size.width), y - t.size.height - 3.dp.toPx())
+                // Choice Demi-tour 25 B (2026-12-14): a title over the time after the limit or over the night sits on
+                // the colour of the sheet, as the « au départ … » labels, by day, in red night and in the dark theme.
+                if (title.x + t.size.width > shadedX) {
+                    val pad = 3.dp.toPx()
+                    drawRoundRect(
+                        sheet,
+                        Offset(title.x - pad, title.y - 1.dp.toPx()),
+                        Size(t.size.width + 2 * pad, t.size.height + 2.dp.toPx()),
+                        CornerRadius(4.dp.toPx()),
+                    )
+                }
+                drawText(t, topLeft = title)
                 val probe = measurer.measure(bar.end, label)
                 val ex =
                     (
@@ -357,10 +368,10 @@ private fun TurnChart(
                 }
             }
         }
-        Row(
+        // A key goes whole to the next line when the text is large, never its words away from its square.
+        FlowRow(
             Modifier.padding(top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             val keys =
                 listOfNotNull(
@@ -368,15 +379,19 @@ private fun TurnChart(
                     night?.let { nightColor to stringResource(R.string.turn_chart_night, texts.time(it)) },
                 )
             for ((color, text) in keys) {
-                Box(
-                    Modifier
-                        .size(12.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(color)
-                        .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
-                )
-                Text(text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                Spacer(Modifier.width(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(12.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(color)
+                            .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
+                    )
+                    Text(text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -401,7 +416,7 @@ private fun bars(
     val deadline = state.limit.deadline ?: Long.MAX_VALUE
 
     @Composable
-    fun home(ms: Long) = stringResource(R.string.turn_chart_home, texts.time(ms))
+    fun home(ms: Long) = stringResource(R.string.turn_chart_home, texts.chartTime(state.limit, ms))
 
     @Composable
     fun summit(via: Long) =
@@ -412,6 +427,19 @@ private fun bars(
             home(via),
             via > deadline,
         )
+    // On the way back the objective is behind: only the arrival at the start, from now (essai of 0.4.717, point 5).
+    if (state.phase == TurnaroundPhase.RETURNING) {
+        val back = state.homeIfNow
+        return listOf(
+            Bar(
+                stringResource(R.string.turn_chart_arrival, texts.chartTime(state.limit, back)),
+                nowMs,
+                back,
+                home(back),
+                back > deadline,
+            ),
+        )
+    }
     return when (r) {
         is TurnaroundResult.TurnBefore -> {
             listOf(
@@ -440,10 +468,10 @@ private fun bars(
         is TurnaroundResult.Arrival -> {
             listOf(
                 Bar(
-                    stringResource(R.string.turn_chart_arrival, texts.time(r.arrival)),
+                    stringResource(R.string.turn_chart_arrival, texts.chartTime(state.limit, r.arrival)),
                     r.arrival,
                     r.arrival,
-                    texts.time(r.arrival),
+                    texts.chartTime(state.limit, r.arrival),
                     r.late,
                 ),
             )

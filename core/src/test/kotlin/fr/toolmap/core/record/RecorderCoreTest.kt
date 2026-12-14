@@ -33,7 +33,7 @@ class RecorderCoreTest {
         val r = RecorderCore()
         assertEquals(RejectReason.NOT_RECORDING, r.rejected(fix(0)))
         r.start(1_000_000L)
-        assertTrue(r.accepted(fix(0)).newSegment)
+        assertTrue(r.accepted(fix(0)).let { it.newSegment && !it.afterPause })
         r.pause(1_005_000L)
         assertEquals(RejectReason.NOT_RECORDING, r.rejected(fix(10)))
         assertFailsWith<IllegalStateException> { r.start(0) }
@@ -97,8 +97,14 @@ class RecorderCoreTest {
         val r = started(RecorderSettings(gapNewSegmentMillis = 60_000))
         r.accepted(fix(0))
         assertTrue(!r.accepted(fix(30)).newSegment)
-        assertTrue(r.accepted(fix(200)).newSegment)
+        val gap = r.accepted(fix(200))
+        assertTrue(gap.newSegment)
+        assertTrue(!gap.afterPause, "a gap of the GPS is no pause")
         assertEquals(2, r.stats(1_200_000L).segmentCount)
+        r.pause(1_210_000L)
+        r.resume(1_300_000L)
+        val back = r.accepted(fix(310))
+        assertTrue(back.newSegment && back.afterPause)
     }
 
     @Test

@@ -73,8 +73,8 @@ class NavigationViewModel
 
         val target: StateFlow<NavTarget?> = derived { it.target }
 
-        /** The last position received while a target was set. */
-        val position: StateFlow<Fix?> = derived { it.position }
+        /** The position while a target is set; `null` without one (the map's own position is then the one to use). */
+        val position: StateFlow<Fix?> = derived { it.livePosition }
 
         /** The straight line to the target; `null` without a target or before the first position. */
         val guidance: StateFlow<Guidance?> = derived { it.guidance }

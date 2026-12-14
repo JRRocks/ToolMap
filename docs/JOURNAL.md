@@ -342,6 +342,82 @@
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
 
+## 2026-12-14 — Session code p41-sortie — [P41.7] Un seul chemin du retour ; la notification et la feuille suivent l'heure recalculée
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger les cinq défauts relevés par la session maître sur l'émulateur avec 91622a8c (0.4.717, coupure des positions de 9 min) : deux distances pour le même retour, étiquettes de la courbe peu lisibles, notification 41601 restée à l'ancienne heure, menu Position qui compte aussi le chemin du retour, « Par le sommet » déjà passé pendant le retour.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.719 (cf2397cc), 9f65dcab (0.4.720) en attente de push ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **1. Un seul chemin du retour** : « Retour au départ » suit la trace bout à bout (le trait au-dessus de la coupure compris, culs-de-sac retirés), le menu Position comptait les parties enregistrées sans ce trait : 319 m contre 328 m (9 m au-dessus de la coupure). `ReturnWay` (`:core`) est ce chemin, pour `FollowLine` comme pour `RecordingUi.wayBack` (mesuré toutes les 30 s par `RecordingController`, les mètres marchés depuis ajoutés), lu par le menu Position, l'heure de demi-tour (« Revenir par le même chemin ») et « Confier ma sortie ».
+  - **2. Étiquettes de la courbe** : déjà réglé par la réponse Demi-tour 25 B (cf2397cc) : un titre qui passe sur la zone après la limite ou sur la nuit a le fond de la feuille, en clair, en sombre et à 1,3.
+  - **3. Notification** : `TurnNotice` : chaque nouvel état sonne une fois ; entre deux, l'heure recalculée remplace le texte de la notification encore affichée, sans son ni vibration (`setSilent`) ; un état sans notification la retire.
+  - **4. Menu Position pendant le retour** : « Vers le départ » dit ce qui reste le long du chemin suivi (`ReturnLeft`), comme le panneau du retour.
+  - **5. Feuille pendant le retour** : la courbe ne montre que l'arrivée au départ depuis maintenant, et la tête dit la ligne de la bande du retour.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReturnWayTest` (116 + 9 + 203 m ; même longueur que la ligne suivie, au millionième de mètre ; ce qui reste pendant le suivi), `RecordingControllerTest` (après une coupure, `wayBack` égale la longueur de la ligne suivie et dépasse les parties enregistrées), `TurnNoticeTest`, `TurnaroundTextsTest` (tête pendant le retour) ; rendu `code-07r-feuille-retour`. Build et CI : rapport § 40.
+- **Problèmes / dette technique** : entre deux mesures (30 s), un cul-de-sac tout juste parcouru n'est retiré du menu qu'à la mesure suivante.
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur ; P41.6.8 après la session du relief.
+
+## 2026-12-14 — Session code p41-sortie — [P41.6] Réponses de la 8e page : bande sur deux lignes, frise de nuit, distance d'un waypoint, compteur après une coupure
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : coder les réponses de l'utilisateur du 14/12 (8e page) transmises par la session maître : Demi-tour 21 C (bande du retour coupée avant « · »), Demi-tour 25 B (fond clair sous les titres de la frise sur la nuit), Défaut 1 A (distance et cap figés sur la fiche d'un waypoint après un « Aller vers » arrêté), Enregistrement 1 A (une coupure du GPS ne remet plus le compteur à zéro).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.718 (00fafe5e, rapport 13d109fd) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **Demi-tour 21 C** : `TurnBand` mesure le texte sur une ligne ; s'il ne tient pas, il le coupe avant son dernier « · », qui disparaît (`bandLines`). Sans nom, la bande reste celle de l'aperçu 14. Une mise en page simple plutôt que `BoxWithConstraints`, qui plantait dans un parent à mesure intrinsèque.
+  - **Demi-tour 25 B** : un titre de la courbe qui passe sur la zone après la limite ou sur la nuit a sous lui la couleur de la feuille, comme les « au départ … ». De jour, en nuit rouge et en thème sombre.
+  - **Défaut 1** : après « Arrêter », `GoToUi.position` gardait la dernière position du guidage, et la fiche d'un waypoint la préférait à la position de la carte jusqu'au redémarrage. `GoToUi.livePosition` (nulle sans cible) la remplace pour l'écran, « Confier ma sortie » et le brouillon de la sortie ; la position gardée sert encore au prochain « Aller vers ».
+  - **Enregistrement 1** : `FixDecision.Accepted.afterPause` (reprise après une pause ou « Reprendre ») ; seule elle remet à zéro les chiffres de l'enregistrement (pastille, panneau, notification lisent `live`), quand « Réinitialiser les statistiques du segment » est allumé. Une coupure de plus de 5 min ouvre toujours une partie de trace, sans remise à zéro.
+  - **Boutons du thème** (demande de la session maître) : les boutons de `OutingSheets.kt` passent par `fr.toolmap.ui.theme` (garde de la nuit rouge), avec la forme et le bord de Material : rendus 19, 20 et 21b identiques au pixel près.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RecorderCoreTest` (coupure : pas `afterPause` ; reprise : `afterPause`), `RecordingControllerTest` (coupure : 7 points comptés ; pause ensuite : 2), `GoToControllerTest` (plus de position après « Arrêter »), `TurnaroundTextsTest` (`bandLines`) ; rendus `code-07n-feuille-de-nuit` et `code-14c-retour-nomme` (image `docs/previews/p41-sortie/code/21-25-code.png`). Build et CI : rapport § 39.
+- **Problèmes / dette technique** : le texte du réglage « Réinitialiser les statistiques du segment » dit encore « Au nouveau segment » ; le changer demande un aperçu.
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur ; P41.6.8 après la session du relief.
+
+## 2026-12-14 — Session code p41-sortie — [P41.6.7] Thème sombre et grand texte : la légende de la courbe passe entière à la ligne
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : à la demande de la session maître, relire chaque écran de la sortie en thème sombre avec un texte 1,3 fois plus grand (fonds clairs écrits en dur, textes coupés, contrastes sous AA) et corriger ce qui est illisible ou coupé sans s'écarter des aperçus validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.717 (91622a8c, rapport dfaa0620) ; pas de Drive ni de poste local.
+- **Réalisé** : rendus de 27 écrans en sombre à 1,3 (fichier `theme.txt` du dossier des rendus, lu par `Themed` dans les tests ; les rendus des Réglages passent aussi par `Themed`). Aucun fond clair écrit en dur : toutes les couleurs propres à la sortie ont leur variante sombre. Un seul défaut : sous la courbe de la feuille « Heure de demi-tour », « nuit (17:22) » se coupait sur deux lignes à côté de sa pastille ; la légende passe maintenant entière à la ligne (`FlowRow`), rendu à la taille normale identique au pixel près. Image : `docs/previews/p41-sortie/code/07s-sombre-legende.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : contrastes calculés (note ambre 8,3:1, nuit de la courbe sur la feuille 10,4:1, zone après la limite 3,3:1 pour une surface sans texte) ; rendus avant / après. Build et CI : rapport § 38.
+- **Problèmes / dette technique** : les titres des lignes de la courbe, sans fond, deviennent illisibles s'ils passent sur la nuit, en clair comme en sombre : c'est la question Demi-tour 25, toujours en attente.
+- **Prochaine étape recommandée** : réponses de l'utilisateur sur la bande du retour (Demi-tour 21) et la frise de nuit (Demi-tour 25).
+
+## 2026-12-14 — Session code p41-sortie — [P41.6.6] Après une coupure du GPS, le retour compte tout le chemin depuis le départ
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 4c05423c (0.4.716) : après une coupure du GPS d'environ 9 min, l'heure de demi-tour et « Vers le départ » ne comptaient que le chemin d'après la coupure (retour sous-estimé) ; la petite courbe de la feuille écrivait encore « au départ 16:05 » à côté de « après 16:05 ».
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.716 (4c05423c, rapport 3a4bbf25) ; pas de Drive ni de poste local.
+- **Réalisé** : cause : une coupure de plus de 5 min ouvre un nouveau segment, et le réglage « Réinitialiser les statistiques du segment » (allumé d'office, déjà dans la 0.4.292) remet à zéro `RecordingUi.live` ; l'heure de demi-tour, son retour (« Revenir par le même chemin »), « Vers le départ » et l'heure proposée de « Confier ma sortie » lisaient `live`. Ajout de `RecordingUi.whole` (tout l'enregistrement, jamais remis à zéro), lu par ces quatre calculs ; le panneau de l'enregistrement garde `live`. La courbe de la feuille écrit une arrivée en retard comme la tête (`TurnaroundTexts.chartTime`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RecordingControllerTest` (coupure de 9 min : `live` repart, `whole` garde tout), `TurnaroundControllerTest` (après une coupure, l'arrivée compte les 5 km et non les 185 m du segment), `TurnaroundTextsTest` (`chartTime`). Build et CI : rapport § 37.
+- **Problèmes / dette technique** : la remise à zéro de la pastille de l'enregistrement après une coupure reste (réglage voulu, question posée par la session maître).
+- **Prochaine étape recommandée** : réponses de l'utilisateur sur la bande du retour (Demi-tour 21) et la frise de nuit (Demi-tour 25).
+
+## 2026-12-14 — Session code p41-sortie — [P41.6.6] « Trop tard » jamais à l'heure de la limite ; note sans altitudes qui nomme le départ
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 661964d1 (0.4.714) : au moment où l'état passe à « trop tard », l'arrivée s'affichait à la minute de la limite (« vers 16:10, après 16:10 ») ; la note sans altitudes disait « autour du départ » alors que l'aperçu 07b nomme le parking.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.715 (2cc41a74) ; pas de Drive ni de poste local.
+- **Réalisé** : `TurnaroundTexts.lateTime` : une arrivée écrite à côté de « après … » qui tombe dans la minute de la limite (ou de la nuit) s'écrit à la minute suivante (16:11), partout où l'arrivée est dite en retard (bande, feuille, notification « trop tard », tête de la feuille) ; les textes validés ne changent pas. La note sans altitudes passe par le nom du départ (« autour de « Parking des Granges » »). « Retour au départ » (pastille) et « Vers le départ » (menu Position) restent : l'aperçu 14 et l'image 11 les écrivent ainsi. Bande du retour sur deux lignes avec un nom long : quatre variantes en image (`code/14-variantes-bande.png`), non codées, en attente du choix de l'utilisateur.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TurnaroundTextsTest` (trop tard 20 s après la limite : 16:07 et non 16:06 ; arrivée plus tardive ou avant la limite inchangée ; nuit ; note nommée). Build et CI : rapport § 35.
+- **Problèmes / dette technique** : la bande du retour passe sur deux lignes avec un nom long, jusqu'au choix (rapport § 35).
+- **Prochaine étape recommandée** : coder la variante choisie pour la bande du retour ; écarts du mode nuit rouge quand la session maître les donne.
+
+## 2026-12-14 — Session code p41-sortie — [P41.8.3] Numéros de notification propres à la sortie (41600 à 41699)
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : à la demande de la session maître (version d'essai 0.4.1200, qui réunit les neuf branches P41), donner aux notifications de l'heure de demi-tour, de la sortie confiée et du veilleur des numéros qu'aucune autre fonction ne prend : l'heure de demi-tour et la baisse de pression du baromètre avaient le même (4302).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.714 (661964d1, rapport bc1f263c) ; pas de Drive ni de poste local.
+- **Réalisé** : `AndroidAlertNotifier.TURNAROUND_ID` 41601 (était 4302), `OUTING_ID` 41602 (était 4303) ; `AndroidWatchPlatform` : 41610, 41611, 41612 (étaient 4310 à 4312). La plage 41600 à 41699 est réservée à P41 « sortie ». Lignes « Nouveautés » proposées dans le rapport (§ 34), sans fichier `nouveautes.md` sur cette branche.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : tests existants des notifications (`OutingAlarmTest`, `TurnaroundControllerTest`) ; build et CI : rapport § 34.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).

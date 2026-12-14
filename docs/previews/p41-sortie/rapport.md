@@ -1255,3 +1255,318 @@ Code prêt pour l'essai : P41.8.4 (0ed92220), P41.8.5 (b1c20c75), P41.8.6 (af24e
 - **Point connu** (rapport § 31) : si Android ferme ToolMap en arrière-plan sur R, la position toutes les 5 min ne reprend qu'à la réouverture de ToolMap. Le noter si l'âge de la dernière position dépasse nettement 5 min chez V.
 
 À relever pour chaque étape : ce qui s'est vu, l'heure, et une capture en cas d'écart. Retirer des captures les positions réelles et les métadonnées avant de les mettre dans le dépôt.
+
+### 33. Réponses du 2026-12-14 appliquées : départ nommé, phrase sur la vie privée, écarts gardés (2026-12-14)
+
+Réponses de l'utilisateur à la 7e page de choix, transmises par la session maître le 2026-12-14 :
+- **Demi-tour 18. Nom du lieu de départ : a, waypoint proche.**
+- **Demi-tour 19. Phrase sur la vie privée : a, oui.**
+- **Demi-tour 20. Les trois écarts de « Confier ma sortie » : a, garder les trois.** Ce sont la petite image sans fond de carte, les 4 h proposées sans « Aller vers » et la petite liste de « Changer » (§ 26). Ils restent tels quels.
+
+**Ce qui marche** :
+- **Départ nommé (18)** : le waypoint de l'utilisateur le plus proche du départ, à 200 m au plus, nomme le départ. Sans waypoint à cette distance, rien ne change (« au départ »). Il n'y a pas de recherche en ligne.
+  - Heure de demi-tour : « À « Parking des Granges » vers 16:05 · dernier soleil 16:06 », « En revenant maintenant, à « Parking des Granges » vers 16:05. », de même dans la feuille de départ, les notifications, la tête de la feuille « Heure de demi-tour » et la bande du retour (P41.7.2).
+  - Sortie confiée : le nom part avec la sortie (nouveau champ de la trame `OUTING`, 60 octets au plus, spec § 4.5). Chez le veilleur, l'alarme dit « Dernière position reçue à 16:42, à 740 m de « Parking des Granges ». ». Le texte du 112 dit « Elle devait être de retour à 17:00 à « Parking des Granges ». », puis toujours « Son point de départ : » et ses coordonnées.
+- **Vie privée (19)** : « Les membres du groupe peuvent lire cette sortie. » sous « Si Galaxy A54 ne réagit pas », dans la feuille « Confier ma sortie » (rendu à côté de l'aperçu 20 : `code/20-apercu-code.png`).
+
+**Vérifié** :
+- tests : `StartPlaceTest` (le plus proche à 200 m au plus, rien au-delà, nom coupé à 60 caractères), `OutingWireTest` (268 octets pour l'exemple, nom compris), `RescueScriptTest` (départ nommé, coordonnées gardées), `TurnaroundTextsTest` (départ nommé, rien sans nom), `OutingControllerTest` (le nom part avec la sortie) ;
+- `./gradlew check assembleDebug` vert (0.4.714) ;
+- CI 49293548320 (661964d1) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **Le nom s'écrit entre guillemets** (« à « Parking des Granges » ») et non avec son article (« au parking des Granges ») : l'article dépend du nom (« au », « à la », « aux »…) et ToolMap ne peut pas le deviner pour un nom choisi par l'utilisateur. Recommandation : garder les guillemets.
+- **Le texte du 112 garde les coordonnées du départ** même quand il est nommé : un nom de waypoint de l'utilisateur (« Voiture », « P1 ») peut ne rien dire aux secours. Recommandation : garder.
+- La petite courbe de la feuille « Heure de demi-tour » garde « au départ 16:05 », faute de place.
+
+Code prêt pour l'essai : départ nommé et phrase sur la vie privée (661964d1)
+
+### 34. Numéros de notification et « Nouveautés » (2026-12-14)
+
+Demandes de la session maître du 2026-12-14, après la version d'essai 0.4.1200 qui réunit les neuf branches P41.
+
+**1. Numéros de notification.** Avant, l'heure de demi-tour (4302) avait le même numéro que la baisse de pression du baromètre. Les notifications de P41 « sortie » ont maintenant la plage **41600 à 41699**, qu'aucune autre fonction ne prend :
+
+| Notification | Avant | Maintenant |
+|---|---|---|
+| Heure de demi-tour (`AndroidAlertNotifier.TURNAROUND_ID`) | 4302 | **41601** |
+| Ma sortie : rappels, refus du veilleur (`AndroidAlertNotifier.OUTING_ID`) | 4303 | **41602** |
+| Veilleur : sortie reçue (`AndroidWatchPlatform.RECEIVED_ID`) | 4310 | **41610** |
+| Veilleur : heure de retour passée (`RETURN_ID`) | 4311 | **41611** |
+| Veilleur : alarme (`RING_ID`) | 4312 | **41612** |
+
+Les notifications du veilleur portent aussi une étiquette par sortie (`outing-<id>`). La notification de fond « Sortie confiée · retour … » passe par celle de ToolMap (`BackgroundNotification`, 4100), comme l'enregistrement : elle n'a pas de numéro à elle.
+
+**2. Mode nuit rouge.** J'attends les écarts relevés sur l'émulateur par la session maître.
+
+**3. « Nouveautés »** : lignes proposées, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`). Le fichier `nouveautes.md` n'est pas créé sur cette branche.
+
+```markdown
+## 2026-12-14
+- 🚶 Les temps de marche suivent votre allure, apprise de vos traces
+- ⏰ Heure de demi-tour avec « Aller vers » : à activer dans Alertes
+- 🔙 « Revenir par le même chemin » dans le menu Position
+- 👥 « Confier ma sortie » : un membre est alerté si vous ne rentrez pas
+```
+
+Choix des émojis :
+- 🚶 traces, liste fermée : l'allure est apprise des traces enregistrées ;
+- 👥 groupes, liste fermée : la sortie se confie à un membre du groupe ;
+- ⏰ et 🔙 : sujets hors de la liste, l'émoji montre ce qui change.
+
+Les quatre émojis sont d'Emoji 1.0 ou plus anciens. Chaque texte fait 70 caractères au plus, sans ponctuation finale.
+
+L'heure de demi-tour est coupée d'office (choix 14 B) : d'où « à activer dans Alertes », c'est-à-dire Réglages ▸ Alertes.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.715) ;
+- CI 49326570508 (4c05423c, qui contient 2cc41a74 ; le run de 2cc41a74 a été annulé par le push suivant) verte, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : numéros de notification 41601 à 41612 (2cc41a74)
+
+### 35. Après l'essai de 661964d1 sur l'émulateur : « trop tard », note sans altitudes, bande du retour (2026-12-14)
+
+La session maître a essayé 661964d1 (0.4.714) sur l'émulateur du PC.
+- **Conforme** : le départ nommé à 74 m du waypoint, « au départ » partout à 387 m de tout waypoint, et la non-régression.
+- **Relevé** : deux défauts et un écart.
+
+**1. « Trop tard » qui se contredisait (corrigé).**
+- **Le défaut** : au moment où l'état passait à « trop tard », l'arrivée tombait dans la minute de la limite. La notification, envoyée une seule fois, disait « … vers 16:10, après 16:10. ». L'heure s'écrit sans les secondes.
+- **Correction** :
+  - une arrivée dite en retard qui tombe dans la minute de la limite (ou de la nuit, pour « de nuit ») s'écrit à la minute suivante : « vers 16:11, après 16:10 » ;
+  - cela vaut pour la bande, la feuille de départ, la notification et le bandeau « trop tard », et la tête de la feuille ;
+  - une arrivée plus tardive garde son heure ; les textes validés ne changent pas.
+- **Pourquoi l'affichage et pas l'état** : j'ai arrondi l'affichage plutôt que de retarder l'état d'une minute. L'état reste juste à la seconde, et la notification part à temps.
+- **Test** : `TurnaroundTextsTest`, cas « trop tard » 20 s après la limite, qui lit 16:07 et non 16:06.
+
+**2. Bande du retour sur deux lignes avec un nom long (non codé, choix à faire).**
+- « À « Parking des Granges » vers 16:12 · coucher 16:47 » ne tient pas sur une ligne ; l'aperçu 14 en tient une.
+- Variantes rendues avec le vrai code, à côté de l'aperçu 14 : `code/14-variantes-bande.png`.
+
+| Variante | Bande | Pour | Contre |
+|---|---|---|---|
+| A | actuel : le texte passe à la ligne où il peut, « 16:47 » seul en bas | rien à changer | coupure au hasard, l'heure de la limite séparée de son mot |
+| B | nom raccourci par « … » pour tenir sur une ligne : « À « Parking des… » vers 16:12 · coucher 16:47 » | une ligne, comme l'aperçu | le nom tronqué ; la coupe dépend de la largeur de l'écran et de la taille du texte |
+| C | coupure avant « · » : « À « Parking des Granges » vers 16:12 » puis « coucher 16:47 » | nom entier, deux morceaux qui se lisent chacun ; tient avec un grand texte | deux lignes, la bande plus haute que dans l'aperçu |
+| D | « Au départ vers 16:12 · coucher 16:47 » dans la bande seulement ; le nom reste dans la feuille, le bandeau et les notifications | une ligne, comme l'aperçu | le nom manque là où l'on regarde le plus |
+
+Recommandation : **C**. Elle garde le nom entier et coupe à un endroit qui a du sens. Elle tient aussi avec la plus grande taille de texte, où même B passerait sur deux lignes. La coupure ne se ferait que si le texte ne tient pas sur une ligne : sans nom, la bande reste celle de l'aperçu 14.
+
+**3. « départ » qui restait.**
+- **Note sans altitudes (corrigée)** : l'aperçu 07b et la spec disent « Sans les altitudes autour du parking ». La note passe maintenant par le nom du départ : « Sans les altitudes autour de « Parking des Granges », … ». Sans waypoint, elle reste « autour du départ ».
+- **Laissés tels quels** : ce sont des titres qui disent où va le suivi, pas un lieu.
+  - « Retour au départ » (titre de la pastille) : l'aperçu 14, validé, l'écrit ainsi ;
+  - « Vers le départ · 116 m · 2 min » (menu Position) : l'image 11, validée, l'écrit ainsi.
+- **Relu dans les aperçus validés** : chaque « au parking » d'une heure de retour (images 1b, 1c, 3 à 7b, 14 à 14b) passe par le nom, et rien d'autre.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.716) ;
+- CI 49326570508 (4c05423c) verte, contrôle sur émulateur compris.
+
+Question pour l'utilisateur : la bande du retour, quand le nom du départ la fait passer sur deux lignes : A (laisser couper), B (nom raccourci par « … »), C (coupure avant « · », recommandé) ou D (« Au départ » dans la bande seulement) ?
+
+Code prêt pour l'essai : « trop tard » et note sans altitudes (4c05423c)
+
+### 36. Frise de la feuille « Heure de demi-tour » quand on part de nuit : variantes (2026-12-14)
+
+**Le défaut**, relevé par la session maître dans la version d'essai 0.4.1201 (cette branche à 661964d1) :
+- quand on part de nuit (exemple : départ 18:02, nuit 17:21), la frise est presque toute dans la zone « nuit » (#2E3B4E) ;
+- les titres des barres, « Demi-tour maintenant » et « Par le sommet (21:00) », restent en texte sombre (#122027) dessus : contraste 1,47:1 de jour, 1,2:1 en mode nuit rouge ;
+- les pastilles « au départ … » restent lisibles, car elles ont un fond clair.
+
+Aucun aperçu validé ne montre ce cas : les aperçus 07 et 07b partent de jour. **Rien n'est codé.**
+
+**Rendu** : `code/07n-variantes-nuit.png`.
+- Ce sont les vrais composants, avec une variante choisie par un réglage provisoire qui n'est pas dans le commit.
+- Le cas : départ 18:02, nuit 17:22, retour à 19:40 en revenant tout de suite, 23:35 par le sommet.
+- La colonne « nuit rouge » est une **simulation** : la luminance passe dans le canal rouge, inversée, réglée sur les couleurs relevées par la session maître (#E50000 sur #CE0000 pour la variante A). Le vrai mode nuit rouge est celui de la version d'essai : à vérifier sur l'émulateur une fois codé.
+
+| Variante | Ce qui change | Contraste du titre, jour | Nuit rouge (simulation) |
+|---|---|---|---|
+| A — actuel | rien | 1,5:1 | 1,2:1 |
+| B — fond clair sous le titre | le titre a le même fond arrondi que les pastilles « au départ … » | 15,8:1 | 3,9:1 |
+| C — titre clair sur la nuit | le titre passe en clair (#F4F6F8) quand il est sur la zone « nuit » | 10,5:1 | 3,2:1 |
+| D — nuit plus claire | la zone « nuit » est dessinée plus claire (30 %), le titre reste sombre | 9,1:1 | 3,0:1 |
+
+Le rouge seul ne peut pas dépasser 5,25:1 (rouge pur sur noir) : les contrastes de la nuit rouge se comparent entre eux.
+
+**Recommandation : B.**
+- Les titres prennent l'habit des pastilles « au départ … », déjà lisibles sur la nuit : un seul dessin pour toutes les étiquettes de la frise.
+- C'est la meilleure lecture, de jour comme en nuit rouge.
+- Une frise de jour ne change presque pas : un fond clair sur la feuille claire ne se voit pas.
+- C change de couleur selon l'endroit où tombe le titre. Un titre à cheval sur le bord de la nuit serait à moitié illisible.
+- D affaiblit la zone « nuit », qui doit rester bien visible, et sa légende devrait suivre.
+
+Question pour l'utilisateur : pour les titres de la frise « Heure de demi-tour » quand on part de nuit : B (fond clair sous le titre, comme les pastilles, recommandé), C (titre clair sur la nuit) ou D (zone « nuit » plus claire) ?
+
+### 37. Après l'essai de 4c05423c : coupure du GPS et courbe de la feuille (2026-12-14)
+
+La session maître a essayé 4c05423c (0.4.716) sur l'émulateur : les cinq points du § 35 sont conformes. Elle a relevé un défaut important et un écart mineur.
+
+**B. Défaut important corrigé : après une coupure du GPS, le retour ne comptait que la fin du chemin.**
+- **Ce qui se passait** : après une coupure d'environ 9 min, l'heure de demi-tour ne comptait que les 185 m d'après la coupure, au lieu d'environ 301 m. « Faites demi-tour … vers 15:55 » arrivait alors qu'il restait environ 2 min 25 de marche, et « trop tard » arrivait environ 2 min 20 après le vrai moment. Le menu Position disait de même « Vers le départ · 185 m » quand « Retour au départ » en comptait 309.
+- **Cause** :
+  - une coupure de plus de 5 min ouvre un nouveau segment de la trace (`RecorderCore.gapNewSegmentMillis`) ;
+  - le réglage « Réinitialiser les statistiques du segment » (Réglages ▸ Enregistreur, allumé d'office) remet alors à zéro les chiffres de l'enregistrement (`RecordingUi.live`) ;
+  - l'heure de demi-tour, sa bande du retour, la ligne « Vers le départ » et l'heure de retour proposée par « Confier ma sortie » lisaient ces chiffres-là.
+  - « Retour au départ » était juste : il mesure la trace elle-même, tous segments compris.
+- **Correction** :
+  - `RecordingUi.whole` donne tout l'enregistrement depuis le départ, jamais remis à zéro ;
+  - les quatre calculs le lisent ;
+  - ce que montre l'enregistrement (pastille, panneau, notification) ne change pas.
+- **Tests** :
+  - `RecordingControllerTest` : une coupure de 9 min au milieu de la sortie remet à zéro les chiffres du segment, mais tout l'enregistrement garde chaque mètre ;
+  - `TurnaroundControllerTest` : après une coupure, l'arrivée au départ compte les 5 km faits depuis le départ et non les 185 m du nouveau segment.
+
+**Question 2, la remise à zéro de la pastille après une coupure** : je ne l'ai pas changée.
+- **Elle existe dans la 0.4.292 publique** (branche `main`) : même code (`RecordingController.segmentBase`), même réglage allumé d'office (`RecorderSettings.resetStatsOnSegment = true`). La pastille, le panneau et la notification de l'enregistrement y lisent les mêmes chiffres.
+- **Elle est voulue** :
+  - c'est l'option « Reset stats on new segment » d'AlpineQuest, cochée d'office chez lui, reprise telle quelle (`docs/comparaison-alpinequest-toolmap.md`, ligne « Enregistreur ») ;
+  - elle est dans Réglages ▸ Enregistreur, « Réinitialiser les statistiques du segment » : « Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. » ;
+  - elle vaut aussi après une pause, voulu de même.
+- **Ce qui surprend** : une coupure du GPS (tunnel, forêt dense, téléphone en poche) ouvre un segment comme une pause, sans que l'utilisateur l'ait demandé. La remise à zéro de la pastille passe alors pour une perte.
+
+**A. Écart mineur corrigé : la courbe de la feuille.**
+- Elle écrit une arrivée en retard comme la tête de la feuille, « au départ 16:06 » à côté de « après 16:05 », par `TurnaroundTexts.chartTime`, qui passe par `lateTime`.
+- Test : `TurnaroundTextsTest`.
+- Le nom dans la courbe reste « au départ » (question Demi-tour 24).
+
+**Non touchés** : la bande du retour (Demi-tour 21) et les titres de la frise de nuit (Demi-tour 25), en attente des réponses.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.717) ;
+- CI 49368439604 (91622a8c) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : refaire la coupure du GPS d'environ 9 min.
+- La pastille repart de zéro, comme avant.
+- « Faites demi-tour », « trop tard » et « Vers le départ · … » comptent le chemin depuis le départ : la même distance que « Retour au départ ».
+
+Code prêt pour l'essai : retour après une coupure du GPS et courbe de la feuille (91622a8c)
+
+## 38. 2026-12-14 — Thème sombre et texte 1,3 : relecture de mes écrans
+
+**Demande de la session maître** : rendre chaque écran en thème sombre avec un texte 1,3 fois plus grand, chercher les fonds clairs écrits en dur, les textes coupés, les contrastes sous AA, et corriger sans s'écarter des aperçus validés.
+
+**Écrans relus** (27 rendus, thème sombre forcé, texte × 1,3) :
+- départ « Aller vers » avec la ligne de demi-tour ;
+- bande du retour (calme, bientôt, maintenant), pastille, ligne de retour et bandeau ;
+- feuille « Heure de demi-tour », avec et sans altitudes (note ambre, courbe, puces de « Rentrer avant ») ;
+- Réglages ▸ Alertes (coupé et allumé) et Réglages ▸ Repères ;
+- panneau Positionnement, avec et sans sortie confiée ;
+- « Confier ma sortie » (haut et bas), « Ma sortie », écran du veilleur, alarme, « Que faire ».
+
+**Constats** :
+- **Aucun fond clair écrit en dur.** Toutes les couleurs propres à la sortie ont leur variante sombre : note ambre (texte sur fond 8,3:1), bande « bientôt » (8,3:1), nuit de la courbe sur la feuille (10,4:1), zone après la limite (3,3:1, une surface sans texte : le seuil de 3:1 suffit).
+- **Un seul texte coupé, corrigé** : sous la courbe de la feuille « Heure de demi-tour », « nuit (17:22) » se coupait sur deux lignes à côté de sa pastille. La légende passe maintenant entière à la ligne. À la taille normale, le rendu reste identique au pixel près. Image avant / après : `code/07s-sombre-legende.png`.
+- **Rien d'autre de coupé** :
+  - « Voiture », coupé au bord de la feuille de départ, est dans une rangée qui défile (comme avant) ;
+  - à 1,3, les boutons « Changer l'heure », « Appeler le 112 », « Sortie terminée » et « Reporter 30 min » passent sur deux lignes, lisibles en entier.
+- **Hors de mon code** :
+  - dans le rendu, la date de l'alarme sort en anglais (« Saturday 12 December »). Seul le rendu est en cause : la date suit la langue du téléphone ;
+  - à 1,3, le panneau Positionnement recouvre en partie les pastilles du haut. C'est la place du panneau d'avant P41 : je ne l'ai pas déplacé.
+
+**Aussi touchés en sombre, toujours en attente** :
+- **Bande du retour (Demi-tour 21)** : en sombre à 1,3 elle passe sur deux lignes, lisibles. La question ne change pas.
+- **Titres de la frise de nuit (Demi-tour 25)** : les titres des lignes de la courbe n'ont pas de fond. Sur la nuit, ils deviennent illisibles en clair comme en sombre (en sombre, texte clair sur nuit claire, environ 1,2:1). Les variantes B, C et D de `code/07n-variantes-nuit.png` règlent les deux thèmes.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.718) ;
+- CI 49381802786 (00fafe5e) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : téléphone en thème sombre, taille du texte au plus grand, ouvrir la feuille « Heure de demi-tour » : la légende sous la courbe ne se coupe plus loin de sa pastille.
+
+Code prêt pour l'essai : thème sombre et grand texte, légende de la courbe (00fafe5e)
+
+## 39. 2026-12-14 — Réponses de la 8e page : codées
+
+Réponses de l'utilisateur du 14/12, transmises par la session maître : Demi-tour 21 C, 22 A, 23 A, 24 A, 25 B, Défaut 1 A, Enregistrement 1 A.
+
+**Demi-tour 22, 23 et 24** : déjà dans le code (nom entre guillemets, texte du 112 avec le nom et les coordonnées, « au départ » gardé sur la courbe). Rien à changer.
+
+**Demi-tour 21 C, bande du retour sur deux lignes (codé).**
+- La bande mesure son texte sur une ligne. S'il ne tient pas, elle le coupe avant son dernier « · », qui disparaît :
+  - « À « Parking des Granges » vers 16:05 »,
+  - puis « dernier soleil 16:06 ».
+- Un texte qui tient garde sa ligne : sans nom, la bande reste celle de l'aperçu 14.
+- Une arrivée en retard (« …, après le dernier soleil (16:06) ») n'a pas de « · » : elle passe à la ligne comme avant.
+- TalkBack lit un seul texte.
+
+**Demi-tour 25 B, frise quand on part de nuit (codé).**
+- Un titre de ligne de la courbe (« Demi-tour maintenant », « Par le sommet (21:00) ») qui passe sur la zone après la limite ou sur la nuit a sous lui la couleur de la feuille, comme les « au départ … ».
+- Cela vaut de jour, en nuit rouge et en thème sombre. Sur la partie claire de la courbe, rien ne change.
+
+**Défaut 1, distance et cap figés sur la fiche d'un waypoint (corrigé).**
+- **Cause** : après « Arrêter », « Aller vers » gardait sa dernière position. L'écran de la carte la préférait à la position de la carte : la fiche d'un waypoint donnait la distance et le cap depuis cet endroit, même rouverte, jusqu'au redémarrage.
+- **Correction** : l'écran ne lit plus la position d'« Aller vers » qu'une fois une cible choisie (`GoToUi.livePosition`). Sans cible, il prend la position de la carte. La position gardée sert encore au prochain « Aller vers », qui part ainsi tout de suite.
+- **Même correction** pour l'endroit de départ proposé par « Confier ma sortie ».
+- **Test** : `GoToControllerTest`. Après « Arrêter », plus de position, même si le GPS en envoie une.
+
+**Enregistrement 1, compteur après une coupure du GPS (codé).**
+- Une coupure de plus de 5 min ouvre toujours une nouvelle partie de trace (la coupure n'est pas tracée comme une ligne). Elle ne remet plus à zéro les chiffres de la pastille, du panneau et de la notification.
+- Une pause faite par l'utilisateur (ou « Reprendre » après un arrêt) les remet à zéro comme avant, quand « Réinitialiser les statistiques du segment » est allumé.
+- **Tests** : `RecorderCoreTest` et `RecordingControllerTest`. Après une coupure de 9 min, les 7 points sont comptés ; après une pause, le compteur repart à 2.
+- **Reste** : le texte du réglage dit encore « Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. ». Il n'est plus exact pour une coupure. Le changer demande un aperçu : je ne l'ai pas touché.
+
+**Rendus du vrai code**, à côté des variantes choisies : `code/21-25-code.png`.
+- 25 B de jour, en nuit rouge (simulation) et en sombre avec un texte × 1,3 ;
+- 21 C de jour et en sombre avec un texte × 1,3.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.719) ;
+- CI 49390081198 (cf2397cc) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** :
+1. « Aller vers » un waypoint, puis « Arrêter ». Se déplacer, puis ouvrir la fiche du waypoint : la distance et le cap suivent la position.
+2. Enregistrement, puis coupure du GPS de plus de 5 min. La pastille garde son compteur ; après une pause et la reprise, il repart de zéro.
+3. Retour au départ nommé « Parking des Granges » : la bande se coupe avant « · ».
+4. Feuille « Heure de demi-tour » ouverte après la nuit : les titres de la courbe restent lisibles.
+
+Code prêt pour l'essai : Demi-tour 21 C et 25 B, Défaut 1, Enregistrement 1 (cf2397cc)
+
+## 40. 2026-12-14 — Essai de 0.4.717 : les cinq défauts
+
+Relevés par la session maître sur l'émulateur avec 91622a8c : coupure des positions de 9 min, heure choisie 16:05. Corrigés par-dessus cf2397cc.
+
+**1. Deux distances pour le même retour (corrigé).**
+- **Cause** : ce n'était pas le même chemin.
+  - « Retour au départ » suit la trace bout à bout. Il parcourt aussi le trait droit au-dessus de la coupure (9 m ici), et retire les culs-de-sac.
+  - Le menu Position additionnait les deux parties enregistrées sans ce trait : 116 + 203 = 319 m, contre 328 m.
+- **Correction** : un seul chemin du retour, `ReturnWay` (`:core`). C'est la ligne que suit « Retour au départ » (`FollowLine`). L'enregistrement le mesure toutes les 30 s et ajoute les mètres marchés depuis (`RecordingUi.wayBack`).
+- Il est lu par trois écrans : le menu Position, l'heure de demi-tour (« Revenir par le même chemin ») et l'heure proposée de « Confier ma sortie ».
+- **Test** : `ReturnWayTest`. Le cas 116 + 9 + 203 m donne la même longueur que la ligne suivie, au millionième de mètre près. `RecordingControllerTest` : après une coupure, le chemin du retour égale la ligne suivie et dépasse les parties enregistrées.
+- **Reste** : entre deux mesures (30 s), un cul-de-sac tout juste parcouru reste compté dans le menu jusqu'à la mesure suivante.
+
+**2. Étiquettes de la courbe (déjà corrigé dans cf2397cc).**
+- C'est la réponse Demi-tour 25 B, validée par l'utilisateur : un titre qui passe sur la zone après la limite ou sur la nuit a sous lui le fond de la feuille, comme « au départ 16:06 ».
+- Cela vaut en clair (#122027 sur la couleur de la feuille, au lieu de 1,47:1 sur #2E3B4E), en sombre (au lieu de 3,96:1 sur #637183) et avec un texte × 1,3.
+- Sur la partie claire de la courbe, rien ne change. Image : `code/21-25-code.png`.
+
+**3. Notification restée à l'ancienne heure (corrigé).**
+- Chaque nouvel état sonne une fois, comme avant.
+- Entre deux états, l'heure recalculée remplace le texte de la notification encore affichée : « Demi-tour à 15:50 » devient « Demi-tour à 15:55 ». Il n'y a ni son ni vibration (`setSilent`).
+- Une notification balayée par l'utilisateur ne revient pas. Si l'état n'a plus rien à dire (heure repartie à plus de 30 min), la notification est retirée.
+- **Test** : `TurnNoticeTest`.
+
+**4. Menu Position pendant le retour (corrigé).**
+- « Vers le départ » dit ce qui reste le long du chemin suivi, comme le panneau du retour : 249 m dans le cas relevé, et non 397 m. Le temps compte les montées en proportion.
+- **Test** : `ReturnWayTest`.
+
+**5. « Par le sommet (16:02) » pendant le retour (corrigé).**
+- Pendant le retour, la courbe ne montre que l'arrivée au départ, depuis maintenant : « Arrivée (16:08) » et « au départ 16:08 ». L'objectif, derrière, n'y est plus.
+- La tête de la feuille dit la ligne de la bande du retour (« Au départ vers 16:08, après le dernier soleil (16:06) ») au lieu de l'heure de demi-tour de l'aller.
+- **Rendu** : `code-07r-feuille-retour`. **Test** : `TurnaroundTextsTest`.
+
+**Aussi dans cette version** : à la demande de la session maître, les boutons de `OutingSheets.kt` (« Confier à … », « Terminer la sortie », « Changer l'heure », « Changer ») passent par les boutons du thème (`fr.toolmap.ui.theme`), avec la forme et le bord de Material. Les rendus 19, 20 et 21b restent identiques au pixel près.
+
+**Non touché** : la place des feuilles par rapport à la barre des quatre menus (choix en cours chez l'utilisateur).
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.721) ;
+- CI 49397564501 (5c7b89f3) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : refaire la coupure de 9 min.
+- Le menu Position et « Retour au départ » donnent la même distance.
+- La notification passe à la nouvelle heure sans sonner.
+- Pendant le retour : le menu dit ce qui reste, et la feuille ne montre que l'arrivée au départ.
+
+Code prêt pour l'essai : les cinq défauts de l'essai de 0.4.717 et les boutons du thème (5c7b89f3)

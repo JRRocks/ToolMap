@@ -137,7 +137,15 @@ class AndroidAlertNotifier(
         title: String,
         body: String,
         actions: List<NotificationCompat.Action>,
-    ) = raiseOn(TURNAROUND_ID, title, body, actions)
+        /** The same state, its time computed again: the text changes without the vibration and the sound. */
+        quiet: Boolean = false,
+    ) = raiseOn(TURNAROUND_ID, title, body, actions, quiet)
+
+    /** The notification of the turnaround time is still on the screen (not swiped away). */
+    fun turnaroundShown(): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.activeNotifications.any { it.id == TURNAROUND_ID }
+    }
 
     /** A question of the walker's outing (P41.8.2): « Il est 17:00 : la sortie est-elle terminée ? ». */
     fun raiseOuting(
@@ -156,6 +164,7 @@ class AndroidAlertNotifier(
         title: String,
         body: String,
         actions: List<NotificationCompat.Action>,
+        quiet: Boolean = false,
     ) {
         val alerts = settings.settings.value.alerts
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -178,8 +187,10 @@ class AndroidAlertNotifier(
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setSilent(quiet)
         actions.forEach(builder::addAction)
         manager.notify(id, builder.build())
+        if (quiet) return
         if (alerts.vibrate) vibrate(TURNAROUND_PATTERN)
         if (alerts.sound) sound()
     }
@@ -283,10 +294,10 @@ class AndroidAlertNotifier(
         private const val CHANNEL_ID = "alerts"
         private const val OFF_TRACK_ID = 4300
         private const val ARRIVED_ID = 4301
-        private const val OUTING_ID = 4303
 
-        /** 4304 and not 4302, the number of a drop of pressure: one would have replaced the other. */
-        private const val TURNAROUND_ID = 4304
+        // P41 « sortie » keeps the ids 41600 to 41699, used by no other feature (master session, 2026-12-14).
+        private const val TURNAROUND_ID = 41_601
+        private const val OUTING_ID = 41_602
         private val TURNAROUND_PATTERN = longArrayOf(0, 400, 150, 400, 150, 400)
         private const val PROXIMITY_BASE = 4400
         private const val QUIET_BASE = 4700
