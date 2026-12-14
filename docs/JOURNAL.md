@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Niveaux d'une zone calculés et gardés sur le téléphone
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e1e94d5c`. Commit de cette entrée.
+- **Objectif** : calculer les tuiles de niveaux qui couvrent une zone et les garder (spec § 4.4), pour le dessin (P41.12.5) et le téléchargement avec la zone (P41.12.6).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `LevelTileCodec` (`:core`) : en-tête `TMNL`, puis chaque couche en différences horizontales, le tout compressé (deflate) ; `CoverageScan.BANDS` (zoom 12 jusqu'à 6 km, zoom 11 jusqu'à 30 km, spec § 4.4), `tilesOf` (tuiles de calcul d'une zone) et `sitesBox` (zone et 30 km autour) ; `NetworkLevelStore` (`datasets/reseau/12/<x>/<y>.niv`, écriture entière ou rien, date du fichier de l'ANFR, poids ; une tuile illisible est signalée et oubliée) et `NetworkCompute` (tuiles de la zone pas encore calculées, ou toutes pour « Mettre à jour », avancement tuile par tuile, arrêt entre deux tuiles).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LevelTileCodecTest` (relue telle quelle, quelques Ko par couche, fichier abîmé ou étranger refusé) ; `NetworkLevelsTest` (tuile d'une zone calculée une fois, gardée, relue, refaite sur demande ; antennes demandées sur 30 km autour ; tuile abîmée oubliée ; 0,4 s par tuile pour un site, en Kotlin sur la machine de build) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : pas encore appelé par l'application : le travail en arrière-plan et sa ligne de « Téléchargements » viennent avec P41.12.6.
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Budget radio par le moteur natif, au bit près
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `ba2d7eeb`. Commit de cette entrée.
 - **Objectif** : faire faire la boucle par case du balayage (budget de chaque case pour chaque système d'un site) au moteur natif, avec les mêmes niveaux au bit près (spec § 4.3, point 4 ; ADR-119).

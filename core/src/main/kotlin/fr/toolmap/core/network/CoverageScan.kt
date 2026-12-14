@@ -1,11 +1,14 @@
 package fr.toolmap.core.network
 
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.relief.DistanceBands
 import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefMath
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -58,6 +61,30 @@ object CoverageScan {
     private const val OFFSET = 160.0
     private val GOOD = Technology.LTE.goodDbm
 
+    /** The relief of the scan (spec § 4.4): zoom 12 near the antenna and in the zone, zoom 11 beyond 6 km. */
+    val BANDS = DistanceBands(doubleArrayOf(6_000.0, 30_000.0), intArrayOf(ZOOM, ZOOM - 1))
+
+    /** The farthest an antenna is taken from (the range of 700 to 900 MHz, spec § 4.2). */
+    const val MARGIN_M = 30_000.0
+
+    /** The computation tiles ([ZOOM]) that cover [box]: x then y ranges. */
+    fun tilesOf(box: LonLatBox): Pair<IntRange, IntRange> {
+        val x0 = floor(ReliefMath.pixelX(box.west, ZOOM) / SIZE).toInt()
+        val x1 = floor(ReliefMath.pixelX(box.east, ZOOM) / SIZE).toInt()
+        val y0 = floor(ReliefMath.pixelY(box.north, ZOOM) / SIZE).toInt()
+        val y1 = floor(ReliefMath.pixelY(box.south, ZOOM) / SIZE).toInt()
+        return x0..x1 to y0..y1
+    }
+
+    /** Where the antennas that can reach [box] stand: [box] and [MARGIN_M] around it. */
+    fun sitesBox(box: LonLatBox): LonLatBox {
+        val dLat = MARGIN_M / METERS_PER_DEGREE
+        val dLon = dLat / cos(Math.toRadians(max(abs(box.south), abs(box.north)).coerceAtMost(85.0)))
+        return LonLatBox(box.west - dLon, box.south - dLat, box.east + dLon, box.north + dLat)
+    }
+
+    private const val METERS_PER_DEGREE = 111_320.0
+
     fun encode(gapDb: Double): Byte {
         val u = (gapDb + GOOD + OFFSET) / STEP_DB
         return (u.roundToInt() * STEP_DB).coerceIn(STEP_DB, 254).toByte()
@@ -80,7 +107,7 @@ object CoverageScan {
         y: Int,
         today: LocalDate,
         size: Int = SIZE,
-        bands: DistanceBands = DistanceBands.VIEW,
+        bands: DistanceBands = BANDS,
     ): CoverageTile {
         val n = size * size
         val best = DoubleArray(CoverageLayers.COUNT * n) { Double.NEGATIVE_INFINITY }
