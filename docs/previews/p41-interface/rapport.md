@@ -1976,3 +1976,7 @@ avec un aperçu si c'est un vrai choix.
   calculés.
 - `docs/specs/red-night-mode.md` § 3.4 : le sélecteur de photos et l'appareil photo des waypoints sont ajoutés aux écrans
   du système qui restent hors du rouge (f3d6aa0).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : vert.
+- CI « CI » de b47f676 (49396317253) : verte, contrôle sur l'émulateur compris.
+
+Code prêt pour l'essai : rien de nouveau à l'écran ; `LightBackgroundsTest` à reprendre dans la version d'essai, avec ses 5 relevés (3 à corriger dans « Soleil et vue », 2 exceptions à ajouter) (b47f676)
