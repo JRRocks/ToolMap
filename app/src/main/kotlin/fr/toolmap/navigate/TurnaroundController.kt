@@ -177,7 +177,7 @@ class TurnaroundController(
                 }
         val walked =
             if (recordingId != null) {
-                Leg(rec.live.distanceMeters, rec.live.ascentMeters, rec.live.descentMeters)
+                Leg(rec.whole.distanceMeters, rec.whole.ascentMeters, rec.whole.descentMeters)
             } else {
                 walkedOnFirstWay(position)
             }
@@ -205,7 +205,7 @@ class TurnaroundController(
         val now = clock()
         if (returnOuting == null || returnId != follow.id) {
             val start = firstPoint(follow.id) ?: return
-            val live = recording.value.live
+            val live = recording.value.whole
             returnOut = Leg(live.distanceMeters, live.ascentMeters, live.descentMeters)
             returnOuting =
                 TurnaroundOuting(start, now, ReturnMode.ROUND_TRIP, zone()).also { it.startName = placeOf(start) }

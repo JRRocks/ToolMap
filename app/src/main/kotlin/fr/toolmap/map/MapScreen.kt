@@ -2849,7 +2849,8 @@ private fun returnLine(
     ui: RecordingUi,
     pace: PaceModel,
 ): String? {
-    val live = ui.live
+    // The whole recording: a new segment after a gap of the GPS must not shorten the way back.
+    val live = ui.whole
     if (ui.phase == RecorderState.IDLE || live.pointCount < 2 || live.distanceMeters < RETURN_MIN_METERS) return null
     val back = pace.walkMillis(live.distanceMeters, live.descentMeters, live.ascentMeters)
     return stringResource(

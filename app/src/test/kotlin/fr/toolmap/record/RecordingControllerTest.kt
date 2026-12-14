@@ -219,6 +219,29 @@ class RecordingControllerTest {
     }
 
     @Test
+    fun `a gap of the GPS resets the live figures but not the whole recording`() {
+        val c = controller(flushEveryPoints = 50)
+        runBlocking { c.start("Coupure", RecorderProfile.WALK) }
+        feed(c, 0, 4)
+        eventually("four points") { c.state.value.whole.pointCount == 4 }
+        val before = c.state.value.whole.distanceMeters
+        // Nine minutes without a fix (more than the 5 min of a new segment), then the fixes come back, still walking.
+        for (k in 140 until 143) {
+            now = 1_000_000L + k * 4_000L
+            gps.flow.tryEmit(Fix(45.0 + (k - 136) * 0.00005, 6.0, 1000.0, now, accuracyMeters = 5.0))
+        }
+        eventually("points after the gap") { c.state.value.whole.pointCount == 7 }
+        val ui = c.state.value
+        assertEquals(3, ui.live.pointCount, "the panel starts the segment again (setting on by default)")
+        assertTrue(
+            ui.whole.distanceMeters > before + ui.live.distanceMeters - 0.01,
+            "the whole recording keeps every metre",
+        )
+        assertTrue(ui.whole.distanceMeters > ui.live.distanceMeters)
+        runBlocking { c.stop() }
+    }
+
+    @Test
     fun `without the reset the live statistics keep counting the whole track after a pause`() {
         val c = controller(flushEveryPoints = 50, options = { RecorderSettings(resetStatsOnSegment = false) })
         runBlocking { c.start("Sans remise à zéro", RecorderProfile.WALK) }

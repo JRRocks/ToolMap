@@ -87,6 +87,9 @@ class TurnaroundTextsTest {
         // Later arrivals, and arrivals before the limit (a margin's deadline), keep their own time.
         assertEquals("16:09", texts.lateTime(lastSun, tue(16, 9) + 30_000L))
         assertEquals("16:05", texts.lateTime(lastSun, tue(16, 5)))
+        // The chart of the sheet says the same time as its head; an arrival in time keeps its own.
+        assertEquals("16:07", texts.chartTime(lastSun, tue(16, 6) + 20_000L))
+        assertEquals("16:06", texts.chartTime(lastSun, tue(16, 6)))
         // After the night, the night is the reference.
         assertEquals("17:23", texts.lateTime(lastSun, tue(17, 22) + 5_000L))
     }

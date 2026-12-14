@@ -38,6 +38,11 @@ data class RecordingUi(
     val trackId: Long? = null,
     val profile: RecorderProfile = RecorderProfile.WALK,
     val live: LiveStats = LiveStats(),
+    /**
+     * The whole recording, never reset by a new segment: the way back counts every metre since the start, even after a
+     * gap of the GPS (« Réinitialiser les statistiques du segment » only resets [live], what the panel shows).
+     */
+    val whole: LiveStats = LiveStats(),
     /** A recording the process died in the middle of: the user chooses to carry on or to keep what there is. */
     val recoverable: RecordingSession? = null,
     /** The GPS could not be started (no permission, no receiver). */
@@ -379,6 +384,7 @@ class RecordingController(
                 trackId = trackId,
                 profile = profile,
                 live = segmentBase?.let { since(total, it) } ?: total,
+                whole = total,
             )
     }
 

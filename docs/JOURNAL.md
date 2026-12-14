@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.6.6] Après une coupure du GPS, le retour compte tout le chemin depuis le départ
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 4c05423c (0.4.716) : après une coupure du GPS d'environ 9 min, l'heure de demi-tour et « Vers le départ » ne comptaient que le chemin d'après la coupure (retour sous-estimé) ; la petite courbe de la feuille écrivait encore « au départ 16:05 » à côté de « après 16:05 ».
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.716 (4c05423c, rapport 3a4bbf25) ; pas de Drive ni de poste local.
+- **Réalisé** : cause : une coupure de plus de 5 min ouvre un nouveau segment, et le réglage « Réinitialiser les statistiques du segment » (allumé d'office, déjà dans la 0.4.292) remet à zéro `RecordingUi.live` ; l'heure de demi-tour, son retour (« Revenir par le même chemin »), « Vers le départ » et l'heure proposée de « Confier ma sortie » lisaient `live`. Ajout de `RecordingUi.whole` (tout l'enregistrement, jamais remis à zéro), lu par ces quatre calculs ; le panneau de l'enregistrement garde `live`. La courbe de la feuille écrit une arrivée en retard comme la tête (`TurnaroundTexts.chartTime`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RecordingControllerTest` (coupure de 9 min : `live` repart, `whole` garde tout), `TurnaroundControllerTest` (après une coupure, l'arrivée compte les 5 km et non les 185 m du segment), `TurnaroundTextsTest` (`chartTime`). Build et CI : rapport § 37.
+- **Problèmes / dette technique** : la remise à zéro de la pastille de l'enregistrement après une coupure reste (réglage voulu, question posée par la session maître).
+- **Prochaine étape recommandée** : réponses de l'utilisateur sur la bande du retour (Demi-tour 21) et la frise de nuit (Demi-tour 25).
+
 ## 2026-12-14 — Session code p41-sortie — [P41.6.6] « Trop tard » jamais à l'heure de la limite ; note sans altitudes qui nomme le départ
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 661964d1 (0.4.714) : au moment où l'état passe à « trop tard », l'arrivée s'affichait à la minute de la limite (« vers 16:10, après 16:10 ») ; la note sans altitudes disait « autour du départ » alors que l'aperçu 07b nomme le parking.

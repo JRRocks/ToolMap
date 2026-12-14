@@ -71,6 +71,15 @@ class TurnaroundTexts(
         return time(if (arrivalMs > ref && arrivalMinute == refMinute) (refMinute + 1) * MINUTE_MS else arrivalMs)
     }
 
+    /** An arrival on the chart of the sheet: late ones as [lateTime], like the head of the sheet next to it. */
+    fun chartTime(
+        limit: ReturnLimitResult,
+        arrivalMs: Long,
+    ): String {
+        val deadline = limit.deadline
+        return if (deadline != null && arrivalMs > deadline) lateTime(limit, arrivalMs) else time(arrivalMs)
+    }
+
     /** « pour rentrer au soleil », « pour rentrer avant le coucher du soleil »… */
     fun goal(limit: ReturnLimitResult): String =
         when (limit.source) {

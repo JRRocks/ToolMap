@@ -401,7 +401,7 @@ private fun bars(
     val deadline = state.limit.deadline ?: Long.MAX_VALUE
 
     @Composable
-    fun home(ms: Long) = stringResource(R.string.turn_chart_home, texts.time(ms))
+    fun home(ms: Long) = stringResource(R.string.turn_chart_home, texts.chartTime(state.limit, ms))
 
     @Composable
     fun summit(via: Long) =
@@ -440,10 +440,10 @@ private fun bars(
         is TurnaroundResult.Arrival -> {
             listOf(
                 Bar(
-                    stringResource(R.string.turn_chart_arrival, texts.time(r.arrival)),
+                    stringResource(R.string.turn_chart_arrival, texts.chartTime(state.limit, r.arrival)),
                     r.arrival,
                     r.arrival,
-                    texts.time(r.arrival),
+                    texts.chartTime(state.limit, r.arrival),
                     r.late,
                 ),
             )
