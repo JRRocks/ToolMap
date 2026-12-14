@@ -1655,3 +1655,40 @@ de visible à l'écran dans cette étape : l'essai sur l'émulateur porte sur la
 données et zones de quiétude toujours là).
 
 Code prêt pour l'essai : réunion de la brique d'horizon, P41.12.3 (`fd782f3c`)
+
+### 21.10 P41.12.4 : niveaux d'une zone calculés et gardés (commits `ba2d7eeb`, `e1e94d5c` et `b44d9616`, 0.4.521, run CI 49277202678 de `b44d9616` vert du 2026-12-14 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes, ABI 3)
+
+**Ce qui marche** (spec § 4.4) :
+- `CoverageScan` (`:core`) balaie une tuile de calcul (zoom 12, 256 × 256) : pour chaque site d'antennes à moins de
+  30 km, l'horizon radio de la brique du relief (`RadioHorizon`, § 21.9), puis le niveau de chaque système en chaque
+  point (Hata ou espace libre, diffraction par l'obstacle, diagramme de l'antenne). Dix couches par tuile : quatre
+  opérateurs et « Tous », appels et internet. Altitudes lues à zoom 12 jusqu'à 6 km, à zoom 11 jusqu'à 30 km.
+- Le calcul par point du budget radio est dans le moteur natif (`coverage.rs`, `CoverageBudget`). Ses résultats sont
+  identiques au bit près à ceux du code Kotlin : `EngineParityTest` le vérifie sur six grilles tirées au hasard et un
+  appel refusé. Les logarithmes et arcs tangentes passent par des tables communes aux deux langages, pour que les
+  arrondis soient les mêmes.
+- `LevelTileCodec` : une tuile tient en quelques Ko par couche (en-tête `TMNL`, différences horizontales, deflate).
+  Un fichier abîmé ou étranger est refusé.
+- `NetworkLevelStore` et `NetworkCompute` (`:data`) gardent les tuiles d'une zone dans
+  `datasets/reseau/12/<x>/<y>.niv`. Chaque fichier s'écrit en entier ou pas du tout, avec la date du fichier de
+  l'ANFR. Une zone ne calcule que les tuiles qui lui manquent, sauf « Mettre à jour », qui refait tout. L'avancement
+  se compte tuile par tuile et le calcul peut s'arrêter entre deux tuiles. Une tuile illisible est signalée
+  (`Problems`), puis oubliée.
+
+**Comment c'est vérifié** : `CoverageBudgetTest`, `LevelTileCodecTest`, `NetworkLevelsTest`, `RadioHorizonTest` ;
+`cargoTest` (21 tests) ; `EngineParityTest` (15 tests, aucun sauté) ; `./gradlew check assembleDebug` vert ; CI verte,
+émulateur compris (lignes « Native engine … abi=3 » et « OK: ToolMap started … native engine in charge » du journal
+du job).
+
+**À savoir** :
+- Le « trou de couverture » est gardé comme un niveau 4G équivalent (pas de 2 dB), pour que le dessin (P41.12.5) le
+  traite comme les autres couches.
+- La porte native passe à l'ABI 3. Si la session du relief change aussi l'ABI, la prochaine réunion devra prendre le
+  numéro le plus haut et garder les deux fonctions.
+- Temps de calcul : 0,4 s par tuile et par site en Kotlin sur la machine de build. Le temps sur l'émulateur avec le
+  moteur natif reste à mesurer : il viendra avec le travail en arrière-plan (P41.12.6).
+
+**Ce qui reste** : rien de visible à l'écran dans cette étape (le dessin des niveaux vient avec P41.12.5, le
+téléchargement avec la zone avec P41.12.6). L'essai sur l'émulateur porte sur l'absence de régression.
+
+Code prêt pour l'essai : P41.12.4 (`b44d9616`)
