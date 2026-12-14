@@ -2817,5 +2817,38 @@ est vert. La correction serait dans `.github/workflows/ci.yml` (cache partagé, 
 hors des dossiers de cette session : **à voir par la session principale**. Le run suivant (commit de cette note)
 refait la CI.
 
+
+## 62. Code, 2026-12-14 : essai de la version 0.4.1201 sur l'émulateur (session principale)
+
+Conforme à l'essai de la session principale : 24 a, 27 a (« Pas de clé Météo-France », « Réglages » vers l'onglet
+Avalanche), 28 a, 29 a, couleurs de 20 b ; avec le bulletin d'essai : chiffres des massifs, feuille du bulletin et son
+lien dans le cadre gris, « Selon le bulletin » d'IGN Pentes, « Neige du bulletin ». Non essayé : 25 b, 26 a, hors
+saison, 30 a, 31 a, le lien vers meteofrance.com.
+
+**Corrigé** :
+
+- **« Saison du calque » à 320 dp** : sur le téléphone, le dialogue fait 320 dp de large, et « Toute l'année » passait
+  seule sur une troisième ligne. Le § 59 le donnait pour corrigé, mais son rendu faisait 411 dp de large (Robolectric
+  donne au dialogue toute la largeur de l'écran). La puce de Material (`FilterChip`) a 16 dp de chaque côté du texte ;
+  l'aperçu, 12 dp. Les puces sont maintenant faites comme l'aperçu : 32 dp de haut, 12 dp de chaque côté, coins de
+  8 dp, lettres sans espacement ajouté, contour gris, fond `secondaryContainer` pour la puce choisie. Rendu à 320 dp :
+  « Hiver » « Été », puis « Saison des bulletins » « Toute l'année », comme l'aperçu (`rendus/62-saison-320.png`,
+  l'aperçu et le code à la même échelle).
+  **Écart, sans question** : 16 dp entre les contours des deux rangées, contre 8 dp dans l'aperçu. Chaque puce garde
+  sa zone de toucher de 48 dp (règle d'accessibilité de Material), et les deux rangées se touchent déjà.
+- **Menu « Ajouter une condition »** : il s'ouvre maintenant à 16 dp du bord, comme l'aperçu, au lieu de 8 dp. Le
+  bouton est à 8 dp du bord, et le menu est décalé de 8 dp de plus (`rendus/62-menu-ajout.png`, trait rouge à 16 dp).
+- **Calendrier « Du » / « Au » en mode nuit rouge** : rien à faire dans cette branche ; la session de la version
+  d'essai l'enveloppe.
+
+**Vérifié** :
+
+- `SeasonDialogTest` (6/0) : nouveau test, rendu par le code à 320 dp de large (qualificatif `w320dp`) : « Hiver » et
+  « Été » sur une même rangée, « Saison des bulletins » et « Toute l'année » sur la suivante ; les tests qui
+  choisissent une puce passent toujours (puce choisie, Été puis OK, Toute l'année).
+- `MapsPanelRenderTest.addConditionDay` : rendu du menu ouvert, bord du menu à 16 dp.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
-l'essai de 0.4.434 (commit b0f7076).
+l'essai de 0.4.434 et de la version d'essai 0.4.1201 (commit de cette section).

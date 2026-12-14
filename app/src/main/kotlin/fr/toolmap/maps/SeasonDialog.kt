@@ -1,12 +1,15 @@
 package fr.toolmap.maps
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -14,11 +17,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -28,7 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.core.layers.Season
 import fr.toolmap.settings.SettingsIcons
@@ -79,11 +84,9 @@ internal fun SeasonDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
-                // Two rows, as in the preview: Hiver, Été, then Saison des bulletins, Toute l'année.
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
+                // Two rows, as in the preview: Hiver, Été, then Saison des bulletins, Toute l'année. Each chip keeps its
+                // 48 dp touch area, so the rows touch: 16 dp between the outlines (8 dp in the preview).
+                Column(modifier = Modifier.padding(top = 4.dp)) {
                     PRESETS.chunked(2).forEach { row ->
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { (label, preset) ->
@@ -119,7 +122,11 @@ internal fun SeasonDialog(
 
 private enum class Bound { FROM, TO }
 
-/** A preset: as in the preview, the label in the text colour, the outline of the fields around it. */
+/**
+ * A preset, sized as in the preview (32 dp high, 12 dp on each side of the label, 8 dp corners, letters not spaced):
+ * Material's FilterChip has 16 dp on each side, and in the 320 dp dialog of a phone « Toute l'année » went alone to a
+ * third row. The label in the text colour, the outline of the fields around it; selected, the secondary container.
+ */
 @Composable
 private fun PresetChip(
     label: String,
@@ -127,13 +134,18 @@ private fun PresetChip(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    FilterChip(
+    Surface(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(labelColor = colors.onSurface),
-        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = colors.outline),
-    )
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
+        border = if (selected) null else BorderStroke(1.dp, colors.outline),
+    ) {
+        Box(Modifier.height(32.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.sp), maxLines = 1)
+        }
+    }
 }
 
 /** The presets, in the order of the preview: Hiver, Été, Saison des bulletins, Toute l'année (both fields empty). */

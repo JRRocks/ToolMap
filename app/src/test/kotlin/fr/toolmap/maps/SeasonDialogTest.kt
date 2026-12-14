@@ -20,6 +20,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,6 +41,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * « Saison du calque » (P41.2.4, preview `14-saison`): the line Saison of the panel, its dialog, the presets, the
@@ -103,6 +105,22 @@ class SeasonDialogTest {
         rule.onNodeWithText("OK").performClick()
         assertEquals(listOf<Season?>(Season.SUMMER), seasons)
         rule.onNodeWithText("1 juin au 30 sept.").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h914dp-xhdpi")
+    fun `in a 320 dp dialog, as on a phone, the presets hold on two rows as in the preview`() {
+        panel(Season.WINTER)
+        rule.onNodeWithText("1 déc. au 30 avr.").performClick()
+        val winter = rule.onNodeWithText("Hiver").getBoundsInRoot()
+        val summer = rule.onNodeWithText("Été").getBoundsInRoot()
+        val bulletins = rule.onNodeWithText("Saison des bulletins").getBoundsInRoot()
+        val all = rule.onNodeWithText("Toute l'année").getBoundsInRoot()
+        assertEquals(winter.top, summer.top)
+        assertEquals(bulletins.top, all.top)
+        assertTrue(bulletins.top > winter.bottom)
+        assertTrue(all.left > bulletins.right)
+        render("saison-320.png")
     }
 
     @Test

@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Essai de la version 0.4.1201 : puces de « Saison du calque » à 320 dp, menu « Ajouter une condition »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger les deux écarts relevés par la session principale sur l'émulateur, dans la version d'essai 0.4.1201.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » : sur un téléphone, le dialogue fait 320 dp ; « Toute l'année » passait seule sur une troisième ligne. Les puces sont maintenant faites comme l'aperçu (12 dp de chaque côté du texte au lieu de 16) : deux rangées, comme l'aperçu `14-saison`.
+  - Le menu « Ajouter une condition » s'ouvre à 16 dp du bord, comme l'aperçu `02-A-ajout` (il était à 8 dp).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `SeasonDialogTest` 6/0, avec un test rendu à 320 dp ; comparaisons `rendus/62-saison-320.png` et `rendus/62-menu-ajout.png` ; `./gradlew check assembleDebug` vert (2 618 tests, 0 échec), rapport § 62.
+- **Problèmes / dette technique** : le rendu du § 59 avait vérifié les puces à 411 dp (le dialogue de Robolectric prend toute la largeur) ; les rendus de dialogue se font maintenant aussi à 320 dp.
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.1.7] CI de 028e44c : Maven Central refuse Robolectric (HTTP 429)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : comprendre le run rouge de 028e44c (run 49322368647) et le noter.
