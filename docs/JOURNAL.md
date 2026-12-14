@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — Session 131 (codage `p41-couches`, suite) — [P41.12.6] [P41.13.2] Légende cachée sous les panneaux des calques, écart avant l'interrupteur
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2df59f78`. Commit de cette entrée.
+- **Objectif** : points 11 et 12 relevés par la session de la version d'essai (rapport `p41-integration`, § 5), transmis
+  par la session maître le 2026-12-14.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - « Légende » se cache tant que « Réseau affiché » ou « Zones affichées » est ouvert, et revient à leur fermeture,
+    comme pour « Conditions d'affichage ». La place des panneaux ne change pas ;
+  - « Zones affichées » et « Réseau affiché » : un écart de 16 dp sépare toujours le texte de l'interrupteur, même avec
+    un texte à 130 % (« Vibration et son : Réglages ▸ Alertes » arrivait contre l'interrupteur).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `DarkScreensRenderTest` (« Zones affichées » à 130 %) ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, ligne « Données » d'« Enregistrer une zone ».
+
 ## 2026-12-14 — Session 130 (codage `p41-couches`, suite) — [P41.12.6] « Calculer ici » et « Télécharger » du réseau mobile
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `7c16d43b`. Commit de cette entrée.
 - **Objectif** : demande de la session maître du 2026-12-14 : continuer P41.12.6 comme le prévoient les aperçus validés

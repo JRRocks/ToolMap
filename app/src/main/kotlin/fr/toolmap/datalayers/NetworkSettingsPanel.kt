@@ -305,7 +305,8 @@ private fun AntennasRow(
             ).padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        // A gap before the switch, also with a larger text (essai de la version d'essai, 2026-12-14).
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(stringResource(R.string.network_settings_antennas), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.network_settings_antennas_zoom),

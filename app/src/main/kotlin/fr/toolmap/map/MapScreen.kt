@@ -2279,7 +2279,8 @@ fun MapScreen(
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
             )
         }
-        if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
+        // Hidden under « Conditions d'affichage », « Réseau affiché » and « Zones affichées », back when they close.
+        if (legendOpen && conditionsLayer == null && dataLayer == null && mapsPage != MapsPage.SAVE_AREA) {
             LegendLayer(controller, vm, legendSections, state, quietGeneration, { legendOpen = false }) {
                 legendPanelHeight = it
             }
