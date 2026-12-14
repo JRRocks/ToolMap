@@ -31,6 +31,7 @@ import fr.toolmap.core.route.SignAway
 import fr.toolmap.core.route.StopKind
 import fr.toolmap.core.route.ZoneCrossing
 import fr.toolmap.core.settings.RoutingNoData
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.track.EditorGeoJson
 import fr.toolmap.core.track.EditorGeoJson.TapAction
 import fr.toolmap.core.track.Geodesy
@@ -62,6 +63,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import javax.inject.Inject
+import javax.inject.Provider
 
 /** What the editor works on. */
 sealed interface DrawTarget {
@@ -211,6 +213,8 @@ class DrawViewModel
         private val settings: SettingsStore,
         private val completer: ElevationCompleter,
         private val quietZones: QuietZoneLookup,
+        /** The walking pace of the route's time ([fr.toolmap.record.WalkPace], P41.6.5). */
+        private val pace: Provider<PaceModel>,
     ) : ViewModel() {
         private var editor = PolylineEditor()
         private var pendingTrack: DrawTarget.Track? = null
@@ -1385,7 +1389,7 @@ class DrawViewModel
             e.applyElevations(elevations)
             savedPlan = elevations.apply(savedPlan)
             val plan = e.plan
-            val summary = RouteSummary.of(plan, e.profile)
+            val summary = RouteSummary.of(plan, e.profile, pace.get())
             val custom = settings.settings.value.placemarks.routingProfiles
             val profiles = (RoutingProfiles.BUILT_IN + custom + e.profile).distinct()
             // The overlay before the screen state: whoever sees a state in [ui] finds the overlay already drawn from it

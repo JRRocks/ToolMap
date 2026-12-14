@@ -81,6 +81,12 @@ interface MeshListener {
     /** A new point made with « Alerte » came, live (P27): not when it is given again to a member who arrives. */
     fun onPointAlert(point: GroupPoint) {}
 
+    /** An outing entrusted to a watcher (P41.8) is new or changed; [fromOther] when the news came from another phone. */
+    fun onOuting(
+        outing: Outing,
+        fromOther: Boolean,
+    ) {}
+
     /** The group key changed: persist it. */
     fun onRekeyed(key: ByteArray) {}
 
@@ -210,6 +216,10 @@ class MeshNode(
 
     /** The points of the group (P27), tombstones included, until [KEPT_GRACE_S] after their end. */
     private val points = LinkedHashMap<Long, GroupPoint>()
+
+    /** The outings entrusted to a watcher (P41.8), and when this phone saw each one closed. */
+    private val outings = LinkedHashMap<Long, Outing>()
+    private val outingClosedSec = HashMap<Long, Long>()
     private var lastPointCheckMs = 0L
     private var closed = false
 
@@ -274,6 +284,7 @@ class MeshNode(
         if (missed.isNotEmpty()) sendTo(peer, Msg.Trail(selfId, missed.toList()))
         val t = nowSec()
         for (p in points.values) if (!p.isOver(t)) sendTo(peer, Msg.Point(selfId, nextSeq(), p, replay = true))
+        for (o in outings.values) sendTo(peer, Msg.OutingMsg(selfId, nextSeq(), o, replay = true))
         broadcast(peersMessage(), except = peer)
         changed()
     }
@@ -467,6 +478,11 @@ class MeshNode(
                 if (takePoint(msg.point, live = !msg.replay, via = from)) relay(raw, from)
             }
 
+            is Msg.OutingMsg -> {
+                if (msg.memberId == selfId) return
+                if (takeOuting(msg.outing, via = from)) relay(raw, from)
+            }
+
             is Msg.Rekey -> {
                 onRekey(from, msg, raw)
             }
@@ -518,6 +534,7 @@ class MeshNode(
             is Msg.SosEnd -> msg.memberId
             is Msg.State -> msg.memberId
             is Msg.Point -> msg.memberId
+            is Msg.OutingMsg -> msg.memberId
             is Msg.Rekey -> msg.memberId
             is Msg.Bye -> msg.memberId
             is Msg.Avatar -> msg.memberId
@@ -823,6 +840,10 @@ class MeshNode(
                 Problems.expected("mesh.kept.decode", e, "bytes" to bytes.size)
                 return@locked
             }
+        if (msg is Msg.OutingMsg && msg.memberId !in removed) {
+            takeOuting(msg.outing, via = null)
+            return@locked
+        }
         if (msg !is Msg.Point || msg.memberId in removed) return@locked
         val p = msg.point
         val t = nowSec()
@@ -901,6 +922,94 @@ class MeshNode(
         for (p in points.values) {
             transport.keep(RelayPaths.point(p.id), Wire.encode(Msg.Point(selfId, nextSeq(), p, replay = true), crypto))
         }
+        for (o in outings.values) keepOuting(o)
+    }
+
+    // ---- outings entrusted to a watcher (P41.8) -------------------------------------------------------------------
+
+    /** Every outing known, for the caller to keep between launches and give back to [restoreOutings]. */
+    fun keptOutings(): List<Outing> = synchronized(this) { outings.values.toList() }
+
+    /** Takes back the outings kept by a previous process (they go to each new link). */
+    fun restoreOutings(kept: List<Outing>) =
+        locked {
+            for (o in kept) {
+                val known = outings[o.id]
+                outings[o.id] = if (known == null) o else Outing.merge(known, o)
+                if (o.closed) outingClosedSec.putIfAbsent(o.id, nowSec())
+            }
+            changed()
+        }
+
+    /**
+     * Sends this phone's half of an outing (the walker's or the watcher's): merged with what is known, kept, given to
+     * every neighbour and to the server. Returns the merged outing.
+     */
+    fun sendOuting(outing: Outing): Outing =
+        locked {
+            val known = outings[outing.id]
+            val merged = if (known == null) outing else Outing.merge(known, outing)
+            storeOuting(merged)
+            val msg = Msg.OutingMsg(selfId, nextSeq(), merged)
+            firstTime(selfId, msg.seq)
+            val frame = Wire.encode(msg, crypto)
+            EventLog.event("mesh.outing.out", "outing" to hex(merged.id), "closed" to merged.closed)
+            if (!closed) {
+                for (link in links.values) link.send(frame, false)
+                transport.keep(RelayPaths.point(merged.id), frame)
+            }
+            events += { listener.onOuting(merged, fromOther = false) }
+            changed()
+            merged
+        }
+
+    /** Takes in [o] when it brings news; a copy that knows less than this phone is repaired on the server. */
+    private fun takeOuting(
+        o: Outing,
+        via: Long?,
+    ): Boolean {
+        val known = outings[o.id]
+        if (known == null && outingClosedSec.containsKey(o.id)) return false
+        val merged = if (known == null) o else Outing.merge(known, o)
+        if (merged == known) {
+            // The sender (or the server) is behind: write the merged state back so that a lost write mends itself.
+            if (merged != o && !closed) keepOuting(merged)
+            return false
+        }
+        if (known == null && outings.size >= MAX_POINTS) {
+            EventLog.event("mesh.outing.full", "outing" to hex(o.id))
+            return false
+        }
+        storeOuting(merged)
+        EventLog.event("mesh.outing.in", "outing" to hex(o.id), "closed" to merged.closed, "via" to via?.let(::hex))
+        if (merged != o && !closed) keepOuting(merged)
+        events += { listener.onOuting(merged, fromOther = true) }
+        changed()
+        return true
+    }
+
+    private fun storeOuting(o: Outing) {
+        outings[o.id] = o
+        if (o.closed) outingClosedSec.putIfAbsent(o.id, nowSec())
+    }
+
+    private fun keepOuting(o: Outing) {
+        transport.keep(RelayPaths.point(o.id), Wire.encode(Msg.OutingMsg(selfId, nextSeq(), o, replay = true), crypto))
+    }
+
+    /** Forgets the outings 24 h after they closed, or 7 days after an alarm that rang (docs/specs/sortie.md § 4.5). */
+    private fun expireOutings(t: Long) {
+        var gone = false
+        val it = outings.values.iterator()
+        while (it.hasNext()) {
+            val o = it.next()
+            val forget = o.forgetAtSec(outingClosedSec[o.id]) ?: continue
+            if (t < forget) continue
+            transport.keep(RelayPaths.point(o.id), null)
+            it.remove()
+            gone = true
+        }
+        if (gone) changed()
     }
 
     private fun nowSec() = now() / MS_PER_S
@@ -1019,6 +1128,7 @@ class MeshNode(
             if (due(lastPointCheckMs, t, POINT_CHECK_S)) {
                 lastPointCheckMs = t
                 expirePoints(t / MS_PER_S)
+                expireOutings(t / MS_PER_S)
             }
         }
 

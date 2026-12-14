@@ -1,5 +1,6 @@
 package fr.toolmap.p2p
 
+import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.p2p.GroupCrypto
 import fr.toolmap.core.p2p.GroupRecord
 import fr.toolmap.core.p2p.LinkListener
@@ -7,6 +8,8 @@ import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.MeshLink
 import fr.toolmap.core.p2p.MeshListener
 import fr.toolmap.core.p2p.MeshNode
+import fr.toolmap.core.p2p.Outing
+import fr.toolmap.core.p2p.OutingWay
 import fr.toolmap.core.p2p.PeerFix
 import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.p2p.RelayPaths
@@ -86,6 +89,7 @@ class FirebaseRelayEmulatorTest {
         val closedLinks = CopyOnWriteArrayList<Long>()
         val positions = CopyOnWriteArrayList<Pair<Long, PeerFix>>()
         val frames = CopyOnWriteArrayList<ByteArray>()
+        val outings = CopyOnWriteArrayList<Outing>()
         lateinit var node: MeshNode
         val relay: FirebaseRelay =
             FirebaseRelay(
@@ -114,6 +118,11 @@ class FirebaseRelayEmulatorTest {
                         frames += bytes
                         node.onFrame(peer, bytes)
                     }
+
+                    override fun onKeptFrame(
+                        bytes: ByteArray,
+                        fresh: Boolean,
+                    ) = node.onKeptFrame(bytes, fresh)
                 },
                 MemoryAuth(),
                 http,
@@ -136,6 +145,13 @@ class FirebaseRelayEmulatorTest {
                             fix: PeerFix,
                         ) {
                             positions += member to fix
+                        }
+
+                        override fun onOuting(
+                            outing: Outing,
+                            fromOther: Boolean,
+                        ) {
+                            outings += outing
                         }
                     },
                 )
@@ -213,6 +229,51 @@ class FirebaseRelayEmulatorTest {
         } finally {
             a.relay.close()
             b.relay.close()
+            deleteRoom(group)
+        }
+    }
+
+    @Test
+    fun `an outing entrusted to a watcher is kept by the server for those who come later`() {
+        assumeTrue(emulated || remote != null)
+        val group = GroupRecord.create()
+        val walker = Side(group, 0x4444L, "Walker")
+        val watcher = Side(group, 0x5555L, "Watcher")
+        val nowSec = System.currentTimeMillis() / 1000
+        val outing =
+            Outing(
+                id = 0x1234_5678L,
+                walker = walker.memberId,
+                watcher = watcher.memberId,
+                walkerRev = 1,
+                createdSec = nowSec,
+                startSec = nowSec,
+                returnSec = nowSec + 6 * 3600,
+                marginMin = 30,
+                startLat = 45.92,
+                startLon = 6.87,
+                activity = 2,
+                persons = 1,
+                wayText = "Par le lac",
+                way = OutingWay.Target(LonLat(6.85, 45.94)),
+                rescueText = "1 personne",
+            )
+        try {
+            // The rules of the server are unchanged (ADR-192): the outing is written in b/w/p<id> like a point.
+            walker.relay.start()
+            await("walker online") { walker.relay.state == ServerState.ONLINE }
+            walker.node.sendOuting(outing)
+            Thread.sleep(2_000)
+            // The walker's phone goes off line (a leave of the last member would empty the room): only the server can
+            // give the outing to the watcher who comes now.
+            walker.relay.close()
+            watcher.relay.start()
+            await("watcher online") { watcher.relay.state == ServerState.ONLINE }
+            await("watcher gets the kept outing") { watcher.outings.any { it.id == outing.id } }
+            assertEquals(outing, watcher.outings.first { it.id == outing.id })
+        } finally {
+            walker.relay.close()
+            watcher.relay.close()
             deleteRoom(group)
         }
     }

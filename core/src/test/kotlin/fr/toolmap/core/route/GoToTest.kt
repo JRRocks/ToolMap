@@ -87,10 +87,10 @@ class GoToTest {
     fun `the settings give the rules, and the time before the next question reads in minutes and seconds`() {
         assertEquals(GoToRules(300_000L, 100.0), GoToRules.of(5, 100))
         assertEquals(GoToRules(120_000L, 50.0), GoToRules.of(3, 60), "the nearest values offered")
-        assertEquals("1 min 40", GoTo.countdown(99_500L))
-        assertEquals("40 s", GoTo.countdown(40_000L))
-        assertEquals("2 min", GoTo.countdown(120_000L))
-        assertEquals("0 s", GoTo.countdown(-5L))
+        assertEquals("1\u00A0min\u00A040", GoTo.countdown(99_500L))
+        assertEquals("40\u00A0s", GoTo.countdown(40_000L))
+        assertEquals("2\u00A0min", GoTo.countdown(120_000L))
+        assertEquals("0\u00A0s", GoTo.countdown(-5L))
     }
 
     @Test

@@ -41,11 +41,13 @@ import fr.toolmap.core.settings.SlopeUnit
 import fr.toolmap.core.settings.StorageLocation
 import fr.toolmap.core.settings.ThemeMode
 import fr.toolmap.core.settings.UnitSystem
+import fr.toolmap.core.settings.WalkPaceChoice
 import fr.toolmap.core.settings.ZoomStep
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.draw.profileLabel
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.pointApps
+import fr.toolmap.operation.OperationIcons
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.weather.WeatherIcons
 import fr.toolmap.weather.thresholdText
@@ -532,6 +534,36 @@ private fun goToEntries(
             label = { profileLabel(it) },
             onSelect = { v -> vm.update { it.copy(placemarks = it.placemarks.copy(goToProfile = v)) } },
         ),
+        // The profile chooses the way, the pace gives the times (P41.6.5, image 9c of docs/previews/p41-sortie).
+        choiceEntry(
+            icon = SettingsIcons.Hiking,
+            title = R.string.settings_goto_pace,
+            options = WalkPaceChoice.entries,
+            selected = placemarks.goToPace,
+            label = {
+                stringResource(
+                    if (it ==
+                        WalkPaceChoice.LEARNED
+                    ) {
+                        R.string.settings_goto_pace_learned_choice
+                    } else {
+                        R.string.settings_goto_pace_din
+                    },
+                )
+            },
+            onSelect = { v -> vm.update { it.copy(placemarks = it.placemarks.copy(goToPace = v)) } },
+            value = {
+                stringResource(
+                    if (it ==
+                        WalkPaceChoice.LEARNED
+                    ) {
+                        R.string.settings_goto_pace_learned
+                    } else {
+                        R.string.settings_goto_pace_din
+                    },
+                )
+            },
+        ),
         choiceEntry(
             icon = SettingsIcons.Replay,
             title = R.string.settings_goto_interval,
@@ -699,6 +731,25 @@ private fun alertEntries(
                 step = OFF_TRACK_STEP,
                 label = { fmt.distance(it.toDouble()) },
             ) { m -> vm.update { it.copy(alerts = it.alerts.copy(offTrackMeters = m)) } }
+        } else {
+            null
+        },
+        // « Heure de demi-tour » (P41.6.7, images 9a and 9 of docs/previews/p41-sortie): off by default (choice 14 B).
+        switchEntry(
+            OperationIcons.Hourglass,
+            R.string.settings_turnaround,
+            alerts.turnaroundEnabled,
+            R.string.settings_turnaround_hint,
+        ) { on -> vm.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = on)) } },
+        if (alerts.turnaroundEnabled) {
+            val name = stringResource(R.string.settings_turnaround_limit)
+            SettingEntry(R.string.settings_turnaround_limit, listOf(name) + TURN_SOURCES.map { turnSourceLabel(it) }) {
+                TurnLimitRow(alerts.turnaroundLimit, alerts.turnaroundChosenMinute) { source, minute ->
+                    vm.update {
+                        it.copy(alerts = it.alerts.copy(turnaroundLimit = source, turnaroundChosenMinute = minute))
+                    }
+                }
+            }
         } else {
             null
         },

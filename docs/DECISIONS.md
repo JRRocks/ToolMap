@@ -2290,3 +2290,44 @@
   4. Les nouvelles fonctions d'`Accelerator` ont une implémentation par défaut qui refuse (`false`) : un accélérateur qui ne les connaît pas laisse le travail à Kotlin.
 - **Conséquences** : le remplissage, quelques centaines de milliers d'interpolations par tuile, reste sur ART (mesuré avec le reste par `EngineBench`, lignes `relief_shadow_tile` et `relief_viewshed_5km`, tuile entière Kotlin contre moteur). Si la mesure sur l'émulateur montre que le remplissage domine, une copie des tuiles vers Rust se décidera par un nouvel ADR.
 - **Alternatives rejetées** : rappeler `ReliefSampler` depuis Rust (appels JNI par tuile dans la boucle, exceptions à remonter, code `unsafe` hors de `lib.rs`) ; copier une grande grille carrée autour de la tuile (jusqu'à 4 700 × 4 700 cellules au zoom 13 pour 30 km, 90 Mo).
+
+## ADR-190 — Allure de marche apprise : la règle DIN 33466 aux vitesses personnelles
+
+- **Date** : 2026-12-13 (P41.6.1, session code p41-sortie ; conception : `docs/specs/sortie.md` § 2.2, rapport § 7, décision 1).
+- **Contexte** : ToolMap estime les temps de marche par la règle DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en descente), la même pour tous. L'heure de demi-tour (P41.6) demande l'allure du marcheur.
+- **Décision** : la forme de la règle est gardée ; ses trois vitesses deviennent personnelles, par groupe d'activités (`PaceGroup`), apprises par `PaceLearner` (`:core`, `fr.toolmap.core.sortie`) sur les 10 dernières traces enregistrées : tronçons de 200 m, classes de pente à ±5 %, médiane pondérée par le temps des rapports « temps réel / temps prévu » (bornés entre 0,5 et 2,5), classe sous 20 min laissée à la vitesse DIN, pauses médianes (40 % au plus), rythme du jour (0,7 à 1,6). Une seule allure pour tous les temps de ToolMap (choix 4 A), `PaceModel.DIN` donnant les temps d'avant.
+  - **Médiane reprise en passes** : la première passe prend les rapports aux temps DIN (la spécification) ; les trois suivantes, aux temps de l'allure trouvée à la passe d'avant. Raison : dans le temps DIN d'un tronçon en pente, la moitié du temps horizontal reste comptée à 4 km/h ; la vitesse de descente apprise d'un marcheur à 4,2 km/h s'en écartait de 2 % sur une pente de 25 %, hors du critère (2 % près). Les passes suivantes retirent ce biais sans changer ni les tronçons, ni la médiane, ni les bornes (chaque vitesse reste entre la vitesse DIN divisée par 2,5 et par 0,5).
+- **Écarté** : un modèle plus riche (régression sur la pente) : moins lisible, et dix traces ne le nourrissent pas.
+
+
+## ADR-191 — Heure à ne pas dépasser : `ReturnLimit` et la brique du soleil posée par P41.6
+
+- **Date** : 2026-12-13 (P41.6.3 et P41.6.4, session code p41-sortie ; conception : `docs/specs/sortie.md` § 2.3 et § 2.4, rapport § 7, décision 2).
+- **Contexte** : l'heure de demi-tour vise par défaut le dernier soleil derrière les crêtes au point d'arrivée (choix de l'utilisateur, 2026-12-08). Le soleil (`fr.toolmap.core.sun`) devait venir de P41.4.1 (session `p41-relief`), qui code en parallèle sur sa propre branche et ne l'a pas encore poussé.
+- **Décision** :
+  1. **P41.6 pose `fr.toolmap.core.sun`** (`Sun`, `SunPosition`, `SunDay`, `Polar`) avec l'interface de `docs/specs/relief-soleil-vue.md` § 3 : formules NOAA, réfraction comprise, levers et couchers trouvés par itération (lever et coucher, aubes et crépuscules civil, nautique et astronomique, heures dorées, midi solaire, jour et nuit polaires). Vérifié à la minute sur Chamonix le 8 décembre 2026 (coucher 16:48, fin du crépuscule 17:22). **À la fusion avec la branche de `p41-relief`, garder sa version** et supprimer celle-ci si les deux diffèrent ; `ReturnLimitTest` et `SunTest` diront si un appel change.
+  2. **`ReturnLimit`** (`:core`, `fr.toolmap.core.sortie`) retient la plus tôt des heures possibles (source choisie, heure confiée au veilleur), moins la marge (aucune d'office, choix 2 A). Le dernier soleil sur le terrain lui arrive tout calculé (`TerrainSunInfo`) : P41.6.8 le branchera sur `Horizon` et `TerrainSun` de P41.4. Sans lui, le coucher du soleil, avec la raison du repli (`LimitFallback`) que l'écran dit toujours (choix 15 A).
+  3. **`Turnaround`** trouve l'heure de demi-tour par dichotomie sur le chemin restant (aller et retour, boucle, aller seulement), à l'allure de `PaceModel`, arrondie aux 5 min d'en dessous ; `TurnaroundAlert` tient les états, l'hystérésis de 10 min et la règle « une notification par état ».
+- **Écarté** : attendre le soleil de `p41-relief` (P41.6 serait bloqué) ; une marge fixe retranchée du coucher pour deviner le relief (fausse d'une vallée à l'autre).
+
+## ADR-192 — Sortie confiée : la trame `OUTING` (17) à deux auteurs
+
+- **Date** : 2026-12-13 (P41.8.1, session code p41-sortie ; conception : `docs/specs/sortie.md` § 4.5, rapport § 7, décision 4).
+- **Décision** : nouveau type de trame `OUTING` (17), `Msg.OutingMsg` dans `Wire`, champs de `Outing` (`fr.toolmap.core.p2p`) au format du § 4.5 de la spécification (247 octets avant scellement pour la sortie de l'exemple, mesurés par `OutingWireTest`). Chaque téléphone n'écrit que sa moitié (randonneur ou veilleur) et augmente sa révision ; la fusion prend chaque moitié à la plus grande révision ; « terminée » et « annulée » sont définitifs. `MeshNode` la garde comme un point du groupe, dans la case `RelayPaths.point(id)` (`b/w/p<id>`, règles du serveur inchangées), la rejoue à l'ouverture d'un lien, l'efface 24 h après sa clôture (7 jours au plus après une alarme) ; le drapeau de rejeu est celui des points (`POINT_REPLAY`). L'alarme est réglée dans le téléphone du veilleur (P41.8.3).
+- **Écarté** : un minuteur sur le serveur (fonction Cloud : coût, dépendance, le serveur devrait lire la sortie) ; un SMS automatique (P41.9 pourra porter l'état court).
+
+## ADR-193 — Revenir par le même chemin : le suivi d'aujourd'hui sur la trace figée
+
+- **Date** : 2026-12-13 (P41.7.1 et P41.7.3, session code p41-sortie ; conception : `docs/specs/sortie.md` § 3.2 et § 3.3, rapport § 7, décision 3).
+- **Décision** : `FollowRef` reçoit `untilMillis` (nul par défaut : les états déjà gardés se lisent comme avant). `FollowLine.of` (`:core`) donne la ligne à suivre : sans `untilMillis`, tous les points comme avant ; avec, les points de la trace jusqu'au dernier enregistré à cette heure, puis sans leurs culs-de-sac (`SpurCutter`, choix 6 A). `AlertController.followBack(trackId)` lance ce suivi à l'envers ; le moteur des alertes repart d'un état neuf (`AlertEngine.setFollow`), donc pas d'arrivée annoncée au départ du retour. La trace continue de s'enregistrer sans que le chemin suivi change, y compris après l'arrêt du processus (l'état gardé porte `untilMillis`).
+- **Écarté** : un nouveau guidage, une copie de la trace (rien de plus à stocker ainsi), « Inverser le sens » (il réécrirait la trace et effacerait ses heures).
+
+## ADR-194 — Allure rangée dans `files/pace.json`, et l'activité des traces enregistrées
+
+- **Date** : 2026-12-13 (P41.6.2, session code p41-sortie ; conception : `docs/specs/sortie.md` § 2.2).
+- **Contexte** : l'allure s'apprend par groupe d'activités, mais une trace ne garde pas son activité (elle n'entre que dans le nom proposé : « Randonnée · … »), et la base des traces n'a pas de colonne pour elle.
+- **Décision** :
+  1. `files/pace.json` (`PaceFile`, `:core` ; `PaceRepository`, `:data`) garde l'allure apprise par groupe, les traces qui l'ont donnée (identifiant, fin, nombre de points : une trace changée ou supprimée se voit), et le **registre des activités** : `recorded` (trace enregistrée par ToolMap → groupe), `other` (trace enregistrée avec une activité qui garde la règle DIN, ou avec le profil vélo : jamais apprise). Pas de migration de la base des traces.
+  2. `PaceSelection` choisit les traces : celles du registre dans leur groupe ; les autres traces à heures (importées, ou enregistrées avant ce registre) comptent pour la randonnée quand leur vitesse moyenne, pauses comprises, ne dépasse pas 7 km/h ; 20 candidates au plus par groupe, les plus récentes, de moins de 2 ans.
+  3. `PaceController` (`:app`) note l'activité choisie au départ d'un enregistrement, apprend de nouveau à la fin d'un enregistrement et quand la liste des traces reste 5 s sans changer (une importation de plusieurs traces est apprise une fois), hors enregistrement ; rien n'est recalculé si les traces choisies n'ont pas changé. Fichier absent : règle DIN ; abîmé : règle DIN et `Problems.expected("sortie.pace.decode", …)`.
+- **Écarté** : une colonne d'activité dans la base des traces (migration Room pour une donnée que seule l'allure lit) ; deviner l'activité depuis le nom (il change avec la langue et l'utilisateur le renomme).

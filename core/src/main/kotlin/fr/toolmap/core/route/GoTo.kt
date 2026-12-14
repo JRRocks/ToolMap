@@ -2,6 +2,8 @@ package fr.toolmap.core.route
 
 import fr.toolmap.core.alert.TrackFollower
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.sortie.PaceModel
+import fr.toolmap.core.sortie.walkMillis
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.TrackStatsCalculator
@@ -17,6 +19,8 @@ import kotlin.math.roundToLong
 data class GoToRules(
     val intervalMillis: Long = DEFAULT_INTERVAL_MILLIS,
     val offRouteMeters: Double = DEFAULT_OFF_ROUTE_METERS,
+    /** The walking pace of the times on foot (P41.6.5); the DIN rule unless the app gives the learned one. */
+    val pace: PaceModel = PaceModel.DIN,
 ) {
     companion object {
         const val DEFAULT_INTERVAL_MILLIS = 120_000L
@@ -136,7 +140,7 @@ object GoTo {
         val millis =
             when {
                 RoutingProfiles.isWalking(way.profile) -> {
-                    stats.estimatedWalkMillis
+                    rules.pace.walkMillis(stats)
                 }
 
                 way.timeMillis != null && way.totalMeters > 0 -> {
@@ -192,10 +196,11 @@ object GoTo {
         val seconds = ((millis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).coerceAtLeast(0)
         val m = seconds / SECONDS_PER_MINUTE
         val s = seconds % SECONDS_PER_MINUTE
+        // No-break spaces: a duration of the pill is never cut at the end of a line (P41.6.5, docs/specs/sortie.md § 2.6).
         return when {
-            m == 0L -> "$s s"
-            s == 0L -> "$m min"
-            else -> "$m min ${s.toString().padStart(2, '0')}"
+            m == 0L -> "$s\u00A0s"
+            s == 0L -> "$m\u00A0min"
+            else -> "$m\u00A0min\u00A0${s.toString().padStart(2, '0')}"
         }
     }
 

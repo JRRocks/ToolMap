@@ -26,12 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.route.GoToRules
 import fr.toolmap.core.route.RoutingError
+import fr.toolmap.core.sortie.TurnaroundState
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.WaypointSymbols
 import fr.toolmap.draw.installBRouter
@@ -57,6 +59,7 @@ fun GoToStartSheet(
     onChoose: (routed: Boolean, profile: String, intervalMinutes: Int) -> Unit,
     onGo: () -> Unit,
     onDismiss: () -> Unit,
+    turn: TurnaroundState? = null,
 ) {
     val target = ui.target ?: return
     val minutes = ui.intervalMinutes
@@ -86,6 +89,10 @@ fun GoToStartSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            if (turn != null && ui.routed) {
+                val (tone, line) = TurnaroundTexts(LocalResources.current).sheetLine(turn)
+                TurnSheetLine(tone, line)
             }
             ui.failure?.takeIf { ui.routed }?.let { Failure(it) }
             WaySwitch(ui.routed) { routed -> onChoose(routed, ui.profile, minutes) }

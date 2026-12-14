@@ -61,6 +61,7 @@ import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PANEL_INSET
 import fr.toolmap.map.StateIcon
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
@@ -125,11 +126,13 @@ fun TappedItemSheet(
             name = r.name
             leading = { StateIcon(MenuIcons.Directions) }
             // Length, climb, time and profile of the plan (P19, screen 6); a route drawn by hand has no time.
+            val pace = LocalWalkPace.current
             val info =
-                remember(r) {
+                remember(r, pace) {
                     SavedRouteInfo.of(
                         TrackJson.decodeWaypoints(r.pointsJson).map { TrackPoint(it.lat, it.lon, it.ele) },
                         TrackJson.decodeExtras(r.extrasJson),
+                        pace,
                     )
                 }
             val s = info.summary

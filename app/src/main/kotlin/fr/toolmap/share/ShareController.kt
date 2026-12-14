@@ -15,6 +15,7 @@ import fr.toolmap.core.p2p.MeshLink
 import fr.toolmap.core.p2p.MeshListener
 import fr.toolmap.core.p2p.MeshNode
 import fr.toolmap.core.p2p.MeshTransport
+import fr.toolmap.core.p2p.Outing
 import fr.toolmap.core.p2p.PairingCodec
 import fr.toolmap.core.p2p.PairingKind
 import fr.toolmap.core.p2p.PairingPayload
@@ -175,6 +176,10 @@ data class ShareUi(
     val points: List<GroupPoint> = emptyList(),
     /** The points made with « Alerte » that came live and were not seen yet (P27). */
     val pointAlerts: List<GroupPoint> = emptyList(),
+    /** The outings entrusted to a watcher that this phone knows (P41.8), closed ones included until forgotten. */
+    val outings: List<Outing> = emptyList(),
+    /** An outing of this phone is on with « Ma position pendant la sortie »: a position every 5 min (P41.8.6). */
+    val outingPosition: Boolean = false,
 ) {
     val self: MemberView? get() = members.firstOrNull { it.isSelf }
     val others: List<MemberView> get() = members.filter { !it.isSelf }
@@ -214,6 +219,9 @@ class ShareController(
     private var invitation: PairingTransport.Invitation? = null
     private var ticker: Job? = null
     private var gps: Job? = null
+
+    /** The position of an outing (choice 9 A), while the sharing is off: one fix every [OUTING_FIX_MS]. */
+    private var outingGps: Job? = null
     private var lastSent: SentPosition? = null
     private var lastFix: PeerFix? = null
     private var pairingSince = 0L
@@ -226,6 +234,9 @@ class ShareController(
 
     /** The points rung and not seen yet (P27), by id. */
     private val pointAlerts = LinkedHashMap<Long, GroupPoint>()
+
+    /** The outings last written to the store (P41.8); guarded by [pointAlerts], like [savedPoints]. */
+    private var savedOutings: List<Outing> = emptyList()
 
     /** The points last written to the store, so that it is written only when they change (P27.2). */
     private var savedPoints: List<GroupPoint> = emptyList()
@@ -409,6 +420,14 @@ class ShareController(
                 body: ByteArray,
             ) {
                 diagReceiver?.invoke(member, body)
+            }
+
+            override fun onOuting(
+                outing: Outing,
+                fromOther: Boolean,
+            ) {
+                EventLog.event("share.outing", "outing" to MeshNode.hex(outing.id), "other" to fromOther)
+                refresh()
             }
 
             override fun onPointAlert(point: GroupPoint) {
@@ -666,10 +685,14 @@ class ShareController(
                 gps = null
                 mutableState.update { it.copy(sharing = false) }
                 node?.setSharing(false)
+                // An outing goes on sending its position every 5 min (choice 9 A).
+                if (state.value.outingPosition) startOutingFixes()
                 return
             }
             if (group == null) createGroup()
             if (gps != null) return
+            outingGps?.cancel()
+            outingGps = null
             lastSent = null
             mutableState.update { it.copy(sharing = true, gpsUnavailable = false) }
             node?.setSharing(true)
@@ -695,6 +718,47 @@ class ShareController(
                         mutableState.update { s -> s.copy(sharing = false, gpsUnavailable = true) }
                         node?.setSharing(false)
                     }.collect { fix -> onFix(fix) }
+            }
+    }
+
+    /**
+     * « Ma position pendant la sortie » (P41.8.6, choice 9 A): while an outing of this phone is on, its position goes
+     * to the group every 5 min even with « Partager ma position » off; the sharing, when on, sends it more often.
+     */
+    fun setOutingPosition(on: Boolean) {
+        synchronized(lock) {
+            if (state.value.outingPosition == on) return
+            EventLog.event("share.outing.position", "on" to on, "sharing" to (gps != null))
+            mutableState.update { it.copy(outingPosition = on) }
+            if (!on) {
+                outingGps?.cancel()
+                outingGps = null
+            } else if (gps == null) {
+                startOutingFixes()
+            }
+        }
+    }
+
+    /** Called under [lock]. */
+    private fun startOutingFixes() {
+        if (outingGps != null || group == null) return
+        outingGps =
+            scope.launch {
+                location
+                    .fixes(OUTING_FIX_MS, 0f)
+                    .catch { e ->
+                        if (e.isGpsRefusal()) {
+                            Problems.expected("share.outing.fixes", e)
+                        } else {
+                            Problems.report("share.outing.fixes", e)
+                        }
+                        outingGps = null
+                    }.collect { fix ->
+                        val peerFix = toPeerFix(fix)
+                        lastFix = peerFix
+                        EventLog.event("share.outing.fix", "acc" to peerFix.accuracyM)
+                        node?.publish(peerFix)
+                    }
             }
     }
 
@@ -924,6 +988,26 @@ class ShareController(
         return done
     }
 
+    /**
+     * Sends this phone's half of an outing entrusted to a watcher (P41.8): the walker's or the watcher's. Returns the
+     * outing merged with what was known, or `null` out of a group.
+     */
+    fun sendOuting(outing: Outing): Outing? {
+        val merged = node?.sendOuting(outing)
+        EventLog.event("share.outing.send", "outing" to MeshNode.hex(outing.id), "done" to (merged != null))
+        refresh()
+        return merged
+    }
+
+    /** Writes the outings to the store when they changed (P41.8). */
+    private fun saveOutings(outings: List<Outing>) {
+        synchronized(pointAlerts) {
+            if (outings == savedOutings) return
+            savedOutings = outings
+        }
+        store.writeOutings(outings)
+    }
+
     /** Writes the points to the store when they changed since the last write (P27.2). */
     private fun savePoints(points: List<GroupPoint>) {
         synchronized(pointAlerts) {
@@ -1016,6 +1100,8 @@ class ShareController(
         savedPoints = store.readPoints()
         synchronized(messages) { savedPoints.forEach { announced[it.id] = it.removed } }
         node?.restorePoints(savedPoints)
+        savedOutings = store.readOutings()
+        node?.restoreOutings(savedOutings)
         node?.setPicture(settings.pictureBytes())
         // The others see from the first link whether this device shares or only listens (P22.3).
         node?.setSharing(gps != null)
@@ -1112,6 +1198,7 @@ class ShareController(
         save()
         synchronized(pointAlerts) { pointAlerts.clear() }
         savePoints(emptyList())
+        saveOutings(emptyList())
         mutableState.update {
             ShareUi(settings = settings, excluded = it.excluded)
         }
@@ -1124,6 +1211,8 @@ class ShareController(
         logStatusChanges(members)
         val alerts = synchronized(sosAlerts) { sosAlerts.values.toList() }
         val lifted = synchronized(sosAlerts) { liftedAlerts.values.toList() }
+        val outings = n?.keptOutings().orEmpty()
+        if (n != null) saveOutings(outings)
         n?.keptPoints()?.let {
             savePoints(it)
             announce(it, members)
@@ -1150,6 +1239,7 @@ class ShareController(
                 unread = synchronized(messages) { unreadCount },
                 points = points,
                 pointAlerts = ringing,
+                outings = outings,
             )
         }
     }
@@ -1236,6 +1326,10 @@ class ShareController(
         const val SEQ_KEEP_MS = 10_000L
         const val PHONE_CHECK_MS = 5_000L
         const val MS_PER_S = 1_000L
+
+        /** « Ma position pendant la sortie »: every 5 min (choice 9 A). */
+        const val OUTING_FIX_MS = 5 * 60_000L
+
         const val MAX_MESSAGES = 50
         const val SOS_STALE_MS = 120_000L
 

@@ -9,6 +9,8 @@ import fr.toolmap.core.print.GridKind
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.route.GoToRules
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.sortie.LimitChoice
+import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.track.LibraryFilter
 import fr.toolmap.core.track.LibrarySort
@@ -154,7 +156,21 @@ data class AlertSettings(
     val pressureWatchWithoutGps: Boolean = true,
     val vibrate: Boolean = true,
     val sound: Boolean = true,
-)
+    /** « Heure de demi-tour » (P41.6): off by default (choice 14 B); nothing of the turnaround shows while off. */
+    val turnaroundEnabled: Boolean = false,
+    /** « Rentrer avant »: the last sun behind the ridges by default; never [LimitSource.WATCHER]. */
+    val turnaroundLimit: LimitSource = LimitSource.LAST_SUN,
+    /** For « Heure choisie »: minutes after local midnight. */
+    val turnaroundChosenMinute: Int? = null,
+    /** « Marge »: none by default (choice 2 A), 15 or 30 min. */
+    val turnaroundMarginMinutes: Int = 0,
+    /** « Compter le retour »: « Aller seulement » rather than « Aller et retour » (the default, choice 3 A). */
+    val turnaroundOneWay: Boolean = false,
+) {
+    /** The choices of the limit, kept from one outing to the next. */
+    val turnaroundChoice: LimitChoice
+        get() = LimitChoice(turnaroundLimit, turnaroundChosenMinute, turnaroundMarginMinutes)
+}
 
 /** How maps are drawn: sharpness of the tiles (ADR-032) and outside the zooms they serve (ADR-031). */
 @Serializable
@@ -234,6 +250,10 @@ data class MapCanvasSettings(
 @Serializable
 enum class RoutingNoData { LEG_BY_HAND, ALL_BY_HAND }
 
+/** The walking pace of every walking time (P41.6.5, docs/specs/sortie.md § 2.2): learned on my tracks, or DIN 33466. */
+@Serializable
+enum class WalkPaceChoice { LEARNED, DIN }
+
 /** The placemarks: paths, waypoints and icons drawn on the map (AlpineQuest's « Placemarks »). */
 @Serializable
 data class PlacemarkSettings(
@@ -264,6 +284,8 @@ data class PlacemarkSettings(
     val goToRouted: Boolean = true,
     /** BRouter profile of « Aller vers un point ». */
     val goToProfile: String = RoutingProfiles.HIKING,
+    /** The pace of the walking times (« Allure de marche », under « Profil »): the profile chooses the way, this the times. */
+    val goToPace: WalkPaceChoice = WalkPaceChoice.LEARNED,
     /** Minutes between two computations of the way to the target (one of [GoToRules.INTERVAL_MINUTES]). */
     val goToIntervalMinutes: Int = 2,
     /** Meters off the way that have it computed again at once (one of [GoToRules.OFF_ROUTE_METERS]). */
@@ -364,6 +386,7 @@ data class AppSettings(
     val library: LibraryViewSettings = LibraryViewSettings(),
     /** The avalanche bulletins and the user's Météo-France key (P41.1.5). */
     val avalanche: AvalancheSettings = AvalancheSettings(),
+    val outing: OutingSettings = OutingSettings(),
 ) {
     /**
      * « Rétablir les réglages par défaut »: every setting back to its default but the user's Météo-France key and the
@@ -372,6 +395,28 @@ data class AppSettings(
     fun defaults(): AppSettings =
         AppSettings(avalanche = AvalancheSettings(apiKey = avalanche.apiKey, keyCheck = avalanche.keyCheck))
 }
+
+/**
+ * The choices of « Confier ma sortie » kept from one outing to the next (P41.8.2, docs/specs/sortie.md § 4.2): « Pour
+ * les secours » is optional and stays on this phone (and in the outing, forgotten 24 h after its end).
+ */
+@Serializable
+data class OutingSettings(
+    /** The member chosen last time, offered first while still in the group. */
+    val watcher: Long? = null,
+    val marginMinutes: Int = 30,
+    /** 0 when not said. */
+    val persons: Int = 1,
+    /** `TrackActivity` name, `null` when not said. */
+    val activity: String? = "HIKE",
+    val phone: String = "",
+    val vehicle: String = "",
+    val equipment: String = "",
+    /** Choice 9 A: the position every 5 min to the group during the outing, even with the sharing off. */
+    val sendPosition: Boolean = true,
+    /** Choice 11 A: the other members ring 15 min after the watcher unless someone answered. */
+    val warnGroup: Boolean = true,
+)
 
 object AppSettingsCodec {
     private val json =

@@ -129,6 +129,67 @@ class AndroidAlertNotifier(
         )
     }
 
+    /**
+     * A notification of the turnaround time (P41.6.6, docs/specs/sortie.md § 2.5): the channel of the alerts, the
+     * vibration and the sound of Réglages ▸ Alertes; each new state replaces the last one.
+     */
+    fun raiseTurnaround(
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
+    ) = raiseOn(TURNAROUND_ID, title, body, actions)
+
+    /** A question of the walker's outing (P41.8.2): « Il est 17:00 : la sortie est-elle terminée ? ». */
+    fun raiseOuting(
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
+    ) = raiseOn(OUTING_ID, title, body, actions)
+
+    fun clearOuting() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(OUTING_ID)
+    }
+
+    private fun raiseOn(
+        id: Int,
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
+    ) {
+        val alerts = settings.settings.value.alerts
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureChannel(manager)
+        val open =
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val builder =
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_map)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+        actions.forEach(builder::addAction)
+        manager.notify(id, builder.build())
+        if (alerts.vibrate) vibrate(TURNAROUND_PATTERN)
+        if (alerts.sound) sound()
+    }
+
+    /** The turnaround of an outing is over (« Aller vers » stopped): its notification goes. */
+    fun clearTurnaround() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(TURNAROUND_ID)
+    }
+
     private fun ensureChannel(manager: NotificationManager) {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
@@ -217,6 +278,11 @@ class AndroidAlertNotifier(
         private const val CHANNEL_ID = "alerts"
         private const val OFF_TRACK_ID = 4300
         private const val ARRIVED_ID = 4301
+        private const val OUTING_ID = 4303
+
+        /** 4304 and not 4302, the number of a drop of pressure: one would have replaced the other. */
+        private const val TURNAROUND_ID = 4304
+        private val TURNAROUND_PATTERN = longArrayOf(0, 400, 150, 400, 150, 400)
         private const val PROXIMITY_BASE = 4400
         private const val QUIET_BASE = 4700
         private const val ID_MASK = 0xFF

@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,7 @@ import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.hierarchy.HierarchyKeysCheck
 import fr.toolmap.data.hierarchy.HierarchyOperationCheck
 import fr.toolmap.data.hierarchy.OperationEndToEnd
+import fr.toolmap.data.sortie.PaceRepository
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileLocation
@@ -82,6 +84,7 @@ import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.weather.BarometerWatch
 import fr.toolmap.data.weather.WeatherService
+import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.debug.SpikeScreen
 import fr.toolmap.download.DownloadScreen
 import fr.toolmap.download.DownloadViewModel
@@ -104,16 +107,21 @@ import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.multizoom.MultiZoomScreen
 import fr.toolmap.multizoom.MultiZoomViewModel
 import fr.toolmap.navigate.NavigationViewModel
+import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.operation.OperationFeature
 import fr.toolmap.operation.OperationRequest
+import fr.toolmap.outing.OutingController
 import fr.toolmap.p2p.FileAuthStore
 import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.relief.ReliefMarksCheck
 import fr.toolmap.relief.ReliefViewModel
+import fr.toolmap.record.SortieDump
+import fr.toolmap.record.WalkPace
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
 import fr.toolmap.settings.SettingsCategory
@@ -147,11 +155,14 @@ import fr.toolmap.weather.WeatherTestTool
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileDescriptor
 import java.io.PrintWriter
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** The app's screens; swapped in place over the map, kept in a back stack (no navigation library, RS1). */
@@ -207,6 +218,9 @@ class MainActivity : ComponentActivity() {
     lateinit var altitudeController: AltitudeController
 
     @Inject
+    lateinit var outingController: OutingController
+
+    @Inject
     lateinit var updateController: UpdateController
 
     // The « Opération » mode (P39.8, ADR-146), in every build type.
@@ -230,6 +244,18 @@ class MainActivity : ComponentActivity() {
     /** The testing tools of the weather barometer (`dumpsys … weather`, P41.3.7): made only when a test asks. */
     @Inject
     lateinit var weatherTrial: dagger.Lazy<WeatherTestTool>
+
+    @Inject
+    lateinit var paceRepository: PaceRepository
+
+    @Inject
+    lateinit var trackRepository: TrackRepository
+
+    @Inject
+    lateinit var walkPace: WalkPace
+
+    @Inject
+    lateinit var turnaround: TurnaroundController
 
     private val viewModel: MapViewModel by viewModels()
     private val avalancheViewModel: AvalancheMapViewModel by viewModels()
@@ -307,11 +333,13 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val formats = Formats(settings)
+            val pace by walkPace.model.collectAsState()
             ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
                 CompositionLocalProvider(
                     LocalFormats provides formats,
                     LocalAppSettings provides settings,
                     LocalToday provides rememberToday(),
+                    LocalWalkPace provides pace,
                 ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
@@ -520,6 +548,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     alerts = alertController,
                                     altitude = altitudeController,
+                                    outing = outingController,
                                     updates = updateController,
                                     avalanche = avalancheViewModel,
                                     onOpenFullBulletin = { open(Screen.BULLETIN) },
@@ -1031,9 +1060,32 @@ class MainActivity : ComponentActivity() {
             }
             writer.println("$prefix${BulletinTrial.DUMP_ARGUMENT} started")
         }
+        // `… sortie [relearn]`: the learned pace and a turnaround time on the newest track (P41.6), debug only.
+        if (BuildConfig.DEV_TOOLS && args?.contains(SortieDump.DUMP_ARGUMENT) == true) {
+            dumpSortie(args.contains(SortieDump.RELEARN_ARGUMENT), writer)
+        }
         // `… operation-screens …`: the demonstration and the screens of the « Opération » mode, for the captures of
         // the CI (P39.8, tools/emulator/operation-screens.sh); testing tools only (ADR-146).
         if (BuildConfig.DEV_TOOLS && args != null) operation.dump(args, writer)
+    }
+
+    /** On the dump's binder thread: reading the library and a track takes a few milliseconds. */
+    private fun dumpSortie(
+        relearn: Boolean,
+        writer: PrintWriter,
+    ) = runBlocking {
+        val file = if (relearn) paceRepository.relearn(force = true) else paceRepository.paces.value
+        val newest =
+            trackRepository.library
+                .first()
+                .tracks
+                .filter { it.startTimeMillis != null && it.endTimeMillis != null }
+                .maxByOrNull { it.endTimeMillis!! }
+        val points = newest?.let { t -> trackRepository.loadTrack(t.id)?.segments?.flatten() }
+        val track = if (newest != null && points != null && points.size >= 2) newest.id to points else null
+        for (line in SortieDump.lines(file, track, System.currentTimeMillis(), ZoneId.systemDefault())) {
+            writer.println(line)
+        }
     }
 
     override fun onStart() {
@@ -1074,6 +1126,8 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.PERF_INTENT && intent?.hasCategory(Intent.CATEGORY_BROWSABLE) != true && intent?.data == null) {
             PerfIntent.handle(intent, viewModel, zoneQueue)
         }
+        // « Détails » of a notification of the turnaround time (P41.6.7): the sheet « Heure de demi-tour ».
+        if (intent?.getBooleanExtra(TurnaroundController.EXTRA_DETAILS, false) == true) turnaround.requestSheet()
         val data = intent?.data
         EventLog.event("app.intent", "action" to intent?.action, "scheme" to data?.scheme)
         // An invitation to an operation (`toolmap://operation?d=…`, P39.8).

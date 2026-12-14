@@ -17,9 +17,14 @@ import fr.toolmap.data.weather.BarometerWatch
 import fr.toolmap.engine.NativeEngine
 import fr.toolmap.eventlog.AppEventLog
 import fr.toolmap.eventlog.SystemEvents
+import fr.toolmap.navigate.TurnaroundController
+import fr.toolmap.outing.OutingController
+import fr.toolmap.outing.WatchController
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
+import fr.toolmap.record.PaceController
+import fr.toolmap.record.WalkPace
 import fr.toolmap.storage.TileStorages
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -44,6 +49,25 @@ class ToolMapApp : Application() {
     /** The live-test tools (`:debugkit`); none since that module left the build (ADR-072). */
     @Inject
     lateinit var extensions: Lazy<Set<@JvmSuppressWildcards AppExtension>>
+
+    /** Keeps the learned walking pace up to date (P41.6.2), in the main process. */
+    @Inject
+    lateinit var paceController: Lazy<PaceController>
+
+    /** The walking pace of the screens, today's rhythm included (P41.6.5). */
+    @Inject
+    lateinit var walkPace: Lazy<WalkPace>
+
+    @Inject
+    lateinit var turnaround: Lazy<TurnaroundController>
+
+    /** The walker's side of « Confier ma sortie » (P41.8.2). */
+    @Inject
+    lateinit var outing: Lazy<OutingController>
+
+    /** The watcher's side of an outing (P41.8.3): its alarms are set as soon as the outing arrives. */
+    @Inject
+    lateinit var watch: Lazy<WatchController>
 
     private var mapLibreReady = false
 
@@ -77,7 +101,14 @@ class ToolMapApp : Application() {
         if (TileLocation(filesDir).requestedMove() != null) return
         ensureMapLibre()
         migrateTileStorage()
-        if (CrashReporter.isMainProcess(this)) barometerWatch.get().start()
+        if (CrashReporter.isMainProcess(this)) {
+            barometerWatch.get().start()
+            paceController.get().start()
+            walkPace.get().start()
+            turnaround.get().start()
+            outing.get().start()
+            watch.get().start()
+        }
     }
 
     /**

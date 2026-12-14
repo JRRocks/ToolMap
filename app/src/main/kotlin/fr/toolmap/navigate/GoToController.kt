@@ -14,6 +14,7 @@ import fr.toolmap.core.route.RouteStop
 import fr.toolmap.core.route.RoutingEngine
 import fr.toolmap.core.route.RoutingError
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.record.LocationSource
@@ -104,6 +105,9 @@ class GoToController(
 ) {
     private val mutableUi = MutableStateFlow(GoToUi())
     val ui: StateFlow<GoToUi> = mutableUi.asStateFlow()
+
+    /** The walking pace of the times on foot ([fr.toolmap.record.WalkPace], P41.6.5); the DIN rule until it is given. */
+    var pace: () -> PaceModel = { PaceModel.DIN }
 
     private var listening: Job? = null
     private var computing: Job? = null
@@ -322,7 +326,7 @@ class GoToController(
         )
     }
 
-    private fun rules(): GoToRules = settings.settings.value.placemarks.goToRules
+    private fun rules(): GoToRules = settings.settings.value.placemarks.goToRules.copy(pace = pace())
 
     private fun GoToUi.withoutWay() =
         copy(

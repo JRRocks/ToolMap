@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.sortie.walkMillis
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.TrackFormat
@@ -65,6 +66,7 @@ import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.MenuRow
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.GroupBlock
 import fr.toolmap.ui.GroupCaption
@@ -525,7 +527,8 @@ private fun KeyFigures(
         figures += fmt.elevation(stats.ascentMeters) to stringResource(R.string.tracks_stat_ascent_short)
         figures += fmt.elevation(stats.descentMeters) to stringResource(R.string.tracks_stat_descent_short)
     }
-    figures += TrackFormat.duration(stats.estimatedWalkMillis) to stringResource(R.string.tracks_stat_walk_short)
+    figures +=
+        TrackFormat.duration(LocalWalkPace.current.walkMillis(stats)) to stringResource(R.string.tracks_stat_walk_short)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         figures.forEach { (value, label) ->
             Column {
@@ -600,7 +603,7 @@ private fun statLines(stats: TrackStats): List<Pair<String, String>> {
         rows += stringResource(R.string.tracks_stat_min) to fmt.elevation(stats.minEleMeters!!)
         rows += stringResource(R.string.tracks_stat_max) to fmt.elevation(stats.maxEleMeters!!)
     }
-    rows += stringResource(R.string.tracks_stat_walk) to TrackFormat.duration(stats.estimatedWalkMillis)
+    rows += stringResource(R.string.tracks_stat_walk) to TrackFormat.duration(LocalWalkPace.current.walkMillis(stats))
     stats.totalDurationMillis?.let { rows += stringResource(R.string.tracks_stat_duration) to TrackFormat.duration(it) }
     stats.movingDurationMillis?.let { rows += stringResource(R.string.tracks_stat_moving) to TrackFormat.duration(it) }
     stats.averageSpeedMps?.let { rows += stringResource(R.string.tracks_stat_speed) to fmt.speed(it) }

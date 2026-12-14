@@ -1,12 +1,16 @@
 package fr.toolmap.p2p
 
 import fr.toolmap.core.p2p.GroupPoint
+import fr.toolmap.core.p2p.Outing
 import fr.toolmap.core.p2p.ShareState
+import fr.toolmap.core.p2p.WireException
 import fr.toolmap.core.problem.catchExpected
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
+import java.util.Base64
 
 /**
  * The one file keeping the sharing settings and the group key between launches. Written atomically so that a kill in
@@ -66,6 +70,37 @@ class ShareStore(
         }
     }
 
+    private val outingsFile = File(file.parentFile, file.name.substringBeforeLast('.') + ".outings.json")
+
+    /** The outings entrusted to a watcher (P41.8) kept by [writeOutings]; none when missing or damaged (reported). */
+    fun readOutings(): List<Outing> =
+        catchExpected(
+            "share.store.read_outings",
+            IOException::class,
+            WireException::class,
+            IllegalArgumentException::class,
+        ) {
+            if (outingsFile.isFile) {
+                POINTS_JSON.decodeFromString(OUTINGS, outingsFile.readText(Charsets.UTF_8)).map {
+                    Outing.fromBytes(Base64.getDecoder().decode(it))
+                }
+            } else {
+                emptyList()
+            }
+        }.getOrDefault(emptyList())
+
+    /** Keeps the outings, closed ones included until they are forgotten, for the next process (§ 4.5). */
+    fun writeOutings(outings: List<Outing>) {
+        catchExpected("share.store.write_outings", IOException::class) {
+            if (outings.isEmpty()) {
+                outingsFile.delete()
+            } else {
+                val encoded = outings.map { Base64.getEncoder().encodeToString(it.toBytes()) }
+                writeAtomically(outingsFile, POINTS_JSON.encodeToString(OUTINGS, encoded))
+            }
+        }
+    }
+
     fun write(state: ShareState) {
         writeAtomically(file, state.toJson())
     }
@@ -96,5 +131,6 @@ class ShareStore(
     private companion object {
         val POINTS = ListSerializer(GroupPoint.serializer())
         val POINTS_JSON = Json { ignoreUnknownKeys = true }
+        val OUTINGS = ListSerializer(String.serializer())
     }
 }

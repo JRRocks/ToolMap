@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.route.RoutePoi
 import fr.toolmap.data.datasets.QuietZoneLookup
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -82,7 +83,7 @@ class ToolPanelsTest {
             SettingsStore(File(app.filesDir, "settings.json")),
             terrain,
             QuietZoneLookup.NONE,
-        )
+        ) { PaceModel.DIN }
     }
 
     @Test

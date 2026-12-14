@@ -23,6 +23,8 @@ import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
+import fr.toolmap.outing.WatchController
+import fr.toolmap.outing.Watched
 import fr.toolmap.tracks.MapRequest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -80,8 +82,18 @@ class ShareViewModel
         private val tracks: TrackRepository,
         private val sketches: SketchRepository,
         @ApplicationContext private val context: Context,
+        private val watch: WatchController,
     ) : ViewModel() {
         val ui: StateFlow<ShareUi> = controller.state
+
+        /** The outings this phone watches (P41.8.3): the blocks « Vous veillez sur … ». */
+        val watched: StateFlow<List<Watched>> = watch.watched
+
+        /** ⋮ « Je ne peux pas » ▸ « Prévenir ». */
+        fun declineWatch(id: Long) = watch.decline(id)
+
+        /** « Sortie terminée » of the block. */
+        fun finishWatch(id: Long) = watch.finish(id)
 
         private val mutableSelected = MutableStateFlow<Long?>(null)
 

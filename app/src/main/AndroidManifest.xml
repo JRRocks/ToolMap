@@ -21,6 +21,10 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Alerts (proximity, off the followed track) vibrate; the user can switch that off in the settings. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The watcher's alarm of an entrusted outing (P41.8.3): « Alarmes et rappels », asked from Android 14. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- The watcher's alarm in full screen over the lock screen (P41.8.4), when Android grants it. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- The camera only reads the QR codes of the position sharing; it is optional (a link can be pasted instead). -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- The update from GitHub hands the downloaded APK to Android's installer, which asks the user (P31, ADR-094). -->
@@ -170,6 +174,16 @@
         </activity>
 
         <!-- The crash report has its own process: it opens while the app's process is dying (CrashReporter). -->
+        <!-- The watcher's alarm (P41.8.4), over the lock screen. -->
+        <activity
+            android:name=".outing.OutingAlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
+
         <activity
             android:name=".crash.CrashActivity"
             android:exported="false"
@@ -209,6 +223,24 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Receives in real time, screen off, the alerts and messages of a private group of hikers the user joined; no location unless the user shares it (type location then)." />
         </service>
+
+        <!-- « Terminer la sortie », « +1 h » and the return time of an entrusted outing (P41.8.2). -->
+        <receiver
+            android:name=".outing.OutingActionReceiver"
+            android:exported="false" />
+
+        <!-- The watcher's alarms (P41.8.3), set again after a restart, an update or a change of time. -->
+        <receiver
+            android:name=".outing.WatchActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".share.ShareBootReceiver"

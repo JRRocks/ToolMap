@@ -20,6 +20,10 @@ import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.weather.WeatherReading
+import fr.toolmap.navigate.TurnTone
+import fr.toolmap.navigate.turnColors
+import fr.toolmap.operation.OperationIcons
+import fr.toolmap.outing.OutingLine
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
@@ -52,6 +56,10 @@ data class PositionMenuState(
     val recordingPaused: Boolean = false,
     val recordedMeters: Double = 0.0,
     val recordedMillis: Long = 0,
+    /** « Vers le départ · 5,20 km · 2 h 23 »: a recording with 2 points and 50 m at least can be walked back (P41.7). */
+    val returnLine: String? = null,
+    /** « Confier ma sortie » or « Ma sortie · retour prévu 17:00 » (P41.8.2): the last row; `null` out of a group. */
+    val outingLine: OutingLine? = null,
     /** The position is shared with a group. */
     val sharing: Boolean = false,
     /** The members of the group, this phone included; 0 out of a group. */
@@ -96,6 +104,8 @@ fun PositionMenuPanel(
     onBarometer: (Boolean) -> Unit = {},
     onCalibrate: () -> Unit = {},
     onOpenBarometer: () -> Unit = {},
+    onReturn: () -> Unit = {},
+    onOuting: () -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     BarPanel(
@@ -177,6 +187,16 @@ fun PositionMenuPanel(
         ) {
             onRecorder(!state.recording)
         }
+        // « Revenir par le même chemin » (P41.7, choice 5 A, image 11), under the recorder as the calibration under
+        // the barometer; it closes the panel and starts the way back.
+        state.returnLine?.let { line ->
+            MenuRow(
+                stringResource(R.string.position_return),
+                subtitle = line,
+                trailing = { PanelChevron() },
+                onClick = onReturn,
+            )
+        }
         // The same choice as « Altitude » in the settings, which stays the one place that picks the barometer alone
         // (ADR-053): ticked from « GPS seulement » it gives the automatic mode, cleared it gives GPS.
         if (state.barometerAvailable) {
@@ -248,6 +268,17 @@ fun PositionMenuPanel(
             trailing = { PanelChevron() },
         ) {
             onShare()
+        }
+        // Under « Partage de position » (choice 7 B, images 17 and 21a); amber after a refusal.
+        state.outingLine?.let { line ->
+            MenuRow(
+                line.title,
+                icon = OperationIcons.Shield,
+                subtitle = line.subtitle,
+                iconTint = if (line.warning) turnColors(TurnTone.SOON).second else null,
+                trailing = { PanelChevron() },
+                onClick = onOuting,
+            )
         }
     }
 }

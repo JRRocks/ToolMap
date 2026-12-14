@@ -1,19 +1,42 @@
 package fr.toolmap.core.alert
 
+import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.sortie.SpurCutter
+import fr.toolmap.core.track.TrackPoint
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
 enum class FollowKind { TRACK, ROUTE }
 
-/** The line being followed: a stored track or route, walked forwards or backwards. */
+/**
+ * The line being followed: a stored track or route, walked forwards or backwards. With [untilMillis], the way back
+ * along the same path (P41.7, docs/specs/sortie.md § 3.2): only the points of the track recorded until then, frozen
+ * while the recording goes on, its dead ends left out ([FollowLine]).
+ */
 @Serializable
 data class FollowRef(
     val kind: FollowKind,
     val id: Long,
     val reversed: Boolean = false,
+    val untilMillis: Long? = null,
 )
+
+/** The points to follow for a [FollowRef], from the stored line. */
+object FollowLine {
+    fun of(
+        ref: FollowRef,
+        segments: List<List<TrackPoint>>,
+    ): List<LonLat> {
+        val all = segments.flatten()
+        val until = ref.untilMillis ?: return all.map { LonLat(it.lon, it.lat) }
+        // The recording grows at its end: keep up to the last point recorded by then (an untimed point in between
+        // stays where it is).
+        val last = all.indexOfLast { it.timeMillis != null && it.timeMillis <= until }
+        return SpurCutter.cut(all.subList(0, last + 1)).map { LonLat(it.lon, it.lat) }
+    }
+}
 
 /** A waypoint to be warned about; without [radiusMeters] the default radius of the settings applies. */
 @Serializable

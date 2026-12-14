@@ -10,6 +10,7 @@ import fr.toolmap.core.quiet.Ring
 import fr.toolmap.core.quiet.ZoneShape
 import fr.toolmap.core.route.RoutePlanGpx
 import fr.toolmap.core.route.RoutePoi
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
@@ -78,7 +79,7 @@ class DrawViewModelTest {
         // BRouter is not installed under Robolectric: routes are drawn by hand, as before P19.
         val terrain = ElevationCompleter(ElevationTiles { _, _, _ -> tilePng })
         settings = SettingsStore(File(app.filesDir, "settings.json"))
-        vm = DrawViewModel(repo, BRouterEngine(app), settings, terrain, QuietZoneLookup.NONE)
+        vm = DrawViewModel(repo, BRouterEngine(app), settings, terrain, QuietZoneLookup.NONE) { PaceModel.DIN }
         scope.launch { vm.messages.collect { messages += it } }
     }
 

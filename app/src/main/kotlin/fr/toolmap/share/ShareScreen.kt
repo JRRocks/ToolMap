@@ -115,6 +115,7 @@ import fr.toolmap.draw.RouteIcons
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.operation.ShareOperationEntry
+import fr.toolmap.outing.WatchBlock
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.sketch.SketchIcons
 import fr.toolmap.ui.EntryField
@@ -179,6 +180,7 @@ fun ShareScreen(
     operationEntry: ShareOperationEntry? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val watched by vm.watched.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
@@ -271,6 +273,20 @@ fun ShareScreen(
                 onOpenShare = { openShare = it.id },
                 onShare = { shareChoice = true },
                 operationEntry = operationEntry,
+                watchBlocks = {
+                    // The outings entrusted to this phone (P41.8.3, image 22).
+                    for (w in watched) {
+                        WatchBlock(
+                            watched = w,
+                            onFinish = { vm.finishWatch(w.outing.id) },
+                            onShow = {
+                                val fix = ui.members.firstOrNull { it.id == w.outing.walker }?.fix
+                                onShowOnMap(fix?.lat ?: w.outing.startLat, fix?.lon ?: w.outing.startLon)
+                            },
+                            onDecline = { vm.declineWatch(w.outing.id) },
+                        )
+                    }
+                },
             )
         }
 
@@ -509,6 +525,7 @@ internal fun MainPage(
     onOpenShare: (GroupPoint) -> Unit = {},
     onShare: () -> Unit = {},
     operationEntry: ShareOperationEntry? = null,
+    watchBlocks: @Composable () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     Scaffold(
@@ -615,6 +632,7 @@ internal fun MainPage(
                 } else {
                     GroupBlock(rows = listOf({ SendAlertLine(onSos) }))
                 }
+                watchBlocks()
                 if (ui.gpsUnavailable) {
                     Text(stringResource(R.string.share_gps_unavailable), color = MaterialTheme.colorScheme.error)
                 }

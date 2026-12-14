@@ -6,12 +6,23 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.toolmap.alert.AlertController
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.navigate.AndroidGoToPlatform
 import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
+import fr.toolmap.navigate.TurnaroundController
+import fr.toolmap.outing.AndroidOutingNotifier
+import fr.toolmap.outing.AndroidWatchPlatform
+import fr.toolmap.outing.OutingController
+import fr.toolmap.outing.WatchController
 import fr.toolmap.record.LocationSource
+import fr.toolmap.record.RecordingController
+import fr.toolmap.record.WalkPace
+import fr.toolmap.share.ShareController
+import fr.toolmap.share.ShareService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +45,68 @@ object GoToModule {
         brouter: BRouterEngine,
         settings: SettingsStore,
         platform: GoToPlatform,
+        walkPace: WalkPace,
     ): GoToController =
         GoToController(location, brouter, settings, platform, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+            .also { controller -> controller.pace = { walkPace.model.value } }
+
+    @Provides
+    @Singleton
+    fun turnaroundController(
+        goTo: GoToController,
+        recording: RecordingController,
+        tracks: TrackRepository,
+        settings: SettingsStore,
+        walkPace: WalkPace,
+        alerts: AlertController,
+    ): TurnaroundController =
+        TurnaroundController(
+            goTo = goTo.ui,
+            recording = recording.state,
+            settings = settings,
+            pace = { walkPace.model.value },
+            firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            alerts = alerts.ui,
+        )
+
+    @Provides
+    @Singleton
+    fun outingController(
+        @ApplicationContext context: Context,
+        share: ShareController,
+        goTo: GoToController,
+        recording: RecordingController,
+        tracks: TrackRepository,
+        settings: SettingsStore,
+        walkPace: WalkPace,
+    ): OutingController =
+        OutingController(
+            share = share.state,
+            send = share::sendOuting,
+            goTo = goTo.ui,
+            recording = recording.state,
+            settings = settings,
+            pace = { walkPace.model.value },
+            firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            notifier = AndroidOutingNotifier(context, settings),
+            outingPosition = { on ->
+                share.setOutingPosition(on)
+                if (on) ShareService.outing(context)
+            },
+        )
+
+    @Provides
+    @Singleton
+    fun watchController(
+        @ApplicationContext context: Context,
+        share: ShareController,
+    ): WatchController =
+        WatchController(
+            share = share.state,
+            send = share::sendOuting,
+            platform = AndroidWatchPlatform(context),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        )
 }

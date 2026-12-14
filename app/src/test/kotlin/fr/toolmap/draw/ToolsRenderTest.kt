@@ -24,6 +24,7 @@ import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.datasets.QuietZoneLookup
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -182,7 +183,7 @@ class ToolsRenderTest {
                 SettingsStore(File(app.filesDir, "settings.json")),
                 terrain,
                 QuietZoneLookup.NONE,
-            )
+            ) { PaceModel.DIN }
         vm.startNewRoute()
         // Five stops, by hand: BRouter is not installed under Robolectric.
         for (i in 0 until STOPS) {

@@ -90,12 +90,19 @@ object TrackFormat {
             }
         }
 
-    /** `45 min`, `2 h 05`, `26 h 10`: hours and minutes, no seconds. */
-    fun duration(millis: Long): String {
+    /**
+     * `45 min`, `2 h 05`, `26 h 10`: hours and minutes, no seconds. [unbroken]: no-break spaces on both sides of the
+     * « h » and before « min », for a line that must not cut a duration (the pill of « Aller vers », P41.6.5).
+     */
+    fun duration(
+        millis: Long,
+        unbroken: Boolean = false,
+    ): String {
         val minutes = (millis + MILLIS_PER_MINUTE / 2) / MILLIS_PER_MINUTE
         val h = minutes / MINUTES_PER_HOUR
         val m = minutes % MINUTES_PER_HOUR
-        return if (h == 0L) "$m min" else "$h h ${m.toString().padStart(2, '0')}"
+        val sp = if (unbroken) "\u00A0" else " "
+        return if (h == 0L) "$m${sp}min" else "$h${sp}h$sp${m.toString().padStart(2, '0')}"
     }
 
     /** Kilometres (or miles) per hour with one decimal: `4,3 km/h`, `2.7 mph`. */
