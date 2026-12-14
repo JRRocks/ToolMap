@@ -1565,3 +1565,7 @@ fixe : l'attente garde « la petite icône de la progression d'aujourd'hui (`sta
 **Comment c'est vérifié.** `UpdateNotificationsTest` (6 tests : en plus, l'attente remplace le téléchargement avec sa
 barre et « Annuler », le téléchargement qui reprend remplace l'attente, « prête » remplace le téléchargement).
 `./gradlew check assembleDebug` vert (0.4.1110).
+
+Run « CI » 49239392304 (03192f4) vert, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.18.11 (03192f4), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
