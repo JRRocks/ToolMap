@@ -1,5 +1,6 @@
 package fr.toolmap.alert
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -47,27 +48,12 @@ fun FollowHud(
         val banner = ui.banner
         if (banner != null) {
             val text = AlertTexts.of(resources, fmt, banner.event)
-            val colors = MaterialTheme.colorScheme
-            val urgent = banner.event is AlertEvent.OffTrack
-            val container = if (urgent) colors.errorContainer else colors.secondaryContainer
-            MapPill(
-                color = container,
-                modifier =
-                    Modifier.semantics {
-                        liveRegion = if (urgent) LiveRegionMode.Assertive else LiveRegionMode.Polite
-                    },
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text.title, style = MaterialTheme.typography.titleSmall)
-                        Text(text.body, style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = onDismissBanner) { Text(stringResource(R.string.follow_dismiss)) }
-                }
-            }
+            MapAlertBanner(
+                title = text.title,
+                text = text.body,
+                onDismiss = onDismissBanner,
+                urgent = banner.event is AlertEvent.OffTrack,
+            )
         }
         if (ui.gpsFailed) {
             MapPill {
@@ -128,6 +114,43 @@ fun FollowHud(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The banner of an alert over the map, until « Compris » ([onDismiss]): the alerts of the followed line, in the colour
+ * of errors when [urgent], and a drop of the weather barometer (P41.3.6), whose text opens the curve ([onOpen], said
+ * [openLabel] to TalkBack).
+ */
+@Composable
+fun MapAlertBanner(
+    title: String,
+    text: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    urgent: Boolean = false,
+    onOpen: (() -> Unit)? = null,
+    openLabel: String? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    MapPill(
+        color = if (urgent) colors.errorContainer else colors.secondaryContainer,
+        modifier =
+            modifier.semantics {
+                liveRegion = if (urgent) LiveRegionMode.Assertive else LiveRegionMode.Polite
+            },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val open = if (onOpen != null) Modifier.clickable(onClickLabel = openLabel, onClick = onOpen) else Modifier
+            Column(modifier = Modifier.weight(1f).then(open)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(text, style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.follow_dismiss)) }
         }
     }
 }

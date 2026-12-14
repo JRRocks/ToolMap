@@ -18,9 +18,15 @@
 # only an APK with the testing tools answers (debug), a release is skipped. Then, for every APK, the « Opération »
 # mode itself: its link, its service and its card on the screen of the sharing (operation-release.sh, P39.19,
 # ADR-146). For the debug APK last, the screens of the « Opération » mode, one capture each (operation-screens.sh,
-# P39.8).
+# P39.8), then those of the weather barometer from the story of its previews, with its alert injected and checked
+# (baro.sh, P41.3.7).
 # The APK is not debuggable since P36.7 (ADR-120): nothing here needs `run-as`.
 set -euo pipefail
+# Git Bash (the Windows workstation) rewrites the paths of the device (/sdcard/…) given to adb into paths of Windows:
+# the dump of the screen went to « C:/Program Files/Git/sdcard/… » and came back empty. Arguments are left as written;
+# a local path given to adb is written for Windows by winpath, as brouter-setup.sh does. Nothing changes on Linux (CI).
+export MSYS_NO_PATHCONV=1
+winpath() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else echo "$1"; fi; }
 
 apk="${1:?APK file or folder}"
 out="${2:-emulator-check}"
@@ -53,7 +59,7 @@ adb shell getprop ro.build.version.release | tr -d '\r' | sed 's/^/Android /'
 # then shows its own report screen or is gone. The setting stays on this test emulator.
 adb shell settings put global hide_error_dialogs 1 || fail "the error windows of the system cannot be hidden"
 
-adb install -r -g "$apk" || fail "the APK does not install"
+adb install -r -g "$(winpath "$apk")" || fail "the APK does not install"
 adb logcat -c || true
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null || fail "the app does not start"
 
@@ -69,7 +75,7 @@ front="$(adb shell dumpsys window | tr -d '\r' | grep -E 'mCurrentFocus|mFocused
 echo "$front"
 
 adb exec-out screencap -p > "$out/screen.png" || true
-adb shell uiautomator dump /sdcard/toolmap-ui.xml > /dev/null 2>&1 && adb pull /sdcard/toolmap-ui.xml "$out/ui.xml" > /dev/null 2>&1 || true
+adb shell uiautomator dump /sdcard/toolmap-ui.xml > /dev/null 2>&1 && adb pull /sdcard/toolmap-ui.xml "$(winpath "$out/ui.xml")" > /dev/null 2>&1 || true
 adb logcat -d > "$out/logcat.txt" || true
 
 # What the screen shows, in words: the job log can be read where the artifact cannot (a cloud session's network does
@@ -139,7 +145,9 @@ bash "$(dirname "$0")/hierarchy-keys.sh" "$out" || fail "the check of the keys o
 bash "$(dirname "$0")/hierarchy-operation.sh" "$out" || fail "the check of the « Opération » controller failed"
 # The « Opération » mode in this APK, a release included (P39.19, ADR-146): its link, its service, its card.
 bash "$(dirname "$0")/operation-release.sh" "$out" || fail "the « Opération » mode is not in this APK"
-# The screens of the « Opération » mode (P39.8): the debug APK only, one capture per screen in operation/.
+# The screens of the « Opération » mode (P39.8), then those of the weather barometer with its alert checked (P41.3.7):
+# the debug APK only, one capture per screen in operation/ and in barometer/.
 if [[ "$(basename "$apk")" == *debug* ]]; then
   bash "$(dirname "$0")/operation-screens.sh" "$out" || fail "the captures of the « Opération » screens failed"
+  bash "$(dirname "$0")/baro.sh" "$out" || fail "the check of the weather barometer failed"
 fi

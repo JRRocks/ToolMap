@@ -17,6 +17,12 @@ enum class ReferenceSource {
 
     /** The user typed it. */
     MANUAL,
+
+    /**
+     * The altitude kept since the phone came to rest, given back at each measure (the weather barometer only, P41.3):
+     * at rest the altitude does not change, so every change of pressure is the weather's.
+     */
+    REST,
 }
 
 /** What happened to a reference altitude. */
@@ -28,6 +34,19 @@ data class BaroReading(
     val uncertaintyMeters: Double,
     val pressureHpa: Double,
     val seaLevelHpa: Double,
+)
+
+/**
+ * What [BarometricAltimeter] knows of the sea-level pressure, to start again from it after the end of the process
+ * (P41.3): the estimate, its variance (hPa²), when it was last corrected, the outliers in a row, and when each source
+ * last gave a reference. Not the pressure: a reading is current for 30 s only.
+ */
+data class BaroState(
+    val seaLevelHpa: Double?,
+    val varianceHpa2: Double,
+    val filterMillis: Long,
+    val rejections: Int,
+    val lastReferenceMillis: Map<ReferenceSource, Long>,
 )
 
 /** The tuning of [BarometricAltimeter]; the defaults suit walking in changing weather. */
@@ -147,6 +166,28 @@ class BarometricAltimeter(
         val hpaPerMeter = Atmosphere.seaLevelHpaPerMeter(estimate, altitude)
         val uncertainty = sqrt(predictedVariance(timeMillis)) / hpaPerMeter + config.noiseMeters
         return BaroReading(altitude, uncertainty, p, estimate)
+    }
+
+    /** The smoothed pressure in hPa at [timeMillis]; `null` when no reading is current. */
+    fun pressureHpa(timeMillis: Long): Double? = currentPressure(timeMillis)
+
+    /** What to keep to start again after the end of the process ([restore]). */
+    fun state(): BaroState = BaroState(seaLevel, variance, filterMillis, rejections, lastReference.toMap())
+
+    /**
+     * Starts again from a [state] kept earlier, without a pressure reading. A state that cannot be right (a sea-level
+     * pressure out of the plausible range, a variance that is not a number) leaves the filter uncalibrated.
+     */
+    fun restore(state: BaroState) {
+        reset()
+        val sea = state.seaLevelHpa ?: return
+        val plausible = sea.isFinite() && sea >= Atmosphere.MIN_PLAUSIBLE_HPA && sea <= Atmosphere.MAX_PLAUSIBLE_HPA
+        if (!plausible || !state.varianceHpa2.isFinite() || state.varianceHpa2 < 0.0) return
+        seaLevel = sea
+        variance = state.varianceHpa2
+        filterMillis = state.filterMillis
+        rejections = state.rejections.coerceIn(0, config.maxRejections)
+        lastReference.putAll(state.lastReferenceMillis)
     }
 
     /** Forgets the calibration (and the pressure), as after a long gap or a change of mode. */

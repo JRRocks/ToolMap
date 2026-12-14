@@ -107,6 +107,7 @@ import fr.toolmap.avalanche.BulletinSheet
 import fr.toolmap.avalanche.RISK_DAY
 import fr.toolmap.avalanche.RISK_TIME
 import fr.toolmap.avalanche.riskLevelsText
+import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.avalanche.BulletinTargets
@@ -175,6 +176,7 @@ import fr.toolmap.core.track.WaypointNames
 import fr.toolmap.core.zone.CountryMap
 import fr.toolmap.core.zone.CountryNames
 import fr.toolmap.core.zone.ZoneKind
+import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
@@ -188,6 +190,7 @@ import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.simOperator
+import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.DrawBar
@@ -279,8 +282,10 @@ import fr.toolmap.update.UpdateRefusedDialog
 import fr.toolmap.update.UpdatesDialog
 import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
+import fr.toolmap.weather.PressureAlertBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -343,11 +348,19 @@ fun MapScreen(
     onOpenFullBulletin: () -> Unit = {},
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
+    /** The weather barometer (P41.3.5): its history, for the « Pression » row of the positioning panel. */
+    weather: StateFlow<WeatherStatus>? = null,
+    /** The « Baromètre » screen, opened from that row. */
+    onOpenBarometer: () -> Unit = {},
+    /** A drop of the pressure found while ToolMap was on screen (P41.3.6): its banner, until « Compris ». */
+    pressureAlert: StateFlow<AlertEvent.PressureDrop?>? = null,
+    onDismissPressureAlert: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val state by vm.state.collectAsStateWithLifecycle()
     val updateUi by updates.ui.collectAsStateWithLifecycle()
+    val pressureDrop = pressureAlert?.collectAsStateWithLifecycle()?.value
     val sources by vm.sources.collectAsStateWithLifecycle()
     val importPreview by vm.importPreview.collectAsStateWithLifecycle()
     val coverage by vm.coverage.collectAsStateWithLifecycle()
@@ -2004,6 +2017,9 @@ fun MapScreen(
                             sosOnly = framing,
                         )
                         if (!framing) {
+                            pressureDrop?.let { drop ->
+                                PressureAlertBanner(drop, onDismiss = onDismissPressureAlert, onOpen = onOpenBarometer)
+                            }
                             if (navTarget != null && !goToUi.previewing) {
                                 TargetHud(
                                     ui = goToUi,
@@ -2275,6 +2291,12 @@ fun MapScreen(
         if (showPositioning) {
             // Read only while the panel is open: the satellites and the barometer change several times a second,
             // and each change recomposed the whole screen for a panel that was closed (P36 review).
+            val weatherStatus = weather?.collectAsStateWithLifecycle()?.value
+            val threshold = appSettings.alerts.pressureDropHpa
+            val weatherReading =
+                remember(weatherStatus?.points, threshold) {
+                    weatherStatus?.let { WeatherReading.of(it.points, threshold) }
+                }
             val positionState =
                 PositionMenuState(
                     realTime = controller.locationOn,
@@ -2299,6 +2321,7 @@ fun MapScreen(
                     altitudeFromBarometer = altitudeStatus.altitude?.source == AltitudeSource.BAROMETER,
                     satellitesSeen = satellites?.seen,
                     barometerCalibrated = altitudeStatus.calibrated,
+                    weather = weatherReading,
                 )
             Box(
                 modifier =
@@ -2323,6 +2346,10 @@ fun MapScreen(
                         onOpenAbout(HelpSection.POSITIONING)
                     },
                     onCalibrate = { showAltitude = true },
+                    onOpenBarometer = {
+                        showPositioning = false
+                        onOpenBarometer()
+                    },
                     maxHeight = menuMaxHeight,
                     modifier =
                         Modifier

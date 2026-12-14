@@ -70,6 +70,7 @@ class SettingsRenderTest {
         SettingsViewModel(
             SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
             BraClient(OkHttpClient()),
+            FakePressureSource(available = true),
         ).apply {
             update {
                 it.copy(coordinates = CoordinateSystem.MGRS, screenGrid = GridKind.MGRS, keepScreenOn = true)

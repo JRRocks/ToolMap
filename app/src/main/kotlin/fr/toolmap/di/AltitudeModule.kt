@@ -16,14 +16,19 @@ import fr.toolmap.data.altitude.TerrainElevation
 import fr.toolmap.data.altitude.TerrariumElevation
 import fr.toolmap.data.elevation.SourceElevationTiles
 import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.data.weather.WeatherService
 import fr.toolmap.record.LocationSource
+import fr.toolmap.weather.WeatherRollout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
-/** Wiring of the barometric altimeter. The service does not depend on [LocationSource] (which depends on it). */
+/**
+ * Wiring of the barometric altimeter. The service does not depend on [LocationSource] (which depends on it); it feeds
+ * the weather barometer ([WeatherModule]).
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object AltitudeModule {
@@ -50,6 +55,7 @@ object AltitudeModule {
         pressure: PressureSource,
         terrain: TerrainElevation,
         geoid: GeoidModel,
+        weather: WeatherService,
     ): AltitudeService =
         AltitudeService(
             settings.settings,
@@ -57,6 +63,8 @@ object AltitudeModule {
             terrain,
             CoroutineScope(SupervisorJob() + Dispatchers.Default),
             geoid = geoid,
+            // Nothing of the weather barometer runs before its settings are on screen (P41.3.5).
+            weather = weather.takeIf { WeatherRollout.SETTINGS_ON_SCREEN },
         )
 
     @Provides

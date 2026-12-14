@@ -80,6 +80,8 @@ import fr.toolmap.data.tiles.TileLocation
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
+import fr.toolmap.data.weather.BarometerWatch
+import fr.toolmap.data.weather.WeatherService
 import fr.toolmap.debug.SpikeScreen
 import fr.toolmap.download.DownloadScreen
 import fr.toolmap.download.DownloadViewModel
@@ -139,6 +141,9 @@ import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
+import fr.toolmap.weather.BarometerScreen
+import fr.toolmap.weather.PressureAlerts
+import fr.toolmap.weather.WeatherTestTool
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
@@ -175,6 +180,9 @@ private enum class Screen {
 
     /** The full bulletin of a massif (P41.1.7.5.2). */
     BULLETIN,
+
+    /** « Baromètre » (P41.3.5): the curve of the sea-level pressure, from the positioning panel. */
+    BAROMETER,
 }
 
 @AndroidEntryPoint
@@ -208,6 +216,20 @@ class MainActivity : ComponentActivity() {
     // The rounds of bulletins: here for the testing tools' bulletin (`… avalanche-trial`, debug only).
     @Inject
     lateinit var riskBulletins: RiskBulletins
+
+    @Inject
+    lateinit var barometerWatch: BarometerWatch
+
+    @Inject
+    lateinit var weather: WeatherService
+
+    // The notification and the banner of a pressure drop (P41.3.6).
+    @Inject
+    lateinit var pressureAlerts: PressureAlerts
+
+    /** The testing tools of the weather barometer (`dumpsys … weather`, P41.3.7): made only when a test asks. */
+    @Inject
+    lateinit var weatherTrial: dagger.Lazy<WeatherTestTool>
 
     private val viewModel: MapViewModel by viewModels()
     private val avalancheViewModel: AvalancheMapViewModel by viewModels()
@@ -379,6 +401,10 @@ class MainActivity : ComponentActivity() {
                             shareViewModel.openRequests.collect { open(Screen.SHARE) }
                         }
                         LaunchedEffect(Unit) {
+                            // The notification of a pressure drop, or its « Voir la courbe », shows the curve.
+                            pressureAlerts.openRequests.collect { open(Screen.BAROMETER) }
+                        }
+                        LaunchedEffect(Unit) {
                             // An invitation to an operation, the demonstration or a capture (testing tools only).
                             operation.requests.collect { request ->
                                 when (request) {
@@ -503,6 +529,10 @@ class MainActivity : ComponentActivity() {
                                         open(Screen.SEARCH)
                                     },
                                     covered = covered,
+                                    weather = weather.status,
+                                    onOpenBarometer = { open(Screen.BAROMETER) },
+                                    pressureAlert = pressureAlerts.banner,
+                                    onDismissPressureAlert = pressureAlerts::dismiss,
                                 )
                             }
                             if (covered) {
@@ -628,6 +658,21 @@ class MainActivity : ComponentActivity() {
                                                     },
                                                 )
                                             }
+                                        }
+
+                                        Screen.BAROMETER -> {
+                                            val weatherStatus by weather.status.collectAsStateWithLifecycle()
+                                            BarometerScreen(
+                                                status = weatherStatus,
+                                                thresholdHpa = settings.alerts.pressureDropHpa,
+                                                onBack = ::back,
+                                                // « Seuil d'alerte »: the page of the alerts, which Back leaves for
+                                                // this screen again.
+                                                onOpenAlerts = {
+                                                    settingsViewModel.openPage(SettingsCategory.ALERTS)
+                                                    open(Screen.SETTINGS)
+                                                },
+                                            )
                                         }
 
                                         Screen.SHARE_APP -> {
@@ -946,6 +991,12 @@ class MainActivity : ComponentActivity() {
             )
             return
         }
+        // `… weather <command>`: the testing tools of the weather barometer (P41.3.7, tools/emulator/baro.sh), debug
+        // only. It answers alone, on one line.
+        if (BuildConfig.DEV_TOOLS && args?.firstOrNull() == WeatherTestTool.DUMP_ARGUMENT) {
+            weatherTrial.get().dump(args, writer)
+            return
+        }
         super.dump(prefix, fd, writer, args)
         if (BuildConfig.PERF_LOG && args?.contains(EngineBench.DUMP_ARGUMENT) == true) {
             val started = EngineBench.start()
@@ -989,6 +1040,18 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Back on screen: what Android refused out of sight is asked again (the service of an operation, P39.14.8).
         operation.onAppShown()
+        // The barometer's watch goes on for 48 h after ToolMap was last on screen (P41.3).
+        barometerWatch.onAppOpened()
+        // The history of the weather barometer, read for the « Pression » row before any measure comes (P41.3.5).
+        weather.load()
+        // A drop found from now on shows its banner too (P41.3.6).
+        pressureAlerts.onScreen(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Out of sight: a drop only shows its notification.
+        pressureAlerts.onScreen(false)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1025,6 +1088,11 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.action == ShareService.ACTION_OPEN) {
             shareViewModel.requestOpen()
+            return
+        }
+        // The notification of a pressure drop, or its « Voir la courbe » (P41.3.6).
+        if (intent?.action == PressureAlerts.ACTION_OPEN) {
+            pressureAlerts.requestOpen()
             return
         }
         val uri: Uri? =

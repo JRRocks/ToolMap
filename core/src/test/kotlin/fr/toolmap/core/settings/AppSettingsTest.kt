@@ -25,9 +25,26 @@ class AppSettingsTest {
                 keepScreenOn = true,
                 screenGrid = GridKind.UTM,
                 altitude = AltitudeMode.BAROMETER,
-                alerts = AlertSettings(proximityRadiusMeters = 250, offTrackMeters = 80, sound = false),
+                alerts =
+                    AlertSettings(
+                        proximityRadiusMeters = 250,
+                        offTrackMeters = 80,
+                        sound = false,
+                        pressureDropEnabled = false,
+                        pressureDropHpa = 4.5,
+                        pressureWatchWithoutGps = false,
+                    ),
             )
         assertEquals(s, AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(s)))
+    }
+
+    @Test
+    fun `settings written before the barometer's alert get it on, at 3 hPa, with the watch`() {
+        val alerts = AppSettingsCodec.decodeOrDefault("""{"alerts":{"offTrackMeters":80}}""").alerts
+        assertEquals(80, alerts.offTrackMeters)
+        assertTrue(alerts.pressureDropEnabled)
+        assertEquals(3.0, alerts.pressureDropHpa)
+        assertTrue(alerts.pressureWatchWithoutGps)
     }
 
     @Test

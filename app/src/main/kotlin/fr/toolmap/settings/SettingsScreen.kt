@@ -104,10 +104,29 @@ fun SettingsScreen(
 
     fun back() {
         when {
-            vm.category != null && vm.direct -> onBack()
-            vm.category != null -> vm.category = null
-            vm.query.isNotEmpty() -> vm.query = ""
-            else -> onBack()
+            // Opened at a page from another screen: Back goes back there.
+            vm.openedAt != null && vm.category != null -> {
+                vm.openedAt = null
+                vm.category = null
+                onBack()
+            }
+
+            // Opened from the map (« Afficher » of a layer that needs the key, P41.1.5): Back goes back there.
+            vm.category != null && vm.direct -> {
+                onBack()
+            }
+
+            vm.category != null -> {
+                vm.category = null
+            }
+
+            vm.query.isNotEmpty() -> {
+                vm.query = ""
+            }
+
+            else -> {
+                onBack()
+            }
         }
     }
 

@@ -345,6 +345,8 @@ internal fun MenuRow(
     subtitleOneLine: Boolean = false,
     /** More room after the switch: 16 dp from the edge in all, as the switch of a layer's sheet (P41.1.8.3). */
     switchEnd: Dp = 0.dp,
+    /** The colour of the [subtitle] when it warns (a fast drop of the pressure, P41.3.5); grey otherwise. */
+    subtitleColor: Color? = null,
     onClick: () -> Unit,
 ) {
     val color =
@@ -400,10 +402,10 @@ internal fun MenuRow(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color =
-                            if (enabled) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
+                            when {
+                                !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
+                                subtitleColor != null -> subtitleColor
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         maxLines = if (subtitleOneLine) 1 else Int.MAX_VALUE,
                         overflow = if (subtitleOneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
