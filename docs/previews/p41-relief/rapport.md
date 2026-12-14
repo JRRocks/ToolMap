@@ -1667,3 +1667,46 @@ Réponses de l'utilisateur (8e page, relayées par la session maître) : Soleil 
 
 Rendus : `img/code-13-reduit-alerte.png` (Soleil réduit en clair et en sombre, Ligne de vue réduite, alerte de nuit à
 taille normale et ×1,3). Le moteur natif n'est pas touché (version 4 inchangée).
+
+## 37. Calque « Ombre du soleil » de la pile ; bande réduite pour tous les panneaux (2026-12-14)
+
+Deux points relevés par la session de la version d'essai (son rapport, § 5, points 3 et 13), relayés par la session
+maître.
+
+**1. Le calque « Ombre du soleil » de la pile n'est pas encore branché, et ne peut pas l'être sur cette branche.**
+Jusqu'ici, seul l'outil dessine l'ombre (`ReliefOverlay`, hors de la pile). Le brief interdit de fusionner une autre
+branche (« Ne fusionne aucune autre branche »). Or tout ce dont ce calque a besoin dans la pile n'existe que sur les
+branches des couches, du risque d'avalanche et de la version d'essai :
+
+- une source calculée sur le téléphone (`toolmap-computed:`, `TileSource.isComputed`), jamais téléchargée ;
+- le groupe « Données ouvertes » du catalogue ;
+- `DataLegend.SUN_SOURCE_ID`, `SunFacts` et `rememberSunFacts` ;
+- le `StackToStyle` qui donne aux tuiles leurs paramètres.
+
+Écrire ici des copies de ces pièces ferait des conflits à chaque réunion de branches. Ce qui est propre à l'ombre est
+donc prêt ici, et le raccord tient en quatre points sur la branche qui réunit le reste :
+
+| Pièce | Où | État |
+|---|---|---|
+| L'ombre de maintenant, au pas de 5 minutes, le soleil vu du centre de la carte ; rien la nuit | `ReliefTiles.nowQuery(epochMs, lat, lon)` : `sun=<azimut>,<hauteur>` ou `null` ; `ReliefTiles.sunAt` et `STEP_MS` existaient déjà | **Prêt** (`ReliefTilesTest`) |
+| « Altitudes manquantes ici » sous le centre de la carte | `ReliefTiles.missingAt(lat, lon, zoom)` : vrai quand la tuile d'ombre sous ce point, à ce zoom, n'a pas été dessinée faute d'altitudes ; oublié dès qu'elle l'est. `ReliefTiles` est un singleton (`TileModule.reliefTiles`), le même que lit l'intercepteur | **Prêt** (`ReliefTilesTest`) |
+| Les tuiles `relief-shadow/{z}/{x}/{y}?sun=…` | `TileInterceptor` les sert déjà par leur id, avant toute recherche au catalogue (`ReliefTiles.SHADOW_SOURCE_ID = "relief-shadow"`, égal à `DataLegend.SUN_SOURCE_ID`) | **Prêt** (outil) |
+| Raccord, à faire là où les autres pièces existent | (a) `builtin-sources.aqx` : `<source id="relief-shadow" layer="true" opacity="100">`, nom « Ombre du soleil », copyright « Mapzen », `<zoom-levels z="8-20"><server>toolmap-computed:relief-shadow</server></zoom-levels>`, dans le groupe « Données ouvertes », troisième ligne « Calculée sur le téléphone » (§ 13 de la spec) ; (b) `StackToStyle` : pour ce calque, la source `StyleSources.id("relief-shadow", ReliefTiles.nowQuery(maintenant, centre))`, calque caché quand c'est `null`, recalculée à chaque pas de 5 minutes (le même minuteur que `rememberSunFacts`) ; outil ouvert, l'outil garde sa propre ombre à l'heure du curseur, comme aujourd'hui ; (c) `rememberSunFacts` : `missing = reliefTiles.missingAt(lat, lon, floor(zoom))` ; (d) le favori « Couverture » (P41.12.11) y met ce calque | **À faire** |
+
+Je peux faire (a) à (d) moi-même si la session maître lève pour cette tâche la règle « ne fusionne aucune autre
+branche » (en partant de la branche de la version d'essai, ou en y fusionnant celle des couches) ; sinon, la session
+de la version d'essai les fait en réunissant cette branche. Rien d'autre ne bloque.
+
+**2. La bande réduite, pièce commune.** `PanelFold` se donne maintenant à la bande elle-même :
+
+- `PanelBand(…, fold = PanelFold(folded, onFold, title, subtitle, subtitleLines))` et `PanelHeader(title, onHelp, fold)`
+  ont le chevron, placé avant leurs boutons : « ? », ✕, et la flèche de retour (`leading`) reste à gauche.
+- Réduite, la bande prend le titre, le sous-titre et le nombre de lignes du `PanelFold` (ceux de la bande s'ils sont
+  `null`) ; un toucher sur la bande la rouvre.
+- Le panneau garde son cadre, avec `BarPanel(showContent = !folded)`. `ToolPanel(…, fold = …)` passe par la même
+  bande.
+- Un sous-titre trop long finit maintenant par « … » au lieu de perdre son dernier mot sans le dire. C'est valable pour
+  toutes les bandes.
+- « Soleil et vue » donne deux lignes à son sous-titre : au texte agrandi, « Ombre du relief · mar. 8 déc. 2026 » passe
+  à la ligne avec son année.
+- La place du panneau par rapport à la barre n'a pas changé.

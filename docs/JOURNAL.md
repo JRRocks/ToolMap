@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (13) — [P41.4.4] Ombre de maintenant prête pour la pile ; bande réduite commune
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les deux points de la session de la version d'essai : le calque « Ombre du soleil » de la pile, et la bande réduite reprise par une douzaine de panneaux.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - `ReliefTiles.nowQuery` (l'ombre de maintenant au pas de 5 minutes, rien la nuit) et `ReliefTiles.missingAt` (altitudes manquantes sous un point, pour `SunFacts.missing`).
+  - Le raccord du calque dans la pile (source calculée au catalogue, « Données ouvertes », `StackToStyle`, favori « Couverture ») n'est pas fait : ses pièces n'existent que sur d'autres branches, et le brief interdit de les fusionner. Le raccord est décrit point par point au rapport § 37.
+  - `PanelFold` donné à `PanelBand` et `PanelHeader` : chevron avant « ? » ou ✕, titre, sous-titre et lignes de la bande réduite, toucher pour rouvrir. Un sous-titre trop long finit par « … ». « Soleil et vue » donne deux lignes à son sous-titre, et l'année reste au texte ×1,3.
+- **Aperçus** : aperçu 42 variante A (validé le 2026-12-14), inchangé à la taille normale.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :data:testDebugUnitTest --tests '*ReliefTilesTest*'` : la requête change tous les 5 minutes, aucune la nuit ; « manquant » sous la tuile non dessinée, à ce zoom seulement, oublié une fois dessinée.
+  - `./gradlew :app:testDebugUnitTest --tests '*Relief*'` : rendus de la bande ouverte et réduite à ×1,3.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : le calque de la pile attend la levée de la règle « ne fusionne aucune autre branche » ou la réunion des branches par la version d'essai (rapport § 37).
+- **Prochaine étape recommandée** : le raccord du calque (rapport § 37, points a à d), là où les sources calculées existent.
+
 ## 2026-12-14 — Session code-p41-relief (12) — [P41.4.5] Épingle qui reste, point touché partout, alerte de nuit, panneau réduit
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : coder les réponses de l'utilisateur à la 8e page (Soleil 12 a, 13 b, 14 a, 15 a, 16 a).

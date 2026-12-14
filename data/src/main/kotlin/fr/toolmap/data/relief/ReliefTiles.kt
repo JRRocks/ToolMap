@@ -13,6 +13,7 @@ import fr.toolmap.core.relief.ShadowField
 import fr.toolmap.core.relief.ShadowSweep
 import fr.toolmap.core.relief.Viewshed
 import fr.toolmap.core.sun.Sun
+import fr.toolmap.core.tiles.TileMath
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,6 +117,22 @@ class ReliefTiles(
     /** Counts the tiles not drawn for want of elevations: the panel says « Altitudes manquantes ici » when it moves. */
     val missing: StateFlow<Int> = missingFlow.asStateFlow()
 
+    /** The shadow tiles last answered « missing » (`z/x/y`), forgotten once drawn: [missingAt]. */
+    private val missingTiles = Lru<String, Boolean>(MISSING_TILES)
+
+    /**
+     * Whether the shadow tile under ([lat], [lon]) at [zoom] was left undrawn for want of elevations, the last time it
+     * was asked: the entry « Altitudes manquantes ici » of the sun layer's legend (spec § 13, `SunFacts.missing`).
+     */
+    fun missingAt(
+        lat: Double,
+        lon: Double,
+        zoom: Int,
+    ): Boolean {
+        val tile = TileMath.tileAt(lon, lat, zoom)
+        return missingTiles.get("$zoom/${tile.x}/${tile.y}") == true
+    }
+
     private val fields = Lru<String, ShadowField>(cachedFields)
     private val views = Lru<String, PolarViewshed>(CACHED_VIEWS)
 
@@ -141,8 +158,10 @@ class ReliefTiles(
                 "z" to window.demZ,
             )
             missingFlow.update { it + 1 }
+            missingTiles.put("$z/$x/$y", true)
             return Result.Missing
         }
+        missingTiles.remove("$z/$x/$y")
         val pixels = ShadowSweep.shade(field, window.depth, window.col, window.row, TILE)
         return encode(pixels, TILE)?.let { Result.Png(it) } ?: Result.Empty
     }
@@ -264,6 +283,11 @@ class ReliefTiles(
             map[key] = value
             while (map.size > capacity) map.remove(map.keys.first())
         }
+
+        @Synchronized
+        fun remove(key: K) {
+            map.remove(key)
+        }
     }
 
     companion object {
@@ -299,6 +323,19 @@ class ReliefTiles(
             val p = Sun.position(Math.floorDiv(epochMs, STEP_MS) * STEP_MS, lat, lon)
             return SunParam.of(p.azimuthDeg, p.elevationDeg)
         }
+
+        const val MISSING_TILES = 256
+
+        /**
+         * The query of the sun layer « Ombre du soleil » at [epochMs] (spec § 13): the shadow of « now », on its step of
+         * 5 minutes, the sun seen from ([lat], [lon]), the centre of the map (`sun=<azimut>,<hauteur>`); `null` at night,
+         * when the layer draws nothing. A new step is a new query, hence new tiles.
+         */
+        fun nowQuery(
+            epochMs: Long,
+            lat: Double,
+            lon: Double,
+        ): String? = sunAt(epochMs, lat, lon).takeIf { it.isUp }?.let { "sun=${it.query()}" }
 
         /** Whether [url] is a tile of these layers. */
         fun isRelief(url: String): Boolean =

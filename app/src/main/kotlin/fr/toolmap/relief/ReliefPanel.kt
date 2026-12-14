@@ -147,6 +147,8 @@ fun ReliefPanel(
         maxHeight = maxHeight,
         modifier = modifier,
         fold = PanelFold(ui.folded, vm::fold, title = foldedTitle),
+        // With the chevron, at a large text size the date goes to a second line rather than losing its year.
+        subtitleLines = 2,
         leading = { Icon(MenuIcons.SunMountain, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
         onClose = vm::close,
     ) {
