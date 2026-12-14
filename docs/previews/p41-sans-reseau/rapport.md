@@ -1349,3 +1349,24 @@ CI verte sur `bb055b8` (0.4.817, run 49246127601, contrôle sur émulateur compr
 - « Partager ma position » : un appui simple sur la boîte des coordonnées ouvre son menu, dont la ligne ouvre l'écran.
 
 Code prêt pour l'essai : repères de la liste, « ouvert dans Messages », refus définitif, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (bb055b8)
+
+## 26. Code, 2026-12-14 : essai de `bb055b8` conforme, halo, suite de P41.11
+
+L'essai de `bb055b8` en `-gpu host` par la session maître est conforme (a4-4a de jour et de nuit, a4-3a, « ouvert dans
+Messages », refus définitif, aucun plantage). Corrigé dans `2fea0d4` (0.4.818), CI verte (run 49263985163) :
+- le halo des repères numérotés passe à 21 dp, soit 3 dp au-delà de l'anneau blanc, comme la lueur de `a4-4a` ; une
+  position seule garde ses 24 dp (`a4-3a`).
+
+Voulu : l'interrupteur « Alerte au groupe aussi par SMS » ne s'allume pas sans contact coché ; la ligne d'aide
+« Choisissez au moins un contact » s'écrit alors sous lui, en couleur d'erreur (spec § 3.4,
+`img/n12-8-sans-contact.png`).
+
+**Où en est P41.11 (radios LoRa, MeshCore)** : le brief ne demandait que ce qui marche sans matériel.
+- P41.11.1 est faite : `MeshCoreCodec` code et décode les messages, avec des tests JVM.
+- P41.11.2 et les suivantes demandent les radios : appairage Bluetooth, envoi et réception réels, la ligne « Radio LoRa
+  (MeshCore) » du bloc « Sans réseau », essais sur le terrain. Elles attendent que l'utilisateur ait ses radios.
+
+Reste aussi de P41.9.5 : l'essai du modem de l'émulateur (un SMS par contact choisi, aucun réglage éteint), qui demande
+`adb emu` sur un émulateur.
+
+Code prêt pour l'essai : halo des repères numérotés, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (2fea0d4)
