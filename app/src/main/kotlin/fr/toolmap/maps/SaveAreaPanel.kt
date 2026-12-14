@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,8 +69,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -570,8 +573,8 @@ private fun MapsLine(
     unfolded: Boolean,
     onToggle: () -> Unit,
 ) {
-    val checked = ui.rows.filter { it.checked && !it.isElevation }
-    val maps = ui.rows.filterNot { it.isElevation }
+    val checked = ui.rows.filter { it.checked && it.isMap }
+    val maps = ui.rows.filter { it.isMap }
     Row(
         modifier =
             Modifier
@@ -584,21 +587,73 @@ private fun MapsLine(
         Icon(MapsIcons.Layers, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         Column(Modifier.weight(1f).padding(start = 20.dp)) {
             Text(stringResource(R.string.sa_maps), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                listOfNotNull(
-                    checked.joinToString(", ") { it.source.name }.ifEmpty { null },
-                    pluralStringResource(R.plurals.sa_maps_count, maps.size, checked.size, maps.size),
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+            // Folded, the elevation tiles to download named with their weight (P41.4.6, question 11 a, images 30 and
+            // 32); unfolded, their rows say it (image 28).
+            val elevationBytes =
+                (ui.estimate as? ZoneEstimate.Ready)?.takeUnless { unfolded }?.let { ready ->
+                    ui.rows.filter { it.checked && !it.isMap }.sumOf { ready.perSource[it.key]?.bytes ?: 0L }
+                } ?: 0L
+            MapsSummary(
+                names = checked.map { it.source.name },
+                tail =
+                    listOfNotNull(
+                        pluralStringResource(R.plurals.sa_maps_count, maps.size, checked.size, maps.size),
+                        elevationBytes.takeIf {
+                            it > 0
+                        }?.let { stringResource(R.string.sa_maps_elevation, formatBytes(it)) },
+                    ),
             )
         }
         Icon(
             if (unfolded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
             contentDescription = stringResource(if (unfolded) R.string.am_collapse else R.string.am_expand),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * The summary of « Cartes » folded, in two lines at most: when it does not hold, the names of the maps are cut first,
+ * by their end, never the count nor the mention of the elevation tiles, each kept in one block (image 32).
+ */
+@Composable
+private fun MapsSummary(
+    names: List<String>,
+    tail: List<String>,
+) {
+    val style = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
+    val blocks = tail.map { it.replace(' ', '\u00A0') }
+    val joined = names.joinToString(", ")
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = constraints.maxWidth
+        val text =
+            remember(joined, blocks, width, style) {
+                fun compose(cut: Int?): String {
+                    val head = if (cut == null) joined else joined.take(cut).trimEnd(' ', ',') + "…"
+                    return (listOf(head).filter { it.isNotEmpty() } + blocks).joinToString(" · ")
+                }
+
+                fun fits(candidate: String) =
+                    !measurer
+                        .measure(candidate, style, maxLines = 2, constraints = Constraints(maxWidth = width))
+                        .hasVisualOverflow
+                if (joined.isEmpty() || fits(compose(null))) return@remember compose(null)
+                // The longest start of the names that leaves room for the blocks.
+                var low = 0
+                var high = joined.length - 1
+                while (low < high) {
+                    val middle = (low + high + 1) / 2
+                    if (fits(compose(middle))) low = middle else high = middle - 1
+                }
+                compose(low)
+            }
+        Text(
+            text,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -612,15 +667,17 @@ private fun MapRow(
 ) {
     val source = row.source
     val span = ZoneStrips.span(row.minZoom, row.maxZoom, ui.maxZoom)
-    val figures = maps.rowFigures(ui, source.id)
+    val figures = maps.rowFigures(ui, row.key)
     CheckRow(
         checked = row.checked,
-        onCheckedChange = { maps.setAreaChecked(source.id, it) },
+        onCheckedChange = { maps.setAreaChecked(row.key, it) },
         modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                if (row.isElevation) {
+                if (row.isRelief) {
+                    stringResource(R.string.sa_relief_row)
+                } else if (row.isElevation) {
                     stringResource(R.string.sa_elevation_row, row.forMaps.joinToString(", "))
                 } else {
                     source.name
@@ -631,7 +688,7 @@ private fun MapRow(
             )
             // In words, 12 sp (« Zooms 6 à 16 (sur 18) · … »), no longer « 6-16/18 » in 11 sp.
             Text(
-                if (row.isElevation) elevationDetail(row, span, figures) else rowDetail(row, span, figures),
+                if (!row.isMap) elevationDetail(row, span, figures) else rowDetail(row, span, figures),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

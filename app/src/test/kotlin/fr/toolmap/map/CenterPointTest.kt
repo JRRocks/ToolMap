@@ -34,10 +34,11 @@ class CenterPointTest {
         rule.onNodeWithText("Définir comme cible").performClick()
         rule.onNodeWithText("Créer un waypoint…").performClick()
         rule.onNodeWithText("Mesurer depuis ici").performClick()
+        rule.onNodeWithText("Soleil et vue d'ici").performClick()
         rule.onNodeWithText("Copier").performClick()
         rule.onNodeWithText("Partager").performClick()
         rule.onNodeWithText("Ouvrir avec").performClick()
-        assertEquals(listOf("target", "waypoint", "measure", "copy", "share", "open"), commands)
+        assertEquals(listOf("target", "waypoint", "measure", "relief", "copy", "share", "open"), commands)
     }
 
     @Test
@@ -121,6 +122,7 @@ class CenterPointTest {
                         onTarget = { commands += "target" },
                         onWaypoint = { commands += "waypoint" },
                         onMeasure = { commands += "measure" },
+                        onRelief = { commands += "relief" },
                         onCopy = {
                             commands += "copy"
                             copied += it

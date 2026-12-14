@@ -4,8 +4,10 @@ import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.tiles.DownloadArea
+import fr.toolmap.core.tiles.TileMath
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.cos
 
 /** Serializable form of a [DownloadArea], stored with the download job so it can resume after a restart. */
 @Serializable
@@ -70,6 +72,81 @@ data class ZoomLimit(
 }
 
 /**
+ * More tiles of one source around the zone (P41.4.6, spec relief-soleil-vue § 9): at each zoom of [metersPerZoom], the
+ * box of the zone grown by that many meters on each side. [key] names the row of « Enregistrer une zone » it comes from,
+ * so that two rows can read the same source (« Altitudes (pour IGN Pentes) » and « Altitudes (soleil, vue) »); a tile
+ * the zone itself already asks for is fetched and counted once, for the zone.
+ */
+@Serializable
+data class ZoneMargin(
+    val key: String,
+    val sourceId: String,
+    val metersPerZoom: Map<Int, Double>,
+) {
+    /** The area fetched at [zoom], or `null` when this margin asks nothing there. */
+    fun areaAt(
+        shape: ZoneShape,
+        zoom: Int,
+    ): DownloadArea? =
+        metersPerZoom[zoom]?.let {
+            DownloadArea.Rectangle(ZoneBox.grown(ZoneBox.of(shape.toArea()), it))
+        }
+}
+
+/** Boxes around a download area, in degrees (west <= east). */
+object ZoneBox {
+    private const val METERS_PER_DEGREE_LAT = 111_132.0
+    private const val METERS_PER_DEGREE_LON = 111_320.0
+
+    fun of(area: DownloadArea): Bounds =
+        when (area) {
+            is DownloadArea.Rectangle -> {
+                area.bounds
+            }
+
+            is DownloadArea.Polygon -> {
+                Bounds(
+                    area.ring.minOf {
+                        it.lon
+                    },
+                    area.ring.minOf { it.lat },
+                    area.ring.maxOf { it.lon },
+                    area.ring.maxOf { it.lat },
+                )
+            }
+
+            is DownloadArea.Corridor -> {
+                val path =
+                    Bounds(
+                        area.path.minOf {
+                            it.lon
+                        },
+                        area.path.minOf { it.lat },
+                        area.path.maxOf { it.lon },
+                        area.path.maxOf { it.lat },
+                    )
+                grown(path, area.radiusMeters)
+            }
+        }
+
+    /** [box] grown by [meters] on each side, as `tools/relief/zone_tiles.py` grows it. */
+    fun grown(
+        box: Bounds,
+        meters: Double,
+    ): Bounds {
+        val middle = Math.toRadians((box.minY + box.maxY) / 2)
+        val dLat = meters / METERS_PER_DEGREE_LAT
+        val dLon = meters / (METERS_PER_DEGREE_LON * cos(middle))
+        return Bounds(
+            (box.minX - dLon).coerceAtLeast(-180.0),
+            (box.minY - dLat).coerceAtLeast(-TileMath.MAX_LATITUDE),
+            (box.maxX + dLon).coerceAtMost(180.0),
+            (box.maxY + dLat).coerceAtMost(TileMath.MAX_LATITUDE),
+        )
+    }
+}
+
+/**
  * One zone download: which [sourceIds] to fetch over the [shape], for the tile zooms [minZoom]..[maxZoom]
  * (each source only gets the zooms it declares).
  */
@@ -89,9 +166,11 @@ data class ZoneRequest(
      * phone as long as the zone, instead of being forgotten after a few days.
      */
     val dataSets: List<String> = emptyList(),
+    /** More tiles around the zone (P41.4.6): the elevation tiles of « Soleil et vue ». */
+    val margins: List<ZoneMargin> = emptyList(),
 ) {
     init {
-        require(sourceIds.isNotEmpty()) { "no source selected" }
+        require(sourceIds.isNotEmpty() || margins.isNotEmpty()) { "no source selected" }
         require(minZoom in 0..MAX_ZOOM && maxZoom in minZoom..MAX_ZOOM) { "invalid zoom range $minZoom..$maxZoom" }
     }
 

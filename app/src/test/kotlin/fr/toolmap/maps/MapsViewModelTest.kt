@@ -491,6 +491,49 @@ class MapsViewModelTest {
     }
 
     @Test
+    fun `Altitudes soleil vue counts what it adds to the row above, checked once the tool has served`() {
+        build(listOf(osm, topo, stored, terrarium))
+        val banded = stack("osm", "topo").setElevationRange("l2", 1500, null, RangeLogic.AND)
+        vm.openSaveArea(visible, 8, banded)
+        var ui = awaitEstimate()
+        val relief = ui.rows.single { it.isRelief }
+        assertEquals(AreaRow.RELIEF_ROW, relief.key)
+        assertEquals("terrarium", relief.source.id)
+        assertFalse(relief.checked, "unchecked while « Soleil et vue » has not served")
+        assertEquals(9, relief.minZoom)
+        assertEquals(13, relief.maxZoom)
+
+        // The tool has served: the row is offered checked, and keyed apart from « Altitudes (pour TOPO) ».
+        settings.update { it.copy(maps = it.maps.copy(reliefUsed = true)) }
+        vm.openSaveArea(visible, 8, banded)
+        ui = awaitEstimate()
+        assertTrue(ui.rows.single { it.isRelief }.checked)
+        // Up to the « Zoom maximal » as every row: at 8, nothing at zooms 9 to 13 yet.
+        vm.setAreaMaxZoom(8)
+        ui = awaitEstimate()
+        assertEquals(0L, assertIs<ZoneEstimate.Ready>(ui.estimate).perSource.getValue(AreaRow.RELIEF_ROW).tiles)
+        vm.setAreaMaxZoom(12)
+        ui = awaitEstimate()
+        val wide = assertIs<ZoneEstimate.Ready>(ui.estimate).perSource.getValue(AreaRow.RELIEF_ROW)
+        assertEquals(setOf(9, 10, 11, 12), wide.perZoom.keys)
+        // 124 Kio a tile while fewer than 20 elevation tiles are stored (spec § 9).
+        assertEquals(wide.tiles * ZoneEstimator.ELEVATION_TILE_BYTES, wide.bytes)
+
+        assertNull(vm.saveArea("Soleil"))
+        val request = queued.single()
+        assertEquals(listOf("topo", "osm", "terrarium"), request.sourceIds)
+        val margin = request.margins.single()
+        assertEquals(AreaRow.RELIEF_ROW, margin.key)
+        assertEquals(mapOf(9 to 60_000.0, 10 to 30_000.0, 11 to 12_000.0, 12 to 6_000.0), margin.metersPerZoom)
+
+        // Unchecked by its own key, « Altitudes (pour TOPO) » stays checked.
+        vm.setAreaChecked(AreaRow.RELIEF_ROW, false)
+        ui = awaitEstimate()
+        assertFalse(ui.rows.single { it.isRelief }.checked)
+        assertTrue(ui.rows.single { it.isElevation }.checked)
+    }
+
+    @Test
     fun `the conditions panel opens on the chosen layer`() {
         vm.openConditions("l2")
         assertEquals(MapsPage.CONDITIONS, vm.page.value)

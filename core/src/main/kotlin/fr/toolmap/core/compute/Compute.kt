@@ -66,6 +66,67 @@ interface Accelerator {
         ys: DoubleArray,
         tolerance: Double,
     ): BooleanArray?
+
+    /** [fr.toolmap.core.relief.ShadowSweep.sweepReference]; `false` (the default) leaves the work to Kotlin. */
+    fun reliefShadow(
+        grid: FloatArray,
+        rows: Int,
+        cols: Int,
+        uLo: Int,
+        vLo: Int,
+        curvature: Double,
+        rise: Double,
+        ux: Double,
+        uy: Double,
+        dem: FloatArray,
+        size: Int,
+        cell: Double,
+        sunX: Double,
+        sunY: Double,
+        sunZ: Double,
+        depthOut: FloatArray,
+        cosOut: FloatArray,
+    ): Boolean = false
+
+    /** [fr.toolmap.core.relief.Viewshed.raysReference]; `false` (the default) leaves the work to Kotlin. */
+    fun viewshedRays(
+        elevations: FloatArray,
+        rays: Int,
+        samples: Int,
+        distances: DoubleArray,
+        drops: DoubleArray,
+        eyeAltitude: Double,
+        out: FloatArray,
+    ): Boolean = false
+
+    /** [fr.toolmap.core.relief.Viewshed.clearancesReference]; `false` (the default) leaves the work to Kotlin. */
+    fun viewshedClearances(
+        grounds: FloatArray,
+        size: Int,
+        east0: Double,
+        north0: Double,
+        pixelM: Double,
+        half: Int,
+        distances: DoubleArray,
+        runningMax: FloatArray,
+        eyeAltitude: Double,
+        target: Double,
+        dropCoefficient: Double,
+        radius: Double,
+        out: DoubleArray,
+    ): Boolean = false
+
+    /** [fr.toolmap.core.relief.ShadowSweep.shadeReference]; `false` (the default) leaves the work to Kotlin. */
+    fun reliefShade(
+        depths: FloatArray,
+        cosines: FloatArray,
+        size: Int,
+        levels: Int,
+        col: Int,
+        row: Int,
+        outSize: Int,
+        out: IntArray,
+    ): Boolean = false
 }
 
 /** The engine in use for the heavy computations: the Kotlin code alone unless an [Accelerator] was installed. */

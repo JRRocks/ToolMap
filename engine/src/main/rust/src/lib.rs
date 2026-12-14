@@ -10,8 +10,10 @@
 
 pub mod blend;
 pub mod mask;
+pub mod relief;
 pub mod simplify;
 pub mod tile_png;
+pub mod view;
 
 use jni_sys::{
     jarray, jboolean, jbooleanArray, jbyte, jbyteArray, jclass, jdouble, jdoubleArray, jfloat, jfloatArray, jint,
@@ -22,7 +24,7 @@ use std::ptr;
 
 /// Raised whenever a function of the door changes its arguments or its results: the Kotlin side refuses a library
 /// that does not announce the version it was written for (a stale file left by an earlier build).
-const ABI_VERSION: jint = 1;
+const ABI_VERSION: jint = 2;
 
 const OK: jint = 0;
 /// The arguments are not ones the engine works on; nothing was written.
@@ -74,6 +76,16 @@ impl Env {
 
     unsafe fn get_floats(self, array: jfloatArray, out: &mut [f32]) -> bool {
         jni!(self, GetFloatArrayRegion, array, 0, out.len() as jsize, out.as_mut_ptr());
+        !self.pending()
+    }
+
+    unsafe fn set_floats(self, array: jfloatArray, values: &[f32]) -> bool {
+        jni!(self, SetFloatArrayRegion, array, 0, values.len() as jsize, values.as_ptr());
+        !self.pending()
+    }
+
+    unsafe fn set_doubles(self, array: jdoubleArray, values: &[f64]) -> bool {
+        jni!(self, SetDoubleArrayRegion, array, 0, values.len() as jsize, values.as_ptr());
         !self.pending()
     }
 
@@ -359,5 +371,215 @@ pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_keptIndices(
             return ptr::null_mut();
         }
         env.new_booleans(&simplify::kept_indices(&px, &py, tolerance))
+    })
+}
+
+/// The largest turned grid of `reliefShadow`: a tile at zoom 13 with 30 km of relief towards the sun is about
+/// 2 700 × 400 cells.
+const MAX_SHADOW_CELLS: usize = 8 * 1024 * 1024;
+
+/// `ShadowSweep.sweepReference`: the shadow sweep on a turned grid, back to the tile's pixels, and the incidence of
+/// the sun on their slopes, written in `depth_out` and `cos_out`.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_reliefShadow(
+    env: *mut JNIEnv,
+    _class: jclass,
+    grid: jfloatArray,
+    rows: jint,
+    cols: jint,
+    u_lo: jint,
+    v_lo: jint,
+    curvature: jdouble,
+    rise: jdouble,
+    ux: jdouble,
+    uy: jdouble,
+    dem: jfloatArray,
+    size: jint,
+    cell: jdouble,
+    sun_x: jdouble,
+    sun_y: jdouble,
+    sun_z: jdouble,
+    depth_out: jfloatArray,
+    cos_out: jfloatArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let (Ok(rows), Ok(cols), Ok(size)) = (usize::try_from(rows), usize::try_from(cols), usize::try_from(size)) else {
+            return REFUSED;
+        };
+        let shape = relief::SweepShape { rows, cols, u_lo, v_lo, size };
+        let cells = rows.checked_mul(cols).unwrap_or(usize::MAX);
+        if cells > MAX_SHADOW_CELLS
+            || !(1..=mask::MAX_SIDE).contains(&size)
+            || !shape.holds_tile(ux, uy)
+            || env.len(grid) != Some(cells)
+            || env.len(dem) != Some((size + 2) * (size + 2))
+            || env.len(depth_out) != Some(size * size)
+            || env.len(cos_out) != Some(size * size)
+        {
+            return REFUSED;
+        }
+        let mut g = vec![0f32; cells];
+        let mut d = vec![0f32; (size + 2) * (size + 2)];
+        if !env.get_floats(grid, &mut g) || !env.get_floats(dem, &mut d) {
+            return JNI_FAILED;
+        }
+        let mut depths = vec![0f32; size * size];
+        let mut cosines = vec![0f32; size * size];
+        relief::sweep(&g, &shape, curvature, rise, ux, uy, &d, cell, sun_x, sun_y, sun_z, &mut depths, &mut cosines);
+        if !env.set_floats(depth_out, &depths) {
+            return JNI_FAILED;
+        }
+        if !env.set_floats(cos_out, &cosines) {
+            return BROKEN;
+        }
+        OK
+    })
+}
+
+/// `ShadowSweep.shadeReference`: the colours of a map tile cut from a shadow field, written in `out`.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_reliefShade(
+    env: *mut JNIEnv,
+    _class: jclass,
+    depths: jfloatArray,
+    cosines: jfloatArray,
+    size: jint,
+    levels: jint,
+    col: jint,
+    row: jint,
+    out_size: jint,
+    out: jintArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let (Ok(size), Ok(out_size)) = (usize::try_from(size), usize::try_from(out_size)) else { return REFUSED };
+        if !(1..=mask::MAX_SIDE).contains(&size)
+            || !(1..=mask::MAX_SIDE).contains(&out_size)
+            || !(0..=mask::MAX_DEPTH).contains(&levels)
+            || env.len(depths) != Some(size * size)
+            || env.len(cosines) != Some(size * size)
+            || env.len(out) != Some(out_size * out_size)
+        {
+            return REFUSED;
+        }
+        let mut d = vec![0f32; size * size];
+        let mut c = vec![0f32; size * size];
+        if !env.get_floats(depths, &mut d) || !env.get_floats(cosines, &mut c) {
+            return JNI_FAILED;
+        }
+        let mut pixels = vec![0i32; out_size * out_size];
+        relief::shade(&d, &c, size, levels as u32, col, row, out_size, &mut pixels);
+        if !env.set_ints(out, 0, &pixels) {
+            return BROKEN;
+        }
+        OK
+    })
+}
+
+/// The most samples of `viewshedRays`: 1 800 rays × 1 000 samples is a radius of 60 km.
+const MAX_VIEW_CELLS: usize = 8 * 1024 * 1024;
+
+/// `Viewshed.raysReference`: the running maximum of the obstacle slopes along each ray, written in `out`.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_viewshedRays(
+    env: *mut JNIEnv,
+    _class: jclass,
+    elevations: jfloatArray,
+    rays: jint,
+    samples: jint,
+    distances: jdoubleArray,
+    drops: jdoubleArray,
+    eye: jdouble,
+    out: jfloatArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let (Ok(rays), Ok(samples)) = (usize::try_from(rays), usize::try_from(samples)) else { return REFUSED };
+        let cells = rays.checked_mul(samples).unwrap_or(usize::MAX);
+        if cells == 0
+            || cells > MAX_VIEW_CELLS
+            || env.len(elevations) != Some(cells)
+            || env.len(out) != Some(cells)
+            || env.len(distances) != Some(samples)
+            || env.len(drops) != Some(samples)
+        {
+            return REFUSED;
+        }
+        let mut e = vec![0f32; cells];
+        let mut d = vec![0f64; samples];
+        let mut c = vec![0f64; samples];
+        if !env.get_floats(elevations, &mut e) || !env.get_doubles(distances, &mut d) || !env.get_doubles(drops, &mut c) {
+            return JNI_FAILED;
+        }
+        let mut result = vec![0f32; cells];
+        view::rays(&e, rays, samples, &d, &c, eye, &mut result);
+        if !env.set_floats(out, &result) {
+            return BROKEN;
+        }
+        OK
+    })
+}
+
+/// `Viewshed.clearancesReference`: the clearance of a target on each pixel of a grid, written in `out`.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_viewshedClearances(
+    env: *mut JNIEnv,
+    _class: jclass,
+    grounds: jfloatArray,
+    size: jint,
+    east0: jdouble,
+    north0: jdouble,
+    pixel_m: jdouble,
+    half: jint,
+    distances: jdoubleArray,
+    running_max: jfloatArray,
+    eye: jdouble,
+    target: jdouble,
+    drop_coefficient: jdouble,
+    radius: jdouble,
+    out: jdoubleArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let Ok(size) = usize::try_from(size) else { return REFUSED };
+        let (Some(samples), Some(cells)) = (env.len(distances), env.len(running_max)) else { return REFUSED };
+        if !(1..=mask::MAX_SIDE).contains(&size)
+            || !(1..=1_000_000).contains(&half)
+            || samples == 0
+            || cells != samples * 8 * half as usize
+            || env.len(grounds) != Some(size * size)
+            || env.len(out) != Some(size * size)
+        {
+            return REFUSED;
+        }
+        let mut g = vec![0f32; size * size];
+        let mut d = vec![0f64; samples];
+        let mut r = vec![0f32; cells];
+        if !env.get_floats(grounds, &mut g) || !env.get_doubles(distances, &mut d) || !env.get_floats(running_max, &mut r) {
+            return JNI_FAILED;
+        }
+        let mut result = vec![0f64; size * size];
+        view::clearances(&g, size, east0, north0, pixel_m, half, &d, &r, eye, target, drop_coefficient, radius, &mut result);
+        if !env.set_doubles(out, &result) {
+            return BROKEN;
+        }
+        OK
     })
 }

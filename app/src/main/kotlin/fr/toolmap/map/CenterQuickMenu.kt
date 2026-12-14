@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
@@ -50,7 +51,7 @@ import fr.toolmap.waypoints.FormatButton
 /**
  * The quick menu of the centre point (F1, ADR-043), as the menu of a point in AlpineQuest. Since P14.10 it starts with
  * the point itself, in the tinted block of the waypoint dialog: its coordinates in a format chosen on the spot, and the
- * altitude of the relief there; a touch on the block copies the coordinates. Then three commands for the point, and
+ * altitude of the relief there; a touch on the block copies the coordinates. Then four commands for the point (« Soleil et vue d'ici » since P41.4.5), and
  * three icons: copy, share and « Ouvrir avec » (ADR-044). A small arrow under the menu points at the centre. The
  * commands use the engines of the long press and of the main menu, so that the ways to reach them do the same thing.
  */
@@ -62,6 +63,8 @@ fun CenterQuickMenu(
     onTarget: () -> Unit,
     onWaypoint: () -> Unit,
     onMeasure: () -> Unit,
+    /** « Soleil et vue d'ici » (P41.4.5, question 1 b): the tool on this point. */
+    onRelief: () -> Unit,
     onCopy: (String) -> Unit,
     onShare: (String) -> Unit,
     onOpenWith: () -> Unit,
@@ -137,6 +140,18 @@ fun CenterQuickMenu(
                 MenuRow(stringResource(R.string.point_target), icon = MenuIcons.Target, onClick = onTarget)
                 MenuRow(stringResource(R.string.point_waypoint), icon = MenuIcons.AddLocation, onClick = onWaypoint)
                 MenuRow(stringResource(R.string.point_measure), icon = MenuIcons.Measure, onClick = onMeasure)
+                MenuRow(
+                    stringResource(R.string.point_relief),
+                    icon = MenuIcons.SunMountain,
+                    trailing = {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    onClick = onRelief,
+                )
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
                     PointIcon(MenuIcons.Copy, stringResource(R.string.point_copy)) { onCopy(coordinates) }

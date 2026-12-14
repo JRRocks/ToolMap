@@ -130,6 +130,8 @@ if [[ "$engine_note" == *"in charge"* ]]; then
   fi
 fi
 
+# The marks of « Soleil et vue » on the map (P41.4.5): a measure printed in the job's log, never a failure.
+bash "$(dirname "$0")/relief-marks.sh" "$out" || true
 # The keys of the « Opération » mode (P39.6): a failure fails the check, like a crash.
 bash "$(dirname "$0")/hierarchy-keys.sh" "$out" || fail "the check of the keys of the « Opération » mode failed"
 # The « Opération » controller on this one device, no server (P39.7, P39.9): created, read back after a restart,

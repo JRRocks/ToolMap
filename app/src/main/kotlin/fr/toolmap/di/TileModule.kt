@@ -14,6 +14,8 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.data.datasets.DataTiles
 import fr.toolmap.data.datasets.QuietTileRenderer
 import fr.toolmap.data.datasets.QuietZones
+import fr.toolmap.data.relief.AndroidPng
+import fr.toolmap.data.relief.ReliefTiles
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.state.WorkStateStore
@@ -93,9 +95,21 @@ object TileModule {
     @Singleton
     fun forcedRefresh(): ForcedRefresh = ForcedRefresh()
 
+    /** The decoded elevation tiles, shared by the maps drawn by elevation and the sun and view tool (P41.4.2). */
+    @Provides
+    @Singleton
+    fun elevationMasker(): BitmapElevationMasker = BitmapElevationMasker(log = perfLog())
+
+    /** The sun and view layers (P41.4.4, P41.5.2), and their cached shadows and views, shared with the tool. */
+    @Provides
+    @Singleton
+    fun reliefTiles(): ReliefTiles = ReliefTiles(encode = AndroidPng::encode)
+
     @Provides
     @Singleton
     fun tileHttpClient(
+        masker: BitmapElevationMasker,
+        relief: ReliefTiles,
         sources: SourceRepository,
         mbTiles: MbTilesStore,
         store: TileStore,
@@ -120,12 +134,13 @@ object TileModule {
                     // Read at every tile: a change in the settings applies to the next tiles shown (ADR-031).
                     scaling = { settings.settings.value.maps.scaling },
                     // Timing of the tiles drawn in an elevation band (P20): measure builds only (tools/perf).
-                    masker = BitmapElevationMasker(log = perfLog()),
+                    masker = masker,
                     blender = BitmapTileBlender(log = perfLog()),
                     log = perfLog(),
                     imageSize = ImageBounds::of,
                     // The data layers drawn on the device (P41.12, P41.13, ADR-171).
                     dataTiles = DataTiles(mapOf(DataSet.QUIET_ZONES to QuietTileRenderer(quietZones))),
+                    relief = relief,
                 ),
             )
             // All tile calls share the fake host: room for a whole screen of tiles (40 to 60) plus the stored ones, which must

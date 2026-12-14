@@ -1,0 +1,8 @@
+// Robolectric downloads its android-all jars itself, outside Gradle (ADR-013): from Maven Central by default, which
+// failed the tests of :data and :app on 2026-10-28 and again on 2026-12-13 (run 49111310273), each time with no jar in
+// the cache of the CI. Pointed at the same Google mirror of Maven Central as Gradle (cloud-mirror.init.gradle).
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+    }
+}

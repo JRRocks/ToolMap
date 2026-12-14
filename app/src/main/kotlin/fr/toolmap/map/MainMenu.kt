@@ -853,6 +853,39 @@ object MenuIcons {
         )
     }
 
+    /** A mountain under a small sun: « Soleil et vue d'ici » and the band of the tool (aperçus 3, 8). */
+    val SunMountain: ImageVector by lazy {
+        icon(
+            "SunMountain",
+            "M1,21L8,10.5L11.6,15.8L14.2,12.6L20,21Z" +
+                "M15.2,6.2a2.3,2.3 0 1,0 4.6,0a2.3,2.3 0 1,0 -4.6,0z" +
+                "M17,1h1v2h-1zM17,9.4h1v2h-1zM20.6,5.7h2v1h-2zM12.4,5.7h2v1h-2z" +
+                "M20.3,2.2l0.7,0.7l-1.4,1.4l-0.7,-0.7zM15.4,8.1l0.7,0.7l-1.4,1.4l-0.7,-0.7z" +
+                "M14,2.9l0.7,-0.7l1.4,1.4l-0.7,0.7zM19.6,8.8l0.7,-0.7l1.4,1.4l-0.7,0.7z",
+        )
+    }
+
+    /** The sun: the band of the sheet of a point (aperçu 9). */
+    val Sun: ImageVector by lazy {
+        icon(
+            "Sun",
+            "M6.76,4.84l-1.8,-1.79 -1.41,1.41 1.79,1.79 1.42,-1.41zM4,10.5L1,10.5v2h3v-2zM13,0.55h-2L11,3.5h2L13," +
+                "0.55zM20.45,4.46l-1.41,-1.41 -1.79,1.79 1.41,1.41 1.79,-1.79zM17.24,18.16l1.79,1.8 1.41,-1.41 -1.8," +
+                "-1.79 -1.4,1.4zM20,10.5v2h3v-2h-3zM12,5.5c-3.31,0 -6,2.69 -6,6s2.69,6 6,6 6,-2.69 6,-6 -2.69,-6 -6," +
+                "-6zM11,22.45h2L13,19.5h-2v2.95zM3.55,18.54l1.41,1.41 1.79,-1.8 -1.41,-1.41 -1.79,1.8z",
+        )
+    }
+
+    /** « B est visible depuis A ». */
+    val Visibility: ImageVector by lazy {
+        icon(
+            "Visibility",
+            "M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12," +
+                "17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34," +
+                "3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z",
+        )
+    }
+
     private fun icon(
         name: String,
         pathData: String,

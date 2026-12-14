@@ -105,6 +105,7 @@ import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.datalayer.QuietParams
@@ -121,6 +122,7 @@ import fr.toolmap.core.geo.ScreenGridPlan
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
+import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
@@ -136,6 +138,7 @@ import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
+import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.settings.BearingFormat
 import fr.toolmap.core.settings.GridStyle
@@ -218,6 +221,10 @@ import fr.toolmap.record.RecordingRecoveryDialog
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SatelliteCount
 import fr.toolmap.record.labelRes
+import fr.toolmap.relief.ReliefOrigin
+import fr.toolmap.relief.ReliefPanel
+import fr.toolmap.relief.ReliefTab
+import fr.toolmap.relief.ReliefViewModel
 import fr.toolmap.share.MemberSheet
 import fr.toolmap.share.ShareHud
 import fr.toolmap.share.ShareViewModel
@@ -260,6 +267,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.roundToInt
+import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 
 /** The main screen: the map and its controls (position, compass, scale, layers, menu). */
 @Composable
@@ -288,6 +296,8 @@ fun MapScreen(
     share: ShareViewModel,
     onOpenShare: () -> Unit,
     measure: MeasureViewModel,
+    /** « Soleil et vue » (P41.4.5): the sun, the shadow of the relief, the view and the line of sight. */
+    relief: ReliefViewModel,
     onOpenSettings: () -> Unit,
     /** « Partager l'app » (P40.1): the page of the link and QR code of the newest release. */
     onOpenShareApp: () -> Unit,
@@ -332,6 +342,8 @@ fun MapScreen(
     val selectedMember by share.selected.collectAsStateWithLifecycle()
     val measureUi by measure.ui.collectAsStateWithLifecycle()
     val measureOverlay by measure.overlay.collectAsStateWithLifecycle()
+    val reliefUi by relief.ui.collectAsStateWithLifecycle()
+    val reliefOverlay by relief.overlay.collectAsStateWithLifecycle()
     val appSettings = LocalAppSettings.current
     val formats = LocalFormats.current
     val targetPointName = stringResource(R.string.target_point_name)
@@ -508,21 +520,10 @@ fun MapScreen(
     }
     val legendPill = DataLegend.showsPill(legendSections)
     if (legendOpen && legendSections.isEmpty()) legendOpen = false
-    // The quiet zones of the screen are asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
-    // camera; the service is asked at most once a day for each cell of the index.
-    val quietShown = legendSections.any { it.dataSet == DataSet.QUIET_ZONES }
-    LaunchedEffect(quietShown, state.camera) {
-        if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
+    // The quiet zones (P41.13): asked for the screen, alert on entry, taps on a zone; out of this (too long) function.
+    QuietZoneEffects(controller, vm, alerts, state.stack, legendSections, state.camera) {
+        navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
     }
-    // « Alerte à l'entrée d'une zone » (P41.13.5): the switch of the top quiet zones layer of the stack, shown or not.
-    val quietAlertOn =
-        state.stack.layers
-            .firstOrNull { it.sourceId == DataSet.QUIET_ZONES.sourceId }
-            ?.let { QuietParams.alert(DataParams.parse(it.dataParams)) } == true
-    LaunchedEffect(quietAlertOn) { alerts.setQuietAlert(quietAlertOn) }
-    // A tap on a quiet zone opens its sheet (spec § 3.4, § 5.3), with the settings of the top quiet layer.
-    val quietParams = legendSections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params
-    QuietZoneTaps(controller, vm, quietParams) { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
@@ -630,6 +631,10 @@ fun MapScreen(
                 measureOverlay?.verticesGeoJson,
             )
         }
+    }
+    // The layers of « Soleil et vue »: the shadow or the visible, the night, the marks (P41.4.5).
+    LaunchedEffect(controller.isReady, reliefOverlay) {
+        if (controller.isReady) controller.showRelief(reliefOverlay)
     }
     // The altitude chip follows the position, but only while the screen is on: the sensor and the GPS stop with it.
     LaunchedEffect(controller.locationOn, lifecycleOwner, appSettings.positioning.disableInBackground, covered) {
@@ -778,13 +783,18 @@ fun MapScreen(
                     { lat, lon -> measure.addAt(lat, lon) }
                 }
 
+                // In the Sun tab, a touch opens the sheet of the point touched (spec § 1).
+                reliefUi.active && reliefUi.tab == ReliefTab.SUN -> {
+                    { lat, lon -> relief.openSheet(lat, lon) }
+                }
+
                 else -> {
                     null
                 }
             }
         // A locked screen takes no gesture at all: a long press in a pocket must not add a waypoint.
         controller.onLongPress = { lat, lon ->
-            if (!locked && !drawUi.active && !measureUi.active && !sketchUi.active) {
+            if (!locked && !drawUi.active && !measureUi.active && !reliefUi.active && !sketchUi.active) {
                 when (appSettings.canvas.longPress) {
                     LongPressAction.NONE -> {
                         Unit
@@ -1152,15 +1162,15 @@ fun MapScreen(
             showCoordinates = appSettings.showCoordinates,
             nightMode = appSettings.maps.nightMode,
             nightPercent = appSettings.maps.nightPercent,
-            measureAllowed = !drawUi.active && !measureUi.active && !printUi.active,
-            printAllowed = !drawUi.active && !measureUi.active && !printUi.active,
+            measureAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
+            printAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
             diagnostics = BuildConfig.DEV_TOOLS,
             updateSubtitle = updateMenuSubtitle(updateUi),
         )
     val trackLibrary = library
     val tracksState =
         TracksMenuState(
-            drawAllowed = !drawUi.active && !measureUi.active && !sketchUi.active,
+            drawAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !sketchUi.active,
             waypointAllowed = !drawUi.active && !sketchUi.active,
             tracks = trackLibrary?.tracks?.size ?: 0,
             routes = trackLibrary?.routes?.size ?: 0,
@@ -1175,7 +1185,8 @@ fun MapScreen(
     // The quick menu of the centre point works where the map is only looked at: not while drawing, measuring,
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
-        !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA
+        !locked && !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active &&
+            mapsPage != MapsPage.SAVE_AREA
     val pointShareTitle = stringResource(R.string.point_share)
     val pointCopiedText = stringResource(R.string.point_copied)
     val positionShareTitle = stringResource(R.string.position_box_share)
@@ -1348,7 +1359,7 @@ fun MapScreen(
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && mapsPage != MapsPage.DATA && !locked &&
                 !chromeHidden &&
-                !drawUi.active && !measureUi.active,
+                !drawUi.active && !measureUi.active && !reliefUi.active,
     ) { exitAsked = true }
     if (exitAsked) {
         val activity = context as? Activity
@@ -1606,7 +1617,8 @@ fun MapScreen(
     // The panel of a tool floats above the bar as the panels of the bar do (P29.10, « Équerre »); a panel of the bar
     // opened meanwhile covers it, and it comes back when that one closes.
     val toolOpen =
-        (drawUi.active && drawUi.chooseSegment == null) || measureUi.active || printUi.stage == PrintStage.CONFIRM
+        (drawUi.active && drawUi.chooseSegment == null) || measureUi.active || reliefUi.active ||
+            printUi.stage == PrintStage.CONFIRM
     val toolShown = toolOpen && !barPanelOpen
     val toolLift = if (toolShown) with(density) { toolPanelHeight.toDp() } + 12.dp else 0.dp
     val toolMaxHeight =
@@ -1632,7 +1644,7 @@ fun MapScreen(
     }
     val centreBottom = (rootSize.height - (toolPanelTop - rootTop)).coerceAtLeast(0)
     val centreShifted =
-        toolShown && (drawUi.active || measureUi.active) && toolPanelTop > 0 &&
+        toolShown && (drawUi.active || measureUi.active || reliefUi.active) && toolPanelTop > 0 &&
             rootSize.height - centreTop - centreBottom >= with(density) { CENTRE_MIN_ROOM.roundToPx() }
     val insetTop = if (centreShifted) centreTop else 0
     val insetBottom = if (centreShifted) centreBottom else 0
@@ -1722,6 +1734,19 @@ fun MapScreen(
                             val c = controller.liveCamera
                             measure.open()
                             measure.addAt(c.lat, c.lon)
+                        },
+                        onRelief = {
+                            pointMenu = false
+                            // The point of the tool (spec § 1): the position the map follows, a waypoint under the
+                            // centre, or the centre.
+                            val c = controller.liveCamera
+                            val fix = navPosition
+                            if (fix != null && controller.locationOn && controller.locationMode != LocationMode.FREE) {
+                                val altitude = Eye.positionAltitude(fix.ele, fix.verticalAccuracyMeters)
+                                relief.open(ReliefOrigin(fix.lat, fix.lon, null, altitude, EyeAltitude.POSITION))
+                            } else {
+                                relief.open(ReliefOrigin(c.lat, c.lon), controller.waypointAtCentre())
+                            }
                         },
                         onCopy = { text ->
                             pointMenu = false
@@ -2359,6 +2384,16 @@ fun MapScreen(
                             ),
                     )
                 }
+                if (reliefUi.active) {
+                    ReliefPanel(
+                        ui = reliefUi,
+                        vm = relief,
+                        center = { controller.liveCamera.let { it.lat to it.lon } },
+                        maxHeight = toolMaxHeight,
+                        modifier = toolModifier,
+                        backEnabled = !locked,
+                    )
+                }
                 if (measureUi.active) {
                     MeasureBar(
                         ui = measureUi,
@@ -2842,6 +2877,33 @@ private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 
 /** The screen as a rectangle of the index of the data layers. */
 private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
+
+/**
+ * The quiet zones of the screen (P41.13): asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
+ * [camera], the service being asked at most once a day for each cell of the index; the alert on entry follows the
+ * switch of the top quiet layer of the [stack], shown or not (P41.13.5); a tap on a zone opens its sheet.
+ */
+@Composable
+private fun QuietZoneEffects(
+    controller: MapController,
+    vm: MapViewModel,
+    alerts: AlertController,
+    stack: LayerStack,
+    sections: List<LegendSection>,
+    camera: Any?,
+    from: () -> Pair<Double, Double>?,
+) {
+    val quietShown = sections.any { it.dataSet == DataSet.QUIET_ZONES }
+    LaunchedEffect(quietShown, camera) {
+        if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
+    }
+    val quietAlertOn =
+        stack.layers
+            .firstOrNull { it.sourceId == DataSet.QUIET_ZONES.sourceId }
+            ?.let { QuietParams.alert(DataParams.parse(it.dataParams)) } == true
+    LaunchedEffect(quietAlertOn) { alerts.setQuietAlert(quietAlertOn) }
+    QuietZoneTaps(controller, vm, sections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params, from)
+}
 
 /**
  * A tap on a quiet zone drawn with the settings [params] of the top quiet layer opens its sheet (P41.13.2, spec § 3.4,

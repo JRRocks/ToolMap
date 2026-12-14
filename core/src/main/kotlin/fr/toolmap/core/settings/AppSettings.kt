@@ -168,6 +168,11 @@ data class MapDisplaySettings(
     val nightPercent: Int = DEFAULT_NIGHT_PERCENT,
     /** Width in meters on each side of the last band saved around a track or a route (P30.2), offered again. */
     val corridorRadius: Int = CorridorWidth.DEFAULT,
+    /**
+     * « Soleil et vue » has been opened (P41.4.6): « Altitudes (soleil, vue) » of « Enregistrer une zone » is then
+     * offered checked, so that the tool works offline on the zone.
+     */
+    val reliefUsed: Boolean = false,
 ) {
     val scaling: ScalingPolicy get() = ScalingPolicy(overscalingLevels.coerceIn(0, ScalingPolicy.MAX_LEVELS))
 
