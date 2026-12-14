@@ -76,6 +76,22 @@ class TurnaroundTextsTest {
     }
 
     @Test
+    fun `too late never reads at or before the limit it comes after`() {
+        // 20 s past the last sun (16:06): the clock would say 16:06, « after 16:06 »; it says 16:07.
+        val justLate = state(TurnaroundPhase.TOO_LATE, tue(16, 6) + 20_000L)
+        assertEquals(
+            "Même en faisant demi-tour maintenant, au départ vers 16:07, après le dernier soleil (16:06).",
+            texts.notification(justLate, TurnaroundPhase.TOO_LATE, tue(13, 0))?.second,
+        )
+        assertEquals("16:07", texts.lateTime(lastSun, tue(16, 6) + 59_000L))
+        // Later arrivals, and arrivals before the limit (a margin's deadline), keep their own time.
+        assertEquals("16:09", texts.lateTime(lastSun, tue(16, 9) + 30_000L))
+        assertEquals("16:05", texts.lateTime(lastSun, tue(16, 5)))
+        // After the night, the night is the reference.
+        assertEquals("17:23", texts.lateTime(lastSun, tue(17, 22) + 5_000L))
+    }
+
+    @Test
     fun `a waypoint near the start names it`() {
         val named = state(TurnaroundPhase.NOW, tue(16, 5), silenced = true).copy(startName = "Parking des Granges")
         assertEquals("Par le sommet : à « Parking des Granges » vers 18:11, de nuit (17:22)", texts.band(named))
@@ -150,5 +166,13 @@ class TurnaroundTextsTest {
         assertEquals("Le dernier soleil, derrière les crêtes · pas connu ici", texts.limitRow(noRelief))
         assertEquals(true, texts.noReliefNote(noRelief)?.startsWith("Sans les altitudes autour du départ"))
         assertEquals(null, texts.noReliefNote(lastSun))
+        // Image 7b names the start: « autour du parking ».
+        assertEquals(
+            true,
+            texts.noReliefNote(
+                noRelief,
+                "Parking des Granges",
+            )?.startsWith("Sans les altitudes autour de « Parking des Granges »,"),
+        )
     }
 }

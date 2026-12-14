@@ -772,6 +772,8 @@
   <string name="turn_at_start_cap">Au départ</string>
   <string name="turn_at_named">à « %1$s »</string>
   <string name="turn_at_named_cap">À « %1$s »</string>
+  <string name="turn_of_start">du départ</string>
+  <string name="turn_of_named">de « %1$s »</string>
   <string name="turn_band_home_ok">Au départ vers %1$s · %2$s</string>
   <string name="turn_band_home_late">Au départ vers %1$s, %2$s</string>
   <string name="turn_band_arrival">Arrivée vers %1$s · %2$s</string>

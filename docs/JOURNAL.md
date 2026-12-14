@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.6.6] « Trop tard » jamais à l'heure de la limite ; note sans altitudes qui nomme le départ
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 661964d1 (0.4.714) : au moment où l'état passe à « trop tard », l'arrivée s'affichait à la minute de la limite (« vers 16:10, après 16:10 ») ; la note sans altitudes disait « autour du départ » alors que l'aperçu 07b nomme le parking.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.715 (2cc41a74) ; pas de Drive ni de poste local.
+- **Réalisé** : `TurnaroundTexts.lateTime` : une arrivée écrite à côté de « après … » qui tombe dans la minute de la limite (ou de la nuit) s'écrit à la minute suivante (16:11), partout où l'arrivée est dite en retard (bande, feuille, notification « trop tard », tête de la feuille) ; les textes validés ne changent pas. La note sans altitudes passe par le nom du départ (« autour de « Parking des Granges » »). « Retour au départ » (pastille) et « Vers le départ » (menu Position) restent : l'aperçu 14 et l'image 11 les écrivent ainsi. Bande du retour sur deux lignes avec un nom long : quatre variantes en image (`code/14-variantes-bande.png`), non codées, en attente du choix de l'utilisateur.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TurnaroundTextsTest` (trop tard 20 s après la limite : 16:07 et non 16:06 ; arrivée plus tardive ou avant la limite inchangée ; nuit ; note nommée). Build et CI : rapport § 35.
+- **Problèmes / dette technique** : la bande du retour passe sur deux lignes avec un nom long, jusqu'au choix (rapport § 35).
+- **Prochaine étape recommandée** : coder la variante choisie pour la bande du retour ; écarts du mode nuit rouge quand la session maître les donne.
+
 ## 2026-12-14 — Session code p41-sortie — [P41.8.3] Numéros de notification propres à la sortie (41600 à 41699)
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : à la demande de la session maître (version d'essai 0.4.1200, qui réunit les neuf branches P41), donner aux notifications de l'heure de demi-tour, de la sortie confiée et du veilleur des numéros qu'aucune autre fonction ne prend : l'heure de demi-tour et la baisse de pression du baromètre avaient le même (4302).

@@ -147,7 +147,7 @@ fun TurnaroundSheetContent(
                 )
             }
         }
-        texts.noReliefNote(state.limit)?.let {
+        texts.noReliefNote(state.limit, state.startName)?.let {
             TurnSheetLine(
                 TurnTone.SOON,
                 it,

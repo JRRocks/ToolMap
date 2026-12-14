@@ -55,6 +55,22 @@ class TurnaroundTexts(
         }
     }
 
+    /**
+     * A late arrival as it is written next to [after]: never at or before the time it is said to come after. The clock
+     * drops the seconds, so an arrival a few seconds past 16:10 would read « vers 16:10, après 16:10 »: it reads 16:11.
+     */
+    fun lateTime(
+        limit: ReturnLimitResult,
+        arrivalMs: Long,
+    ): String {
+        val night = limit.night
+        val ref = if (night != null && arrivalMs > night) night else limit.time ?: return time(arrivalMs)
+        val refMinute = Math.floorDiv(ref, MINUTE_MS)
+        val arrivalMinute = Math.floorDiv(arrivalMs, MINUTE_MS)
+        // Only within the minute of the limit: an earlier arrival (before a margin's deadline) keeps its own time.
+        return time(if (arrivalMs > ref && arrivalMinute == refMinute) (refMinute + 1) * MINUTE_MS else arrivalMs)
+    }
+
     /** « pour rentrer au soleil », « pour rentrer avant le coucher du soleil »… */
     fun goal(limit: ReturnLimitResult): String =
         when (limit.source) {
@@ -87,7 +103,7 @@ class TurnaroundTexts(
         sheetText(state).let { (tone, line) -> tone to named(line, state.startName) }
 
     /**
-     * « au départ » becomes « à « Parking des Granges » » when the start has a name: the user's nearest waypoint within
+     * « au départ » becomes « à « Parking des Granges » » (and « du départ », « de « … » ») when the start has a name: the user's nearest waypoint within
      * 200 m (user's answer of 2026-12-14 to question 18); unchanged otherwise.
      */
     fun named(
@@ -98,6 +114,7 @@ class TurnaroundTexts(
         return text
             .replace(res.getString(R.string.turn_at_start_cap), res.getString(R.string.turn_at_named_cap, startName))
             .replace(res.getString(R.string.turn_at_start), res.getString(R.string.turn_at_named, startName))
+            .replace(res.getString(R.string.turn_of_start), res.getString(R.string.turn_of_named, startName))
     }
 
     private fun bandText(state: TurnaroundState): String {
@@ -128,12 +145,20 @@ class TurnaroundTexts(
                     }
 
                     is TurnaroundResult.TooLate -> {
-                        res.getString(R.string.turn_band_home_late, time(r.homeIfNow), after(limit, r.homeIfNow))
+                        res.getString(
+                            R.string.turn_band_home_late,
+                            lateTime(limit, r.homeIfNow),
+                            after(limit, r.homeIfNow),
+                        )
                     }
 
                     is TurnaroundResult.Arrival -> {
                         if (r.late) {
-                            res.getString(R.string.turn_band_arrival_late, time(r.arrival), after(limit, r.arrival))
+                            res.getString(
+                                R.string.turn_band_arrival_late,
+                                lateTime(limit, r.arrival),
+                                after(limit, r.arrival),
+                            )
                         } else {
                             res.getString(R.string.turn_band_arrival, time(r.arrival), short)
                         }
@@ -149,7 +174,7 @@ class TurnaroundTexts(
         late: Boolean,
     ): String =
         if (late) {
-            res.getString(R.string.turn_band_home_late, time(home), after(limit, home))
+            res.getString(R.string.turn_band_home_late, lateTime(limit, home), after(limit, home))
         } else {
             res.getString(R.string.turn_band_home_ok, time(home), limitShort(limit))
         }
@@ -160,7 +185,7 @@ class TurnaroundTexts(
     ): String {
         val deadline = limit.deadline
         return if (deadline != null && home > deadline) {
-            res.getString(R.string.turn_band_via_target, time(home), after(limit, home))
+            res.getString(R.string.turn_band_via_target, lateTime(limit, home), after(limit, home))
         } else {
             res.getString(R.string.turn_band_via_target_ok, time(home), limitShort(limit))
         }
@@ -179,7 +204,7 @@ class TurnaroundTexts(
                 val late = (r as? TurnaroundResult.Arrival)?.late == true
                 if (late) {
                     TurnTone.SOON to
-                        res.getString(R.string.turn_sheet_one_way_late, time(arrival), after(limit, arrival))
+                        res.getString(R.string.turn_sheet_one_way_late, lateTime(limit, arrival), after(limit, arrival))
                 } else {
                     TurnTone.CALM to res.getString(R.string.turn_sheet_one_way_ok, time(arrival), limitShort(limit))
                 }
@@ -190,7 +215,7 @@ class TurnaroundTexts(
                         TurnTone.SOON to
                             res.getString(
                                 R.string.turn_sheet_round_late,
-                                time(home),
+                                lateTime(limit, home),
                                 after(limit, home),
                                 time(r.turnBy),
                                 goal(limit),
@@ -199,7 +224,11 @@ class TurnaroundTexts(
 
                     is TurnaroundResult.TooLate -> {
                         TurnTone.NOW to
-                            res.getString(R.string.turn_band_home_late, time(r.homeIfNow), after(limit, r.homeIfNow))
+                            res.getString(
+                                R.string.turn_band_home_late,
+                                lateTime(limit, r.homeIfNow),
+                                after(limit, r.homeIfNow),
+                            )
                     }
 
                     else -> {
@@ -251,7 +280,7 @@ class TurnaroundTexts(
                 res.getString(R.string.turn_too_late_title) to
                     res.getString(
                         R.string.turn_too_late_body,
-                        time(state.homeIfNow),
+                        lateTime(state.limit, state.homeIfNow),
                         after(state.limit, state.homeIfNow),
                     )
             }
@@ -309,7 +338,7 @@ class TurnaroundTexts(
             is TurnaroundResult.TooLate -> {
                 res.getString(
                     R.string.turn_too_late_body,
-                    time(r.homeIfNow),
+                    lateTime(state.limit, r.homeIfNow),
                     after(state.limit, r.homeIfNow),
                 )
             }
@@ -370,9 +399,12 @@ class TurnaroundTexts(
     }
 
     /** The amber note under the choices when the elevations around the start are missing (image 7b). */
-    fun noReliefNote(limit: ReturnLimitResult): String? =
+    fun noReliefNote(
+        limit: ReturnLimitResult,
+        startName: String? = null,
+    ): String? =
         if (limit.fallback == LimitFallback.NO_RELIEF && limit.time != null) {
-            res.getString(R.string.turn_no_relief_note, time(limit.time ?: 0L))
+            named(res.getString(R.string.turn_no_relief_note, time(limit.time ?: 0L)), startName)
         } else {
             null
         }
@@ -386,6 +418,7 @@ class TurnaroundTexts(
         }
 
     private companion object {
+        const val MINUTE_MS = 60_000L
         val HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     }
 }
