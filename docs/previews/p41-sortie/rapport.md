@@ -1476,3 +1476,49 @@ Code prêt pour l'essai : retour après une coupure du GPS et courbe de la feuil
 **Pour l'essai** : téléphone en thème sombre, taille du texte au plus grand, ouvrir la feuille « Heure de demi-tour » : la légende sous la courbe ne se coupe plus loin de sa pastille.
 
 Code prêt pour l'essai : thème sombre et grand texte, légende de la courbe (00fafe5e)
+
+## 39. 2026-12-14 — Réponses de la 8e page : codées
+
+Réponses de l'utilisateur du 14/12, transmises par la session maître : Demi-tour 21 C, 22 A, 23 A, 24 A, 25 B, Défaut 1 A, Enregistrement 1 A.
+
+**Demi-tour 22, 23 et 24** : déjà dans le code (nom entre guillemets, texte du 112 avec le nom et les coordonnées, « au départ » gardé sur la courbe). Rien à changer.
+
+**Demi-tour 21 C, bande du retour sur deux lignes (codé).**
+- La bande mesure son texte sur une ligne. S'il ne tient pas, elle le coupe avant son dernier « · », qui disparaît :
+  - « À « Parking des Granges » vers 16:05 »,
+  - puis « dernier soleil 16:06 ».
+- Un texte qui tient garde sa ligne : sans nom, la bande reste celle de l'aperçu 14.
+- Une arrivée en retard (« …, après le dernier soleil (16:06) ») n'a pas de « · » : elle passe à la ligne comme avant.
+- TalkBack lit un seul texte.
+
+**Demi-tour 25 B, frise quand on part de nuit (codé).**
+- Un titre de ligne de la courbe (« Demi-tour maintenant », « Par le sommet (21:00) ») qui passe sur la zone après la limite ou sur la nuit a sous lui la couleur de la feuille, comme les « au départ … ».
+- Cela vaut de jour, en nuit rouge et en thème sombre. Sur la partie claire de la courbe, rien ne change.
+
+**Défaut 1, distance et cap figés sur la fiche d'un waypoint (corrigé).**
+- **Cause** : après « Arrêter », « Aller vers » gardait sa dernière position. L'écran de la carte la préférait à la position de la carte : la fiche d'un waypoint donnait la distance et le cap depuis cet endroit, même rouverte, jusqu'au redémarrage.
+- **Correction** : l'écran ne lit plus la position d'« Aller vers » qu'une fois une cible choisie (`GoToUi.livePosition`). Sans cible, il prend la position de la carte. La position gardée sert encore au prochain « Aller vers », qui part ainsi tout de suite.
+- **Même correction** pour l'endroit de départ proposé par « Confier ma sortie ».
+- **Test** : `GoToControllerTest`. Après « Arrêter », plus de position, même si le GPS en envoie une.
+
+**Enregistrement 1, compteur après une coupure du GPS (codé).**
+- Une coupure de plus de 5 min ouvre toujours une nouvelle partie de trace (la coupure n'est pas tracée comme une ligne). Elle ne remet plus à zéro les chiffres de la pastille, du panneau et de la notification.
+- Une pause faite par l'utilisateur (ou « Reprendre » après un arrêt) les remet à zéro comme avant, quand « Réinitialiser les statistiques du segment » est allumé.
+- **Tests** : `RecorderCoreTest` et `RecordingControllerTest`. Après une coupure de 9 min, les 7 points sont comptés ; après une pause, le compteur repart à 2.
+- **Reste** : le texte du réglage dit encore « Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. ». Il n'est plus exact pour une coupure. Le changer demande un aperçu : je ne l'ai pas touché.
+
+**Rendus du vrai code**, à côté des variantes choisies : `code/21-25-code.png`.
+- 25 B de jour, en nuit rouge (simulation) et en sombre avec un texte × 1,3 ;
+- 21 C de jour et en sombre avec un texte × 1,3.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.719) ;
+- CI 49390081198 (cf2397cc) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** :
+1. « Aller vers » un waypoint, puis « Arrêter ». Se déplacer, puis ouvrir la fiche du waypoint : la distance et le cap suivent la position.
+2. Enregistrement, puis coupure du GPS de plus de 5 min. La pastille garde son compteur ; après une pause et la reprise, il repart de zéro.
+3. Retour au départ nommé « Parking des Granges » : la bande se coupe avant « · ».
+4. Feuille « Heure de demi-tour » ouverte après la nuit : les titres de la courbe restent lisibles.
+
+Code prêt pour l'essai : Demi-tour 21 C et 25 B, Défaut 1, Enregistrement 1 (cf2397cc)
