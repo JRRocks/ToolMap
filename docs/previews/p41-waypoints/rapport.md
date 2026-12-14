@@ -1805,3 +1805,71 @@ Réponse de l'utilisateur (2026-12-14, 7e page de choix, transmise par la sessio
 reste tel quel (direction et position effacées par Android comptées comme absentes, direction d'une photo de la galerie
 à régler à la main). Spec § 6 mise à jour.
 
+### Nouveautés
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5, branche
+`claude/eager-fermi-sh7zkz`), à réunir avec celles des autres branches ; fichier non créé ici. Émojis de la liste fermée :
+📍 points, 👥 partage et groupes, 🚶 traces, 🗺️ cartes ; 70 caractères au plus.
+
+```markdown
+## 2026-12-14
+- 📍 Ajoutez des photos à vos points, avec la direction de la prise de vue
+- 👥 Les photos de vos points partent aussi avec le groupe
+- 🚶 Créez trace, itinéraire ou point depuis « Traces et waypoints »
+- 🗺️ Effacez les tuiles d'une zone dans « Stockage » ou « Téléchargements »
+```
+
+Non retenus faute de place (quatre lignes au plus par date) : partage et export KMZ d'un point avec ses photos,
+sauvegarde des photos ; à ajouter si le Master préfère une autre répartition.
+
+Fichier égaré retiré (2026-12-14, demande de la session maître) : `` ebp)(\\.tmp)?""")|X| `` à la racine, venu de
+bcda10a (une ligne de Kotlin écrite hors de son fichier par une commande du shell ; le vrai `SAFE_NAME` de
+`PhotoFiles.kt` est intact). Son nom portait `"`, `?` et `|`, refusés par Windows. Aucun autre nom de ce genre dans la
+branche (caractères `"<>|?*:\`, espace ou point final, noms réservés de Windows).
+
+
+### Thème sombre et police à 1,3 (2026-12-14, demande de la session maître)
+
+Chaque écran de ce chantier est rendu de nuit à une échelle de police de 1,3 par les tests de rendu
+(`-Ptoolmap.renders=<dossier> -Ptoolmap.renders.dark=true`, nouveau `RenderTheme` des tests) ; extraits dans
+`code/sombre/` (moitié de la taille). Contrastes mesurés sur les pixels des rendus.
+
+- **Vérifiés, lisibles et entiers** :
+  - « Direction de la photo » dans ses quatre états (boussole, A « Réglée à la main », B « Boussole à calibrer »,
+    C « Lue dans la photo ») : tout suit le thème ; le jaune de « Boussole à calibrer » passe en `#E6BC5C` de nuit
+    (9,1:1 sur le fond du panneau ; `#9A6A00` de jour, 4,7:1) ; textes entiers à 1,3 (le texte d'état passe sur
+    deux ou trois lignes, rien n'est coupé).
+  - Fiche d'un waypoint avec photos (vignettes, « Effacée », « Ajouter »), feuille « Ajouter une photo »,
+    « Partager », « Exporter », fenêtre « Modifier le waypoint » avec ses photos, visionneuse (toujours sur fond noir,
+    dans les deux thèmes, comme l'aperçu validé ; états « effacée » et « dans la galerie »), page « Sauvegarder ».
+  - Bibliothèque : bouton « Nouveau », feuille « Créer », menu d'un dossier, « Nouveau waypoint » (position et centre
+    de la carte).
+  - Effacer une zone : feuille repliée et dépliée, confirmation, compactage ; « Téléchargements » : menu « Effacer ses
+    tuiles » et confirmation ; « Stockage hors ligne ».
+  - Vignettes et pastilles de direction : texte blanc sur fond sombre écrit en dur, le même dans les deux thèmes, voulu.
+  - Cônes sur la carte : dessinés dans la couleur du waypoint sur la carte, qui ne change pas avec le thème (rien à
+    rendre ici : MapLibre ne dessine pas sous Robolectric ; essai sur l'émulateur).
+- **Corrigé** : la progression « Effacement… 24 sur 36 tuiles » (bouton qui se remplit) passait juste sous AA de jour
+  (4,38:1 sur la partie remplie). Remplissage un peu plus léger (`primary` à 18 % au lieu de 22 %) : 4,72:1 de jour,
+  5,19:1 de nuit, la partie remplie reste visible. Même aspect que l'aperçu validé.
+- **À choisir** : rien.
+- **Hors de ce chantier, vu en passant** : à 1,3, le sous-titre de l'en-tête de « Traces et waypoints » (« 3 traces ·
+  1 itinéraire · 13 waypoi… ») est coupé par des points de suspension quand la liste est longue ; en-tête commun, non
+  touché ici (la mise en page commune change dans la version d'essai).
+
+Code prêt pour l'essai : thème sombre et police à 1,3 des écrans de P41.14 et P41.15 (f4be421, CI 49382388281 verte)
+
+### Boutons pleins par le thème (2026-12-14, demande de la session maître)
+
+Relevé de la version d'essai (son rapport, § 5, point 7) : la garde du mode nuit rouge refuse le `Button` de Material.
+Seul bouton plein de ce chantier qui l'appelait encore : « Garder la direction » (« Direction de la photo »). Il passe
+par `PillButton` de `fr.toolmap.ui.theme`, ajouté ici à `Controls.kt` avec le même texte que dans la version d'essai
+(forme de pilule de Material, sans changement à l'écran). Les autres boutons pleins de P41.14 et P41.15 (« Effacer la
+zone », « Aller vers ce point », « Voir sur la carte », « Enregistrer », « Nouveau », « Créer une sauvegarde… »)
+passaient déjà par les boutons du thème. Tout nouveau bouton plein de ce chantier passera par eux.
+
+Restent sur Material, non pleins : le bouton à contour de la visionneuse (« Ouvrir dans la galerie »,
+`OutlinedButton` à forme de pilule, sur fond noir) et le bouton texte de la section photo du groupe. La progression
+« Effacement… » est une boîte dessinée (couleurs `secondaryContainer` et `primary` du thème), pas un `Button`.
+
+Code prêt pour l'essai : boutons pleins par le thème (f22213d, CI 49394343846 verte)

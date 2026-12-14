@@ -226,6 +226,50 @@
 - **Problèmes / dette technique** : les fenêtres (AlertDialog) ne se rendent pas sous Robolectric : vérifiées par lecture du code (couleurs du thème).
 - **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur du poste ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Bouton « Garder la direction » par le thème
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : faire passer les boutons pleins des photos par les boutons du thème, que le mode nuit rouge reconnaît.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `PillButton` ajouté à `fr.toolmap.ui.theme` (même texte que dans la version d'essai) ; « Garder la direction » l'utilise au lieu du `Button` de Material.
+  - Les autres boutons pleins de P41.14 et P41.15 passaient déjà par le thème.
+- **Aperçus validés** : sans objet (rien ne change à l'écran).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réunion avec la version d'essai par le Master.
+
+---
+
+## 2026-12-14 — Session 129 (suite) — [P41.14] Écrans des photos vérifiés en thème sombre
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre lisibles en thème sombre, avec une grande police, les écrans des photos et de la bibliothèque.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Rendus de nuit à une police de 1,3 de tous les écrans de P41.14 et P41.15 (`-Ptoolmap.renders.dark=true`, `RenderTheme` des tests) ; extraits dans `docs/previews/p41-waypoints/code/sombre/`.
+  - Progression de l'effacement d'une zone : remplissage à 18 % au lieu de 22 %, contraste AA de jour (4,72:1) comme de nuit (5,19:1).
+  - Rien d'illisible ni de coupé ailleurs ; rien à choisir (rapport, section « Thème sombre et police à 1,3 »).
+- **Aperçus validés** : sans objet (même aspect que les aperçus validés).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus Robolectric de nuit à 1,3 (`PhotosRenderTest`, `LibraryCreateRenderTest`, `PurgeAreaRenderTest`, `OfflineRenderTest`) ; contrastes mesurés sur les pixels ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous-titre de l'en-tête de « Traces et waypoints » coupé à 1,3 quand la liste est longue (en-tête commun, hors de ce chantier).
+- **Prochaine étape recommandée** : essai sur l'émulateur en thème sombre par le Master.
+
+---
+
+## 2026-12-14 — Session 129 (suite) — [P41.14] Fichier égaré retiré, lignes « Nouveautés » écrites
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre la branche extractible sous Windows et donner les lignes « Nouveautés » de la session.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Fichier égaré de bcda10a retiré de la racine (nom avec `"`, `?` et `|`) ; aucun autre nom refusé par Windows.
+  - Section « Nouveautés » du rapport : quatre lignes au format de `app-update.md` § 3.5 (fichier non créé ici).
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : relecture des lignes « Nouveautés » par le Master.
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).

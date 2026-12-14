@@ -19,9 +19,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.testing.RenderTheme
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
-import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.waypoints.WaypointOrigin
 import kotlinx.coroutines.runBlocking
@@ -182,7 +182,7 @@ class LibraryCreateRenderTest {
 
 @Composable
 private fun Themed(content: @Composable () -> Unit) {
-    ToolMapTheme(darkTheme = false) {
+    RenderTheme(night = false) {
         CompositionLocalProvider(LocalFormats provides Formats(), content = content)
     }
 }

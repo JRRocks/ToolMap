@@ -95,6 +95,7 @@ private fun redNightButtonBorder(): BorderStroke =
 private val RED_NIGHT_BUTTON_FILL = Color(0xFF0B1A20)
 private val RED_NIGHT_BUTTON_OUTLINE = 1.5.dp
 
+/** The secondary button: a 1.5 dp outline in the primary colour. */
 @Composable
 fun OutlinedButton(
     onClick: () -> Unit,

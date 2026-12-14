@@ -247,6 +247,8 @@ android {
             test.systemProperty("fixtures.dir", rootProject.file("fixtures").absolutePath)
             // The visual renders of the screens (SettingsRenderTest) are made on request: -Ptoolmap.renders=<folder>.
             test.systemProperty("toolmap.renders", project.findProperty("toolmap.renders")?.toString() ?: "")
+            // -Ptoolmap.renders.dark=true draws the same renders by night at a font scale of 1.3 (RenderTheme).
+            test.systemProperty("toolmap.renders.dark", project.findProperty("toolmap.renders.dark")?.toString() ?: "")
         }
     }
 }
