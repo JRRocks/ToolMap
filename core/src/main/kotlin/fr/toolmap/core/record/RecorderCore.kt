@@ -41,10 +41,15 @@ enum class RejectReason { NOT_RECORDING, ACCURACY, TIME_BACKWARDS, TOO_SOON, TOO
 
 /** What [RecorderCore.onFix] decided. */
 sealed interface FixDecision {
-    /** [newSegment]: the point starts a segment (first of the recording, after a pause, after a gap or a bad run). */
+    /**
+     * [newSegment]: the point starts a segment (first of the recording, after a pause, after a gap or a bad run).
+     * [afterPause]: that segment follows a pause the user made (or « Reprendre »), not a gap of the GPS: only then may
+     * the live figures start again from zero (answer Enregistrement 1 A, 2026-12-14).
+     */
     data class Accepted(
         val point: TrackPoint,
         val newSegment: Boolean,
+        val afterPause: Boolean = false,
     ) : FixDecision
 
     data class Rejected(
@@ -151,7 +156,7 @@ class RecorderCore(
         if (previous == null || awaitingSegment) {
             keep(candidate, newSegment = true, speed = fix.speedMps)
             lastFix = fix
-            return FixDecision.Accepted(candidate, newSegment = true)
+            return FixDecision.Accepted(candidate, newSegment = true, afterPause = previous != null)
         }
         val dt = fix.timeMillis - (previous.timeMillis ?: fix.timeMillis)
         if (dt < 0) return FixDecision.Rejected(RejectReason.TIME_BACKWARDS)

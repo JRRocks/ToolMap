@@ -302,7 +302,8 @@ class RecordingController(
                 if (decision.newSegment && pending.isNotEmpty()) flush()
                 if (pending.isEmpty()) pendingNewSegment = decision.newSegment
                 pending += decision.point
-                if (decision.newSegment && options().resetStatsOnSegment) segmentBase = before
+                // A pause the user made starts the figures again (the setting); a gap of the GPS never does.
+                if (decision.afterPause && options().resetStatsOnSegment) segmentBase = before
                 if (pending.size >= flushEveryPoints) flush()
             }
 
