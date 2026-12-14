@@ -177,12 +177,12 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.tutorial.TutorialFlow
+import fr.toolmap.core.tutorial.TutorialPanel
+import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.core.zone.CountryMap
 import fr.toolmap.core.zone.CountryNames
 import fr.toolmap.core.zone.ZoneKind
-import fr.toolmap.core.weather.WeatherReading
-import fr.toolmap.core.tutorial.TutorialFlow
-import fr.toolmap.core.tutorial.TutorialPanel
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
@@ -191,6 +191,7 @@ import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
+import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
@@ -199,7 +200,6 @@ import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.simOperator
-import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.DrawBar
@@ -223,10 +223,10 @@ import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
 import fr.toolmap.maps.MinSlopeLine
-import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.PurgeAreaPanel
 import fr.toolmap.maps.PurgeAreaUi
 import fr.toolmap.maps.PurgeConfirmDialog
+import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.RootView
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
@@ -274,10 +274,10 @@ import fr.toolmap.print.PrintTrackActions
 import fr.toolmap.print.PrintUi
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.print.pageCorners
-import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.received.ReceivedOverlay
 import fr.toolmap.received.ReceivedViewModel
 import fr.toolmap.received.WaypointPrefillFromText
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingRecoveryDialog
@@ -331,8 +331,8 @@ import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.weather.PressureAlertBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -2232,7 +2232,11 @@ fun MapScreen(
                             )
                             if (!framing) {
                                 pressureDrop?.let { drop ->
-                                    PressureAlertBanner(drop, onDismiss = onDismissPressureAlert, onOpen = onOpenBarometer)
+                                    PressureAlertBanner(
+                                        drop,
+                                        onDismiss = onDismissPressureAlert,
+                                        onOpen = onOpenBarometer,
+                                    )
                                 }
                                 if (navTarget != null && !goToUi.previewing) {
                                     TargetHud(
@@ -2288,7 +2292,10 @@ fun MapScreen(
                             )
                         }
                     },
-                    modifier = Modifier.onGloballyPositioned { topChromeBottom = it.boundsInRoot().bottom.roundToInt() },
+                    modifier =
+                        Modifier.onGloballyPositioned {
+                            topChromeBottom = it.boundsInRoot().bottom.roundToInt()
+                        },
                 )
                 if (chromeShown && !framing && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded) {
                     MapZoomButtons(
@@ -2751,7 +2758,9 @@ fun MapScreen(
                     vm = sketch,
                     controller = controller,
                     onSaved = { id ->
-                        if (id != null) scope.launch { snackbar.showSnackbar(resources.getString(R.string.sketch_saved)) }
+                        if (id != null) {
+                            scope.launch { snackbar.showSnackbar(resources.getString(R.string.sketch_saved)) }
+                        }
                     },
                     groupColor = shareUi.self?.argb,
                     onSendToGroup = share::shareSketch,
@@ -2766,7 +2775,16 @@ fun MapScreen(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = bottomClearance + if (chromeShown) barDp else 0.dp)
-                            .padding(bottom = if (barPanelOpen) with(density) { barPanelHeight.toDp() } + 12.dp else 0.dp)
+                            .padding(
+                                bottom =
+                                    if (barPanelOpen) {
+                                        with(density) {
+                                            barPanelHeight.toDp()
+                                        } + 12.dp
+                                    } else {
+                                        0.dp
+                                    },
+                            )
                             .padding(bottom = toolLift),
                 ) { data ->
                     val visuals = data.visuals
@@ -3248,7 +3266,6 @@ private fun Part(content: @Composable () -> Unit) = content()
 /** [Part] for a block of the map's [Box] that places its children in it. */
 @Composable
 private fun BoxScope.BoxPart(content: @Composable BoxScope.() -> Unit) = content()
-
 
 /** The figures of the screen grid, projected at each camera move: it reads the camera itself (P15.7, P36 review). */
 @Composable

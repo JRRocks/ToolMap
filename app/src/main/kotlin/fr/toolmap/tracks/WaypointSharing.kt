@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import fr.toolmap.share.ShareViewModel
 import fr.toolmap.share.WaypointGroupSendDialog
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.ModalBottomSheet
 import kotlinx.coroutines.launch
 
 /**

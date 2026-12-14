@@ -11,13 +11,13 @@ import dagger.hilt.components.SingletonComponent
 import fr.toolmap.BuildConfig
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.data.avalanche.BulletinRepository
 import fr.toolmap.data.datasets.DataTiles
 import fr.toolmap.data.datasets.NetworkTileRenderer
 import fr.toolmap.data.datasets.QuietTileRenderer
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.relief.AndroidPng
 import fr.toolmap.data.relief.ReliefTiles
-import fr.toolmap.data.avalanche.BulletinRepository
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.state.WorkStateStore

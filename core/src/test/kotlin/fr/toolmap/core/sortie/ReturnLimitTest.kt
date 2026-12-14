@@ -1,7 +1,7 @@
 package fr.toolmap.core.sortie
 
-import fr.toolmap.core.sun.SunDay.Polar
 import fr.toolmap.core.sun.SunDay
+import fr.toolmap.core.sun.SunDay.Polar
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime

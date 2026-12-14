@@ -34,10 +34,10 @@ import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
 import fr.toolmap.outing.WatchController
 import fr.toolmap.outing.Watched
+import fr.toolmap.photos.GroupPhotoImages
 import fr.toolmap.smsshare.AndroidSmsAlerts
 import fr.toolmap.smsshare.SmsAlertSettings
 import fr.toolmap.smsshare.SmsAlertStore
-import fr.toolmap.photos.GroupPhotoImages
 import fr.toolmap.tracks.MapRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel

@@ -140,7 +140,6 @@ import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
-import fr.toolmap.navigate.TurnBand as CodeTurnBand
 import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheetContent
 import fr.toolmap.navigate.TurnaroundTexts
@@ -193,6 +192,7 @@ import java.time.ZonedDateTime
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.cos
+import fr.toolmap.navigate.TurnBand as CodeTurnBand
 
 /**
  * The screens of the previews of P41.6 to P41.8 (`docs/previews/p41-sortie/`), at the size of the phone of the

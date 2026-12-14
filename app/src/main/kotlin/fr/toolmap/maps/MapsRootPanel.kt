@@ -60,11 +60,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
-import fr.toolmap.core.avalanche.BulletinTargets
-import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges

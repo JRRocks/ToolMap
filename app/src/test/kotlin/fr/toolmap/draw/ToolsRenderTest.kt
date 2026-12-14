@@ -22,9 +22,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.route.AvoidArea
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.datasets.QuietZoneLookup
-import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine

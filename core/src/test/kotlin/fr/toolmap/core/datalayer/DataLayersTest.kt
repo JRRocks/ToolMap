@@ -1,5 +1,6 @@
 package fr.toolmap.core.datalayer
 
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerConfig
@@ -92,7 +93,8 @@ class DataLayersTest {
         assertEquals(GroupKind.DATA, kinds[kinds.size - 2])
         assertEquals(GroupKind.OTHER, kinds.last())
         val data = MapCatalog.groups(all) { false }.first { it.kind == GroupKind.DATA }
-        assertEquals(listOf(network, quiet), data.sources.map { it.id })
+        // With the slope (P41 test version), the avalanche risk the phone computes joins the group (its Q21 a).
+        assertEquals(listOf(RiskLayer.SOURCE_ID, network, quiet), data.sources.map { it.id })
     }
 
     @Test

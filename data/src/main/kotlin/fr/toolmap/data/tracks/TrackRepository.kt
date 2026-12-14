@@ -2,9 +2,9 @@ package fr.toolmap.data.tracks
 
 import androidx.room.withTransaction
 import fr.toolmap.core.route.RoutePlanGpx
+import fr.toolmap.core.sortie.StartPlace
 import fr.toolmap.core.track.BearingQuality
 import fr.toolmap.core.track.GalleryAccess
-import fr.toolmap.core.sortie.StartPlace
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.GpxLink
 import fr.toolmap.core.track.PathStyle

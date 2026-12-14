@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +52,7 @@ import fr.toolmap.core.track.PhotoAvailability
 import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.share.SheetRow
 import fr.toolmap.tracks.TracksIcons
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.toolMap
 import java.net.URI
 import java.net.URISyntaxException

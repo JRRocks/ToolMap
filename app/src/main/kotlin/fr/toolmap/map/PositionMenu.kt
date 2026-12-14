@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.track.TrackFormat
+import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.navigate.TurnTone
 import fr.toolmap.navigate.turnColors
 import fr.toolmap.operation.OperationIcons
 import fr.toolmap.outing.OutingLine
-import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.tutorial.ROW_HOLE_INSET
 import fr.toolmap.tutorial.tutorialTarget
 import fr.toolmap.ui.LocalFormats

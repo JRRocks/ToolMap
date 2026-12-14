@@ -6,10 +6,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.quiet.QuietPeriod
 import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.route.AvoidArea
-import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.HandLegElevations
 import fr.toolmap.core.route.LegKey

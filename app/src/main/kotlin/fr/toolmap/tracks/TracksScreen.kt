@@ -112,10 +112,10 @@ import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.libraryCounts
 import fr.toolmap.maps.MapsIcons
-import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.photos.PhotoFix
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.photos.PhotosViewModel
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.share.ShareViewModel
 import fr.toolmap.ui.LocalFormats

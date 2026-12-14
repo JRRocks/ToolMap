@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -35,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,6 +75,8 @@ import fr.toolmap.share.MemberBadge
 import fr.toolmap.share.ageText
 import fr.toolmap.share.peerStateLabel
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.DropdownMenu
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
 import java.time.Instant

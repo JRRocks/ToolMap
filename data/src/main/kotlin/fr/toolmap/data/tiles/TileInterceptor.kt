@@ -154,14 +154,18 @@ class TileInterceptor(
     ): Response =
         when {
             // Under a blended layer, the risk layer is drawn as on its own: it has no server to ask (P41.1.7).
-            source.isComputed -> riskTile(chain, request, key)
+            source.isComputed -> {
+                riskTile(chain, request, key)
+            }
 
             // « Selon le bulletin » sets the opacity of each pixel, at every zoom (P41.1.8).
             mask != null && (!mask.isWholeAt(key.z) || mask.bop != null) -> {
                 masked(chain, request, key, source, mask, dataParams)
             }
 
-            else -> plain(chain, request, key, source, dataParams)
+            else -> {
+                plain(chain, request, key, source, dataParams)
+            }
         }
 
     /**

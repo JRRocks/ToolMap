@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +61,7 @@ import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.ValueDialog
 import fr.toolmap.ui.ValuePill
+import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.toolMap
 import kotlin.math.roundToInt
 

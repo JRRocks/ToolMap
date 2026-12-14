@@ -1,6 +1,5 @@
 package fr.toolmap.settings
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -15,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import fr.toolmap.R
 import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.download.DownloadIcons
+import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.TextButton
 
 /** The four sources « Rentrer avant » offers, in the order of images 7 and 9 (never the watcher's time). */

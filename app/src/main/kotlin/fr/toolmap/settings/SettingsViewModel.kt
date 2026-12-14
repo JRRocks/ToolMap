@@ -8,8 +8,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.core.avalanche.KeyCheck
 import fr.toolmap.core.settings.AppSettings
-import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.altitude.PressureSource
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

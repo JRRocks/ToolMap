@@ -56,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.toolmap.R
 import fr.toolmap.core.geo.Navigation
@@ -71,6 +70,7 @@ import fr.toolmap.maps.MapsIcons
 import fr.toolmap.tracks.ConfirmDialog
 import fr.toolmap.tracks.TracksIcons
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.Dialog
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.FilledTonalButton
 import java.time.Instant

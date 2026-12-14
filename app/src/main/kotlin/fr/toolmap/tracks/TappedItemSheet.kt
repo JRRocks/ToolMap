@@ -65,11 +65,11 @@ import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PANEL_INSET
 import fr.toolmap.map.StateIcon
 import fr.toolmap.maps.MapsIcons
-import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.photos.PhotoStrip
 import fr.toolmap.photos.SheetPhotos
 import fr.toolmap.photos.WaypointLinks
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats

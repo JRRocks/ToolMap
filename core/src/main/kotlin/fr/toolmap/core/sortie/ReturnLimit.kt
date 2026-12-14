@@ -1,7 +1,7 @@
 package fr.toolmap.core.sortie
 
-import fr.toolmap.core.sun.SunDay.Polar
 import fr.toolmap.core.sun.SunDay
+import fr.toolmap.core.sun.SunDay.Polar
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
