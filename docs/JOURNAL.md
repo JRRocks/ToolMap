@@ -34,7 +34,8 @@
   - `./gradlew :core:test --tests '*HorizonBand*'` : les heures restent à 12 dp des graduations, en hiver, en été et à l'équinoxe.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : la cause des repères invisibles reste à trouver ; les pixels lus par la CI la diront.
-- **Prochaine étape recommandée** : lire les lignes « map pixels » et « screen pixels » du journal du job « CI », puis corriger.
+- **Résultat de la CI (run 49226476913, bd0dd35)** : vert. Les pixels de la carte (`snapshot`) donnent le trait A–B (sarcelle, à la place de A et de l'obstacle), mais aucune icône (épingle, œil, A, obstacle) et aucun pixel du cercle en pointillés (0 sur 63 points de l'anneau), même après un déplacement de la carte. Les repères ont été redonnés à MapLibre 3 à 7 fois en tout : ce ne sont donc pas des envois répétés qui les effaceraient. MapLibre les compte placés, mais ne les dessine pas. Ajout à l'outil d'essai de cinq calques témoins, chacun dans une couleur vive à lui : un rond (`CircleLayer`), une icône nommée en dur, une icône nommée par expression, un anneau en pointillés et un anneau plein. Leurs pixels diront ce que MapLibre refuse de dessiner.
+- **Prochaine étape recommandée** : lire « map probes » dans le journal du job « CI », puis corriger.
 
 ## 2026-12-13 — Session code-p41-relief (6) — [P41.5.3] Cercle du rayon tracé sur la carte
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.3]` de cette entrée ; `.conception-privee` gardé.

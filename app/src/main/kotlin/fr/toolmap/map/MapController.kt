@@ -682,6 +682,12 @@ class MapController(
         }
     }
 
+    /** Testing tools only (`ReliefMarksCheck`): the probes of [ReliefLayers.probes], added or [remove]d. */
+    fun reliefProbes(remove: Boolean) {
+        val s = style ?: return
+        catchReported("map.overlay.relief.probes") { ReliefLayers.probes(s, remove) }
+    }
+
     /** Testing tools only (`ReliefMarksCheck`): the camera on [lat], [lon] at [zoom] at once, no animation to stop. */
     fun centreNow(
         lat: Double,
@@ -747,6 +753,7 @@ class MapController(
         m.snapshot { snapshot ->
             out += "map ${snapshot.width}x${snapshot.height}, view at ${origin[0]},${origin[1]}, density $density"
             ReliefPixels.read(snapshot, probes).forEach { out += "map pixels: $it" }
+            out += "map probes: " + ReliefPixels.colours(snapshot, ReliefLayers.PROBES)
             val decor = window.decorView
             val screen = createBitmap(decor.width.coerceAtLeast(1), decor.height.coerceAtLeast(1))
             PixelCopy.request(

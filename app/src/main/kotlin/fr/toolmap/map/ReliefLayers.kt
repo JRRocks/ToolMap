@@ -12,6 +12,7 @@ import fr.toolmap.core.geo.ZoomMapping
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -174,6 +175,91 @@ object ReliefLayers {
         marksSet++
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
         style.getSourceAs<GeoJsonSource>(RADIUS_SOURCE)?.setGeoJson(radiusGeoJson ?: EMPTY)
+    }
+
+    /**
+     * Testing tools only (`ReliefMarksCheck`): the same marks drawn other ways, each in a colour of its own, to tell
+     * which way MapLibre really draws (essai du 2026-12-14: the A–B line seen, no icon and no dashed circle in the
+     * pixels of the map). Name of each probe to its colour; [remove] takes them away.
+     */
+    val PROBES =
+        linkedMapOf(
+            "circle-layer" to 0xFF00FF,
+            "icon-literal" to 0x00FFFF,
+            "icon-of-feature" to 0xFFFF00,
+            "dashed-ring" to 0xFF8000,
+            "solid-ring" to 0x00FF00,
+        )
+    private const val PROBE_IMAGE = "tm-relief-probe-image"
+
+    fun probes(
+        style: Style,
+        remove: Boolean,
+    ) {
+        for (name in PROBES.keys) style.removeLayer("tm-relief-probe-$name")
+        if (remove) {
+            style.removeImage(PROBE_IMAGE)
+            return
+        }
+
+        fun hex(name: String) = "#%06X".format(PROBES.getValue(name))
+        if (style.getImage(PROBE_IMAGE) == null) {
+            style.addImage(
+                PROBE_IMAGE,
+                createBitmap(16, 16).apply {
+                    eraseColor(0xFF000000.toInt() or PROBES.getValue("icon-literal"))
+                },
+            )
+        }
+        if (style.getImage("tm-relief-probe-yellow") == null) {
+            style.addImage(
+                "tm-relief-probe-yellow",
+                createBitmap(16, 16).apply {
+                    eraseColor(0xFF000000.toInt() or PROBES.getValue("icon-of-feature"))
+                },
+            )
+        }
+        val hasImg = Expression.has("img")
+        style.addLayer(
+            CircleLayer("tm-relief-probe-circle-layer", MARKS_SOURCE)
+                .withProperties(PropertyFactory.circleRadius(6f), PropertyFactory.circleColor(hex("circle-layer")))
+                .withFilter(hasImg),
+        )
+        style.addLayer(
+            SymbolLayer("tm-relief-probe-icon-literal", MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.iconImage(PROBE_IMAGE),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                    PropertyFactory.iconOffset(arrayOf(-20f, 0f)),
+                ).withFilter(hasImg),
+        )
+        style.addLayer(
+            SymbolLayer("tm-relief-probe-icon-of-feature", MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.iconImage(
+                        Expression.concat(Expression.literal("tm-relief-probe-"), Expression.literal("yellow")),
+                    ),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                    PropertyFactory.iconOffset(arrayOf(20f, 0f)),
+                ).withFilter(hasImg),
+        )
+        style.addLayer(
+            LineLayer("tm-relief-probe-dashed-ring", RADIUS_SOURCE).withProperties(
+                PropertyFactory.lineColor(hex("dashed-ring")),
+                PropertyFactory.lineWidth(4f),
+                PropertyFactory.lineOffset(-6f),
+                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+            ),
+        )
+        style.addLayer(
+            LineLayer("tm-relief-probe-solid-ring", RADIUS_SOURCE).withProperties(
+                PropertyFactory.lineColor(hex("solid-ring")),
+                PropertyFactory.lineWidth(4f),
+                PropertyFactory.lineOffset(6f),
+            ),
+        )
     }
 
     /**

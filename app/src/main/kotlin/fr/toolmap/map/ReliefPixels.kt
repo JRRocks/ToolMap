@@ -128,4 +128,20 @@ object ReliefPixels {
         abs((argb shr 16 and 0xFF) - (rgb shr 16 and 0xFF)) <= TOLERANCE &&
             abs((argb shr 8 and 0xFF) - (rgb shr 8 and 0xFF)) <= TOLERANCE &&
             abs((argb and 0xFF) - (rgb and 0xFF)) <= TOLERANCE
+
+    /** How many pixels of [bitmap] have each colour of [colours] (name to RGB). */
+    fun colours(
+        bitmap: Bitmap,
+        colours: Map<String, Int>,
+    ): String {
+        val counts = IntArray(colours.size)
+        val values = colours.values.toList()
+        for (y in 0 until bitmap.height) {
+            for (x in 0 until bitmap.width) {
+                val px = bitmap.getPixel(x, y)
+                for (k in values.indices) if (close(px, values[k])) counts[k]++
+            }
+        }
+        return colours.keys.mapIndexed { k, name -> "$name=${counts[k]}" }.joinToString(" ")
+    }
 }

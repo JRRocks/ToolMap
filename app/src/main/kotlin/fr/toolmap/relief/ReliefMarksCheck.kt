@@ -41,6 +41,7 @@ object ReliefMarksCheck {
             listOf<Pair<String, () -> Unit>>(
                 "open" to {
                     vm.open(ReliefOrigin(LAT, LON))
+                    MapControllerDev.current?.get()?.reliefProbes(remove = false)
                 },
                 "sun" to { vm.closeSheet() },
                 "view" to { vm.setTab(ReliefTab.VIEW) },
@@ -70,6 +71,7 @@ object ReliefMarksCheck {
             main.postDelayed({ pixels("$name moved", window) }, start + STEP_MS * 9 / 10)
         }
         main.postDelayed({
+            MapControllerDev.current?.get()?.reliefProbes(remove = true)
             vm.close()
             Log.i(TAG, "step close")
             Log.i(TAG, "done")
