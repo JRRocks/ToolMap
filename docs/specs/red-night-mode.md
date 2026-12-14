@@ -97,7 +97,8 @@ du même genre que `SilentFailureTest`, qu'aucun `ModalBottomSheet`, `Dialog` ou
 Toute fenêtre et tout bouton plein d'une fonction, de cette branche comme des autres, passe par ces enveloppes de
 `fr.toolmap.ui.theme` ; elles gardent la signature de Material ou de Compose, si bien qu'un écran s'y branche en ne
 changeant que ses imports. À la réunion des branches P41 (version d'essai 0.4.1200), 13 feuilles, dialogues et menus
-d'autres branches y ont été passés : leurs noms et leur usage ne changent pas sans un nouvel ADR.
+d'autres branches y ont été passés, puis le calendrier de « Saison du calque » (0.4.1201) : leurs noms et leur usage
+ne changent pas sans un nouvel ADR.
 
 | Enveloppe | Fichier | Remplace | Ce qu'elle fait dans le rouge |
 |---|---|---|---|
@@ -106,6 +107,8 @@ d'autres branches y ont été passés : leurs noms et leur usage ne changent pas
 | `Popup` | `ui/theme/Windows.kt` | `androidx.compose.ui.window.Popup` | filtre sur la fenêtre de la bulle |
 | `AlertDialog` | `ui/theme/Controls.kt` | `androidx.compose.material3.AlertDialog` | filtre sur la fenêtre ; fond `toolMap.popup`, coins du thème |
 | `DropdownMenu` | `ui/theme/Controls.kt` | `androidx.compose.material3.DropdownMenu` | filtre sur la fenêtre du menu ; style « Crête » |
+| `DatePickerDialog` | `ui/theme/Windows.kt` | `androidx.compose.material3.DatePickerDialog` | filtre sur la fenêtre du calendrier ; le `DatePicker` de Material va dans son contenu |
+| `TimePickerDialog` | `ui/theme/Windows.kt` | `androidx.compose.material3.TimePickerDialog` | filtre sur la fenêtre ; le `TimePicker` de Material va dans son contenu |
 | `Button` | `ui/theme/Controls.kt` | `androidx.compose.material3.Button` | coins de 12 dp ; dans le rouge, fond #0B1A20, texte blanc, contour de 1,5 dp (réponse 7 b) |
 | `PillButton` | `ui/theme/Controls.kt` | `androidx.compose.material3.Button`, quand la forme ronde de Material doit rester | comme `Button`, forme de Material (bulle du tuto, écrans « Opération ») |
 
@@ -114,11 +117,23 @@ Briques, pour une fenêtre d'un autre genre : `LocalRedNight` (vrai pendant le r
 et `RedNightFilter.apply(vue, allumé)` (pour une vue Android). `OutlinedButton`, `FilledTonalButton`, `TextButton` et
 `Switch` de `ui/theme` n'ont rien de propre au rouge : sous le filtre, ils restent lisibles sans couleurs à part.
 
-**Vérification** : `RedNightWindowsTest` (`:app`, dans `./gradlew check`) refuse, hors de `ui/theme`, tout import ou
-appel complet de `ModalBottomSheet`, `AlertDialog`, `BasicAlertDialog`, `DropdownMenu`, `Button`, `DatePickerDialog`,
-`TimePickerDialog` et `TooltipBox` de Material, et de `Dialog` et `Popup` de Compose ; il vérifie aussi que chaque
-enveloppe de fenêtre appelle `RedNightWindow()` et que `Button` lit `LocalRedNight`. Une réunion de branches qui
-apporte une fenêtre hors des enveloppes échoue donc à `check`, avec le fichier et la ligne.
+`DatePicker` et `TimePicker` de Material ne sont pas des fenêtres : ils se dessinent dans celle qui les contient et
+s'importent de Material, dans une des enveloppes ci-dessus. Le menu d'une liste déroulante (`ExposedDropdownMenu`,
+membre de `ExposedDropdownMenuBox`) ouvre sa propre fenêtre et n'a pas d'enveloppe : une fonction qui en a besoin
+prend `DropdownMenu`, ou demande une enveloppe (nouvelle ligne de ce tableau).
+
+**Vérification** : `WindowWrappersTest` (`:core`, dans `./gradlew check`, ADR-218) lit les sources de l'application.
+Hors de `ui/theme`, il refuse :
+
+- tout import, renommé ou non, et tout appel par le nom complet de `ModalBottomSheet`, `AlertDialog`,
+  `BasicAlertDialog`, `DropdownMenu`, `DatePickerDialog`, `TimePickerDialog`, `TooltipBox`, `ModalWideNavigationRail`,
+  `ExpandedFullScreenSearchBar`, `ExpandedDockedSearchBar` et `Button` de Material, et de `Dialog` et `Popup` de
+  Compose ;
+- les imports en étoile de `androidx.compose.material3` et de `androidx.compose.ui.window`, qui les cacheraient ;
+- l'appel de `ExposedDropdownMenu(`.
+
+Il vérifie aussi que chaque enveloppe de fenêtre appelle `RedNightWindow()` et que `Button` lit `LocalRedNight`. Une
+réunion de branches qui apporte une fenêtre hors des enveloppes échoue donc à `check`, avec le fichier et la ligne.
 
 ### 3.4 Ce qui reste hors du rouge (limites)
 

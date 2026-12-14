@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — Session code P41 interface (7) — [P41.16] Garde du rouge étendue aux sélecteurs de date et d'heure ; correction de l'entrée (6)
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : demande de la session maître : la version d'essai 0.4.1201 a montré le calendrier de « Saison du calque » (`DatePickerDialog` de Material appelé directement) hors du rouge ; le test de garde doit le voir.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1006 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - Correction de l'entrée (6) : le test de garde du § 3.3 existait déjà, `WindowWrappersTest` (`:core`, ADR-218, entrée (1)) ; `RedNightWindowsTest` le doublait : retiré, ses vérifications du bouton plein reprises dans `WindowWrappersTest`.
+  - `WindowWrappersTest` refuse aussi `DatePickerDialog`, `TimePickerDialog`, `BasicAlertDialog`, `TooltipBox`, `ModalWideNavigationRail`, `ExpandedFullScreenSearchBar`, `ExpandedDockedSearchBar`, `Button` de Material, les imports en étoile et l'appel de `ExposedDropdownMenu(` ; `DatePicker` et `TimePicker` (pas des fenêtres) restent permis. Essayé avec un `DatePickerDialog` ajouté exprès : le test échoue et donne le fichier et la ligne.
+  - Enveloppes `DatePickerDialog` et `TimePickerDialog` (`ui/theme/Windows.kt`, signatures de Material 1.4) ; aucun écran de cette branche ne s'en sert : rien ne change à l'écran.
+  - `docs/specs/red-night-mode.md` § 3.3.1 : neuf enveloppes, ce qui est refusé, les sélecteurs.
+- **Décisions (ADR)** : aucune (ADR-218 couvre le test et les enveloppes).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 31).
+- **Problèmes / dette technique** : `ExposedDropdownMenu` n'a pas d'enveloppe (aucun usage aujourd'hui) : refusé par le test, une fonction qui en a besoin en demande une.
+- **Prochaine étape recommandée** : la version d'essai prend `WindowWrappersTest` de cette branche et passe le calendrier de la pente par l'enveloppe `DatePickerDialog`.
+
+---
+
 ## 2026-12-14 — Session code P41 interface (6) — [P41.16] Enveloppes du mode nuit rouge documentées et gardées par un test ; lignes « Nouveautés »
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : demande de la session maître après la version d'essai 0.4.1200 (réunion des neuf branches P41) : 13 fenêtres d'autres branches échappaient au rouge ; garder les enveloppes stables et documentées, et donner les lignes « Nouveautés » de cette branche.
