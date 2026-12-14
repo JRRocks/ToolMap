@@ -1850,3 +1850,65 @@ Les neuf enveloppes sont décrites dans la spécification (`docs/specs/red-night
 - CI « CI » de 7288c5b (49355467670) : verte, contrôle sur l'émulateur compris.
 
 Code prêt pour l'essai : rien de nouveau à l'écran ; `WindowWrappersTest` et les enveloppes `DatePickerDialog` et `TimePickerDialog` à reprendre dans la version d'essai (7288c5b)
+
+## 32. Thème sombre et police à 1,3 (2026-12-14)
+
+Demande de la session maître : le téléphone de l'utilisateur est en thème sombre ; rendre chaque écran de cette branche
+en thème sombre et avec une police à 1,3, et corriger ce qui est illisible ou coupé. Aucune place de panneau n'a été
+touchée par rapport à la barre des menus.
+
+### 32.1 Écrans vérifiés (sombre, police à 1,3)
+
+Rendus Robolectric (`DarkLargeRenderTest`, et des cas `…NightLarge` dans `TutorialRenderTest`) :
+
+| Écran | Rendu | État |
+|---|---|---|
+| Accueil du tour | `img/dark13-tuto-welcome.png` | lisible |
+| Bulle d'une étape (anneau, pastille, tuiles du menu) | `img/dark13-tuto-step1.png` | corrigé (pastilles, « Verrouiller ») |
+| Fin du tour | `img/dark13-tuto-end.png` | lisible |
+| Ligne du guide (Guide / OK) | `img/dark13-tuto-guide-line.png` | lisible |
+| Liste des pays | `img/dark13-country-list.png` | corrigé (« Changer ») |
+| Panneau « Guide des fonctions » | `img/dark13-guide.png` | lisible |
+| Réglages ▸ Affichage (mode nuit, luminosité, conseil des gants) | `img/dark13-settings-display.png` | lisible |
+| Réglages ▸ Carte | `img/dark13-settings-canvas.png` | lisible |
+
+J'ai aussi relu les enveloppes de `ui/theme` avec le thème sombre et le rouge éteint : le bouton plein garde les couleurs
+du thème (#7FD6D1 sur #003734), et les fenêtres prennent `toolMap.popup`. Les contrastes passent AA.
+
+### 32.2 Corrigé
+
+- **Liste des pays** : à 1,3, un nom de pays long écrasait « Changer » en lettres empilées. Le nom prend maintenant la
+  place qui reste, et « Changer » reste sur sa ligne.
+- **Pastilles numérotées** : le chiffre a une taille fixe (13 dp), qui ne suit plus la police. À 1,3, il débordait du
+  rond de 22 dp.
+- **Noms des tuiles du menu principal** : à 1,3, « Verrouiller » se coupait en « Verrouille / r ». Le nom se réduit
+  maintenant juste assez pour que son mot le plus long tienne dans la tuile, et seulement quand il ne tient pas :
+  rien ne change à une police normale.
+
+Aucune couleur n'a changé. Les seules couleurs écrites en dur dans le code de cette branche sont celles de l'anneau
+(#5CC9C2) et du chiffre de la pastille (#163A4A), à environ 6:1 dans les deux thèmes. Aucun fond clair écrit en dur ne
+se trouve sous un texte qui suit le thème.
+
+### 32.3 À choisir
+
+Rien : aucun défaut de cette branche ne demande un choix de couleur.
+
+### 32.4 Une garde automatique contre les fonds clairs écrits en dur ?
+
+Oui, c'est faisable : un test de source dans `:core`, sur le modèle de `WindowWrappersTest`. Il ferait trois choses :
+
+- relever les couleurs écrites en dur (`Color(0x…)`, constantes `val NOM = Color(0x…)` comprises, puisque d'autres
+  branches nomment leurs couleurs) dont la luminance dépasse 0,5 ;
+- signaler leur emploi comme fond (`background(`, `containerColor =`, `color =` d'une `Surface`) hors de `ui/theme` ;
+- garder une liste des exceptions voulues (fond clair avec un texte à couleur fixe).
+
+Sa limite : il ne voit pas une couleur calculée ni un texte posé ailleurs que là où le fond est déclaré. C'est une
+garde contre le cas le plus courant, pas une preuve de contraste. Je peux l'écrire si la session maître le veut.
+
+### 32.5 Vérifications
+
+- Rendus en sombre à 1,3 refaits après chaque correction (lus un par un).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : vert.
+- CI « CI » de edabc4e (49381759175) : verte, contrôle sur l'émulateur compris.
+
+Code prêt pour l'essai : thème sombre et police à 1,3 (« Changer » de la liste des pays, chiffre des pastilles, noms des tuiles du menu) ; aucune couleur changée, rien à choisir (edabc4e)
