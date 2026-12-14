@@ -1553,6 +1553,270 @@
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : P41.10.4 (portes d'entrée) et P41.10.5 (fiche du point reçu).
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : réponse « Waypoints 23 » consignée
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : consigner la réponse de l'utilisateur sur l'autorisation « position des photos ».
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Réponse du 2026-12-14 (transmise par la session maître) : « Waypoints 23. autorisation « position des photos » : a, ne pas demander ».
+  - `ACCESS_MEDIA_LOCATION` n'est pas demandée ; le code en place reste tel quel. Rapport et spec § 6 mis à jour.
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : états B et C de « Direction de la photo » à voir sur un téléphone.
+- **Prochaine étape recommandée** : aucune tâche restante du brief ; essai sur téléphone par l'utilisateur.
+
+---
+
+## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : troisième essai sur l'émulateur conforme
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : consigner le résultat du troisième essai de la session maître (37f31f9, 0.4.917).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Les cinq corrections de 37f31f9 sont conformes sur l'émulateur du poste (session maître), sans plantage ni ANR.
+  - Rapport mis à jour ; aucune modification de code.
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : essai sur l'émulateur par la session maître ; `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** : états B et C de « Direction de la photo » à voir sur un téléphone ; réponse « Waypoints 23 » (`ACCESS_MEDIA_LOCATION`) attendue, a) en place.
+- **Prochaine étape recommandée** : appliquer la réponse « Waypoints 23 » quand la session maître la transmet.
+
+---
+
+## 2026-12-14 — Session 129 (suite) — [P41.14.4] Photos : corrections du second essai sur l'émulateur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les cinq défauts du second essai de la session maître (a7e1802).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Photo d'un waypoint nouveau : gardée dans le fichier de ToolMap jusqu'à « Enregistrer », effacée à « Annuler ».
+  - Direction et position EXIF effacées par Android (sans `ACCESS_MEDIA_LOCATION`) comptées comme absentes.
+  - Visionneuse : taille et poids au lieu du numéro de la galerie après une restauration ; « Voir sur la carte » fixe en bas.
+  - Glissement de la carte : cadre le waypoint et ses cônes (`SlideFrame`).
+- **Aperçus validés** : `03-visionneuse.png`, `01-fiche-A.png`, `04-cone-17-toucher.png` (2026-12-09).
+- **Décisions (ADR)** : aucune nouvelle ; spec `waypoint-photos.md` § 5 et § 7 mise à jour.
+- **Tests / vérifications** : `SlideFrameTest`, `WaypointPhotoTest`, `PhotosSaveTest`, `PhotosRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : question à l'utilisateur sur `ACCESS_MEDIA_LOCATION` (rapport).
+- **Prochaine étape recommandée** : troisième essai des photos sur l'émulateur par la session maître.
+
+---
+
+## 2026-12-14 — Session 129 (suite) — [P41.14.3] Photos : galerie et appareil photo corrigés après l'essai sur l'émulateur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les deux défauts bloquants trouvés par la session maître sur l'émulateur (ba4fccf).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `PhotoInfoReader` : la lecture de la taille seule prenait l'absence d'image pour un échec ; toute photo était refusée en silence.
+  - Chaque photo refusée passe par `Problems` ; l'écran dit toujours « Cette image n'a pas pu être lue. ».
+  - Appareil photo : toujours dans un fichier de ToolMap, versé ensuite dans l'album ; plus d'entrée en attente confiée à l'appareil photo.
+- **Aperçus validés** : aucun changement visible.
+- **Décisions (ADR)** : aucune nouvelle ; spec `waypoint-photos.md` § 5 et § 14 mise à jour.
+- **Tests / vérifications** : `PhotosSaveTest` (bout en bout ; rouge avec l'ancien lecteur, vert avec la correction) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : le versement dans la galerie ne se joue pas sous Robolectric.
+- **Prochaine étape recommandée** : nouvel essai des photos sur l'émulateur par la session maître.
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.4] La carte glisse au-dessus de la fiche d'un waypoint
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : garder le waypoint touché et ses cônes visibles au-dessus de sa fiche.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `MapController.slidePointTo` : glissement court de la carte, même zoom, qui amène un point sous un pixel donné.
+  - La fiche donne sa hauteur (`TappedItemSheet.onHeight`) ; la carte met le waypoint au milieu de la bande entre les boîtes du haut et la fiche.
+  - Dialogue du waypoint sorti de `MapScreen` (taille maximale d'une méthode Java).
+- **Aperçus validés** : `01-fiche-A.png`, `04-cone-17-toucher.png` (2026-12-09), dessinés avec la carte qui a glissé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RouteSheetTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` toujours au bord de la taille maximale d'une méthode.
+- **Prochaine étape recommandée** : essai sur l'émulateur des P41.14 et P41.15 par la session maître.
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.15.3] Téléchargements : effacer les tuiles d'une zone
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : effacer les tuiles d'une zone terminée depuis la liste des téléchargements.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Effacer ses tuiles » dans le ⋮ d'une zone terminée, sous « Retirer de la liste » : « 299 Ko ; les autres zones restent ».
+  - Confirmation, effacement en arrière-plan (`TilePurgeWorker`, mode téléchargement), puis la zone quitte la liste.
+  - Tuiles recalculées par le planificateur, moins celles des autres zones terminées (`ZoneDownloader.tilesOnlyIn`).
+- **Aperçus validés** : `13-telechargements-menu.png` (2026-12-09) ; rendus `code/downloads-erase-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneDownloaderTest` (rectangle, polygone, couloir), `DownloadScreenTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : texte de la confirmation non dessiné dans les aperçus (rapport). `MeasureViewModelTest` instable (une fois rouge) : la bibliothèque annonçait l'itinéraire avant que le modèle ferme l'outil, sur le fil qui l'enregistre ; le test attend maintenant les deux.
+- **Prochaine étape recommandée** : essai sur l'émulateur de P41.15 par la session maître ; P41.14.4 (la carte qui glisse sous la feuille).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.15.2] Stockage : effacer les tuiles d'une zone
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : effacer les tuiles stockées dans un cadre choisi sur la carte, depuis l'écran du stockage.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Effacer une zone… » dans le ⋮ d'une carte du stockage ; cadre d'« Enregistrer une zone » sur la carte.
+  - Feuille « Effacer une zone » : poids, « N tuiles à effacer », zooms à deux bouts (2 × 2 tuiles par défaut), cartes.
+  - Confirmation, effacement en arrière-plan avec sa progression, compactage si la place le permet.
+  - Téléchargement du même stockage mis en pause puis repris ; retour au stockage avec « Tuiles effacées : N · X libérés ».
+- **Aperçus validés** : `11-stockage-menu.png`, `12-purge-A.png`, `12-purge-confirmation.png`, `12-purge-effacement.png`, `12-purge-compactage.png`, `12-purge-fin.png` (2026-12-09) ; rendus `code/purge-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PurgeZoomsTest`, `StorageManagerTest`, `PurgeAreaRenderTest`, `StorageScreenTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` au bord de la taille maximale d'une méthode Java ; deux blocs sortis en fonctions.
+- **Prochaine étape recommandée** : P41.15.3 (« Effacer ses tuiles » d'un téléchargement).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.3] Direction de la photo : réglée à la main, boussole à calibrer, lue dans la photo
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder les trois états de « Direction de la photo » validés par l'utilisateur.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Cône tourné d'un doigt autour du lieu de la prise de vue : « Réglée à la main », gardé `SET_BY_HAND`.
+  - « Boussole à calibrer : faites des huit avec le téléphone », en jaune foncé, quand la boussole est imprécise.
+  - Photo dont l'EXIF porte une direction : l'écran s'ouvre sur elle, « Lue dans la photo », cône fixe.
+  - La ligne d'état touchée remet le cône sur la boussole ; « Régler la direction » de la visionneuse ouvre l'écran.
+- **Aperçus validés** : `img/02-direction-etats.png` (A, B, C), réponse « Waypoints 21 : a, oui, tels quels » du 2026-12-13 ; rendus `code/photos-direction-hand.png`, `-rough.png`, `-exif.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotosRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la direction s'écrit avec 8 points cardinaux (« SE »), l'aperçu montrait « ESE ».
+- **Prochaine étape recommandée** : P41.15.2 (effacer les tuiles d'une zone du stockage).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.15.1] Bibliothèque : créer un waypoint, un tracé, un itinéraire ou un dossier depuis la liste
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : créer depuis « Traces et waypoints » sans passer par la carte, au besoin dans un dossier.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Bouton flottant « Nouveau », replié en (+) quand la liste défile ; feuille « Créer » : waypoint, tracé, itinéraire, dossier.
+  - « Créer dans ce dossier… » remplace « Nouveau sous-dossier » ; ce qui est créé y va, trace et itinéraire dessinés compris.
+  - Nouveau waypoint à votre position (moins de 2 minutes) ou au centre de la carte, puce pour passer de l'un à l'autre.
+  - Après l'enregistrement : élément surligné, « Waypoint enregistré. » et « Voir sur la carte ».
+- **Aperçus validés** : `09-bibliotheque-A.png`, `09-bibliotheque-A-creer.png`, `09-bibliotheque-A-replie.png`, `09-bibliotheque-dossier.png`, `09-bibliotheque-dossier-creer.png`, `10-waypoint-liste.png`, `10-waypoint-liste-centre.png` (2026-12-09) ; rendus `code/library-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `DrawViewModelTest`, `TracksViewModelTest`, `LibraryCreateRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sans position, la puce « Centre de la carte » n'a pas d'icône d'échange.
+- **Prochaine étape recommandée** : P41.15.2 (effacer les tuiles d'une zone du stockage).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.6] Photos des waypoints : la photo part avec le point du groupe
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : envoyer au groupe un waypoint avec une photo réduite, la voir sur les autres téléphones et la garder.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Bloc photo dans la forme du point (`GroupPhoto`, `GroupPhotos`, `GroupPoint.photo()`) : direction, angle, origine, date et WebP de 11 776 octets au plus ; une version d'avant montre le waypoint sans photo.
+  - Image réduite tirée de l'original (`GroupPhotoImages`) : WebP avec perte sans EXIF, 480 px puis 400, 320, 240, qualité 60 à 20.
+  - Dialogue « Envoyer au groupe » d'un waypoint : « Joindre une photo », vignette, « Photo 1 sur 3 », taille, « Autre photo… » ; limite de 10 points avec photo par membre.
+  - Feuille d'un point reçu avec sa photo et sa direction ; « Garder dans mes waypoints » garde la photo (`GROUP`) et le symbole.
+  - Ligne « Envoyer au groupe » de la feuille « Partager » d'un waypoint, dans un groupe (fiche et bibliothèque).
+- **Aperçus validés** : `06-groupe-A.png`, `06-groupe-recu.png`, `05-partage-A.png` (2026-12-09) ; rendus `code/group-send.png`, `code/group-send-full.png`, `code/group-received.png`, `code/photos-share.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `GroupPhotoTest`, `GroupPhotoRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous Robolectric, le dialogue « Envoyer au groupe » entier ne se stabilise pas (rendu de la partie photo seule) ; « Autre photo… » passe à la suivante.
+- **Prochaine étape recommandée** : P41.15.1 (créer depuis la bibliothèque : bouton « Nouveau », feuille « Créer »).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.5] Photos des waypoints : KMZ avec les photos
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : exporter un waypoint, une trace ou un dossier en KMZ avec les photos, et retrouver ces photos à l'import.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `KmlWriter` dans `:core` (waypoints avec leurs photos et directions, traces et itinéraires en `LineString`, dossiers) ; `KmlReader` sort les images de l'archive de la description ; `TrackImporter.readKmzImages` (20 Mo par image, 200 Mo en tout, chemins sûrs).
+  - `KmzFiles` dans `:data` : KMZ de la bibliothèque, copies des originaux non compressées avec position et direction écrites dans l'EXIF (JPEG), import des images jointes aux waypoints (`IMPORT`).
+  - « Exporter en KMZ… » dans le ⋮ des lignes et des dossiers de la bibliothèque ; pastille d'appareil photo sur l'icône des waypoints de la liste (P41.14.4).
+  - Feuilles « Partager » (Photos et position, Fichier KMZ, Fichier GPX) et « Exporter » (Fichier KMZ, Fichier GPX) d'un waypoint qui a des photos, depuis la fiche et la bibliothèque (`WaypointSharing`) ; « Envoyer au groupe » viendra avec P41.14.6.
+  - Corrigé : `PhotoFiles.isSafeName` ne reconnaissait aucun nom (`\{36\}` au lieu de `{36}`).
+- **Aperçus validés** : `05-partage-A.png`, `05-exporter.png`, `09-bibliotheque-ligne.png`, `09-bibliotheque-dossier.png` (2026-12-09) ; rendus `code/photos-share.png`, `code/photos-export.png`, `code/library-kmz-menu.png`, `code/library-badge.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `KmlWriterTest`, `KmzFilesTest`, `TracksRenderTest.listPhotos`, `PhotosRenderTest.shareSheet` et `exportSheet` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : un KMZ de plus de 64 Mo reste refusé à l'import ; une photo HEIC ne part pas dans le KMZ.
+- **Prochaine étape recommandée** : P41.14.6 (bloc photo du groupe, et « Envoyer au groupe » de la feuille « Partager »).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.7] Photos des waypoints : sauvegarde au format 3
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : garder les photos des waypoints dans la sauvegarde, et les retrouver après une restauration.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Rubrique `photos` (`BackupArea.PHOTOS`) : images gardées par ToolMap et originaux de la galerie encore lisibles, sous `photos/` de l'archive, non compressés ; format 3 et `galleryVersion` dans le manifeste quand elle est couverte ; sans photo, non couverte (format 1 ou 2).
+  - Restauration : `photos` seulement avec `database` (écran grisé, `stage` la retire) ; `photos-restored.txt` laissé par `PendingRestore`, lu par `PhotoHousekeeping` au démarrage (même galerie, autre galerie, image absente : spec § 11).
+  - Écran « Sauvegarder » : ligne « Photos » et jauge en trois parts, comme l'aperçu `08-sauvegarde-A.png` (rendu `docs/previews/p41-waypoints/code/photos-backup.png`).
+  - `docs/specs/backup-format.md` complété (rubrique, format 3, version de la galerie, tri après restauration).
+- **Aperçus validés** : `08-sauvegarde-A.png`, `14-sauvegarde-originaux.png` (2026-12-09 et 2026-12-12).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BackupServiceTest`, `WaypointPhotoRepositoryTest`, `BackupModelTest`, `WaypointPhotoRestoreTest`, `BackupViewModelTest`, `BackupPageTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la sauvegarde et la restauration réelles (sélecteur de documents, galerie) sont à essayer sur l'émulateur.
+- **Prochaine étape recommandée** : P41.14.5 (partage et KMZ).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.4] Photos des waypoints : pastille et cônes sur la carte
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : voir sur la carte quels waypoints ont des photos, et la direction de leurs photos quand on en touche un.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Pastille d'appareil photo (disque pétrole de 15 dp, bord blanc) en haut à droite de chaque waypoint qui a des photos, à tout zoom, suivant la taille des repères (aperçu `04-cone-A.png`).
+  - Cônes du waypoint touché (fiche ouverte), dès que la carte dit 17 (`PhotoCones.minCameraZoom` = `LayerZoom.cameraRange(17, null, mapping)` avec le mapping de la carte) ; celui de la première photo à cône plus foncé (50 % et 95 %, les autres 30 % et 70 %) ; pointillé et pastille du lieu de la prise de vue au-delà de 30 m (aperçus `04-cone-17-toucher.png`, `04-origine-A.png`). Rien de la fiche pendant « Direction de la photo ».
+- **Aperçus validés** : `04-cone-A.png`, `04-cone-A-choisi.png`, `04-cone-17-toucher.png`, `04-origine-A.png` (2026-12-09 et 2026-12-12).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotoConesTest` (JVM : cône au zoom affiché 16,5, aucun à 16,49, avec `ZoomMapping.STANDARD` et `ZoomMapping.forScreen(2.625, 1.0)`) ; `PhotoConeLayersTest` (GeoJSON des cônes) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la pastille sur l'icône du waypoint dans la liste de la bibliothèque n'a pas d'aperçu (à montrer) ; la carte ne glisse pas encore pour garder le waypoint et ses cônes au-dessus de la fiche (§ 7).
+- **Prochaine étape recommandée** : P41.14.7 (sauvegarde format 3).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.3] Photos des waypoints : appareil photo du téléphone, « Direction de la photo »
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : prendre une photo d'un waypoint avec l'appareil photo du téléphone, puis viser ce qu'elle montre pour en garder la direction.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Prendre une photo » (feuille « Ajouter une photo ») : permission `CAMERA` demandée d'abord (`WRITE_EXTERNAL_STORAGE` sur Android 8 et 9) ; entrée de l'album « ToolMap » créée en attente, écrite par l'appareil photo du téléphone, publiée ou effacée (`data/photos/CameraCapture`) ; repli par un fichier de ToolMap après un retour sans photo (§ 14).
+  - Écran « Direction de la photo » (aperçu `02-direction.png`) : outil sur la carte, centré sur le lieu de la prise de vue au zoom 17 au moins ; cône de la photo dessiné à tout zoom (`map/PhotoConeLayers`, images SDF de 40°, 60° et 80°), pointillé et pastille du lieu au-delà de 30 m ; cône qui suit la boussole (`core/track/PhotoCompass` : axe de l'objectif, à plat le haut de l'écran ; déclinaison ; moyenne d'une demi-seconde) ; « Garder la direction », ✕, Retour, aide.
+  - Aperçu proposé des trois autres états de l'écran (`img/02-direction-etats.png`), non codés en attendant sa validation, comme « Régler la direction ».
+- **Aperçus validés** : `docs/previews/p41-waypoints/img/02-direction.png` et `02-ajout.png` (validés les 2026-12-09 et 2026-12-12) ; rendu du code `code/photos-direction.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotoCompassTest` (JVM), `CameraCaptureTest` (Robolectric), rendu `PhotosRenderTest.direction` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` dépassait la taille d'une méthode JVM : l'outil est dans `map/PhotoDirectionTool.kt`. Un waypoint nouveau garde la photo prise jusqu'à « Enregistrer » (écart noté au rapport, § 20).
+- **Prochaine étape recommandée** : P41.14.7 attend P41.14.4 : faire P41.14.4 (cônes et pastille sur la carte).
+
+---
+
+## 2026-12-13 — Session 129 (suite) — [P41.14.2] Photos des waypoints : galerie, fiche, dialogue, visionneuse
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : joindre à un waypoint des photos choisies dans la galerie, les voir dans sa fiche (bande de vignettes) et en grand dans une visionneuse, sans que ToolMap en garde de copie.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Fiche du waypoint (aperçus validés `01-fiche-A.png`, `01-fiche-A-sans-photo.png`, `14-galerie-effacee-B.png`) : bande de vignettes de 72 dp (direction en petit, liseré pétrole sur la photo dont le cône sera foncé, « Ajouter » en dernier) ; sans photo, 3e tuile « Photo » ; liens `http(s)` d'un GPX (texte, domaine, ouverture dans le navigateur) ; suppression : « Supprimer « … » et ses 3 photos (elles restent dans la galerie) ? ».
+  - Feuille « Ajouter une photo » (`02-ajout.png`) avec « Choisir dans la galerie » : sélecteur de photos d'Android, 10 au plus, droit de relire gardé (`takePersistableUriPermission`), EXIF lu (date, lieu, direction, focale). « Prendre une photo » viendra avec P41.14.3.
+  - Dialogue du waypoint (`02-dialogue.png`) : bloc « Photos » (vignettes de 56 dp et case d'ajout), ou ligne « Ajouter une photo » ; un waypoint nouveau garde les photos choisies jusqu'à son enregistrement.
+  - Visionneuse (`03-visionneuse.png`, `03-visionneuse-menu.png`, `14-galerie-effacee-B-visionneuse.png`, `14-reinstallee-visionneuse.png`) : fond noir, glisser, pincer ; date et source, direction et sa provenance, lieu de la prise de vue au-delà de 30 m, place de l'original ; « Voir sur la carte » ; ⋮ en texte seul (Partager cette photo, Ouvrir dans la galerie, Mettre en premier, Retirer du waypoint avec confirmation ; « Régler la direction » avec P41.14.3) ; photo « Effacée », « Dans la galerie », « Absente » avec ses gestes (« Choisir de nouveau dans la galerie… »).
+  - Originaux revérifiés à l'affichage (`GONE`, et retour de la corbeille) ; vignettes lues par `loadThumbnail` (cache mémoire de 8 Mo).
+- **Aperçus validés** : ceux de `docs/previews/p41-waypoints/img/` cités ci-dessus, validés par l'utilisateur les 2026-12-09 et 2026-12-12 (V et V2) ; rendus Robolectric du code dans `docs/previews/p41-waypoints/code/` (photos dessinées par le test).
+- **Décisions (ADR)** : aucune nouvelle (ADR-210).
+- **Tests / vérifications** : `PhotosRenderTest` (rendus en `fr-FR`, comparés un à un aux aperçus ; tests de `shownPhotoIndex` et `domainOf`) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (0.4.901).
+- **Problèmes / dette technique** : la carte ne glisse pas encore à l'ouverture de la fiche (§ 7) ; le dialogue « Modifier… » ouvert depuis la bibliothèque ne montre pas encore les photos (avec P41.15.1).
+- **Prochaine étape recommandée** : P41.14.3 (appareil photo du téléphone, écran « Direction de la photo »).
+
+---
+
+## 2026-12-13 — Session 129 (code des photos des waypoints) — [P41.14.1] Photos des waypoints : le modèle et la base
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, partie de `origin/claude/adoring-brown-uijdij` (conception validée, 0.4.293) ; `.conception-privee` gardé : rien n'est publié (ADR-124). Version 0.4.900 (plage 0.4.900 à 0.4.999 donnée par la session maître, `sourceHash` vidé).
+- **Objectif** : préparer les photos des waypoints : chaque photo garde le lien vers l'original de la galerie, sans copie (choix Q17 B), et le ménage se fait au démarrage. Rien de visible encore.
+- **Agent** : Claude, session cloud de code lancée par la session maître sur l'ordre de l'utilisateur (« 6. Exécute docs/BRIEF-code-p41-waypoints.md de la branche conception/groupes-hierarchiques »).
+- **Copies** : GitHub `claude/adoring-brown-uijdij` 0.4.293 (référence, point de départ de la consigne) ; branche de session repartie de lui. Drive et postes Windows : non joignables depuis le cloud.
+- **Réalisé** :
+  - `:core` : `WaypointPhoto` (lien, `GalleryAccess`, image gardée, direction et `BearingQuality`, lieu, angle de champ, `PhotoSource`), `availability` (lisible, « Effacée », « Dans la galerie », « Absente »), `hasCone` ; `WaypointPhotos` (taille admise, fichiers à effacer, contrôle de l'accès, ordre) ; `PhotoExif` (angle de champ par la focale équivalente, date EXIF).
+  - `:data` : table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`, schéma `4.json`) ; `TrackRepository` : `photos`, `observePhotos`, `photoCounts`, `addPhoto` (20 au plus), `updatePhoto`, `removePhoto`, `movePhoto` ; suppression d'un waypoint ou d'un dossier : images gardées effacées, droits rendus, originaux laissés ; `PhotoMedia` et `AndroidPhotoMedia` (dossier privé, droits gardés, album « ToolMap », entrées en attente) ; `PhotoFiles` (écriture par fichier temporaire puis renommage) ; `PhotoInfoReader` (taille, nom, poids, EXIF par l'`ExifInterface` d'Android) ; `PhotoHousekeeping`.
+  - `:app` : `TrackModule` fournit `AndroidPhotoMedia` et `PhotoHousekeeping` ; `ToolMapApp` lance le ménage au démarrage (fil de basse priorité, événement `photos.sweep`).
+- **Décisions (ADR)** : ADR-210.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*WaypointPhotoTest*' :data:testDebugUnitTest --tests '*WaypointPhoto*'` : 8 + 9 tests verts (dont la migration d'une base version 3 construite depuis `3.json` : données gardées, photo ajoutée ensuite) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (4 min 43 s, 0.4.900 ; dans le conteneur, `LC_ALL=C.UTF-8` est nécessaire, sinon le rapport HTML des tests de `:app` ne s'écrit pas, noms de tests accentués). Dans le conteneur cloud, Robolectric télécharge son Android par le miroir de Google (script d'initialisation de Gradle hors du dépôt, `~/.gradle/init.d/`).
+- **Problèmes / dette technique** : aucun écran encore ; le contrôle des originaux (`GONE`) et des droits (`LOST`) ne se voit qu'avec P41.14.2.
+- **Prochaine étape recommandée** : P41.14.2 (galerie, fiche, dialogue, visionneuse).
+
+---
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

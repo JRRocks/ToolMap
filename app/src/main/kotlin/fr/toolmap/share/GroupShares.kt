@@ -396,6 +396,7 @@ internal fun SendToGroupDialog(
     onDismiss: () -> Unit,
     count: Int = 1,
     detail: String? = null,
+    photo: GroupPhotoChoice? = null,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var durationIndex by rememberSaveable { mutableStateOf(SEND_DURATIONS.indexOf(DEFAULT_DURATION)) }
@@ -475,15 +476,46 @@ internal fun SendToGroupDialog(
                         }
                     }
                 }
+                if (photo != null) GroupPhotoSection(photo)
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onSend(name.trim(), duration, alert) },
-                enabled = count > 1 || name.isNotBlank(),
+                enabled = (count > 1 || name.isNotBlank()) && photo?.blocked != true,
             ) { Text(stringResource(R.string.group_send)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/**
+ * « Envoyer au groupe » of the sheet « Partager » of a waypoint (P41.14.6, § 9): the dialog of the screen of the
+ * sharing, with the photo of the waypoint.
+ */
+@Composable
+internal fun WaypointGroupSendDialog(
+    vm: ShareViewModel,
+    waypointId: Long,
+    name: String,
+    onDone: () -> Unit,
+) {
+    val photo = rememberGroupPhotoChoice(vm, waypointId)
+    SendToGroupDialog(
+        kind = GroupItemKind.WAYPOINT,
+        initialName = name,
+        photo = photo,
+        onSend = { label, duration, alert ->
+            vm.shareMine(
+                listOf(MineItem(GroupItemKind.WAYPOINT, waypointId, label)),
+                label,
+                duration,
+                alert,
+                photo?.chosen,
+            )
+            onDone()
+        },
+        onDismiss = onDone,
     )
 }
 
@@ -536,6 +568,14 @@ internal fun GroupItemSheet(
                     )
                 }
             }
+            val photo = remember(point.kind, point.shape) { point.photo() }
+            if (photo != null) {
+                ReceivedGroupPhoto(
+                    photo.image,
+                    photo.bearingDeg,
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+                )
+            }
             val favorites = point.kind == GroupItemKind.FAVORITES
             if (favorites) {
                 val accent = MaterialTheme.colorScheme.primary
@@ -571,7 +611,15 @@ internal fun GroupItemSheet(
                     Icons.Filled.Add,
                     stringResource(keep),
                     { actions.onKeep(point) },
-                    stringResource(R.string.group_item_keep_sub),
+                    stringResource(
+                        if (photo !=
+                            null
+                        ) {
+                            R.string.group_item_keep_photo_sub
+                        } else {
+                            R.string.group_item_keep_sub
+                        },
+                    ),
                 )
             }
             SheetRow(
@@ -865,12 +913,15 @@ internal fun SharePickPage(
         }
     }
     if (sending && selected.isNotEmpty()) {
+        val single = selected.singleOrNull()?.takeIf { it.kind == GroupItemKind.WAYPOINT }
+        val photo = single?.let { rememberGroupPhotoChoice(vm, it.id) }
         SendToGroupDialog(
             kind = selected.first().kind,
             initialName = selected.first().let { it.name.ifBlank { kindLabel(it.kind) } },
             count = selected.size,
+            photo = photo,
             onSend = { name, duration, alert ->
-                vm.shareMine(selected, name, duration, alert)
+                vm.shareMine(selected, name, duration, alert, photo?.chosen)
                 sending = false
                 picked = emptyList()
                 onBack()

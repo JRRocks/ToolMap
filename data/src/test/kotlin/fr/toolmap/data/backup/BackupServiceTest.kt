@@ -37,6 +37,8 @@ class BackupServiceTest {
         var tilesCheckpointed = 0
         var frozen = 0
         val workDir = File(root, "cache")
+        var photoSources: suspend () -> List<PhotoSource>? = { null }
+        var gallery: String? = null
 
         fun service(clock: () -> Long = { 1_700_000_000_000L }) =
             BackupService(
@@ -51,6 +53,8 @@ class BackupServiceTest {
                         checkpointTiles = { tilesCheckpointed++ },
                         // The database of these tests is a few bytes of text, not SQLite.
                         databaseRefusal = { null },
+                        photoSources = { photoSources() },
+                        galleryVersion = { gallery },
                     ),
                 workDir = workDir,
                 clock = clock,
@@ -324,13 +328,94 @@ class BackupServiceTest {
             setOf("tracks.db", "workspaces/ws-1.json", "workspaces/hidden-builtins.txt", "tiles/topo.mbtiles"),
             names(out.toByteArray()).drop(1).toSet(),
         )
-        assertEquals(BackupManifest.FORMAT, manifest.format)
+        assertEquals(BackupManifest.FORMAT_WITH_TILES, manifest.format)
         assertEquals(1, source.tilesCheckpointed)
         // Without offline maps, a backup any version reads.
         val plain =
             runBlocking { source.service().create(ByteArrayOutputStream(), setOf(BackupArea.SETTINGS), emptySet()) }
         assertEquals(listOf("settings"), plain.areas)
         assertEquals(BackupManifest.FORMAT_WITHOUT_TILES, plain.format)
+    }
+
+    @Test
+    fun `the photos travel stored as they are, in format 3 with the gallery version (P41-14-7)`() {
+        val source = fullDevice("a").also { it.write("photos/a.webp", "WEBP-a") }
+        source.gallery = "g1"
+        val out = ByteArrayOutputStream()
+        val manifest = runBlocking { source.service().create(out, false) }
+        assertTrue("photos" in manifest.areas)
+        assertEquals(BackupManifest.FORMAT, manifest.format)
+        assertEquals("g1", manifest.galleryVersion)
+        ZipInputStream(ByteArrayInputStream(out.toByteArray())).use { z ->
+            while (true) {
+                val entry = z.nextEntry ?: break
+                if (entry.name == "photos/a.webp") assertEquals(ZipEntry.STORED, entry.method)
+            }
+        }
+        assertTrue("photos/a.webp" in names(out.toByteArray()))
+        // Read back, the manifest keeps the gallery version.
+        assertEquals(
+            "g1",
+            runBlocking {
+                source.service().inspect(ByteArrayInputStream(out.toByteArray()))
+            }.galleryVersion,
+        )
+    }
+
+    @Test
+    fun `without a photo, the backup does not cover them and keeps the format any version reads (P41-14-7)`() {
+        val source = fullDevice("a")
+        source.gallery = "g1"
+        val manifest = runBlocking { source.service().create(ByteArrayOutputStream(), false) }
+        assertFalse("photos" in manifest.areas)
+        assertEquals(BackupManifest.FORMAT_WITHOUT_TILES, manifest.format)
+        assertNull(manifest.galleryVersion)
+    }
+
+    @Test
+    fun `the photos the app lists are read through their openers, one gone from the gallery is left out (P41-14-7)`() {
+        val source = fullDevice("a")
+        var opened = 0
+        source.photoSources = {
+            listOf(
+                PhotoSource("photos/original.jpg") {
+                    opened++
+                    ByteArrayInputStream("JPEG".toByteArray())
+                },
+                PhotoSource("photos/gone.jpg") { null },
+                // Never outside the photos folder.
+                PhotoSource("settings.json") { ByteArrayInputStream("evil".toByteArray()) },
+            )
+        }
+        val out = ByteArrayOutputStream()
+        val manifest = runBlocking { source.service().create(out, setOf(BackupArea.PHOTOS), emptySet()) }
+        assertEquals(listOf("photos"), manifest.areas)
+        assertEquals(listOf("photos/original.jpg"), names(out.toByteArray()).drop(1))
+        assertTrue(opened >= 2)
+    }
+
+    @Test
+    fun `the photos come back only with the library, and the restore leaves the gallery to sort (P41-14-7)`() {
+        val source = fullDevice("saved").also { it.write("photos/a.webp", "WEBP-saved") }
+        source.gallery = "g1"
+        val zip = backup(source)
+        val alone = fullDevice("alone")
+        val withoutLibrary =
+            runBlocking {
+                alone.service().stage(ByteArrayInputStream(zip), setOf(BackupArea.PHOTOS, BackupArea.SETTINGS))
+            }
+        assertEquals(listOf("settings"), withoutLibrary.areas)
+
+        val target = fullDevice("old")
+        val manifest =
+            runBlocking {
+                target.service().stage(ByteArrayInputStream(zip), setOf(BackupArea.DATABASE, BackupArea.PHOTOS))
+            }
+        assertEquals(listOf("database", "photos"), manifest.areas)
+        assertTrue(assertNotNull(PendingRestore.apply(target.locations)).ok)
+        assertEquals("WEBP-saved", target.read("photos/a.webp"))
+        assertEquals("DB-saved", target.read("tracks.db"))
+        assertEquals("g1", target.locations.photosRestoredFile.readText())
     }
 
     @Test

@@ -9,6 +9,10 @@ import dagger.hilt.components.SingletonComponent
 import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.SourceElevationTiles
+import fr.toolmap.data.photos.AndroidPhotoMedia
+import fr.toolmap.data.photos.ExifPhotoTagger
+import fr.toolmap.data.photos.KmzFiles
+import fr.toolmap.data.photos.PhotoHousekeeping
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackDatabase
@@ -29,7 +33,50 @@ object TrackModule {
 
     @Provides
     @Singleton
-    fun trackRepository(db: TrackDatabase): TrackRepository = TrackRepository(db)
+    fun trackRepository(
+        db: TrackDatabase,
+        media: AndroidPhotoMedia,
+    ): TrackRepository = TrackRepository(db, media = media)
+
+    // The photos of the waypoints (P41.14): private folder, gallery links, start-up sweep.
+    @Provides
+    @Singleton
+    fun photoMedia(
+        @ApplicationContext context: Context,
+    ): AndroidPhotoMedia = AndroidPhotoMedia(context)
+
+    @Provides
+    @Singleton
+    fun photoHousekeeping(
+        @ApplicationContext context: Context,
+        repository: TrackRepository,
+        media: AndroidPhotoMedia,
+    ): PhotoHousekeeping =
+        PhotoHousekeeping(
+            repository,
+            media,
+            restoreMarker = java.io.File(context.filesDir, fr.toolmap.data.backup.BackupLocations.PHOTOS_RESTORED),
+        )
+
+    // The KMZ with the photos of the waypoints (P41.14.5): copies tagged in the cache, images kept when imported.
+    @Provides
+    @Singleton
+    fun kmzFiles(
+        @ApplicationContext context: Context,
+        repository: TrackRepository,
+        media: AndroidPhotoMedia,
+    ): KmzFiles =
+        KmzFiles(
+            repository,
+            media,
+            java.io.File(context.cacheDir, "kmz"),
+            ExifPhotoTagger,
+            imageSize = { bytes ->
+                val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                options.takeIf { it.outWidth > 0 && it.outHeight > 0 }?.let { it.outWidth to it.outHeight }
+            },
+        )
 
     // The sketches of P28, in the same database: saved and restored with the library.
     @Provides

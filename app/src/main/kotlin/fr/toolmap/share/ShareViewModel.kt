@@ -9,20 +9,26 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.R
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.p2p.GroupItemKind
+import fr.toolmap.core.p2p.GroupPhoto
+import fr.toolmap.core.p2p.GroupPhotos
 import fr.toolmap.core.p2p.GroupPoint
 import fr.toolmap.core.p2p.MemberLook
 import fr.toolmap.core.p2p.MemberView
 import fr.toolmap.core.p2p.PointDuration
 import fr.toolmap.core.p2p.ShareGeoJson
 import fr.toolmap.core.p2p.ShareSettings
+import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.sketch.SketchStroke
 import fr.toolmap.core.sms.SmsAlertCancel
 import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.core.sms.SmsRecipient
 import fr.toolmap.core.track.PathStyle
+import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointPhoto
+import fr.toolmap.data.photos.AndroidPhotoMedia
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
@@ -31,7 +37,9 @@ import fr.toolmap.outing.Watched
 import fr.toolmap.smsshare.AndroidSmsAlerts
 import fr.toolmap.smsshare.SmsAlertSettings
 import fr.toolmap.smsshare.SmsAlertStore
+import fr.toolmap.photos.GroupPhotoImages
 import fr.toolmap.tracks.MapRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -49,6 +57,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import javax.inject.Inject
 
 /** What the map layer needs of the group: the two GeoJSON documents. */
@@ -87,6 +98,7 @@ class ShareViewModel
         private val controller: ShareController,
         private val tracks: TrackRepository,
         private val sketches: SketchRepository,
+        private val photoStore: AndroidPhotoMedia,
         @ApplicationContext private val context: Context,
         private val watch: WatchController,
         private val smsAlerts: AndroidSmsAlerts,
@@ -364,6 +376,24 @@ class ShareViewModel
                     saved.map { MineItem(GroupItemKind.SKETCH, it.id, it.sketch.name, timeMs = it.updatedAt) }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
 
+        /** The photos of one of your waypoints, for the dialog « Envoyer au groupe » (P41.14.6). */
+        suspend fun waypointPhotos(waypointId: Long): List<WaypointPhoto> = tracks.photos(waypointId)
+
+        /** Whether you already have [GroupPhotos.MAX_PER_MEMBER] points with a photo in the group. */
+        fun photosFull(): Boolean = controller.photoPointCount() >= GroupPhotos.MAX_PER_MEMBER
+
+        /** The reduced photo of [photo] for the group; `null` when it cannot be read or made small enough. */
+        private suspend fun groupPhoto(photo: WaypointPhoto?): GroupPhoto? {
+            photo ?: return null
+            if (photosFull()) {
+                mutableMessages.tryEmit(UiMessage(R.string.group_photo_limit, emptyList()))
+                return null
+            }
+            val fit = withContext(Dispatchers.Default) { GroupPhotoImages.encode(context, photo) }
+            if (fit == null) Problems.expected("share.mine.photo", IOException("photo not reduced"))
+            return fit?.photo
+        }
+
         /**
          * Sends [items] of yours to the group, under [name] when there is only one; a track too long is simplified,
          * one that does not fit is told.
@@ -373,8 +403,11 @@ class ShareViewModel
             name: String,
             duration: PointDuration,
             alert: Boolean,
+            photo: WaypointPhoto? = null,
         ) {
             viewModelScope.launch {
+                // One waypoint sent alone carries its photo (P41.14.6): the dialog offers it only then.
+                val attached = if (items.size == 1) groupPhoto(photo) else null
                 var failed = 0
                 for (item in items) {
                     val label = if (items.size == 1) name else item.name
@@ -385,7 +418,16 @@ class ShareViewModel
                                 GroupItemKind.WAYPOINT -> {
                                     val w = tracks.library.first().waypoints.first { it.id == item.id }
                                     val alt = w.ele?.let { Math.round(it).toInt() }
-                                    controller.createPoint(w.lat, w.lon, label, w.sym.orEmpty(), alt, duration, alert)
+                                    controller.createPoint(
+                                        w.lat,
+                                        w.lon,
+                                        label,
+                                        w.sym.orEmpty(),
+                                        alt,
+                                        duration,
+                                        alert,
+                                        attached,
+                                    )
                                 }
 
                                 GroupItemKind.TRACK -> {
@@ -419,12 +461,20 @@ class ShareViewModel
         fun keepShare(point: GroupPoint) {
             viewModelScope.launch {
                 // A full storage refuses the write; any other failure of the library is a bug.
-                catchExpected("share.item.keep", SQLiteFullException::class) {
+                catchExpected("share.item.keep", SQLiteFullException::class, IOException::class) {
                     when (point.kind) {
                         GroupItemKind.WAYPOINT -> {
-                            tracks.createWaypoint(
-                                Waypoint(point.lat, point.lon, ele = point.altM?.toDouble(), name = point.name),
-                            )
+                            val id =
+                                tracks.createWaypoint(
+                                    Waypoint(
+                                        point.lat,
+                                        point.lon,
+                                        ele = point.altM?.toDouble(),
+                                        name = point.name,
+                                        sym = point.symbol.ifBlank { null },
+                                    ),
+                                )
+                            point.photo()?.let { keepPhoto(id, it) }
                         }
 
                         GroupItemKind.TRACK -> {
@@ -449,6 +499,32 @@ class ShareViewModel
                     mutableMessages.tryEmit(UiMessage(R.string.share_trail_failed, listOf(it.message.orEmpty())))
                 }
             }
+        }
+
+        /** The photo of a point kept with its waypoint: the WebP received, in ToolMap's folder (`source = GROUP`). */
+        private suspend fun keepPhoto(
+            waypointId: Long,
+            photo: GroupPhoto,
+        ) {
+            val size = GroupPhotoImages.size(photo.image) ?: return
+            val (file, length) =
+                withContext(Dispatchers.IO) { photoStore.keep("webp", ByteArrayInputStream(photo.image)) }
+            tracks.addPhoto(
+                WaypointPhoto(
+                    waypointId = waypointId,
+                    order = 0,
+                    file = file,
+                    widthPx = size.first,
+                    heightPx = size.second,
+                    bytes = length,
+                    takenAtMillis = photo.takenSec?.let { it * MS_PER_S },
+                    originLat = photo.originLat,
+                    originLon = photo.originLon,
+                    bearingDeg = photo.bearingDeg,
+                    fovDeg = photo.fovDeg,
+                    source = PhotoSource.GROUP,
+                ),
+            )
         }
 
         private companion object {

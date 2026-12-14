@@ -70,6 +70,19 @@ data class GroupPoint(
             emptyList()
         }
 
+    /**
+     * The photo of a waypoint (P41.14.6, § 10); `null` for another kind, no photo, or a block that does not read (a
+     * waypoint without photo then, as a version before shows it).
+     */
+    fun photo(): GroupPhoto? =
+        if (kind == GroupItemKind.WAYPOINT && shape.isNotEmpty()) {
+            catchExpected("group.point.photo", WireException::class, IllegalArgumentException::class) {
+                GroupPhotos.unpack(shapeBytes())
+            }.getOrNull()
+        } else {
+            null
+        }
+
     /** The text of the `.toolmap` file of shared favorites (P25.4); `null` for another kind or unreadable bytes. */
     fun favoritesText(): String? =
         if (kind == GroupItemKind.FAVORITES) {

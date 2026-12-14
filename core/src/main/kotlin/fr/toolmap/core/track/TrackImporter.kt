@@ -1,6 +1,7 @@
 package fr.toolmap.core.track
 
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -110,6 +111,58 @@ object TrackImporter {
             }
         }
         return chosen
+    }
+
+    /** Largest image a KMZ may bring to one waypoint photo (P41.14.5, § 9.1). */
+    const val MAX_IMAGE_BYTES = 20 * 1024 * 1024
+
+    /** All the images of one KMZ together. */
+    const val MAX_IMAGES_BYTES = 200L * 1024 * 1024
+
+    /**
+     * The images of a KMZ that its waypoints show ([TrackDocument.waypointPhotos]), each read whole and given to [sink]
+     * with its path in the archive, in the order of the archive. An image that is not one of [wanted], not a path
+     * [KmlPhotos.isArchiveImage] accepts, larger than [MAX_IMAGE_BYTES], or past [MAX_IMAGES_BYTES] in all, is left
+     * out. Returns the paths of [wanted] that did not come (missing or refused).
+     */
+    fun readKmzImages(
+        bytes: ByteArray,
+        wanted: Set<String>,
+        sink: (path: String, image: ByteArray) -> Unit,
+    ): Set<String> {
+        val missing = wanted.filterTo(HashSet()) { KmlPhotos.isArchiveImage(it) }
+        val got = HashSet<String>()
+        if (missing.isEmpty()) return wanted
+        var total = 0L
+        val buffer = ByteArray(UNZIP_BUFFER)
+        try {
+            ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+                while (missing.isNotEmpty()) {
+                    val entry = zip.next() ?: break
+                    val path = entry.name.removePrefix("./")
+                    if (entry.isDirectory || path !in missing) continue
+                    val out = ByteArrayOutputStream()
+                    var tooLarge = false
+                    while (true) {
+                        val n = zip.read(buffer)
+                        if (n < 0) break
+                        if (out.size() + n > MAX_IMAGE_BYTES || total + out.size() + n > MAX_IMAGES_BYTES) {
+                            tooLarge = true
+                            break
+                        }
+                        out.write(buffer, 0, n)
+                    }
+                    if (tooLarge) continue
+                    total += out.size()
+                    missing -= path
+                    got += path
+                    sink(path, out.toByteArray())
+                }
+            }
+        } catch (e: IOException) {
+            throw TrackFormatException("Not a readable KMZ archive: ${e.message}", e)
+        }
+        return wanted - got
     }
 
     /** The first [limit] bytes of [input]; reading past them fails, as for a KML file too large to import. */

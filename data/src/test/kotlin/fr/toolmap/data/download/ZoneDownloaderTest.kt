@@ -491,6 +491,68 @@ class ZoneDownloaderTest {
         assertEquals(1f, seen.last().fraction)
     }
 
+    // The tiles of [own] less those of [other], zoom by zoom, as « Effacer ses tuiles » must find them.
+    private fun expectedOnly(
+        d: ZoneDownloader,
+        own: ZoneRequest,
+        other: ZoneRequest,
+    ): Map<String, Map<Int, Set<Long>>> {
+        val theirs = d.storedTiles(other)
+        return d
+            .storedTiles(own)
+            .mapValues { (storage, zooms) ->
+                zooms.mapValues { (z, tiles) ->
+                    tiles - theirs[storage]?.get(z).orEmpty()
+                }.filterValues { it.isNotEmpty() }
+            }.filterValues { it.isNotEmpty() }
+    }
+
+    private fun assertOnlyIn(
+        own: ZoneShape,
+        other: ZoneShape,
+    ) {
+        val d = downloader()
+        val mine = request(minZoom = 10, maxZoom = 12, shape = own)
+        val theirs = request(minZoom = 11, maxZoom = 12, shape = other)
+        val all = d.storedTiles(mine)
+        val only = d.tilesOnlyIn(mine, listOf(theirs))
+        assertEquals(expectedOnly(d, mine, theirs), only)
+        val count = { tiles: Map<String, Map<Int, Set<Long>>> ->
+            tiles.values.sumOf { z -> z.values.sumOf { it.size } }
+        }
+        assertTrue(count(only) in 1 until count(all), "only ${count(only)} of ${count(all)}")
+        assertEquals(count(all).toLong(), d.plan(mine).total)
+        // Zoom 10 is not in the other download: all its tiles go.
+        assertEquals(all.values.single()[10], only.values.single()[10])
+        assertEquals(all, d.tilesOnlyIn(mine, emptyList()))
+    }
+
+    @Test
+    fun `erasing a rectangle download keeps the tiles of another zone`() {
+        assertOnlyIn(
+            ZoneShape.Rectangle(2.30, 48.80, 2.40, 48.86),
+            ZoneShape.Rectangle(2.36, 48.83, 2.46, 48.90),
+        )
+    }
+
+    @Test
+    fun `erasing a polygon download keeps the tiles of another zone`() {
+        val p = ZoneShape::Point
+        assertOnlyIn(
+            ZoneShape.Polygon(listOf(p(2.30, 48.80), p(2.42, 48.81), p(2.36, 48.88))),
+            ZoneShape.Rectangle(2.36, 48.83, 2.46, 48.90),
+        )
+    }
+
+    @Test
+    fun `erasing a corridor download keeps the tiles of another zone`() {
+        val p = ZoneShape::Point
+        assertOnlyIn(
+            ZoneShape.Corridor(listOf(p(2.30, 48.80), p(2.36, 48.84), p(2.44, 48.86)), 500.0),
+            ZoneShape.Polygon(listOf(p(2.38, 48.82), p(2.48, 48.83), p(2.44, 48.90))),
+        )
+    }
+
     private companion object {
         /** A wait for stored tiles fails instead of hanging the build. */
         const val WAIT_MILLIS = 20_000L

@@ -72,4 +72,6 @@ class ImportSummary(
     val waypoints: Int,
     val points: Int,
     val issues: List<fr.toolmap.core.track.TrackIssue>,
+    /** The id of each waypoint imported, by its index in the document: the photos of a KMZ join them (P41.14.5). */
+    val waypointIds: Map<Int, Long> = emptyMap(),
 )

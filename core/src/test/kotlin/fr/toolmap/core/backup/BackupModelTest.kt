@@ -193,4 +193,31 @@ class BackupModelTest {
         assertNull(RestoreReportCodec.decodeOrNull(""))
         assertNull(RestoreReportCodec.decodeOrNull("garbage"))
     }
+
+    @Test
+    fun `photos have their area, format 3 and need the database`() {
+        assertEquals(BackupArea.PHOTOS, BackupPaths.areaOf("photos/0b6f1a5e-3c3e-3c1f-9d3b-2b8a1f6c4e21.jpg"))
+        assertEquals(BackupArea.PHOTOS, BackupPaths.areaOf("photos/a.webp"))
+        assertNull(BackupPaths.areaOf("photos/a.gif"))
+        assertNull(BackupPaths.areaOf("photos/sub/a.jpg"))
+        assertEquals(3, BackupManifest.formatFor(listOf(BackupArea.DATABASE, BackupArea.PHOTOS, BackupArea.TILES)))
+        assertEquals(2, BackupManifest.formatFor(listOf(BackupArea.DATABASE, BackupArea.TILES)))
+        assertEquals(1, BackupManifest.formatFor(listOf(BackupArea.DATABASE)))
+        assertTrue(BackupManifest.restorable(setOf(BackupArea.DATABASE, BackupArea.PHOTOS)))
+        assertFalse(BackupManifest.restorable(setOf(BackupArea.PHOTOS, BackupArea.SETTINGS)))
+        assertTrue(BackupManifest.restorable(setOf(BackupArea.DATABASE)))
+    }
+
+    @Test
+    fun `gallery version and photos survive the manifest codec`() {
+        val m =
+            manifest(
+                listOf("database", "photos"),
+                BackupEntry("photos/a.jpg", 10, sha),
+                format = 3,
+            ).copy(galleryVersion = "a1b2c3")
+        val back = BackupManifestCodec.decode(BackupManifestCodec.encode(m))
+        assertEquals("a1b2c3", back.galleryVersion)
+        assertEquals(1, back.fileCount(BackupArea.PHOTOS))
+    }
 }

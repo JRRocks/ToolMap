@@ -51,7 +51,7 @@ class BackupService(
 ) {
     private class Planned(
         val path: String,
-        val file: File,
+        val open: () -> InputStream,
         val size: Long,
         val sha256: String,
         val crc: Long,
@@ -106,22 +106,37 @@ class BackupService(
             workDir.mkdirs()
             val snapshot = File(workDir, "tracks.db.snapshot")
             try {
-                val covered = BackupArea.entries.filter { if (it == BackupArea.TILES) withTiles else it in areas }
+                // Without a photo, the area is left out and the format stays 1 or 2 (§ 11).
+                val photoList = if (BackupArea.PHOTOS in areas) photoSources() else emptyList()
+                val covered =
+                    BackupArea.entries.filter {
+                        when (it) {
+                            BackupArea.TILES -> withTiles
+                            BackupArea.PHOTOS -> photoList.isNotEmpty()
+                            else -> it in areas
+                        }
+                    }
                 if (withTiles) hooks.checkpointTiles()
                 val planned = ArrayList<Planned>()
                 for (area in covered) {
                     currentCoroutineContext().ensureActive()
+                    if (area == BackupArea.PHOTOS) {
+                        photoList.forEach { (path, open) -> planned += plan(path, open) }
+                        continue
+                    }
                     val files = sourcesOf(area, snapshot)
                     val chosen = if (area == BackupArea.TILES) files.filter { it.second.name in tiles } else files
-                    for ((path, file) in chosen) planned += plan(path, file)
+                    for ((path, file) in chosen) planned += plan(path) { file.inputStream() }
                 }
+                val photos = BackupArea.PHOTOS in covered
                 val manifest =
                     BackupManifest(
-                        format = if (withTiles) BackupManifest.FORMAT else BackupManifest.FORMAT_WITHOUT_TILES,
+                        format = BackupManifest.formatFor(covered),
                         appVersion = appVersion,
                         createdAtMillis = clock(),
                         areas = covered.map { it.id },
                         entries = planned.map { BackupEntry(it.path, it.size, it.sha256) },
+                        galleryVersion = if (photos) hooks.galleryVersion() else null,
                     )
                 write(out, manifest, planned, progress)
                 manifest
@@ -159,7 +174,8 @@ class BackupService(
             try {
                 val zip = ZipInputStream(input)
                 val full = readManifest(zip)
-                val manifest = full.only(areas)
+                // The photos never without their rows (§ 11): the screen greys the line, this is the guard.
+                val manifest = full.only(if (BackupManifest.restorable(areas)) areas else areas - BackupArea.PHOTOS)
                 if (locations.filesDir.usableSpace < manifest.totalBytes + SPACE_MARGIN) {
                     throw BackupException(BackupFailure.NO_SPACE, "Not enough free space")
                 }
@@ -246,14 +262,35 @@ class BackupService(
         return listOf(BackupPaths.DATABASE_FILE to snapshot)
     }
 
+    /**
+     * The photos of a backup (§ 11): those the app lists ([BackupHooks.photoSources]), each read through its opener,
+     * or the files of the photos folder. A photo that cannot be opened any more (gone from the gallery since it was
+     * listed) is left out.
+     */
+    private suspend fun photoSources(): List<Pair<String, () -> InputStream>> {
+        val listed =
+            hooks.photoSources()
+                ?: return locations.liveFiles(BackupArea.PHOTOS).filterNot {
+                    it.second.name.endsWith(TEMP_SUFFIX)
+                }.map { (path, file) ->
+                    path to { file.inputStream() }
+                }
+        return listed.mapNotNull { source ->
+            if (BackupPaths.areaOf(source.path) != BackupArea.PHOTOS) return@mapNotNull null
+            val probe = source.open() ?: return@mapNotNull null
+            probe.close()
+            source.path to { source.open() ?: throw IOException("photo gone while it was being saved") }
+        }
+    }
+
     private fun plan(
         path: String,
-        file: File,
+        open: () -> InputStream,
     ): Planned {
         val digest = MessageDigest.getInstance("SHA-256")
         val crc = CRC32()
         var size = 0L
-        file.inputStream().use { input ->
+        open().use { input ->
             val buffer = ByteArray(BUFFER)
             while (true) {
                 val n = input.read(buffer)
@@ -263,7 +300,7 @@ class BackupService(
                 size += n
             }
         }
-        return Planned(path, file, size, hex(digest.digest()), crc.value)
+        return Planned(path, open, size, hex(digest.digest()), crc.value)
     }
 
     private suspend fun write(
@@ -281,8 +318,8 @@ class BackupService(
             for (item in planned) {
                 currentCoroutineContext().ensureActive()
                 val entry = ZipEntry(item.path)
-                if (item.path.endsWith(".mbtiles")) {
-                    // Tiles are images already: storing them is faster and just as small.
+                if (item.path.endsWith(".mbtiles") || BackupPaths.areaOf(item.path) == BackupArea.PHOTOS) {
+                    // Tiles and photos are images already: storing them is faster and just as small.
                     entry.method = ZipEntry.STORED
                     entry.size = item.size
                     entry.compressedSize = item.size
@@ -291,7 +328,7 @@ class BackupService(
                 zip.putNextEntry(entry)
                 val digest = MessageDigest.getInstance("SHA-256")
                 var copied = 0L
-                item.file.inputStream().use { input ->
+                item.open().use { input ->
                     val buffer = ByteArray(BUFFER)
                     while (true) {
                         val n = input.read(buffer)

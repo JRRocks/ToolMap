@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -29,6 +31,7 @@ import fr.toolmap.maps.MapsPanelFixture
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.storage.StorageScreen
 import fr.toolmap.storage.StorageViewModel
+import fr.toolmap.storage.TilePurgeScheduler
 import fr.toolmap.testing.stopTurningLooper
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.After
@@ -95,6 +98,36 @@ class OfflineRenderTest {
 
     @Test
     fun storageNight() = renderStorage(night = true, "storage-night")
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
+    fun downloadsEraseMenu() = renderErase("downloads-erase-menu", confirm = false)
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
+    fun downloadsEraseConfirmation() = renderErase("downloads-erase-confirmation", confirm = true)
+
+    // « Effacer ses tuiles » of a finished zone (P41.15.3), beside `img/13-telechargements-menu.png`.
+    private fun renderErase(
+        name: String,
+        confirm: Boolean,
+    ) {
+        val out = folder()
+        val fixture = DownloadFixture()
+        closing += { fixture.close() }
+        fixture.fillDone()
+        rule.setContent { Themed(night = false) { DownloadScreen(vm = fixture.vm, onBack = {}, onSelectZone = {}) } }
+        rule.onNodeWithContentDescription("Actions sur « Zone du 8 déc. 2026 à 18:11 »").performClick()
+        rule.waitForIdle()
+        if (!confirm) {
+            save(out, name)
+            return
+        }
+        rule.onNodeWithText("Effacer ses tuiles").performClick()
+        rule.waitForIdle()
+        val bitmap = rule.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
@@ -236,7 +269,13 @@ class OfflineRenderTest {
         for ((id, tiles) in listOf("ign-maps" to 60, "ign-scan25" to 30, "opentopomap" to 20, "osm" to 8)) {
             for (x in 0 until tiles) store.put(TileKey(id, 14, x, x), StoredTile(png, "image/png", 1L))
         }
-        val vm = StorageViewModel(app, StorageManager(store, fixture.repository), fixture.repository)
+        val vm =
+            StorageViewModel(
+                app,
+                StorageManager(store, fixture.repository),
+                fixture.repository,
+                TilePurgeScheduler { error("no WorkManager") },
+            )
         closing += {
             vm.stopTurningLooper()
             store.close()

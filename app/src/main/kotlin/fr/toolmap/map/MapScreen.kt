@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -97,6 +98,7 @@ import fr.toolmap.BuildConfig
 import fr.toolmap.R
 import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
+import fr.toolmap.alert.AlertUi
 import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
@@ -184,6 +186,7 @@ import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
+import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
@@ -216,6 +219,9 @@ import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
 import fr.toolmap.maps.MinSlopeLine
 import fr.toolmap.maps.RiskSheetLine
+import fr.toolmap.maps.PurgeAreaPanel
+import fr.toolmap.maps.PurgeAreaUi
+import fr.toolmap.maps.PurgeConfirmDialog
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
@@ -240,6 +246,13 @@ import fr.toolmap.outing.MyOutingSheet
 import fr.toolmap.outing.OutingController
 import fr.toolmap.outing.outingLine
 import fr.toolmap.perf.MapPerfLog
+import fr.toolmap.photos.PhotoFix
+import fr.toolmap.photos.PhotoHost
+import fr.toolmap.photos.PhotoHostWindows
+import fr.toolmap.photos.PhotoWaypoint
+import fr.toolmap.photos.PhotosViewModel
+import fr.toolmap.photos.SheetPhotos
+import fr.toolmap.photos.rememberPhotoHost
 import fr.toolmap.print.PrintActions
 import fr.toolmap.print.PrintConfirmSheet
 import fr.toolmap.print.PrintFrameActions
@@ -272,6 +285,7 @@ import fr.toolmap.relief.ReliefTab
 import fr.toolmap.relief.ReliefViewModel
 import fr.toolmap.share.MemberSheet
 import fr.toolmap.share.ShareHud
+import fr.toolmap.share.ShareUi
 import fr.toolmap.share.ShareViewModel
 import fr.toolmap.share.serverUp
 import fr.toolmap.sketch.SketchLayers
@@ -286,6 +300,7 @@ import fr.toolmap.sources.ImportDialog
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.TrackSharing
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tracks.rememberWaypointSharing
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.rememberNotificationAsk
@@ -307,6 +322,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -333,6 +349,8 @@ fun MapScreen(
     /** « Partager des favoris » (P25.2), with the favorite on the map ticked. */
     onShareFavorites: (applied: String?) -> Unit = {},
     tracks: TracksViewModel,
+    /** The photos of the waypoints (P41.14.2): the strip of the sheet, the picker, the viewer. */
+    photos: PhotosViewModel,
     onOpenTracks: () -> Unit,
     onOpenTrackDetail: (Long) -> Unit,
     /** « Importer un fichier… » of the tracks panel: the picker of track files (GPX, KML, GeoJSON). */
@@ -397,6 +415,13 @@ fun MapScreen(
     val mapRequest by tracks.mapRequest.collectAsStateWithLifecycle()
     val tapped by tracks.tapped.collectAsStateWithLifecycle()
     val library by tracks.library.collectAsStateWithLifecycle()
+    val tappedWaypointId = tapped?.takeIf { it.kind == ItemKind.WAYPOINT }?.id
+    val tappedPhotos by remember(tappedWaypointId) {
+        tappedWaypointId?.let { photos.photos(it) } ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    LaunchedEffect(tappedWaypointId, tappedPhotos.isEmpty()) { photos.verify(tappedPhotos) }
+    // The height of the sheet of the waypoint touched, for the slide of the map above it (P41.14.4).
+    var tappedSheetHeight by remember(tappedWaypointId) { mutableIntStateOf(0) }
     val drawUi by draw.ui.collectAsStateWithLifecycle()
     val editOverlay by draw.overlay.collectAsStateWithLifecycle()
     val drawCursor by draw.cursor.collectAsStateWithLifecycle()
@@ -445,6 +470,24 @@ fun MapScreen(
     val targetPointName = stringResource(R.string.target_point_name)
 
     val controller = remember { MapController(context.applicationContext) }
+    val lastFix =
+        remember(controller) {
+            {
+                controller.lastFix()?.let {
+                    PhotoFix(
+                        it.latitude,
+                        it.longitude,
+                        if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE,
+                        (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000,
+                    )
+                }
+            }
+        }
+    val photoHost = rememberPhotoHost(photos, lastFix)
+    DisposableEffect(lastFix) {
+        vm.lastFix = lastFix
+        onDispose { vm.lastFix = { null } }
+    }
     // The reference north « Nord de référence »: the map and the compass turn with it (P11.8). It is read where it is
     // used (P15.7): read here, the whole screen would be composed again at every frame of a camera move.
     val northSetting by rememberUpdatedState(appSettings.north)
@@ -507,6 +550,10 @@ fun MapScreen(
     val saveArea by maps.area.collectAsStateWithLifecycle()
     var showAreaHelp by remember { mutableStateOf(false) }
     var saveAreaPanelHeight by remember { mutableIntStateOf(0) }
+    // « Effacer une zone » (P41.15.2): the frame of « Enregistrer une zone » over the map, its own sheet.
+    val purgeArea by maps.purge.ui.collectAsStateWithLifecycle()
+    var purgePanelHeight by remember { mutableIntStateOf(0) }
+    val zoneMode = mapsPage == MapsPage.SAVE_AREA || purgeArea != null
     val conditionsLayerId by maps.conditionsLayer.collectAsStateWithLifecycle()
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
     // The settings of a data layer (« Zones affichées », P41.13.2), at the bottom of the map like the conditions.
@@ -568,10 +615,23 @@ fun MapScreen(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing.asPaddingValues()
+    val directionQueued by photos.direction.collectAsStateWithLifecycle()
+    // « Direction de la photo » (P41.14.3, § 5): after a photo taken with the phone's camera, once the waypoint's dialog
+    // is closed.
+    val directionPhoto = directionQueued?.takeIf { waypointDraft == null }
+    var directionPanelHeight by remember { mutableIntStateOf(0) }
     val bottomClearance =
         when {
             mapsPage == MapsPage.SAVE_AREA -> {
                 with(density) { saveAreaPanelHeight.toDp() }
+            }
+
+            purgeArea != null -> {
+                with(density) { purgePanelHeight.toDp() }
+            }
+
+            directionPhoto != null -> {
+                with(density) { directionPanelHeight.toDp() }
             }
 
             conditionsLayer != null -> {
@@ -987,6 +1047,8 @@ fun MapScreen(
         }
     }
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
+    BackHandler(enabled = purgeArea != null) { maps.purge.close() }
+    BackHandler(enabled = directionPhoto != null) { directionPhoto?.let(photos::closeDirection) }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
     BackHandler(enabled = mapsPage == MapsPage.CONDITIONS || mapsPage == MapsPage.DATA) { maps.closeConditions() }
     BackHandler(enabled = legendOpen) { legendOpen = false }
@@ -1123,6 +1185,11 @@ fun MapScreen(
     LaunchedEffect(tracks, covered) {
         if (covered) return@LaunchedEffect
         tracks.messages.collect { message ->
+            snackbar.showSnackbar(resources.getString(message.resId, *message.args.toTypedArray()))
+        }
+    }
+    LaunchedEffect(photos) {
+        photos.messages.collect { message ->
             snackbar.showSnackbar(resources.getString(message.resId, *message.args.toTypedArray()))
         }
     }
@@ -1340,8 +1407,8 @@ fun MapScreen(
     // The quick menu of the centre point works where the map is only looked at: not while drawing, measuring,
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
-        !locked && !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active &&
-            mapsPage != MapsPage.SAVE_AREA
+        !locked && !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active && !zoneMode &&
+            directionPhoto == null
     val pointCopiedText = stringResource(R.string.point_copied)
     val pointChooserTitle = stringResource(R.string.point_open_title)
     val pointNoAppMessage = stringResource(R.string.point_open_none)
@@ -1509,68 +1576,15 @@ fun MapScreen(
         enabled =
             appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
                 !sketchUi.active &&
-                !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
+                !printUi.active && !zoneMode && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && mapsPage != MapsPage.DATA && !locked &&
-                !chromeHidden &&
+                !chromeHidden && directionPhoto == null &&
                 !drawUi.active && !measureUi.active && !reliefUi.active,
     ) { exitAsked = true }
     if (exitAsked) {
         val activity = context as? Activity
         // Built only while the dialog shows: its figures change with each fix of a recording (P36 review).
-        // What the exit dialog names, with the figures and the stop button of ToolMap's notification (P29.2).
-        val runningServices =
-            buildList {
-                if (recordingOn) {
-                    val paused = (recordingUi.phase == RecorderState.PAUSED)
-                    add(
-                        RunningService(
-                            if (paused) RunningService.Kind.RECORDING_PAUSED else RunningService.Kind.RECORDING,
-                            stringResource(if (paused) R.string.exit_recording_paused else R.string.exit_recording),
-                            TrackFormat.duration(recordingUi.live.elapsedMillis) + " · " +
-                                formats.distance(recordingUi.live.distanceMeters),
-                            stringResource(R.string.background_stop_recording),
-                        ),
-                    )
-                }
-                if (shareUi.sharing) {
-                    val linked = shareUi.others.count { it.status == MemberStatus.DIRECT }
-                    add(
-                        RunningService(
-                            RunningService.Kind.SHARING,
-                            stringResource(R.string.exit_sharing),
-                            pluralStringResource(R.plurals.share_notification_members, linked, linked),
-                            stringResource(R.string.background_stop_sharing),
-                        ),
-                    )
-                }
-                val follow = alertUi.follow
-                if (follow != null) {
-                    val name = follow.name ?: stringResource(R.string.tracks_unnamed)
-                    add(
-                        RunningService(
-                            RunningService.Kind.ALERTS,
-                            stringResource(R.string.exit_following),
-                            follow.status?.let {
-                                stringResource(R.string.exit_following_left, name, formats.distance(it.remainingMeters))
-                            } ?: name,
-                            stringResource(R.string.background_stop_following),
-                        ),
-                    )
-                } else if (alertUi.watches.isNotEmpty()) {
-                    add(
-                        RunningService(
-                            RunningService.Kind.ALERTS,
-                            stringResource(R.string.exit_alerts),
-                            pluralStringResource(
-                                R.plurals.alert_service_watching,
-                                alertUi.watches.size,
-                                alertUi.watches.size,
-                            ),
-                            stringResource(R.string.background_stop_alerts),
-                        ),
-                    )
-                }
-            }
+        val runningServices = runningServices(recordingUi, shareUi, alertUi)
         ExitDialog(running = runningServices, onExit = { activity?.finish() }, onDismiss = { exitAsked = false })
     }
 
@@ -1720,6 +1734,11 @@ fun MapScreen(
                 },
             )
         }
+    PurgeAreaEffects(maps, controller.isReady && rootSize.width > 0, purgeArea != null, onOpenStorage) {
+        val boxesEnd = if (boxesShown) infoBoxesEnd else IntOffset.Zero
+        val free = ChromePlacement.freeOfBoxes(rootSize.width, rootSize.height, boxesEnd.x, boxesEnd.y)
+        controller.screenArea(free.left, free.top, free.right, free.bottom) ?: controller.visibleArea()
+    }
     // « Sélectionner une zone » of an empty « Cartes hors ligne » screen: start the selection once the map is laid out.
     val saveAreaAsked by maps.saveAreaAsked.collectAsStateWithLifecycle()
     LaunchedEffect(saveAreaAsked, controller.isReady, rootSize) {
@@ -1797,6 +1816,14 @@ fun MapScreen(
             )
         }
     }
+    TappedSlideEffect(
+        controller = controller,
+        id = tappedWaypointId,
+        point = library?.waypoints?.firstOrNull { it.id == tappedWaypointId }?.let { it.lat to it.lon },
+        top = centreTop,
+        sheetHeight = tappedSheetHeight,
+        size = rootSize,
+    )
     val centreBottom = (rootSize.height - (toolPanelTop - rootTop)).coerceAtLeast(0)
     val centreShifted =
         toolShown && (drawUi.active || measureUi.active || reliefUi.active) && toolPanelTop > 0 &&
@@ -1883,7 +1910,7 @@ fun MapScreen(
             },
         )
         val figureLines = gridPlan?.figureLines.orEmpty()
-        if (figureLines.isNotEmpty() && !framing && mapsPage != MapsPage.SAVE_AREA) {
+        if (figureLines.isNotEmpty() && !framing && !zoneMode) {
             // The boxes, the bar and the buttons are measured in the root; the map view starts at rootTop.
             val shift = Offset(0f, -rootTop.toFloat())
             val leftZoomShown = chromeShown && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded
@@ -1998,6 +2025,7 @@ fun MapScreen(
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, handles = false)
         }
+        purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, handles = false) }
 
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
             // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
@@ -2167,7 +2195,10 @@ fun MapScreen(
                         framing -> {}
 
                         // A framing too (P29.7, « Poids »): the bar comes back with ✕ or Back.
-                        mapsPage == MapsPage.SAVE_AREA -> {}
+                        zoneMode -> {}
+
+                        // « Direction de la photo » is a tool on the map like « Enregistrer une zone » (§ 5).
+                        directionPhoto != null -> {}
 
                         chromeHidden -> {
                             MenuLogoButton(
@@ -2255,6 +2286,7 @@ fun MapScreen(
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, shade = false)
         }
+        purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, shade = false) }
         if (showMenu) {
             Box(
                 modifier =
@@ -2493,42 +2525,52 @@ fun MapScreen(
             }
         }
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
-            SaveAreaPanel(
-                ui = area,
-                currentTileZoom = liveTileZoom,
-                maps = maps,
-                onSave = {
-                    val name =
-                        area.corridor?.let { resources.getString(R.string.sa_job_corridor, it.name) }
-                            ?: resources.getString(R.string.sa_job_name, NameDates.format(System.currentTimeMillis()))
-                    when (maps.saveArea(name)) {
-                        null -> {
-                            val ready = area.estimate as? ZoneEstimate.Ready
-                            vm.notify(
-                                R.string.sa_started,
-                                tilesText(resources, ready?.missing ?: 0L),
-                                formatBytes(ready?.bytes ?: 0L),
-                            )
-                            maps.close()
-                        }
-
-                        SaveRefusal.OFFLINE -> {
-                            vm.notify(R.string.download_offline_warning)
-                        }
-
-                        SaveRefusal.NOTHING -> {
-                            vm.notify(R.string.sa_no_maps)
-                        }
-                    }
-                },
-                onClose = maps::close,
+            SaveAreaSheet(
+                area,
+                liveTileZoom,
+                maps,
+                vm,
                 onHelp = { showAreaHelp = true },
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    ).onSizeChanged { saveAreaPanelHeight = it.height },
+            )
+        }
+        purgeArea?.let { area ->
+            PurgeAreaSheet(
+                maps,
+                area,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    ).onSizeChanged { purgePanelHeight = it.height },
+            )
+        }
+        PhotoMapLayers(
+            controller = controller,
+            mapping = mapping,
+            photos = photos,
+            waypoints = library?.waypoints,
+            waypointId = tappedWaypointId,
+            waypointPhotos = tappedPhotos,
+            toolOpen = directionPhoto != null,
+        )
+        directionPhoto?.let { photo ->
+            PhotoDirectionTool(
+                photo = photo,
+                waypoints = library?.waypoints,
+                controller = controller,
+                mapping = mapping,
+                photos = photos,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ).onSizeChanged { saveAreaPanelHeight = it.height },
+                        ).onSizeChanged { directionPanelHeight = it.height },
             )
         }
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
@@ -2730,6 +2772,23 @@ fun MapScreen(
         SegmentChooser(sizes = sizes, onPick = draw::chooseSegment, onCancel = draw::cancel)
     }
 
+    // « Partager » and « Exporter » of a waypoint with photos open their sheets (P41.14.5); the rest, the GPX.
+    val sharing =
+        rememberWaypointSharing(
+            tracks,
+            onGpxShare = { ref, name ->
+                scope.launch {
+                    tracks
+                        .exportToCache(TrackSharing.directory(context), TrackSharing.fileName(name), ref.selection())
+                        ?.let { TrackSharing.share(context, it, resources.getString(R.string.tracks_share)) }
+                }
+            },
+            onGpxExport = { ref, name ->
+                pendingGpx = ref.selection()
+                saveGpx.launch(TrackSharing.fileName(name))
+            },
+            group = share,
+        )
     // The sheets and dialogs are windows of their own: they would stay on top of the screen that covers the map.
     if (!covered) {
         if (showAreaHelp) {
@@ -2739,27 +2798,18 @@ fun MapScreen(
         }
         val tappedRef = tapped
         val lib = library
-        if (tappedRef != null && lib != null) {
+        if (tappedRef != null && lib != null && directionPhoto == null) {
             TappedItemSheet(
                 ref = tappedRef,
                 library = lib,
                 from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
                 onShare = { ref, name ->
                     tracks.onMapTap(null)
-                    scope.launch {
-                        tracks
-                            .exportToCache(
-                                TrackSharing.directory(context),
-                                TrackSharing.fileName(name),
-                                ref.selection(),
-                            )
-                            ?.let { TrackSharing.share(context, it, resources.getString(R.string.tracks_share)) }
-                    }
+                    sharing.share(ref, name)
                 },
                 onExport = { ref, name ->
                     tracks.onMapTap(null)
-                    pendingGpx = ref.selection()
-                    saveGpx.launch(TrackSharing.fileName(name))
+                    sharing.export(ref, name)
                 },
                 onDelete = { ref -> tracks.delete(ref) },
                 onDetails = { id ->
@@ -2829,6 +2879,15 @@ fun MapScreen(
                 },
                 onDismiss = { tracks.onMapTap(null) },
                 profileOf = tracks::profileOf,
+                onHeight = { tappedSheetHeight = it },
+                photos =
+                    tappedWaypointId?.let { id ->
+                        SheetPhotos(
+                            photos = tappedPhotos,
+                            onOpen = { index -> photoHost.open(id, index) },
+                            onAdd = { photoHost.add(id) },
+                        )
+                    },
             )
         }
         if (received != null && waypointDraft == null && !goToUi.previewing) {
@@ -2924,35 +2983,36 @@ fun MapScreen(
             )
         }
         waypointDraft?.let { draft ->
-            val defaultName =
-                remember(draft) {
-                    val prefix = resources.getString(R.string.waypoint_default_prefix)
-                    val next = WaypointNames.nextNumber(library?.waypoints.orEmpty().map { it.name }, prefix)
-                    resources.getString(R.string.waypoint_default_name, prefix, next)
-                }
-            WaypointDialog(
-                initial = draft.existing?.second,
-                start = draft.at,
-                defaultName = draft.received?.name ?: defaultName,
-                center = { controller.liveCamera.let { it.lat to it.lon } },
-                terrainElevation = tracks::terrainElevation,
-                onSave = { waypoint ->
-                    waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint)
-                    if (draft.received != null) received?.dismiss()
-                    scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) }
-                },
-                onSaveAndGo = { waypoint ->
-                    waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint)
-                    if (draft.received != null) received?.dismiss()
-                    navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
-                },
-                onDismiss = { waypointDraft = null },
-                initialDescription = draft.received?.description.orEmpty(),
-                initialAltitude = draft.received?.altitude,
+            WaypointDraftWindow(
+                draft = draft,
+                library = library,
+                photos = photos,
+                photoHost = photoHost,
+                controller = controller,
+                tracks = tracks,
+                navigation = navigation,
+                onSaved = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) } },
+                onClose = { waypointDraft = null },
+                onReceivedSaved = { received?.dismiss() },
             )
         }
+        PhotoHostWindows(
+            host = photoHost,
+            vm = photos,
+            waypointOf = { id ->
+                library?.waypoints?.firstOrNull { it.id == id }?.let { w ->
+                    PhotoWaypoint(w.name ?: resources.getString(R.string.tracks_unnamed), w.lat, w.lon)
+                }
+            },
+            onShowOnMap = { photo, waypoint ->
+                // The cone of the photo, the map saying 17 at least (§ 7, § 8).
+                val lat = photo.originLat ?: waypoint.lat
+                val lon = photo.originLon ?: waypoint.lon
+                val minZoom = mapping.toCameraZoom(CONE_SHOWN_ZOOM)
+                controller.flyTo(lat, lon, maxOf(controller.liveCamera.zoom, minZoom))
+            },
+            newWaypointName = { resources.getString(R.string.waypoint_title_new) },
+        )
         if (showRecordStart) {
             // One dialog (P29.5): the activity (« Demander l'activité »), the name and the precision of the points.
             RecordStartDialog(
@@ -3339,6 +3399,207 @@ private fun SaveAreaLayer(
     )
 }
 
+/** What the exit dialog names, with the figures and the stop button of ToolMap's notification (P29.2). */
+@Composable
+private fun runningServices(
+    recordingUi: RecordingUi,
+    shareUi: ShareUi,
+    alertUi: AlertUi,
+): List<RunningService> {
+    val formats = LocalFormats.current
+    val recordingOn = recordingUi.phase != RecorderState.IDLE
+    return buildList {
+        if (recordingOn) {
+            val paused = (recordingUi.phase == RecorderState.PAUSED)
+            add(
+                RunningService(
+                    if (paused) RunningService.Kind.RECORDING_PAUSED else RunningService.Kind.RECORDING,
+                    stringResource(if (paused) R.string.exit_recording_paused else R.string.exit_recording),
+                    TrackFormat.duration(recordingUi.live.elapsedMillis) + " · " +
+                        formats.distance(recordingUi.live.distanceMeters),
+                    stringResource(R.string.background_stop_recording),
+                ),
+            )
+        }
+        if (shareUi.sharing) {
+            val linked = shareUi.others.count { it.status == MemberStatus.DIRECT }
+            add(
+                RunningService(
+                    RunningService.Kind.SHARING,
+                    stringResource(R.string.exit_sharing),
+                    pluralStringResource(R.plurals.share_notification_members, linked, linked),
+                    stringResource(R.string.background_stop_sharing),
+                ),
+            )
+        }
+        val follow = alertUi.follow
+        if (follow != null) {
+            val name = follow.name ?: stringResource(R.string.tracks_unnamed)
+            add(
+                RunningService(
+                    RunningService.Kind.ALERTS,
+                    stringResource(R.string.exit_following),
+                    follow.status?.let {
+                        stringResource(R.string.exit_following_left, name, formats.distance(it.remainingMeters))
+                    } ?: name,
+                    stringResource(R.string.background_stop_following),
+                ),
+            )
+        } else if (alertUi.watches.isNotEmpty()) {
+            add(
+                RunningService(
+                    RunningService.Kind.ALERTS,
+                    stringResource(R.string.exit_alerts),
+                    pluralStringResource(
+                        R.plurals.alert_service_watching,
+                        alertUi.watches.size,
+                        alertUi.watches.size,
+                    ),
+                    stringResource(R.string.background_stop_alerts),
+                ),
+            )
+        }
+    }
+}
+
+/** The sheet of « Enregistrer une zone »: « Enregistrer la zone » queues the download and says so. */
+@Composable
+private fun SaveAreaSheet(
+    area: SaveAreaUi,
+    liveTileZoom: Double,
+    maps: MapsViewModel,
+    vm: MapViewModel,
+    onHelp: () -> Unit,
+    modifier: Modifier,
+) {
+    val resources = LocalResources.current
+    SaveAreaPanel(
+        ui = area,
+        currentTileZoom = liveTileZoom,
+        maps = maps,
+        onSave = {
+            val name =
+                area.corridor?.let { resources.getString(R.string.sa_job_corridor, it.name) }
+                    ?: resources.getString(R.string.sa_job_name, NameDates.format(System.currentTimeMillis()))
+            when (maps.saveArea(name)) {
+                null -> {
+                    val ready = area.estimate as? ZoneEstimate.Ready
+                    vm.notify(
+                        R.string.sa_started,
+                        tilesText(resources, ready?.missing ?: 0L),
+                        formatBytes(ready?.bytes ?: 0L),
+                    )
+                    maps.close()
+                }
+
+                SaveRefusal.OFFLINE -> {
+                    vm.notify(R.string.download_offline_warning)
+                }
+
+                SaveRefusal.NOTHING -> {
+                    vm.notify(R.string.sa_no_maps)
+                }
+            }
+        },
+        onClose = maps::close,
+        onHelp = onHelp,
+        modifier = modifier,
+    )
+}
+
+/**
+ * « Effacer une zone… » of the storage screen: the frame opens once the map is laid out ([ready]), over [visible], as for
+ * a save; the erasing done, back to the storage screen, which says what was erased (§ 2, `12-purge-fin.png`).
+ */
+@Composable
+private fun PurgeAreaEffects(
+    maps: MapsViewModel,
+    ready: Boolean,
+    open: Boolean,
+    onOpenStorage: () -> Unit,
+    visible: () -> ZoneShape.Rectangle?,
+) {
+    val asked by maps.purge.asked.collectAsStateWithLifecycle()
+    val latestVisible by rememberUpdatedState(visible)
+    LaunchedEffect(asked, ready) {
+        if (asked != null && ready) {
+            maps.close()
+            latestVisible()?.let { maps.purge.open(it) }
+            maps.refreshStorage()
+        }
+    }
+    val latestOpen by rememberUpdatedState(open)
+    val latestOnOpenStorage by rememberUpdatedState(onOpenStorage)
+    LaunchedEffect(maps) {
+        maps.purge.results.collect {
+            if (latestOpen) {
+                maps.purge.close()
+                latestOnOpenStorage()
+            }
+        }
+    }
+}
+
+/** The sheet of « Effacer une zone », its confirmation and its help. */
+@Composable
+private fun PurgeAreaSheet(
+    maps: MapsViewModel,
+    area: PurgeAreaUi,
+    modifier: Modifier,
+) {
+    val figures by maps.storageFigures.collectAsStateWithLifecycle()
+    var confirm by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    PurgeAreaPanel(
+        ui = area,
+        freeBytes = figures?.freeBytes,
+        onZooms = maps.purge::setZooms,
+        onChecked = maps.purge::setChecked,
+        onErase = { confirm = true },
+        onClose = maps.purge::close,
+        onHelp = { help = true },
+        modifier = modifier,
+    )
+    if (confirm) {
+        PurgeConfirmDialog(
+            ui = area,
+            onDismiss = { confirm = false },
+            onConfirm = {
+                confirm = false
+                maps.purge.erase()
+            },
+        )
+    }
+    if (help) {
+        HelpDialog(stringResource(R.string.purge_help_text), title = stringResource(R.string.purge_band)) {
+            help = false
+        }
+    }
+}
+
+/** The frame of « Effacer une zone » (P41.15.2): the same overlay and handles as a save. */
+@Composable
+private fun PurgeAreaLayer(
+    controller: MapController,
+    area: PurgeAreaUi,
+    maps: MapsViewModel,
+    shade: Boolean = true,
+    handles: Boolean = true,
+) {
+    SaveAreaOverlay(
+        selection = area.selection,
+        camera = controller.liveCamera,
+        project = controller::latLonToScreen,
+        unproject = controller::screenToLatLon,
+        onDrag = maps.purge::dragCorner,
+        shade = shade,
+        handles = handles && area.progress == null,
+    )
+}
+
+/** « Voir sur la carte » of a photo moves the map to this zoom at least, where the cones show (§ 8). */
+internal const val CONE_SHOWN_ZOOM = 17.0
+
 /** A waypoint being created at [at] or edited ([existing] = id and value). */
 private class WaypointDraft(
     val existing: Pair<Long, Waypoint>?,
@@ -3541,3 +3802,83 @@ private fun returnLine(
 
 /** Below this, there is no way back to speak of (spec § 3.1). */
 private const val RETURN_MIN_METERS = 50.0
+
+/**
+ * At the opening of the sheet of a waypoint, the map slides (short animation, same zoom) to put the waypoint in the
+ * middle of the band between the boxes at the top and the top of the sheet ([top] to [bottom] px of the view), so that
+ * the sheet hides neither it nor its cones (`docs/specs/waypoint-photos.md` § 7, P41.14.4). Once per waypoint, and
+ * again when its cones come, so that they are framed with it.
+ */
+@Composable
+private fun TappedSlideEffect(
+    controller: MapController,
+    id: Long?,
+    point: Pair<Double, Double>?,
+    top: Int,
+    sheetHeight: Int,
+    size: IntSize,
+) {
+    val bottom = size.height - sheetHeight
+    val ready = point != null && sheetHeight > 0 && size.width > 0 && bottom > top && controller.isReady
+    // Again when the cones of the waypoint come, so that they are framed too.
+    LaunchedEffect(id, ready, controller.coneCount) {
+        if (point != null && ready) controller.slideToShow(point.first, point.second, top, bottom, size.width)
+    }
+}
+
+/** The dialog of a waypoint created or edited from the map, with its photos (moved out of [MapScreen]: its size). */
+@Composable
+private fun WaypointDraftWindow(
+    draft: WaypointDraft,
+    library: TrackLibrary?,
+    photos: PhotosViewModel,
+    photoHost: PhotoHost,
+    controller: MapController,
+    tracks: TracksViewModel,
+    navigation: NavigationViewModel,
+    onSaved: () -> Unit,
+    onClose: () -> Unit,
+    /** A waypoint filled from a received text (P41.10.5) is saved: its marker goes. */
+    onReceivedSaved: () -> Unit = {},
+) {
+    val resources = LocalResources.current
+    val existingId = draft.existing?.first
+    val savedPhotos by remember(existingId) {
+        existingId?.let { photos.photos(it) } ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val draftPhotos = if (existingId == null) photoHost.pendingPhotos() else savedPhotos
+    val defaultName =
+        remember(draft) {
+            val prefix = resources.getString(R.string.waypoint_default_prefix)
+            val next = WaypointNames.nextNumber(library?.waypoints.orEmpty().map { it.name }, prefix)
+            resources.getString(R.string.waypoint_default_name, prefix, next)
+        }
+    WaypointDialog(
+        initial = draft.existing?.second,
+        start = draft.at,
+        defaultName = draft.received?.name ?: defaultName,
+        center = { controller.liveCamera.let { it.lat to it.lon } },
+        terrainElevation = tracks::terrainElevation,
+        onSave = { waypoint ->
+            onClose()
+            tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
+            if (draft.received != null) onReceivedSaved()
+            onSaved()
+        },
+        onSaveAndGo = { waypoint ->
+            onClose()
+            tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
+            if (draft.received != null) onReceivedSaved()
+            navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
+        },
+        onDismiss = {
+            onClose()
+            photoHost.settlePending(photos, null)
+        },
+        photos = draftPhotos,
+        onAddPhoto = { photoHost.add(draft.existing?.first ?: PhotoHost.NEW) },
+        onOpenPhoto = { index -> draft.existing?.first?.let { photoHost.open(it, index) } },
+        initialDescription = draft.received?.description.orEmpty(),
+        initialAltitude = draft.received?.altitude,
+    )
+}

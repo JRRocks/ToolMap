@@ -50,6 +50,7 @@ import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.download.ZoneQueue
+import fr.toolmap.storage.TilePurgeScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
@@ -203,7 +204,11 @@ class MapsViewModel
         private val settingsStore: SettingsStore,
         jobStore: ZoneJobStore,
         private val quietZones: QuietZones,
+        purges: TilePurgeScheduler,
     ) : ViewModel() {
+        /** « Effacer une zone » (P41.15.2), opened from the storage screen. */
+        val purge = PurgeAreaController(viewModelScope, storage, purges)
+
         /** The zone downloads, newest first: their state on the « Hors ligne » page of the panel (P34). */
         val jobs: StateFlow<List<ZoneJob>> = jobStore.jobs
 

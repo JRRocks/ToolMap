@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.settings.LibraryViewSettings
 import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.track.ElevationProfile
@@ -24,6 +25,7 @@ import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointSymbols
 import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
+import fr.toolmap.data.photos.KmzFiles
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.DisplayData
 import fr.toolmap.data.tracks.ImportSummary
@@ -94,7 +96,12 @@ class TracksViewModel
         private val completer: ElevationCompleter,
         private val slopes: TerrainSlopes,
         private val settings: SettingsStore,
+        private val kmz: KmzFiles,
     ) : ViewModel() {
+        /** Number of photos of each waypoint that has some: the pastille of the list (P41.14.4). */
+        val photoCounts: StateFlow<Map<Long, Int>> =
+            repository.photoCounts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
         val library: StateFlow<TrackLibrary?> =
             repository.library.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -200,7 +207,21 @@ class TracksViewModel
                 try {
                     val summary =
                         withContext(Dispatchers.Default) {
-                            repository.import(TrackImporter.read(bytes, name), name)
+                            val document = TrackImporter.read(bytes, name)
+                            repository.import(document, name).also { imported ->
+                                // The images of a KMZ join its waypoints (P41.14.5, § 9.1).
+                                if (document.waypointPhotos.isNotEmpty()) {
+                                    withContext(Dispatchers.IO) {
+                                        catchExpected(
+                                            "tracks.import.kmz_photos",
+                                            IOException::class,
+                                            TrackFormatException::class,
+                                        ) {
+                                            kmz.importPhotos(bytes, document, imported)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     mutableMessages.tryEmit(
                         UiMessage(R.string.tracks_imported, listOf(summary.tracks, summary.routes, summary.waypoints)),
@@ -257,6 +278,70 @@ class TracksViewModel
                 }
             }
         }
+
+        /** Writes the selection as a KMZ with the photos of its waypoints into the document the user chose (§ 9.1). */
+        fun exportKmzTo(
+            resolver: ContentResolver,
+            uri: Uri,
+            selection: TrackSelection,
+        ) {
+            viewModelScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        resolver.openOutputStream(uri, "wt")?.buffered()?.use { kmz.export(it, selection) }
+                            ?: throw IOException("Cannot open $uri")
+                    }
+                    mutableMessages.tryEmit(UiMessage(R.string.tracks_exported))
+                } catch (e: IOException) {
+                    // The document the user chose could not be written, or a photo could not be read.
+                    Problems.expected("tracks.export.kmz", e)
+                    mutableMessages.tryEmit(UiMessage(R.string.tracks_export_failed, listOf(e.message.orEmpty())))
+                }
+            }
+        }
+
+        /** What the photos of the KMZ of [selection] weigh, and how many they are (the sheets « Partager » and « Exporter »). */
+        suspend fun kmzPhotos(selection: TrackSelection): Pair<Int, Long> =
+            withContext(Dispatchers.IO) {
+                val photos = kmz.photosOf(selection).second.values.flatten()
+                photos.size to photos.sumOf { it.bytes }
+            }
+
+        /** Writes the selection as a KMZ into [dir] for a "share" intent; returns the file, or `null` on failure. */
+        suspend fun exportKmzToCache(
+            dir: File,
+            fileName: String,
+            selection: TrackSelection,
+        ): File? =
+            withContext(Dispatchers.IO) {
+                try {
+                    dir.mkdirs()
+                    File(dir, fileName).also { file ->
+                        file.outputStream().buffered().use { kmz.export(it, selection) }
+                    }
+                } catch (e: IOException) {
+                    // The cache folder could not be written (storage full), or a photo could not be read.
+                    Problems.expected("tracks.export.kmz_cache", e)
+                    mutableMessages.tryEmit(UiMessage(R.string.tracks_export_failed, listOf(e.message.orEmpty())))
+                    null
+                }
+            }
+
+        /** « Photos et position » : copies of the photos of a waypoint in [dir], with their position (§ 9). */
+        suspend fun photoCopies(
+            dir: File,
+            waypointId: Long,
+        ): List<File> =
+            withContext(Dispatchers.IO) {
+                try {
+                    kmz.photoCopies(dir, waypointId)
+                } catch (e: IOException) {
+                    // The cache folder could not be written, or a photo could not be read.
+                    Problems.expected("tracks.share.photos", e)
+                    mutableMessages.tryEmit(UiMessage(R.string.tracks_export_failed, listOf(e.message.orEmpty())))
+                    emptyList()
+                }
+            }
 
         /** Writes the selection as GPX into [dir] for a "share" intent; returns the file, or `null` on failure. */
         suspend fun exportToCache(
@@ -395,10 +480,18 @@ class TracksViewModel
         fun saveWaypoint(
             id: Long?,
             waypoint: Waypoint,
+            /** A new waypoint goes in this folder (the library's sheet « Créer », P41.15.1). */
+            folderId: Long? = null,
+            /** `false` when the screen says it itself (with « Voir sur la carte » in the library). */
+            announce: Boolean = true,
+            /** Called on the main thread with the id of the saved waypoint (the photos picked before it had one). */
+            then: (Long) -> Unit = {},
         ) {
             viewModelScope.launch(Dispatchers.IO) {
-                if (id == null) repository.createWaypoint(waypoint) else repository.updateWaypoint(id, waypoint)
-                mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
+                val saved = id ?: repository.createWaypoint(waypoint, folderId)
+                if (id != null) repository.updateWaypoint(id, waypoint)
+                if (announce) mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
+                withContext(Dispatchers.Main) { then(saved) }
             }
         }
 

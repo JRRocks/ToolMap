@@ -14,6 +14,7 @@ import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tiles.MbTilesStore
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.maps.MapThumbnails
+import fr.toolmap.storage.TilePurgeScheduler
 import fr.toolmap.testing.stopTurningLooper
 import okhttp3.OkHttpClient
 import org.robolectric.RuntimeEnvironment
@@ -34,6 +35,9 @@ class DownloadFixture {
     private val offline = OfflineMode()
     val jobs = ZoneJobStore(File(root, "jobs"))
 
+    /** « Effacer ses tuiles » queues its work in the WorkManager that never runs a worker. */
+    val purges = TilePurgeScheduler { workManager() }
+
     val vm =
         DownloadViewModel(
             estimator = ZoneEstimator(ZoneDownloader(OkHttpClient(), repository, store, offline), repository, store),
@@ -42,6 +46,7 @@ class DownloadFixture {
             offlineMode = offline,
             jobStore = jobs,
             thumbnails = MapThumbnails(OkHttpClient(), repository),
+            purges = purges,
         )
 
     private val zone = ZoneShape.Rectangle(5.90, 45.40, 6.00, 45.50)
@@ -123,6 +128,20 @@ class DownloadFixture {
                 ZoneStatus.DONE,
                 ZoneProgress(total = 2_380, downloaded = 2_380, bytes = 41_300_000),
                 "2026-10-25T18:00",
+            ),
+        )
+    }
+
+    /** The zone done of the preview of P41.15.3 (`docs/previews/p41-waypoints/img/13-telechargements-menu.png`). */
+    fun fillDone() {
+        jobs.save(
+            job(
+                "done",
+                "Zone du 8 déc. 2026 à 18:11",
+                listOf("osm"),
+                ZoneStatus.DONE,
+                ZoneProgress(total = 19, downloaded = 19, bytes = 299_000),
+                "2026-12-08T18:11",
             ),
         )
     }

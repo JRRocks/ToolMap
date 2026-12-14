@@ -6,6 +6,7 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -13,6 +14,8 @@ import fr.toolmap.BuildConfig
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.MapShift
 import fr.toolmap.core.geo.ScaleBar
+import fr.toolmap.core.geo.ScreenDisc
+import fr.toolmap.core.geo.SlideFrame
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.AppliedLayer
 import fr.toolmap.core.layers.BandSwap
@@ -144,6 +147,13 @@ class MapController(
     private var watches: String? = null
     private var riskLabels: String? = null
     private var received: String? = null
+    private var photoTool: PhotoCone? = null
+    private var photoCones: Pair<List<PhotoCone>, Float> = emptyList<PhotoCone>() to 0f
+
+    /** Number of cones drawn for the waypoint of the sheet: the slide above the sheet frames them once they come. */
+    var coneCount by mutableIntStateOf(0)
+        private set
+    private var photoBadges: Set<Long> = emptySet()
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -461,6 +471,33 @@ class MapController(
         catchReported("map.overlay.sketches") { SketchLayers.show(s, geoJson) }
     }
 
+    /** The cone of « Direction de la photo » (P41.14.3), or none; applied as soon as the style exists. */
+    fun showPhotoTool(cone: PhotoCone?) {
+        photoTool = cone
+        val s = style ?: return
+        catchReported("map.overlay.photos") { PhotoConeLayers.showTool(s, cone) }
+    }
+
+    /** The cones of the waypoint whose sheet is open, drawn from the camera zoom [minZoom] (P41.14.4). */
+    fun showPhotoCones(
+        cones: List<PhotoCone>,
+        minZoom: Float,
+    ) {
+        photoCones = cones to minZoom
+        coneCount = cones.size
+        val s = style ?: return
+        catchReported("map.overlay.cones") { PhotoConeLayers.showCones(s, cones, minZoom) }
+    }
+
+    /** The pastille of the waypoints that have photos (P41.14.4). */
+    fun showPhotoBadges(ids: Set<Long>) {
+        photoBadges = ids
+        val s = style ?: return
+        catchReported("map.overlay.badges") {
+            PhotoConeLayers.showBadges(s, ids, placemarks.size.factor.toFloat())
+        }
+    }
+
     /** The radius circles of the watched waypoints, as GeoJSON; applied as soon as the style exists. */
     fun showWatches(geoJson: String) {
         watches = geoJson
@@ -630,6 +667,10 @@ class MapController(
         catchReported("map.install.grid") { GridLayers.install(s) }
         catchReported("map.install.watches") { AlertLayers.install(s) }
         catchReported("map.install.received") { ReceivedLayers.install(s) }
+        catchReported("map.install.photos") { PhotoConeLayers.install(s) }
+        photoTool?.let(::showPhotoTool)
+        showPhotoCones(photoCones.first, photoCones.second)
+        showPhotoBadges(photoBadges)
         tracks?.let(::showTracks)
         showCursor(cursor)
         edit?.let { drawEdit(s, it, keepLine = false) }
@@ -847,6 +888,39 @@ class MapController(
         )
     }
 
+    /**
+     * Slides the map, at the same zoom, so that the waypoint at [lat], [lon] and the cones drawn for it show in the band
+     * from [top] to [bottom] px of the view, [width] px wide (`docs/specs/waypoint-photos.md` § 7, P41.14.4): the box
+     * of the waypoint and of its cones is centred there, or the waypoint alone when the box does not fit.
+     */
+    fun slideToShow(
+        lat: Double,
+        lon: Double,
+        top: Int,
+        bottom: Int,
+        width: Int,
+    ) {
+        val m = map ?: return
+        val density = appContext.resources.displayMetrics.density.toDouble()
+        val now = m.projection.toScreenLocation(LatLng(lat, lon))
+        val (cones, minZoom) = photoCones
+        val shown = cones.takeIf { m.cameraPosition.zoom >= minZoom }.orEmpty()
+        val discs =
+            shown.map { cone ->
+                val at = m.projection.toScreenLocation(LatLng(cone.originLat, cone.originLon))
+                ScreenDisc(at.x.toDouble(), at.y.toDouble(), PhotoConeLayers.CONE_LENGTH_DP * density)
+            }
+        val anchor = ScreenDisc(now.x.toDouble(), now.y.toDouble(), WAYPOINT_ROOM_DP * density)
+        val (x, y) = SlideFrame.target(anchor, discs, top.toDouble(), bottom.toDouble(), width.toDouble())
+        val camera = m.cameraPosition.target ?: return
+        val centre = m.projection.toScreenLocation(camera)
+        val target =
+            m.projection.fromScreenLocation(
+                android.graphics.PointF(centre.x + now.x - x.toFloat(), centre.y + now.y - y.toFloat()),
+            )
+        m.animateCamera(CameraUpdateFactory.newLatLng(target), SLIDE_MILLIS)
+    }
+
     /** One zoom level in or out, from the + and − buttons. */
     fun zoomBy(levels: Double) {
         map?.animateCamera(CameraUpdateFactory.zoomBy(levels))
@@ -872,6 +946,7 @@ class MapController(
             ShareLayers.showLabels(it, settings.labels)
         }
         nav?.let { showTarget(it.from, it.target, it.way, it.pale) }
+        showPhotoBadges(photoBadges)
     }
 
     /** Brings the gestures in line with the « Map canvas settings » (pinch zoom, manual rotation, perspective). */
@@ -942,6 +1017,16 @@ class MapController(
         if (mode == LocationMode.FREE) relockArmed = false
         locationMode = mode
         locationOn = true
+    }
+
+    /**
+     * The last fix of the marker while the real-time position is on, with its accuracy and its age: the place of a photo
+     * taken now when the photo does not say it (P41.14.3).
+     */
+    @SuppressLint("MissingPermission")
+    fun lastFix(): android.location.Location? {
+        if (!locationOn || !locationActivated) return null
+        return map?.locationComponent?.lastKnownLocation
     }
 
     /** The last position of the marker while the real-time position is on, or null. */
@@ -1090,3 +1175,9 @@ object MapControllerDev {
     @Volatile
     var current: WeakReference<MapController>? = null
 }
+
+// The short slide of the map under the sheet of a waypoint (P41.14.4).
+private const val SLIDE_MILLIS = 250
+
+// The room a waypoint icon takes around its point, for the slide above its sheet.
+private const val WAYPOINT_ROOM_DP = 24.0

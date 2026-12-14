@@ -85,6 +85,12 @@ object PendingRestore {
         val report =
             try {
                 swap(locations, manifest, ops)
+                if (manifest.covers(BackupArea.DATABASE)) {
+                    // The photos are sorted once the database opens (§ 11): note which gallery the backup knew.
+                    catchExpected("backup.restore.photos_marker", IOException::class) {
+                        atomicWrite(locations.photosRestoredFile, manifest.galleryVersion.orEmpty())
+                    }
+                }
                 RestoreReport(
                     ok = true,
                     atMillis = clock(),

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos des waypoints (P41.14, docs/specs/waypoint-photos.md) : textes des aperçus validés. -->
+<resources>
+  <string name="photo_add_tile">Ajouter</string>
+  <string name="photo_tile">Photo</string>
+  <string name="photo_add_title">Ajouter une photo</string>
+  <plurals name="photo_add_subtitle">
+    <item quantity="one">%1$s · %2$d photo</item>
+    <item quantity="many">%1$s · %2$d photos</item>
+    <item quantity="other">%1$s · %2$d photos</item>
+  </plurals>
+  <string name="photo_take">Prendre une photo</string>
+  <string name="photo_take_detail">Appareil photo du téléphone, puis la direction</string>
+  <string name="photo_pick">Choisir dans la galerie</string>
+  <string name="photo_pick_detail">Jusqu\'à 10 photos ; leur direction est souvent inconnue</string>
+  <string name="photo_dialog_label">Photos</string>
+  <string name="photo_dialog_add">Ajouter une photo</string>
+  <string name="photo_open">Voir la photo %1$d</string>
+
+  <string name="photo_position">Photo %1$d sur %2$d</string>
+  <string name="photo_date_at">%1$s à %2$s</string>
+  <string name="photo_source_camera">Appareil photo du téléphone</string>
+  <string name="photo_source_gallery">Photo de la galerie</string>
+  <string name="photo_source_group">Reçue du groupe</string>
+  <string name="photo_source_import">Importée d\'un KMZ</string>
+  <string name="photo_direction">Direction %1$s %2$s</string>
+  <string name="photo_aimed">Visée avec le téléphone</string>
+  <string name="photo_aimed_rough">Visée avec le téléphone · boussole imprécise</string>
+  <string name="photo_set_by_hand">Réglée à la main</string>
+  <string name="photo_from_exif">Lue dans la photo</string>
+  <string name="photo_taken_from">Prise à %1$s du waypoint</string>
+  <string name="photo_in_gallery">Dans la galerie</string>
+  <string name="photo_album">Album ToolMap</string>
+  <string name="photo_deleted_from_gallery">Effacée de la galerie</string>
+  <string name="photo_show_on_map">Voir sur la carte</string>
+
+  <string name="photo_share">Partager cette photo</string>
+  <string name="photo_open_gallery">Ouvrir dans la galerie</string>
+  <string name="photo_move_first">Mettre en premier</string>
+  <string name="photo_set_direction">Régler la direction</string>
+  <string name="photo_remove">Retirer du waypoint</string>
+  <string name="photo_remove_message">Retirer la photo %1$d sur %2$d du waypoint ? Elle reste dans la galerie.</string>
+
+  <string name="photo_state_deleted">Effacée</string>
+  <string name="photo_state_in_gallery">Dans la galerie</string>
+  <string name="photo_state_missing">Absente</string>
+  <string name="photo_deleted_title">Photo effacée de la galerie</string>
+  <string name="photo_deleted_text">Effacée à la main, ou retirée du téléphone par une application de sauvegarde en ligne</string>
+  <string name="photo_lost_title">Photo dans la galerie, que ToolMap ne lit plus depuis sa réinstallation</string>
+  <string name="photo_missing_title">Photo absente de ce téléphone</string>
+  <string name="photo_repick">Choisir de nouveau dans la galerie…</string>
+
+  <string name="photo_direction_title">Direction de la photo</string>
+  <string name="photo_direction_value">%1$s %2$s</string>
+  <string name="photo_follows_compass">Suit la boussole du téléphone</string>
+  <string name="photo_compass_rough">Boussole à calibrer : faites des huit avec le téléphone</string>
+  <string name="photo_back_to_compass">Revenir à la boussole</string>
+  <string name="photo_cone_turn">Tourner le cône de la photo</string>
+  <string name="photo_direction_help">Visez ce que montre la photo, comme pour la prendre, puis touchez « Garder la direction ». Ou tournez le cône d\'un doigt ; ✕ garde la photo sans direction.</string>
+  <string name="photo_keep_direction">Garder la direction</string>
+  <string name="photo_direction_close">Garder la photo sans direction</string>
+  <string name="photo_camera_denied">Sans l\'appareil photo, ajoutez une photo de la galerie.</string>
+  <string name="photo_camera_empty">L\'appareil photo n\'a pas enregistré de photo.</string>
+
+  <string name="backup_area_photos">Photos</string>
+  <plurals name="backup_photos_subtitle">
+    <item quantity="one">%d photo des waypoints</item>
+    <item quantity="many">%d photos des waypoints</item>
+    <item quantity="other">%d photos des waypoints</item>
+  </plurals>
+  <string name="backup_gauge_photos">Photos %1$s</string>
+
+  <string name="photo_unreadable">Cette image n\'a pas pu être lue.</string>
+  <plurals name="photo_delete_waypoint_title">
+    <item quantity="one">Supprimer « %1$s » et sa photo (elle reste dans la galerie) ?</item>
+    <item quantity="many">Supprimer « %1$s » et ses %2$d photos (elles restent dans la galerie) ?</item>
+    <item quantity="other">Supprimer « %1$s » et ses %2$d photos (elles restent dans la galerie) ?</item>
+  </plurals>
+  <!-- P41.14.5 : KMZ avec les photos (aperçus 09-bibliotheque-ligne.png, 09-bibliotheque-dossier.png) -->
+  <string name="tracks_export_kmz">Exporter en KMZ…</string>
+  <!-- P41.14.5 : feuilles « Partager » et « Exporter » d'un waypoint qui a des photos (aperçus 05-partage-A.png, 05-exporter.png) -->
+  <string name="waypoint_share_title">Partager « %1$s »</string>
+  <plurals name="waypoint_share_subtitle">
+    <item quantity="one">Waypoint et %d photo</item>
+    <item quantity="many">Waypoint et %d photos</item>
+    <item quantity="other">Waypoint et %d photos</item>
+  </plurals>
+  <string name="waypoint_share_photos">Photos et position</string>
+  <plurals name="waypoint_share_photos_detail">
+    <item quantity="one">Pour une messagerie : %d photo, nom et coordonnées</item>
+    <item quantity="many">Pour une messagerie : %d photos, nom et coordonnées</item>
+    <item quantity="other">Pour une messagerie : %d photos, nom et coordonnées</item>
+  </plurals>
+  <string name="waypoint_share_kmz">Fichier KMZ</string>
+  <string name="waypoint_share_kmz_detail">Pour une application de cartes, photos comprises · %1$s</string>
+  <string name="waypoint_share_gpx">Fichier GPX</string>
+  <string name="waypoint_share_gpx_detail">Sans les photos, comme aujourd\'hui</string>
+  <string name="waypoint_export_title">Exporter « %1$s »</string>
+  <string name="waypoint_export_subtitle">Le fichier est enregistré là où vous le choisissez</string>
+  <plurals name="waypoint_export_kmz_detail">
+    <item quantity="one">Avec la photo · %2$s</item>
+    <item quantity="many">Avec les %1$d photos · %2$s</item>
+    <item quantity="other">Avec les %1$d photos · %2$s</item>
+  </plurals>
+  <string name="waypoint_export_gpx_detail">Sans les photos</string>
+  <!-- P41.14.6: photo of a waypoint sent to the group (previews 06-groupe-A.png, 06-groupe-recu.png) -->
+  <string name="group_photo_attach">Joindre une photo</string>
+  <string name="group_photo_attach_sub">Réduite, dans le point lui-même</string>
+  <string name="group_photo_rank">Photo %1$d sur %2$d</string>
+  <string name="group_photo_size">%1$d × %2$d · %3$d Ko</string>
+  <string name="group_photo_other">Autre photo…</string>
+  <string name="group_photo_limit">Déjà 10 photos dans le groupe : retirez-en une, ou envoyez sans photo.</string>
+  <string name="group_photo_received">Photo du point</string>
+  <string name="group_item_keep_photo_sub">Une copie à vous, avec sa photo, qui reste après le groupe</string>
+  <string name="waypoint_share_subtitle_none">Waypoint</string>
+  <string name="waypoint_share_group">Envoyer au groupe</string>
+  <string name="waypoint_share_group_detail">Avec une photo réduite (10 Ko) ; dans un groupe seulement</string>
+  <string name="waypoint_share_group_none">Le point seul ; dans un groupe seulement</string>
+</resources>

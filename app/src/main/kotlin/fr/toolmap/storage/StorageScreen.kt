@@ -99,6 +99,8 @@ fun StorageScreen(
     onBack: () -> Unit,
     /** Back to the map, with the zone selection started (from the empty storage, P29.7). */
     onSelectZone: () -> Unit = {},
+    /** « Effacer une zone… » of a map: back to the map, with the frame over the tiles of that storage (P41.15.2). */
+    onPurgeArea: (String) -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val sources by vm.sources.collectAsStateWithLifecycle()
@@ -197,6 +199,7 @@ fun StorageScreen(
                                         exporter.launch(StorageManager.slug(usage.name) + ".mbtiles")
                                     },
                                     onPurgeOld = { vm.purgeOlderThan(usage.sourceId, PURGE_AFTER_DAYS) },
+                                    onPurgeArea = { onPurgeArea(usage.sourceId) },
                                     onPurge = { confirm = Confirm.Purge(usage) },
                                     onDeleteMap = { confirm = Confirm.DeleteMap(usage) },
                                 )
@@ -303,6 +306,7 @@ private fun UsageRow(
     enabled: Boolean,
     onExport: () -> Unit,
     onPurgeOld: () -> Unit,
+    onPurgeArea: () -> Unit,
     onPurge: () -> Unit,
     onDeleteMap: () -> Unit,
 ) {
@@ -376,6 +380,7 @@ private fun UsageRow(
                             add(stringResource(R.string.storage_delete_map) to onDeleteMap)
                         } else {
                             add(stringResource(R.string.storage_purge_old, PURGE_AFTER_DAYS) to onPurgeOld)
+                            add(stringResource(R.string.storage_purge_area) to onPurgeArea)
                             add(stringResource(R.string.storage_purge) to onPurge)
                         }
                     }
@@ -511,6 +516,18 @@ private fun messageText(message: StorageMessage): String =
 
         is StorageMessage.PurgedTiles -> {
             stringResource(R.string.storage_purged_count, message.count)
+        }
+
+        is StorageMessage.PurgedArea -> {
+            if (message.outcome.compacted) {
+                stringResource(
+                    R.string.storage_purged_freed,
+                    message.outcome.removed,
+                    formatBytes(message.outcome.bytes),
+                )
+            } else {
+                stringResource(R.string.storage_purged_later, message.outcome.removed)
+            }
         }
 
         StorageMessage.MapDeleted -> {

@@ -177,3 +177,42 @@ data class WaypointEntity(
     val createdAt: Long,
     val format: String? = null,
 )
+
+/**
+ * A photo of a waypoint (P41.14, `docs/specs/waypoint-photos.md` § 3): the link to the original in the gallery and what
+ * ToolMap knows of it; [file] names an image of the private `photos/` folder only when there is no readable original.
+ * Enums are stored by name ([fr.toolmap.core.track.GalleryAccess], [fr.toolmap.core.track.BearingQuality],
+ * [fr.toolmap.core.track.PhotoSource]).
+ */
+@Entity(
+    tableName = "waypoint_photos",
+    foreignKeys =
+        [
+            ForeignKey(
+                WaypointEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["waypointId"],
+                onDelete = ForeignKey.CASCADE,
+            ),
+        ],
+    indices = [Index("waypointId")],
+)
+data class WaypointPhotoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val waypointId: Long,
+    val rank: Int,
+    val galleryUri: String? = null,
+    val galleryName: String? = null,
+    val galleryAccess: String,
+    val file: String? = null,
+    val widthPx: Int,
+    val heightPx: Int,
+    val bytes: Long,
+    val takenAtMillis: Long? = null,
+    val originLat: Double? = null,
+    val originLon: Double? = null,
+    val bearingDeg: Double? = null,
+    val bearingQuality: String? = null,
+    val fovDeg: Double? = null,
+    val source: String,
+)

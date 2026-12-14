@@ -11,6 +11,7 @@ import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.backup.PendingRestore
+import fr.toolmap.data.photos.PhotoHousekeeping
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.TileLocation
 import fr.toolmap.data.weather.BarometerWatch
@@ -26,6 +27,7 @@ import fr.toolmap.problem.ProblemUpload
 import fr.toolmap.record.PaceController
 import fr.toolmap.record.WalkPace
 import fr.toolmap.storage.TileStorages
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
 import org.maplibre.android.module.http.HttpRequestUtil
@@ -45,6 +47,9 @@ class ToolMapApp : Application() {
     /** The barometer's watch with the GPS off (P41.3): follows the settings and the GPS for as long as the process lives. */
     @Inject
     lateinit var barometerWatch: Lazy<BarometerWatch>
+
+    @Inject
+    lateinit var photoHousekeeping: Lazy<PhotoHousekeeping>
 
     /** The live-test tools (`:debugkit`); none since that module left the build (ADR-072). */
     @Inject
@@ -109,6 +114,25 @@ class ToolMapApp : Application() {
             outing.get().start()
             watch.get().start()
         }
+        sweepPhotos()
+    }
+
+    /**
+     * The photos of the waypoints (P41.14, `docs/specs/waypoint-photos.md` § 12): images no photo names any more,
+     * gallery entries left pending by an abrupt stop, originals gone from the gallery, rights taken back.
+     */
+    private fun sweepPhotos() {
+        Thread({
+            catchReported("photos.sweep") { runBlocking { photoHousekeeping.get().sweep() } }.onSuccess {
+                EventLog.event(
+                    "photos.sweep",
+                    "files" to it.filesDeleted,
+                    "pending" to it.pendingDeleted,
+                    "gone" to it.gone,
+                    "lost" to it.lost,
+                )
+            }
+        }, "photo-sweep").apply { priority = Thread.MIN_PRIORITY }.start()
     }
 
     /**

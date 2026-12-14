@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import fr.toolmap.core.download.ZoneStatus
@@ -84,5 +85,36 @@ class DownloadScreenTest {
         rule.onNodeWithText("Annuler").performClick()
         rule.waitForIdle()
         assertEquals(ZoneStatus.QUEUED, fixture.jobs.get("going")?.status)
+    }
+
+    @Test
+    fun `only a finished zone offers Effacer ses tuiles, with its weight`() {
+        setContent()
+        rule.onNodeWithContentDescription("Actions sur « Col du Granier »").performClick()
+        rule.onNodeWithText("Retirer de la liste").assertExists()
+        rule.onAllNodesWithText("Effacer ses tuiles").assertCountEquals(0)
+        rule.onNodeWithText("Retirer de la liste").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Actions sur « Fort Barraux »").performClick()
+        rule.onNodeWithText("Effacer ses tuiles").assertExists()
+        rule.onNodeWithText("Mo ; les autres zones restent", substring = true, useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `Effacer ses tuiles asks first, then starts the erasing of that zone`() {
+        setContent()
+        rule.onNodeWithContentDescription("Actions sur « Fort Barraux »").performClick()
+        rule.onNodeWithText("Effacer ses tuiles").performClick()
+        rule.onNodeWithText("Celles qu'une autre zone de la liste utilise restent", substring = true).assertExists()
+        rule.onNodeWithText("Annuler").performClick()
+        rule.waitForIdle()
+        assertNull(fixture.purges.progress.value)
+        rule.onNodeWithContentDescription("Actions sur « Fort Barraux »").performClick()
+        rule.onNodeWithText("Effacer ses tuiles").performClick()
+        rule.onNodeWithText("Confirmer").performClick()
+        rule.waitForIdle()
+        assertEquals(0, fixture.purges.progress.value?.done)
+        // The zone leaves the list once its tiles are erased, by the worker: until then it stays.
+        assertEquals(ZoneStatus.DONE, fixture.jobs.get("barraux")?.status)
     }
 }

@@ -32,6 +32,35 @@ data class SourceUsage(
     val usedBy: List<String> = emptyList(),
 )
 
+/** The tiles of a storage inside a frame, and the bytes of their data (« Effacer une zone », P41.15.2). */
+data class AreaFigures(
+    val tiles: Long,
+    val bytes: Long,
+) {
+    operator fun plus(other: AreaFigures) = AreaFigures(tiles + other.tiles, bytes + other.bytes)
+
+    companion object {
+        val NONE = AreaFigures(0L, 0L)
+    }
+}
+
+/**
+ * What an erasing did: the tiles removed, the bytes of their data, and whether the file was compacted (the place given
+ * back to the phone); without room for the copy SQLite makes, the compaction is left to the next one.
+ */
+data class PurgeOutcome(
+    val removed: Int,
+    val bytes: Long,
+    val compacted: Boolean,
+) {
+    operator fun plus(other: PurgeOutcome) =
+        PurgeOutcome(removed + other.removed, bytes + other.bytes, compacted && other.compacted)
+
+    companion object {
+        val NONE = PurgeOutcome(0, 0L, true)
+    }
+}
+
 /** A `.mbtiles` file copied to a temporary place and checked, waiting for the user to say where it goes. */
 class StagedPackage(
     internal val file: File,
@@ -204,6 +233,91 @@ class StorageManager(
         val removed = file.deleteInArea(area, zooms)
         file.compact()
         return removed
+    }
+
+    /** The zooms stored in [storageId], without creating its file. */
+    fun storedZooms(storageId: String): Set<Int> = store.peek(storageId)?.tileCountByZoom()?.keys.orEmpty()
+
+    /** The tiles of [storageId] that intersect [area] at [zooms], and the bytes of their data. */
+    fun areaFigures(
+        storageId: String,
+        area: Bounds,
+        zooms: IntRange,
+    ): AreaFigures =
+        store
+            .peek(storageId)
+            ?.areaFigures(area, zooms)
+            ?.values
+            ?.fold(AreaFigures.NONE) { sum, (tiles, bytes) -> sum + AreaFigures(tiles, bytes) }
+            ?: AreaFigures.NONE
+
+    /**
+     * « Effacer une zone » (P41.15.2): removes the tiles of [storageId] that intersect [area] at [zooms], telling
+     * [onProgress] how many are done out of how many, then compacts the file when the phone has room for the copy
+     * SQLite makes ([freeBytes] at least the size of the file), saying so through [onCompacting].
+     */
+    fun purgeArea(
+        storageId: String,
+        area: Bounds,
+        zooms: IntRange,
+        onProgress: (done: Int, total: Int) -> Unit,
+        onCompacting: () -> Unit = {},
+        freeBytes: () -> Long = { store.directory.usableSpace },
+    ): PurgeOutcome {
+        val file = store.peek(storageId) ?: return PurgeOutcome.NONE
+        val figures = file.areaFigures(area, zooms)
+        val total = figures.values.sumOf { it.first }.toInt()
+        val bytes = figures.values.sumOf { it.second }
+        var done = 0
+        onProgress(0, total)
+        for (z in zooms) {
+            if ((figures[z]?.first ?: 0L) == 0L) continue
+            file.deleteInAreaByColumns(area, z, PURGE_COLUMNS) { band ->
+                done += band
+                onProgress(done.coerceAtMost(total), total)
+            }
+        }
+        return PurgeOutcome(done, bytes, compactIfRoom(file, onCompacting, freeBytes))
+    }
+
+    /**
+     * Removes the tiles of [storageId] listed zoom by zoom (packed with `TileSet.pack`), then compacts as [purgeArea]
+     * does: « Effacer ses tuiles » of a download (P41.15.3).
+     */
+    fun purgeTiles(
+        storageId: String,
+        tiles: Map<Int, Collection<Long>>,
+        onProgress: (done: Int, total: Int) -> Unit,
+        onCompacting: () -> Unit = {},
+        freeBytes: () -> Long = { store.directory.usableSpace },
+    ): PurgeOutcome {
+        val file = store.peek(storageId) ?: return PurgeOutcome.NONE
+        val before = file.payloadBytes()
+        val total = tiles.values.sumOf { it.size }
+        var done = 0
+        var removed = 0
+        onProgress(0, total)
+        for ((z, list) in tiles) {
+            for (chunk in list.chunked(PURGE_CHUNK)) {
+                removed += file.deleteTiles(z, chunk)
+                done += chunk.size
+                onProgress(done, total)
+            }
+        }
+        val bytes = (before - file.payloadBytes()).coerceAtLeast(0L)
+        return PurgeOutcome(removed, bytes, compactIfRoom(file, onCompacting, freeBytes))
+    }
+
+    private fun compactIfRoom(
+        file: MbTilesFile,
+        onCompacting: () -> Unit,
+        freeBytes: () -> Long,
+    ): Boolean {
+        // VACUUM writes a copy of the whole file: without that room, the place is given back next time.
+        if (freeBytes() < file.diskBytes()) return false
+        onCompacting()
+        file.compact()
+        return true
     }
 
     /** Removes tiles downloaded before [cutoffMillis]. */
@@ -442,6 +556,10 @@ class StorageManager(
         const val MAX_PACKAGE_BYTES = 4L * 1024 * 1024 * 1024
         private val RASTER_FORMATS = setOf("png", "jpg", "jpeg", "webp")
         private const val BATCH = 400
+
+        // Columns of tiles removed per transaction while erasing a zone, and tiles per transaction for a list.
+        private const val PURGE_COLUMNS = 4
+        private const val PURGE_CHUNK = 200
         private const val BUFFER = 64 * 1024
 
         /** A source id from a display name: lower case, letters and digits separated by dashes. */

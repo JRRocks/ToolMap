@@ -3,6 +3,7 @@ package fr.toolmap.tracks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +51,7 @@ import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.route.SavedRouteInfo
 import fr.toolmap.core.track.ElevationProfile
+import fr.toolmap.core.track.GpxLink
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.TrackJson
 import fr.toolmap.core.track.TrackPoint
@@ -62,6 +67,10 @@ import fr.toolmap.map.PANEL_INSET
 import fr.toolmap.map.StateIcon
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.record.LocalWalkPace
+import fr.toolmap.photos.PhotoIcons
+import fr.toolmap.photos.PhotoStrip
+import fr.toolmap.photos.SheetPhotos
+import fr.toolmap.photos.WaypointLinks
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
@@ -102,6 +111,10 @@ fun TappedItemSheet(
     onDownloadAround: (ItemRef, String) -> Unit = { _, _ -> },
     /** The profile of a track, for the small one of its sheet. */
     profileOf: suspend (Long) -> ElevationProfile? = { null },
+    /** The photos of a waypoint (P41.14.2): the strip under its name, or the « Photo » tile without any. */
+    photos: SheetPhotos? = null,
+    /** The height of the sheet in px, once laid out: the map slides above it (P41.14.4). */
+    onHeight: (Int) -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     val unnamed = stringResource(R.string.tracks_unnamed)
@@ -110,6 +123,7 @@ fun TappedItemSheet(
     val name: String?
     val figures = ArrayList<String>()
     val notes = ArrayList<String>()
+    var links = emptyList<GpxLink>()
     var leading: @Composable () -> Unit = { StateIcon(MenuIcons.Polyline) }
     var guide: Guidance? = null
     when (ref.kind) {
@@ -153,6 +167,7 @@ fun TappedItemSheet(
             figures += fmt.position(w.lat, w.lon).text
             w.cmt?.takeIf { it.isNotBlank() }?.let { notes += it }
             w.desc?.takeIf { it.isNotBlank() && it != w.cmt }?.let { notes += it }
+            links = remember(w.linksJson) { TrackJson.decodeLinks(w.linksJson) }
             if (from != null) guide = Navigation.guide(from.first, from.second, NavTarget(w.lat, w.lon))
         }
     }
@@ -160,9 +175,14 @@ fun TappedItemSheet(
         alerts.follow?.let { f ->
             f.id == ref.id && (f.kind == FollowKind.TRACK) == (ref.kind == ItemKind.TRACK)
         } == true
+    val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { onHeight(it.size.height + handle) }
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -213,6 +233,15 @@ fun TappedItemSheet(
                     }
                 }
             }
+            val strip = photos?.takeIf { ref.kind == ItemKind.WAYPOINT && it.photos.isNotEmpty() }
+            if (strip != null) {
+                PhotoStrip(
+                    photos = strip.photos,
+                    onOpen = strip.onOpen,
+                    onAdd = strip.onAdd,
+                    contentPadding = PaddingValues(horizontal = PANEL_INSET),
+                )
+            }
             notes.forEach {
                 Text(
                     it,
@@ -220,6 +249,7 @@ fun TappedItemSheet(
                     modifier = Modifier.padding(horizontal = PANEL_INSET + 4.dp),
                 )
             }
+            if (links.isNotEmpty()) WaypointLinks(links, Modifier.padding(horizontal = PANEL_INSET + 4.dp))
             when (ref.kind) {
                 ItemKind.WAYPOINT -> {
                     guide?.let { BearingReading(it) }
@@ -240,6 +270,10 @@ fun TappedItemSheet(
                             },
                         ) { onWatch(ref) }
                         ActionTile(Icons.Filled.Edit, stringResource(R.string.tracks_edit_waypoint)) { onEdit(ref) }
+                        // Without photo, a third tile (Q1 A, preview 01-fiche-A-sans-photo): the sheet keeps its height.
+                        if (photos != null && photos.photos.isEmpty()) {
+                            ActionTile(PhotoIcons.AddAPhoto, stringResource(R.string.photo_tile)) { photos.onAdd() }
+                        }
                     }
                 }
 
@@ -279,8 +313,14 @@ fun TappedItemSheet(
         }
     }
     if (askDelete) {
+        val photoCount = photos?.photos?.size ?: 0
         ConfirmDialog(
-            title = stringResource(R.string.tracks_delete_title, name ?: unnamed),
+            title =
+                if (ref.kind == ItemKind.WAYPOINT && photoCount > 0) {
+                    pluralStringResource(R.plurals.photo_delete_waypoint_title, photoCount, name ?: unnamed, photoCount)
+                } else {
+                    stringResource(R.string.tracks_delete_title, name ?: unnamed)
+                },
             message = stringResource(R.string.tracks_delete_final),
             confirmLabel = stringResource(R.string.tracks_delete),
             destructive = true,
@@ -371,3 +411,6 @@ internal fun PrimaryAction(
         Button(onClick = onClick, modifier = modifier, content = content)
     }
 }
+
+// The drag handle above the content of a sheet (4 dp between two paddings of 22 dp), part of the height it covers.
+private val SHEET_HANDLE = 48.dp

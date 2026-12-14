@@ -139,7 +139,8 @@ class MeasureViewModelTest {
         vm.addAt(45.0, 6.0)
         vm.addAt(45.001, 6.0)
         vm.save(ItemKind.ROUTE, "Plan du jour")
-        waitFor("route stored") { repo.library.first().routes.size == 1 }
+        // The view model closes on the thread that stored the route, which the library may announce first.
+        waitFor("route stored and tool closed") { repo.library.first().routes.size == 1 && !vm.ui.value.active }
         assertEquals("Plan du jour", runBlocking { repo.library.first().routes.single().name })
         // The tool closes once the store has answered, on the thread of the base (Main is unconfined here): the route
         // can be seen a moment before.

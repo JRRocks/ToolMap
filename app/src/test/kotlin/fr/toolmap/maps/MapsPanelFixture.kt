@@ -26,6 +26,7 @@ import fr.toolmap.data.workspaces.WorkspaceStore
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.map.MapViewModel
 import fr.toolmap.record.GnssSatellites
+import fr.toolmap.storage.TilePurgeScheduler
 import fr.toolmap.testing.stopTurningLooper
 import okhttp3.OkHttpClient
 import org.robolectric.RuntimeEnvironment
@@ -68,7 +69,7 @@ class MapsPanelFixture(
                 )
             },
         )
-    private val store = MbTilesStore(File(root, "tiles"), repository)
+    val store = MbTilesStore(File(root, "tiles"), repository)
     private val offline = OfflineMode()
 
     /** The settings both view models read: the tests of the bulletins set a key there (P41.1.8.5). */
@@ -90,6 +91,7 @@ class MapsPanelFixture(
             settingsStore = settings,
             jobStore = jobs,
             quietZones = offlineQuietZones(File(root, "datasets-maps")),
+            purges = TilePurgeScheduler { error("no WorkManager in this test") },
         )
 
     val vm =

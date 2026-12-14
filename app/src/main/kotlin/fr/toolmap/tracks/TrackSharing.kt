@@ -14,10 +14,15 @@ object TrackSharing {
     /** Where shared files are written; matches `res/xml/file_paths.xml`. */
     fun directory(context: Context): File = File(context.cacheDir, DIRECTORY)
 
-    /** A safe file name for a track called [name]. */
-    fun fileName(name: String?): String {
+    const val KMZ_EXTENSION = ".kmz"
+
+    /** A safe file name for a track called [name], with [extension] (a GPX by default). */
+    fun fileName(
+        name: String?,
+        extension: String = ".gpx",
+    ): String {
         val clean = (name ?: "").replace(Regex("[^\\p{L}\\p{N}._-]+"), "_").trim('_', '.').take(MAX_NAME)
-        return (clean.ifEmpty { "trace" }) + ".gpx"
+        return (clean.ifEmpty { "trace" }) + extension
     }
 
     fun share(
@@ -32,6 +37,29 @@ object TrackSharing {
                 .setType(mime)
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Hands photos and a text to another app (« Photos et position », P41.14.5, § 9). */
+    fun shareImages(
+        context: Context,
+        files: List<File>,
+        text: String,
+        title: String,
+    ) {
+        val uris = ArrayList(files.map { FileProvider.getUriForFile(context, authority(context), it) })
+        val send =
+            Intent(Intent.ACTION_SEND_MULTIPLE)
+                .setType(if (files.all { it.extension == "jpg" }) "image/jpeg" else "image/*")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                .putExtra(Intent.EXTRA_TEXT, text)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        uris.firstOrNull()?.let { first ->
+            send.clipData =
+                android.content.ClipData.newRawUri(null, first).apply {
+                    uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
+                }
+        }
         context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 

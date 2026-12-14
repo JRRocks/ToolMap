@@ -95,4 +95,40 @@ interface TrackDao {
 
     @Query("DELETE FROM waypoints WHERE id = :id")
     suspend fun deleteWaypoint(id: Long)
+
+    @Insert
+    suspend fun insertPhoto(photo: WaypointPhotoEntity): Long
+
+    @Update
+    suspend fun update(photo: WaypointPhotoEntity)
+
+    @Update
+    suspend fun updatePhotos(photos: List<WaypointPhotoEntity>)
+
+    @Query("SELECT * FROM waypoint_photos WHERE waypointId = :waypointId ORDER BY rank, id")
+    suspend fun photos(waypointId: Long): List<WaypointPhotoEntity>
+
+    @Query("SELECT * FROM waypoint_photos WHERE waypointId = :waypointId ORDER BY rank, id")
+    fun observePhotos(waypointId: Long): Flow<List<WaypointPhotoEntity>>
+
+    @Query("SELECT * FROM waypoint_photos WHERE id = :id")
+    suspend fun photo(id: Long): WaypointPhotoEntity?
+
+    @Query("SELECT * FROM waypoint_photos")
+    suspend fun allPhotos(): List<WaypointPhotoEntity>
+
+    @Query("SELECT * FROM waypoint_photos ORDER BY waypointId, rank, id")
+    fun observeAllPhotos(): Flow<List<WaypointPhotoEntity>>
+
+    @Query("SELECT COUNT(*) FROM waypoint_photos WHERE waypointId = :waypointId")
+    suspend fun photoCount(waypointId: Long): Int
+
+    @Query(
+        "SELECT p.* FROM waypoint_photos p JOIN waypoints w ON w.id = p.waypointId " +
+            "WHERE w.folderId IN (:folderIds)",
+    )
+    suspend fun photosInFolders(folderIds: List<Long>): List<WaypointPhotoEntity>
+
+    @Query("DELETE FROM waypoint_photos WHERE id = :id")
+    suspend fun deletePhoto(id: Long)
 }

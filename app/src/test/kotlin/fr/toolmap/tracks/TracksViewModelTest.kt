@@ -12,6 +12,8 @@ import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
+import fr.toolmap.data.photos.KmzFiles
+import fr.toolmap.data.photos.PhotoStore
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -123,6 +125,7 @@ class TracksViewModelTest {
             ElevationCompleter(ElevationTiles { _, _, _ -> flatTile }),
             TerrainSlopes(ElevationTiles { _, _, _ -> flatTile }),
             SettingsStore(File(dir, "settings.json")),
+            KmzFiles(repository, PhotoStore.None, File(dir, "kmz")),
         )
 
     @Test
@@ -320,6 +323,20 @@ class TracksViewModelTest {
         eventually("updated") { runBlocking { vm.waypoint(id)!!.name } == "Refuge" }
         assertEquals(1, runBlocking { repository.library.first().waypoints.size })
         assertNull(runBlocking { vm.waypoint(9999) })
+    }
+
+    @Test
+    fun `a waypoint created in a folder of the library stays in it, and the library says it itself`() {
+        val folder = runBlocking { requireNotNull(repository.createFolder(null, "cerknicko-jezero")) }
+        var saved: Long? = null
+        vm.saveWaypoint(null, Waypoint(45.5, 6.5, name = "Waypoint 1"), folderId = folder, announce = false) {
+            saved = it
+        }
+        eventually("created") { saved != null }
+        val waypoint = runBlocking { repository.library.first().waypoints.single() }
+        assertEquals(saved, waypoint.id)
+        assertEquals(folder, waypoint.folderId)
+        assertTrue(messages.none { it.resId == R.string.waypoint_saved })
     }
 
     @Test

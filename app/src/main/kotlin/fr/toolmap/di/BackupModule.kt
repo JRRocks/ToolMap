@@ -14,9 +14,11 @@ import fr.toolmap.core.problem.catchReported
 import fr.toolmap.data.backup.BackupHooks
 import fr.toolmap.data.backup.BackupLocations
 import fr.toolmap.data.backup.BackupService
+import fr.toolmap.data.photos.AndroidPhotoMedia
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.MbTilesFile
 import fr.toolmap.data.tracks.TrackDatabase
+import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.storage.TileStorages
 import javax.inject.Singleton
 
@@ -36,6 +38,8 @@ object BackupModule {
         @ApplicationContext context: Context,
         locations: BackupLocations,
         database: TrackDatabase,
+        repository: TrackRepository,
+        media: AndroidPhotoMedia,
     ): BackupService =
         BackupService(
             locations = locations,
@@ -52,9 +56,19 @@ object BackupModule {
                             }
                         }
                     },
+                    // The photos of the waypoints (P41.14.7): originals read in the gallery, images ToolMap keeps.
+                    photoSources = { media.backupSources(repository.allPhotos()) },
+                    galleryVersion = media::galleryVersion,
                 ),
             workDir = context.cacheDir,
         )
+
+    @Provides
+    fun photoBackupFigures(repository: TrackRepository): fr.toolmap.backup.PhotoBackupFigures =
+        fr.toolmap.backup.PhotoBackupFigures {
+            val photos = repository.allPhotos().filter { fr.toolmap.core.track.WaypointPhotos.backedUp(it) }
+            photos.size to photos.sumOf { it.bytes ?: 0L }
+        }
 
     @Provides
     fun offlineMapLabels(storage: StorageManager): OfflineMapLabels = OfflineMapLabels(storage::labelsByFile)

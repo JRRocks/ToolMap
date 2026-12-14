@@ -267,6 +267,89 @@ class MbTilesFile private constructor(
             ).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
     }
 
+    /**
+     * How many tiles of the zooms [zooms] intersect [area] (degrees) and how many bytes of tile data they hold, zoom
+     * by zoom (« Effacer une zone », P41.15.2).
+     */
+    fun areaFigures(
+        area: Bounds,
+        zooms: IntRange,
+    ): Map<Int, Pair<Long, Long>> =
+        zooms.associateWith { z ->
+            val (args, where) = areaWhere(area, z)
+            db
+                .rawQuery("SELECT COUNT(*), COALESCE(SUM(LENGTH(tile_data)), 0) FROM tiles WHERE $where", args)
+                .use { c -> if (c.moveToFirst()) c.getLong(0) to c.getLong(1) else 0L to 0L }
+        }
+
+    /**
+     * Deletes the tiles of zoom [z] that intersect [area], a band of [columns] columns at a time, telling [onBatch]
+     * how many each band removed (the progress of « Effacer une zone »). Returns how many in all.
+     */
+    fun deleteInAreaByColumns(
+        area: Bounds,
+        z: Int,
+        columns: Int,
+        onBatch: (Int) -> Unit,
+    ): Int {
+        val a = TileMath.tileAt(area.minX, area.maxY, z)
+        val b = TileMath.tileAt(area.maxX, area.minY, z)
+        val rowLow = TileMath.tmsY(b.y, z).toString()
+        val rowHigh = TileMath.tmsY(a.y, z).toString()
+        var removed = 0
+        var from = a.x
+        while (from <= b.x) {
+            val to = minOf(b.x, from + columns - 1)
+            val args = arrayOf(z.toString(), from.toString(), to.toString(), rowLow, rowHigh)
+            val where = "zoom_level = ? AND tile_column BETWEEN ? AND ? AND tile_row BETWEEN ? AND ?"
+            db.beginTransactionNonExclusive()
+            val band =
+                try {
+                    val n = db.delete("tiles", where, args)
+                    db.delete("tm_tile_info", where, args)
+                    db.setTransactionSuccessful()
+                    n
+                } finally {
+                    db.endTransaction()
+                }
+            removed += band
+            onBatch(band)
+            from = to + 1
+        }
+        return removed
+    }
+
+    /** Deletes the tiles of zoom [z] at the XYZ positions packed with [TileSet.pack]; returns how many. */
+    fun deleteTiles(
+        z: Int,
+        tiles: Collection<Long>,
+    ): Int {
+        var removed = 0
+        db.beginTransactionNonExclusive()
+        try {
+            for (packed in tiles) {
+                val args = coordinates(z, TileSet.x(packed), TileSet.y(packed))
+                removed += db.delete("tiles", WHERE_TILE, args)
+                db.delete("tm_tile_info", WHERE_TILE, args)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return removed
+    }
+
+    private fun areaWhere(
+        area: Bounds,
+        z: Int,
+    ): Pair<Array<String>, String> {
+        val a = TileMath.tileAt(area.minX, area.maxY, z)
+        val b = TileMath.tileAt(area.maxX, area.minY, z)
+        val args =
+            arrayOf(z, a.x, b.x, TileMath.tmsY(b.y, z), TileMath.tmsY(a.y, z)).map(Int::toString).toTypedArray()
+        return args to "zoom_level = ? AND tile_column BETWEEN ? AND ? AND tile_row BETWEEN ? AND ?"
+    }
+
     /** Deletes every tile of the zooms [zooms] whose area intersects [area] (degrees). Returns how many. */
     fun deleteInArea(
         area: Bounds,
