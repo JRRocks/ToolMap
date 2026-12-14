@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-15 — P41, suite 31 : six branches en thème sombre sur l'émulateur, essai de la 0.4.1206 lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai des six branches en thème sombre et à × 1,3 (run 7), transmettre les défauts, lancer l'essai de la version d'essai 0.4.1206.
+
+**Essai sur l'émulateur, run 7** (sous-agent, `ToolMap_Essai` sans fenêtre, mémoire au plus 78,7 %, parties B à F puis A) : aucun plantage, aucun ANR.
+- Interface `edabc4e` (0.4.1008) : conforme sur tous les points (accueil, pays, pastilles et « Verrouiller », fin du tour, guide, Réglages, mode nuit rouge allumé puis éteint).
+- Mise à jour `28e7b066` (0.4.1112) : conforme ; « Rechercher au lancement » à 5 dp de son interrupteur à 1,3 (signalé).
+- Baromètre `50dea634` (0.4.306) : conforme (« Pression », courbes 24 h et 3 jours, cadre GPS entier).
+- Photos `f22213d` (0.4.922) : « Garder la direction » identique à la 0.4.921 ; défauts transmis : à 1,3 sous-titre coupé dans « Ajouter une photo » et « Enregi » dans « Nouveau waypoint » ; 3 bogues `map.overlay.photos` (getSourceAs, PhotoConeLayers.kt:206) en changeant le thème ou la taille du texte avec « Direction de la photo » ouvert. L'application a voulu envoyer ce bogue au serveur de coordination : refusé (401), aucun ticket.
+- Sans réseau `878061a` (0.4.821) : conforme ; défaut transmis : « Position reçue » à 360 dp × 1,3 s'ouvre à mi-hauteur et coupe sa rangée d'actions ; contrastes en clair à vérifier contre l'aperçu (pastilles numérotées 3,85:1, lien 3,89:1).
+- Couverture `14702d6a` (0.4.534) : bouton de l'opérateur, « Carte ARCEP » sur deux lignes, légende cachée puis revenue, « Zones affichées », ligne « Données », « ≈ 5,3 Mo » avec la virgule : conformes. Défauts transmis : rien ne se passe quand les données manquent (ni message ni barre, bouton actif ; échec prévu bien noté au journal de l'application ; aperçu demandé si aucun n'est validé) ; boutons non grisés sans réseau ; nombre et unité séparés en fin de ligne ; attribution sur la pastille « Légende » ; encart ARCEP absent après un changement de thème tant que la carte ne bouge pas. Ses panneaux s'ouvrent encore sous la barre sur sa branche seule : la version d'essai les place au-dessus (consigne : ne pas les déplacer sur la branche).
+- Non testable : antennes, carte de l'ARCEP, progression du calcul (aucune publication de données) ; « Serveur injoignable » (groupe).
+- Rapport : dossier de travail de la session maître (hors dépôt).
+
+**Version d'essai 0.4.1206** (`b7c6dcf3`, run « CI » 706 en cours) : huit branches à leur dernier « Code prêt » (mise à jour `28e7b066`, baromètre `50dea634`, sans réseau `878061a`, photos `f22213d`, interface `b47f676`, couverture `14702d6a`, sortie `5c7b89f3`, relief `9100012a`), la pente à `fd589a10` ; calque « Ombre du soleil » branché dans la pile. Essai lancé (run 9) : mise à jour depuis la 0.4.1205 sans geste (place de la carte), smoke.sh, panneaux au-dessus de la barre, sortie et relief (points du run 8), défauts connus, puis la pente sur sa branche.
+
+**En attente de l'utilisateur** : publier les données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public (artefacts gardés jusqu'aux 20 et 21 décembre) ; réponses de la 9e page.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 9 ; si la 0.4.1206 est conforme, la copier dans le Drive « APK debug » ; transmettre les défauts ; essayer les corrections des branches quand elles sont annoncées prêtes.
+
 ## 2026-12-14 — P41, suite 30 : version d'essai 0.4.1205 sur le Drive, 10 questions sur la 9e page (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai de la version d'essai 0.4.1205, la mettre à disposition du téléphone, relayer les remarques, compléter la 9e page.
