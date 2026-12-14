@@ -1609,3 +1609,7 @@ basse. `docs/specs/app-update.md` (tableau des textes et § « à vérifier sur 
 
 **Comment c'est vérifié.** `UpdateNotificationsTest` : « prête » crée son canal en importance par défaut, sans son, avec
 la montagne ; `./gradlew check assembleDebug` vert (0.4.1111).
+
+Run « CI » 49291692606 (327926b) vert, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.18.11 (327926b), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
