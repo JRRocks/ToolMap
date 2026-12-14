@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.8.3] Numéros de notification propres à la sortie (41600 à 41699)
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : à la demande de la session maître (version d'essai 0.4.1200, qui réunit les neuf branches P41), donner aux notifications de l'heure de demi-tour, de la sortie confiée et du veilleur des numéros qu'aucune autre fonction ne prend : l'heure de demi-tour et la baisse de pression du baromètre avaient le même (4302).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.714 (661964d1, rapport bc1f263c) ; pas de Drive ni de poste local.
+- **Réalisé** : `AndroidAlertNotifier.TURNAROUND_ID` 41601 (était 4302), `OUTING_ID` 41602 (était 4303) ; `AndroidWatchPlatform` : 41610, 41611, 41612 (étaient 4310 à 4312). La plage 41600 à 41699 est réservée à P41 « sortie ». Lignes « Nouveautés » proposées dans le rapport (§ 34), sans fichier `nouveautes.md` sur cette branche.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : tests existants des notifications (`OutingAlarmTest`, `TurnaroundControllerTest`) ; build et CI : rapport § 34.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
+
 ## 2026-12-14 — Session code p41-sortie — [P41.6.6] Le départ nommé par le waypoint le plus proche ; phrase sur la vie privée dans « Confier ma sortie »
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : appliquer les réponses de l'utilisateur du 2026-12-14 (7e page de choix, transmise par la session maître) : le départ nommé par le waypoint le plus proche à 200 m au plus (question 18, a) ; la phrase « Les membres du groupe peuvent lire cette sortie. » sous « Si … ne réagit pas » (question 19, a) ; les trois écarts de « Confier ma sortie » gardés (question 20, a).

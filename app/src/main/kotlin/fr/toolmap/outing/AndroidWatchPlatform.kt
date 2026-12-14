@@ -311,9 +311,11 @@ class AndroidWatchPlatform(
         const val KEY_POSTPONED = "postponed"
         const val KEY_GROUP_RUNG = "group-rung"
         const val CHANNEL_ID = "outing-watch"
-        const val RECEIVED_ID = 4310
-        const val RETURN_ID = 4311
-        const val RING_ID = 4312
+
+        // In the ids 41600 to 41699 of P41 « sortie » (see AndroidAlertNotifier).
+        const val RECEIVED_ID = 41_610
+        const val RETURN_ID = 41_611
+        const val RING_ID = 41_612
         const val ALARM_CHANNEL_ID = "outing-alarm"
         val ALARM_VIBRATION = longArrayOf(0, 800, 400, 800, 400, 800)
     }

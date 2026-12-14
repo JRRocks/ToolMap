@@ -183,8 +183,10 @@ class AndroidAlertNotifier(
         const val CHANNEL_ID = "alerts"
         const val OFF_TRACK_ID = 4300
         const val ARRIVED_ID = 4301
-        const val TURNAROUND_ID = 4302
-        const val OUTING_ID = 4303
+
+        // P41 « sortie » keeps the ids 41600 to 41699, used by no other feature (master session, 2026-12-14).
+        const val TURNAROUND_ID = 41_601
+        const val OUTING_ID = 41_602
         val TURNAROUND_PATTERN = longArrayOf(0, 400, 150, 400, 150, 400)
         const val PROXIMITY_BASE = 4400
         const val ID_MASK = 0xFF
