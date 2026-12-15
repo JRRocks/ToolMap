@@ -660,7 +660,8 @@ gardé). « Regarde si la 0.4.292 fait de même. Si c'est nouveau, corrige-le. �
   « La carte suit », retour de l'état sauvegardé), plus un seul dans la version d'essai : « Activer la position » de
   « Partager ma position » (P41.9.3), sur un geste de l'utilisateur.
 - Garder la position allumée d'un lancement à l'autre, ou après une mise à jour seulement, serait une fonction
-  nouvelle (le GPS rallumé sans geste au démarrage) : à l'utilisateur de dire s'il la veut.
+  nouvelle (le GPS rallumé sans geste au démarrage) : à l'utilisateur de dire s'il la veut. La session maître l'a
+  mise sur la page de choix : question 11.
 
 **Remarque 2 : petit écran, texte × 1,3, un panneau de la carte ouvert.** « Sur un écran de 320 dp, texte à 1,3, quand
 un panneau est ouvert, la carte n'a plus que la hauteur des pastilles du haut. L'attribution « © OSM · IGN » se dessine
@@ -738,8 +739,8 @@ Hauteur des panneaux (dp), mesurée sur les rendus (texte × 1,3) :
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
-questions 7 à 10 changent un écran qui existe déjà : rien n'en est codé avant la réponse, la version d'essai garde
-l'écran d'aujourd'hui.
+questions 7 à 11 changent un écran ou un comportement qui existe déjà : rien n'en est codé avant la réponse, la version
+d'essai garde ceux d'aujourd'hui.
 
 **Question 1 : l'en-tête du groupe « Données ouvertes » dans « Cartes disponibles ».** Les calques de données
 (couverture : réseau mobile, zones de quiétude) et les cartes calculées sur le téléphone (pente : risque
@@ -884,6 +885,16 @@ monte jamais au-dessus des pastilles du haut et d'une ligne pour les crédits ; 
 
 La même règle irait aux panneaux des outils (« Mesure », dessin, « Soleil et vue », dernière étape d'« Imprimer à
 l'échelle »), qui soulèvent crédits et + / − de la même façon : à dire avec la réponse.
+
+**Question 11 : la position après une mise à jour ou un redémarrage** (§ 3.16, remarque 1 ; numéro et choix posés par
+la session maître sur la page de choix, le 2026-12-15). Aujourd'hui, comme dans la 0.4.292 publique, la position en
+temps réel repart éteinte quand l'application repart à neuf : après une mise à jour, un arrêt forcé ou un redémarrage
+du téléphone.
+1. A : comme aujourd'hui : la position repart éteinte, et se rallume d'un geste.
+2. B : elle se rallume toute seule, dans le même mode, si elle était allumée à l'arrêt.
+
+Avec B, le GPS se rallume au démarrage sans geste, seulement si la position était allumée à l'arrêt et que
+l'autorisation de localisation est toujours donnée.
 
 ## 5. À transmettre aux sessions
 
@@ -1208,4 +1219,6 @@ Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte
 (« © OSM · IGN » et « − » sur les pastilles du haut) : 1. A, le panneau s'arrête sous les pastilles et les crédits, + et
 − à côté des pastilles quand elles leur laissent la place, sinon dessous (recommandée) ; 2. B, de même, mais + et −
 s'effacent quand ils n'ont pas la place à côté ; 3. C, + et − toujours sous les pastilles, panneau plus court. Images
-`img/petit-ecran-*.png` (§ 3.16, question 10). Les questions 7 à 9 attendent aussi leur réponse.
+`img/petit-ecran-*.png` (§ 3.16, question 10). « Version d'essai 11 », la position après une mise à jour ou un
+redémarrage : A, comme aujourd'hui, elle repart éteinte ; B, elle se rallume dans le même mode si elle était allumée à
+l'arrêt (§ 3.16, question 11). Les questions 7 à 9 attendent aussi leur réponse.
