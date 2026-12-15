@@ -1696,3 +1696,36 @@ sur deux lignes sans rien couper ; à × 1,0 rien d'autre n'a bougé. Les 16 dp 
 part : rien n'est changé. Pas encore essayé : une vraie mise à jour téléchargée puis installée.
 
 Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
+
+## 2026-12-15 (suite) — Test instable `OperationScreensTest` « the rhythm of the positions… » réparé
+
+**Demande de la session principale** : la session « Sans réseau » a vu ce test échouer une fois pendant un
+`./gradlew check` complet (son rapport, après le § 33), puis passer seul et au lancement suivant. À réparer sans
+rien changer à l'écran, cause trouvée, puis à lancer au moins 20 fois de suite sous charge.
+
+**Cause** (lue dans le code). Le message « Fréquence d'envoi : toutes les 45 s » du Membre 7 naît dans
+`OperationSession` quand sa vue est restée 1,2 s sans changer (`debounce(SETTLE_MS)`). Ce `debounce` tourne sur
+`Dispatchers.Main`, dont l'horloge, dans Robolectric, n'avance que lorsque le test la fait avancer. La salle simulée de
+la démonstration, elle, transporte le changement en temps réel, sur ses propres fils. Le test avançait les deux
+horloges ensemble, à petits pas de 100 ms chacune (`idleFor(100 ms)` puis `Thread.sleep(100)`), jusqu'à 120 s : l'issue
+dépendait donc de la vitesse de la machine. Toute trame de la salle arrivée pendant 1,2 s d'horloge principale relance
+l'attente, et une machine chargée étale les trames sur plus de pas. La même attente avait déjà bloqué le test au
+journal de P39.16 (troisième essai : « sa vue ne reste pas 1,2 s sans changer en 120 s »).
+
+**Réparé, dans le test seul** (`app/src/testDebug/…/OperationScreensTest.kt`) :
+1. toutes les vues se posent d'abord (l'horloge principale saute de 1,3 s d'un coup), pour que le Membre 7 ait sa vue
+   d'avant le changement ;
+2. le nouveau rythme est attendu **comme un état**, en temps réel : la vue du Membre 7 dit 45 s ;
+3. puis l'horloge principale saute d'un temps de pose entier à chaque pas (1,3 s d'un coup, sans attente réelle entre
+   deux pas de 100 ms), jusqu'à ce que le Membre 7 reçoive le message.
+Chaque attente garde une limite de 120 s, avec un message qui dit ce qui n'est pas venu. Le code de l'application
+n'est pas touché ; rien ne change à l'écran.
+
+**Preuve.**
+- Ancienne version, 5 fois de suite sous charge (deux `sha256sum /dev/zero` par cœur, test relancé à chaque fois par
+  `--rerun`) : 5 réussites, 26 à 27 s. L'échec ne se reproduit pas avec la seule charge du processeur ; il est venu,
+  chez « Sans réseau », pendant un `./gradlew check` complet. La cause ci-dessus vient de la lecture du code, pas
+  d'un échec reproduit ici.
+- Nouvelle version, **20 fois de suite sous la même charge** : 20 réussites sur 20, de 23,3 à 27,7 s.
+
+`./gradlew check assembleDebug` vert (version inchangée, 0.4.1113 : seul un test change).
