@@ -1684,3 +1684,6 @@ normale, où le texte est loin de l'interrupteur.
 **Comment c'est vérifié.** `UpdatesDialogTest` (5 tests) : à × 1,3, au moins 12 dp entre le texte et l'interrupteur ;
 le test échoue sans le correctif (0 dp mesuré dans Robolectric) et passe avec.
 `./gradlew check assembleDebug` vert (0.4.1113).
+Run « CI » 49425957468 (9f652a1) vert, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
