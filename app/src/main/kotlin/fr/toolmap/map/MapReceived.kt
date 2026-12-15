@@ -141,7 +141,14 @@ internal fun ReceivedMarkers(
     }
     // The drag handle of the sheet (48 dp) is above what the sheet measures.
     val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
-    LaunchedEffect(controller.isReady, receivedText?.serial, receivedText?.selected, receivedText?.sheetPx) {
+    // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
+    LaunchedEffect(
+        controller.isReady,
+        controller.locationOn,
+        receivedText?.serial,
+        receivedText?.selected,
+        receivedText?.sheetPx,
+    ) {
         val text = receivedText ?: return@LaunchedEffect
         val positions = text.found.positions
         if (!controller.isReady || positions.isEmpty() || text.sheetPx <= 0) return@LaunchedEffect

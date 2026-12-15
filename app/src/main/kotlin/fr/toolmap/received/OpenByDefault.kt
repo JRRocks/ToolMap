@@ -55,7 +55,8 @@ object OpenByDefault {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !cameThroughPage(text)) return false
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_OFFERED, false) || isDefault(context)) return false
-        prefs.edit { putBoolean(KEY_OFFERED, true) }
+        // Written at once (commit): a process killed just after the card (a busy phone) must not offer it again.
+        prefs.edit(commit = true) { putBoolean(KEY_OFFERED, true) }
         return true
     }
 

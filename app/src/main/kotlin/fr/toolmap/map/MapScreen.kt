@@ -625,6 +625,18 @@ fun MapScreen(
             showMenu = true
         }
     }
+    // A received position opens its sheet over the map alone (`docs/previews/p41-sans-reseau/img/n12-5.png`): the
+    // menus and panels open behind it close, as behind a full screen.
+    val receivedSerial = receivedText?.serial
+    LaunchedEffect(receivedSerial) {
+        if (receivedSerial != null) {
+            showMenu = false
+            showPositioning = false
+            showTracks = false
+            showSketches = false
+            pointMenu = false
+        }
+    }
     // « Masquer les commandes » and « Verrouiller l'écran » of the main menu (P11.6), kept across a rotation.
     var chromeHidden by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(false) }

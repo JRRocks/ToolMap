@@ -268,6 +268,39 @@
   - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
 - **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 16) — [P41.10.3] Position reçue : la carte se place dessus, même en « Suivi »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `6929956` (0.4.823) conforme sur un émulateur démarré à froid ; vu une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée à l'échelle du monde (1:12 324 449). La spécification (§ 2.3) veut la carte « centrée sur le point ».
+- **Copies** : suite de l'entrée précédente (0.4.823 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : cause : en « Suivi », la caméra suit la position ; au premier lancement le suivi s'allume après le cadrage de la position reçue et l'annule (sans position encore, la carte reste où elle était), et chaque nouvelle position ramènerait ensuite la carte sur l'utilisateur. Le cadrage d'une position reçue arrête le suivi, comme un glissé de la carte mais sans le retour automatique (le bouton de position le relance) ; il se refait quand la position s'allume après lui.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : pas de test automatique (MapLibre ne tourne pas sous Robolectric) : à voir sur l'émulateur, installation neuve, « Suivi » allumé.
+- **Prochaine étape recommandée** : essai sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 15) — [P41.10.3] Position reçue : panneaux fermés, carte « Ouvrir par défaut » une seule fois
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `3789b1d` (0.4.822) conforme ; deux observations sur un émulateur surchargé : la carte « Ouvrir par défaut » revenue au second lien de la page (`smoke.sh`), et un lien reçu qui laisse ouvert le panneau « Positionnement ».
+- **Copies** : suite de l'entrée précédente (0.4.822 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : la carte est comptée comme proposée dès qu'elle s'affiche, quelle que soit la façon de fermer le panneau (Retour compris) ; mais l'écriture était différée (`apply`), perdue si le processus meurt juste après (système bloqué, ANR) : elle est maintenant immédiate (`commit`). Une position reçue ferme le menu principal, « Positionnement », « Traces et waypoints », « Croquis » et le menu du point central, comme derrière un écran plein : le panneau s'ouvre sur la carte seule, comme les aperçus validés (`n12-5.png`, `a4-3a.png`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : la fermeture des panneaux n'a pas de test automatique (écran de la carte) : à voir sur l'émulateur du poste.
+- **Prochaine étape recommandée** : essai sur un émulateur neuf ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 14) — [P41.10.3] « Position reçue » ouverte en entier
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `878061a` (0.4.821) sur l'émulateur du poste : sur un écran de 360 dp avec une police à 1,3, le panneau « Position reçue » s'ouvrait à mi-hauteur et coupait la rangée « Enregistrer comme waypoint · Copier les coordonnées ».
+- **Copies** : suite de l'entrée précédente (0.4.821 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : le panneau d'une position sans carte « Ouvrir par défaut » s'ouvre aussi à sa pleine hauteur (comme la liste et le panneau sous la carte) ; test `ReceivedSheetHeightTest` (360 × 640 dp, police 1,3 : la rangée finit au-dessus du bas de l'écran ; rouge sans la correction). Contrastes du thème clair relevés par l'essai (pastilles 3,85:1, lien 3,89:1) : ce sont les couleurs de l'aperçu validé (#14918C), rien changé ; avant / après dessiné pour l'utilisateur (`img/q-contraste-turquoise.png`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*ReceivedSheetHeightTest*'` rouge avant la correction, vert après ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session P41 « sans réseau » (code, suite 13) — [P41.9.5] Thème sombre et grande police
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : le téléphone de l'utilisateur est en thème sombre ; vérifier chaque écran de P41.9 et P41.10 en sombre avec une police à 1,3 et corriger ce qui est illisible ou coupé, sans toucher à la place des panneaux.

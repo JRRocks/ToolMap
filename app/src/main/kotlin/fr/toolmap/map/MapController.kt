@@ -608,7 +608,9 @@ class MapController(
     /**
      * Frames a box between [top] and [bottom] pixels of the view (the boxes above, a sheet below), without leaving a
      * padding on the camera: the zoom that fits the box in that room, then the camera target moved so that the box sits
-     * in its middle (received positions, a4-4a). The camera keeps its bearing.
+     * in its middle (received positions, a4-4a). The camera keeps its bearing. A camera that follows the position stops
+     * following it, as after a drag but without the relock: the map stays on the box (« centrée sur le point »,
+     * docs/specs/sans-reseau.md § 2.3), the position button follows again.
      */
     fun fitBoundsBetween(
         south: Double,
@@ -624,6 +626,13 @@ class MapController(
         val bounds = LatLngBounds.Builder().include(LatLng(south, west)).include(LatLng(north, east)).build()
         val zoom =
             m.getCameraForLatLngBounds(bounds, intArrayOf(pad, top + pad, pad, bottom + pad))?.zoom ?: return
+        if (locationOn && locationMode != LocationMode.FREE) {
+            followMode = locationMode
+            relockHandler.removeCallbacks(relock)
+            relockArmed = false
+            m.locationComponent.cameraMode = CameraMode.NONE
+            locationMode = LocationMode.FREE
+        }
         val bearing = m.cameraPosition.bearing
         val target =
             MapShift.down(
