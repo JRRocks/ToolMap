@@ -39,6 +39,9 @@ object ReceivedLayers {
     private const val NUMBER_LAYER = "tm-r-number"
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
     private const val TEAL = "#168f8b"
+
+    /** The numbered markers by day, as the discs of the list (q-contraste-turquoise, B: 5.16:1 with white). */
+    private const val STRONG_TEAL = "#107a76"
     private const val HALO_RADIUS = 24f
     private const val NUMBERED_HALO_RADIUS = 21f
     private const val HALO_OPACITY = 0.35f
@@ -112,13 +115,25 @@ object ReceivedLayers {
         )
     }
 
+    /** The colour the pictures of the numbers were drawn in. */
+    private var imagesTeal: String? = null
+
     fun show(
         style: Style,
         geoJson: String,
+        strong: Boolean = false,
     ) {
         val count = Regex("\"n\":\"(\\d+)\"").findAll(geoJson).count()
+        val teal = if (strong) STRONG_TEAL else TEAL
+        // A theme changed since: the pictures are drawn again in its teal (same name, so the layer keeps them).
+        val redraw = teal != imagesTeal
+        imagesTeal = teal
         for (n in 1..count) {
-            if (style.getImage("$IMAGE_PREFIX$n") == null) style.addImage("$IMAGE_PREFIX$n", numbered(n))
+            if (redraw ||
+                style.getImage("$IMAGE_PREFIX$n") == null
+            ) {
+                style.addImage("$IMAGE_PREFIX$n", numbered(n, strong))
+            }
         }
         style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson)
         val shown = "\"Feature\"" in geoJson
@@ -128,7 +143,11 @@ object ReceivedLayers {
     }
 
     /** The marker of position [n] of a list, at the density of the screen. */
-    private fun numbered(n: Int): Bitmap {
+    internal fun numbered(
+        n: Int,
+        strong: Boolean,
+    ): Bitmap {
+        val teal = if (strong) STRONG_TEAL else TEAL
         val density = Resources.getSystem().displayMetrics.density
         val radius = NUMBERED_RADIUS * density
         val ring = RING_WIDTH * density
@@ -139,7 +158,7 @@ object ReceivedLayers {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = Color.WHITE
         canvas.drawCircle(c, c, radius + ring, paint)
-        paint.color = Color.parseColor(TEAL)
+        paint.color = Color.parseColor(teal)
         canvas.drawCircle(c, c, radius, paint)
         paint.color = Color.WHITE
         paint.textSize = NUMBER_SIZE * density

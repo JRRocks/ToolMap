@@ -1566,3 +1566,42 @@ CI verte : run 49549671335 (`270d65b`, contrôle sur émulateur compris).
 La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, zoom dans une bande étroite, tuiles égales, trace de la feuille (270d65b)
+
+## 34. Code, 2026-12-15 : causes trouvées par la trace, turquoise plus foncé (B)
+
+Essai de `270d65b` (0.4.827) avec la trace par la session maître ; corrigé dans `1d9524a` (0.4.828), puis la réponse B
+codée dans `@COMMIT@`.
+
+**1. Point cadré 48 dp trop haut avec la carte « Ouvrir par défaut »** : cause, la carte ajoutait la poignée de 48 dp à
+la hauteur de toute feuille, alors que la feuille sous la carte « Ouvrir par défaut » la dessine dans ce qu'elle mesure.
+Chaque feuille donne maintenant sa hauteur entière, poignée comptée une fois. Test : le haut de la poignée est à
+« écran − hauteur donnée à la carte », avec et sans la carte.
+
+**2. Feuille basse ou cachée après une recréation, et 3. premier lien sans feuille** : même cause, lue dans ta trace.
+Le contenu grandit pendant l'ouverture (709 puis 883 px). La garde lançait `expand()` dans un `LaunchedEffect` lié à la
+hauteur : la hauteur suivante l'annulait, ce qui arrêtait l'animation à mi-chemin (feuille basse) ou avant son départ
+(feuille cachée, `offset=2400`). `expand()` part maintenant de la portée de la composition, sans annulation. La garde
+agit aussi quand la feuille s'arrête plus bas que sa pleine hauteur (`sheet.settled` avec `offset > expected`). Elle
+laisse une feuille que l'utilisateur ferme. La croissance en deux temps ne se reproduit pas sous Robolectric : à revoir
+sur l'émulateur avec la trace (gardée).
+
+**Remarque, icônes des tuiles** : icône et nom alignés en haut dans les deux tuiles ; les icônes sont sur une ligne même
+quand un seul nom tient sur deux lignes (test).
+
+**Turquoise du thème clair, réponse B** (15/12/2026, « Sans réseau 26 ») : #107A76 en thème clair pour :
+
+- les pastilles numérotées de la liste ;
+- les marqueurs numérotés de la carte (redessinés quand le thème change) ;
+- le lien du SMS de « Partager ma position » ;
+- le lien de l'exemple de l'alerte par SMS (le même lien de SMS).
+
+Le thème sombre ne change pas. La pastille du point unique et le reste du turquoise ne changent pas non plus.
+
+Capture à côté de l'aperçu validé : `img/c-turquoise-b.png`. À gauche B de `q-contraste-turquoise.png`, à droite les
+rendus de l'application en thème clair (`LightTurquoiseRenderTest` : liste, « Partager ma position », marqueurs). Le
+#107A76 est relevé au pixel sur la pastille, le lien et le marqueur. La carte elle-même ne se rend pas sous Robolectric :
+le marqueur est l'image que la carte reçoit.
+
+CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (@COMMIT@)

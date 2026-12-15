@@ -141,6 +141,7 @@ class MapController(
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
     private var received: String? = null
+    private var receivedStrong = false
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -455,11 +456,18 @@ class MapController(
         catchReported("map.overlay.watches") { AlertLayers.show(s, geoJson) }
     }
 
-    /** The provisional markers of a received position (P41.10), as [ReceivedLayers.geoJson]. */
-    fun showReceived(geoJson: String) {
+    /**
+     * The provisional markers of a received position (P41.10), as [ReceivedLayers.geoJson]; [strong] draws the numbered
+     * ones in the darker teal of the light theme (q-contraste-turquoise, B).
+     */
+    fun showReceived(
+        geoJson: String,
+        strong: Boolean = receivedStrong,
+    ) {
         received = geoJson
+        receivedStrong = strong
         val s = style ?: return
-        catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson) }
+        catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson, strong) }
     }
 
     /** The coordinate grid as GeoJSON lines, and its names as points; applied as soon as the style exists. */
@@ -629,7 +637,7 @@ class MapController(
         TrailLayers.install(s)
         TrailLayers.show(s, trail)
         watches?.let(::showWatches)
-        received?.let(::showReceived)
+        received?.let { showReceived(it) }
         m.addOnMapClickListener { point ->
             val drawing = onDrawTap
             if (drawing != null) {

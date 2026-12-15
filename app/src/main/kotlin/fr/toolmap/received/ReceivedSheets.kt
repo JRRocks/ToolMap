@@ -487,12 +487,14 @@ private fun Chip(
 @Composable
 private fun Disc(
     size: Int = 40,
+    /** The numbered discs of a list take the strong accent, for their white figure (q-contraste-turquoise, B). */
+    color: Color = MaterialTheme.toolMap.accent,
     content: @Composable () -> Unit,
 ) {
     Surface(
         modifier = Modifier.size(size.dp),
         shape = CircleShape,
-        color = MaterialTheme.toolMap.accent,
+        color = color,
         contentColor = MaterialTheme.toolMap.onAccent,
     ) {
         Box(contentAlignment = Alignment.Center) { content() }
@@ -571,7 +573,9 @@ private fun ReceivedListSheet(
                             .padding(horizontal = PANEL_INSET + 4.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Disc { Text((i + 1).toString(), style = MaterialTheme.typography.titleMedium) }
+                        Disc(color = MaterialTheme.toolMap.strongAccent) {
+                            Text((i + 1).toString(), style = MaterialTheme.typography.titleMedium)
+                        }
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.provider.Settings
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -135,9 +137,11 @@ internal fun ReceivedMarkers(
     top: Int = 0,
 ) {
     LaunchedEffect(controller.isReady) { if (controller.isReady) SheetTrace.log("map.ready") }
-    LaunchedEffect(controller.isReady, receivedText?.serial) {
+    // By day the numbered markers take the darker teal of the list (q-contraste-turquoise, B); by night they stay.
+    val strong = MaterialTheme.colorScheme.surface.luminance() >= HALF_LUMINANCE
+    LaunchedEffect(controller.isReady, receivedText?.serial, strong) {
         if (!controller.isReady) return@LaunchedEffect
-        controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()))
+        controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()), strong)
     }
     // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
     LaunchedEffect(
@@ -251,3 +255,5 @@ internal fun ReceivedHost(
 
 /** « Partager ma position » reads the GPS this often while it is open (P41.9.3). */
 private const val SHARE_FIX_REFRESH_MS = 1_000L
+
+private const val HALF_LUMINANCE = 0.5f

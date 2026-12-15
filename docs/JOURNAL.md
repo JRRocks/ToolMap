@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 20) — [P41.10.3] Turquoise plus foncé en thème clair (réponse B)
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : coder la réponse de l'utilisateur (15/12/2026, « Sans réseau 26 ») : « turquoise des pastilles et du lien en thème clair : b, plus foncé », fidèlement à `docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png` (B).
+- **Copies** : suite de l'entrée précédente (0.4.828 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : nouvelle couleur `strongAccent` du thème (#107A76 en thème clair, la même que l'accent en thème sombre) pour les pastilles numérotées de la liste « Positions reçues », le lien du SMS de « Partager ma position » et le lien de l'exemple de l'alerte par SMS ; les marqueurs numérotés de la carte prennent #107A76 en thème clair (redessinés quand le thème change) et gardent #168F8B en thème sombre. Le reste du turquoise ne change pas (pastille du point unique, interrupteurs, boutons). Aperçu validé : `q-contraste-turquoise.png` (B), validé le 2026-12-15 ; comparaison : `img/c-turquoise-b.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `LightTurquoiseRenderTest` (rendus en thème clair : liste, « Partager ma position », marqueurs) : #107A76 relevé au pixel ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai sur l'émulateur (thème clair : liste, carte, « Partager ma position ») ; scénario de recréation avec la trace.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 19) — [P41.10.3] Feuille « Position reçue » : causes trouvées par la trace
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `270d65b` (0.4.827) avec la trace : (1) avec la carte « Ouvrir par défaut », le point cadré 48 dp trop haut ; (2) après une recréation, la feuille à pleine hauteur 2 fois sur 36 seulement (cachée 11 fois, plus basse 23 fois) ; (3) 1 premier lien sur 11 sans feuille visible ; remarque : icônes des deux tuiles décalées quand un seul nom tient sur deux lignes.

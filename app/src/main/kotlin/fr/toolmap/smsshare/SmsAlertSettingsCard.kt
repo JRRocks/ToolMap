@@ -279,7 +279,7 @@ private fun ContactRow(
 @Composable
 private fun Example() {
     val message = stringResource(R.string.sms_alert_example_message)
-    val accent = MaterialTheme.toolMap.accent
+    val accent = MaterialTheme.toolMap.strongAccent
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val text =
         buildAnnotatedString {

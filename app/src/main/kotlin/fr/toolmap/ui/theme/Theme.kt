@@ -113,6 +113,12 @@ data class ToolMapColors(
     /** Switches that are on, badges and progress. */
     val accent: Color,
     val onAccent: Color,
+    /**
+     * The accent behind white figures and in links on white (P41, received positions, SMS link): darker than [accent]
+     * by day for a contrast of 5.16:1 (`docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png`, B), the same by
+     * night.
+     */
+    val strongAccent: Color,
     /** Panels over the map and grouped lists. */
     val panel: Color,
     /** Tiles and state blocks inside a panel. */
@@ -135,6 +141,7 @@ private val LightToolMapColors =
         onNavIndicator = Color(0xFF06302E),
         accent = Turquoise,
         onAccent = Color.White,
+        strongAccent = Color(0xFF107A76),
         panel = Color.White,
         tile = Color(0xFFE2ECEF),
         onTile = Petrol,
@@ -153,6 +160,7 @@ private val DarkToolMapColors =
         onNavIndicator = Color(0xFF06302E),
         accent = Color(0xFF5CC9C2),
         onAccent = Color(0xFF003734),
+        strongAccent = Color(0xFF5CC9C2),
         panel = Color(0xFF11222A),
         tile = Color(0xFF213842),
         onTile = Color(0xFFCDEBF3),
