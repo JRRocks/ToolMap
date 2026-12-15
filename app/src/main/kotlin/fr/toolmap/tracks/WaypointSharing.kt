@@ -342,7 +342,8 @@ private fun SheetContent(
 
 /**
  * A row of these sheets: as the rows of the other sheets, with 8 dp on the right and a summary a little tighter, so
- * that « Pour une application de cartes, photos comprises · 10,8 Mo » stays on one line as in the preview.
+ * that « Pour une application de cartes, photos comprises · 10,8 Mo » stays on one line as in the preview; on two
+ * with a large font, never cut (essai du 2026-12-14).
  */
 @Composable
 private fun ShareRow(
@@ -367,8 +368,6 @@ private fun ShareRow(
                 summary,
                 style = MaterialTheme.typography.bodySmall.copy(letterSpacing = SUMMARY_SPACING),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

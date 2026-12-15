@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-15 — Session 129 (suite) — [P41.14] Grande police et thème changé : textes entiers, cônes sans erreur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : lire en entier les feuilles et la fenêtre des photos à une police de 1,3, et ne plus signaler d'erreur quand on change de thème avec « Direction de la photo » ouvert.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Ajouter une photo » et « Partager » : les sous-titres passent sur deux lignes au lieu d'être coupés (`SheetRow.summaryWraps`, `ShareRow`).
+  - « Nouveau waypoint » : la puce « Votre position · ± 5 m ⇄ » passe sur deux lignes et garde « ⇄ ».
+  - `MapController` n'appelle plus un style que MapLibre a vidé (écran recréé) : plus de `map.overlay.photos`.
+  - Rendus à × 1,3 refaits : la vérification précédente n'agrandissait pas les feuilles ni les fenêtres (`LargeFont`).
+  - « Enregi » dans « Nouveau waypoint » : non corrigé, question « Waypoints 24 » (deux variantes dessinées).
+- **Aperçus validés** : sans objet ; aperçus de la question : `docs/previews/p41-waypoints/img/16-actions-13-*.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LargeFontTest` et `PhotoDirectionRecreateTest` (chacun échoue sans sa correction) ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous Robolectric, une fenêtre avec un champ de texte ne se stabilise pas sur un écran de plus de 320 dp : la fenêtre est essayée sur 320 dp.
+- **Prochaine étape recommandée** : réponse à « Waypoints 24 », puis son code.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Bouton « Garder la direction » par le thème
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : faire passer les boutons pleins des photos par les boutons du thème, que le mode nuit rouge reconnaît.

@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -91,6 +92,20 @@ class MapController(
 ) {
     private var map: MapLibreMap? = null
     private var style: Style? = null
+
+    /**
+     * The style while the map still owns it. When the screen is recreated (another theme, another text size), the map
+     * view is destroyed before the screen's effects end: MapLibre clears the style, and every call on it then throws
+     * (essai du 2026-12-14, « Direction de la photo » open). What was asked stays kept and is drawn on the next map.
+     */
+    private val liveStyle: Style? get() = style?.takeIf { it.isFullyLoaded }
+
+    /** Gives the controller a [loaded] style without a map view, for the tests that the JVM cannot draw. */
+    @VisibleForTesting
+    internal fun useStyle(loaded: Style) {
+        style = loaded
+    }
+
     private var applied: List<AppliedLayer> = emptyList()
     private var appliedSignatures: Map<String, String?> = emptyMap()
 
@@ -248,7 +263,7 @@ class MapController(
         find: (String) -> TileSource?,
     ) {
         findSource = find
-        val s = style ?: return
+        val s = liveStyle ?: return
         val signatures =
             desired.map { it.sourceId }.distinct().associateWith { id ->
                 find(StyleSources.sourceOf(id))?.let { StyleApplier.signature(it, scaling, mapping) }
@@ -308,7 +323,7 @@ class MapController(
     }
 
     private fun dropGhosts() {
-        val s = style ?: return
+        val s = liveStyle ?: return
         val needed = applied.map { it.sourceId }.toSet()
         for (id in ghosts.keys.toList()) dropGhost(s, id, needed)
         ghostFrameSeen = false
@@ -330,7 +345,7 @@ class MapController(
     /** Draws the visible tracks, routes and waypoints; applied as soon as the style exists. */
     fun showTracks(data: DisplayData) {
         tracks = data
-        val s = style ?: return
+        val s = liveStyle ?: return
         // The documents this style already shows are not sent again: MapLibre would parse them anew. The library is
         // read again when the app comes back to the screen and at each write, also one that changes neither document,
         // like a batch of the recorder (P36 review). A new style (another base map) has shown nothing yet.
@@ -350,7 +365,7 @@ class MapController(
     /** The marker that follows the elevation profile cursor; `null` removes it. */
     fun showCursor(point: TrackPoint?) {
         cursor = point
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.cursor") {
             TrackOverlay.setCursor(s, point?.let { TrackGeoJson.point(it.lat, it.lon) })
         }
@@ -376,7 +391,7 @@ class MapController(
                 null
             }
         edit = next
-        val s = style ?: return
+        val s = liveStyle ?: return
         if (next == null) {
             catchReported("map.overlay.edit_clear") { EditLayers.show(s, null, null) }
         } else {
@@ -414,7 +429,7 @@ class MapController(
         pale: Boolean = false,
     ) {
         nav = NavShown(from, target, way, pale)
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.target") {
             NavLayers.show(s, from, target, placemarks.targetColor, way, pale)
         }
@@ -423,7 +438,7 @@ class MapController(
     /** The other members of the sharing group and their trails, as GeoJSON; applied as soon as the style exists. */
     fun showShare(data: ShareMapData) {
         share = data
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.share") { ShareLayers.show(appContext, s, data) }
     }
 
@@ -439,7 +454,7 @@ class MapController(
             } else {
                 null
             }
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.measure") {
             MeasureLayers.show(s, lineGeoJson, fillGeoJson, verticesGeoJson)
         }
@@ -448,14 +463,14 @@ class MapController(
     /** The saved sketches (P28), as GeoJSON from [fr.toolmap.sketch.SketchLayers.geoJson]. */
     fun showSketches(geoJson: String) {
         sketches = geoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.sketches") { SketchLayers.show(s, geoJson) }
     }
 
     /** The cone of « Direction de la photo » (P41.14.3), or none; applied as soon as the style exists. */
     fun showPhotoTool(cone: PhotoCone?) {
         photoTool = cone
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.photos") { PhotoConeLayers.showTool(s, cone) }
     }
 
@@ -466,14 +481,14 @@ class MapController(
     ) {
         photoCones = cones to minZoom
         coneCount = cones.size
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.cones") { PhotoConeLayers.showCones(s, cones, minZoom) }
     }
 
     /** The pastille of the waypoints that have photos (P41.14.4). */
     fun showPhotoBadges(ids: Set<Long>) {
         photoBadges = ids
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.badges") {
             PhotoConeLayers.showBadges(s, ids, placemarks.size.factor.toFloat())
         }
@@ -482,7 +497,7 @@ class MapController(
     /** The radius circles of the watched waypoints, as GeoJSON; applied as soon as the style exists. */
     fun showWatches(geoJson: String) {
         watches = geoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.watches") { AlertLayers.show(s, geoJson) }
     }
 
@@ -492,7 +507,7 @@ class MapController(
         labelsGeoJson: String,
     ) {
         grid = geoJson to labelsGeoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.grid") { GridLayers.show(s, geoJson, labelsGeoJson) }
     }
 
@@ -687,7 +702,7 @@ class MapController(
     /** Shows the stored coverage of the maps of [spans] over the map, or hides it when empty. */
     fun showCoverage(spans: List<CoverageSpan>) {
         coverage = spans
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.coverage") {
             StyleApplier.setCoverage(s, spans, findSource, mapping, System.currentTimeMillis())
         }
@@ -795,13 +810,13 @@ class MapController(
     /** « Style des grilles »: dashed or solid lines. */
     fun setGridDashed(dashed: Boolean) {
         gridDashed = dashed
-        style?.let { GridLayers.setDashed(it, dashed) }
+        liveStyle?.let { GridLayers.setDashed(it, dashed) }
     }
 
     /** Brings the placemarks in line with the « Placemarks » settings, the target included. */
     fun applyPlacemarks(settings: PlacemarkSettings) {
         placemarks = settings
-        style?.let {
+        liveStyle?.let {
             TrackOverlay.applyStyle(it, settings)
             ShareLayers.showLabels(it, settings.labels)
         }
@@ -834,7 +849,7 @@ class MapController(
     @SuppressLint("MissingPermission")
     fun applyLocationMode(mode: LocationMode) {
         val m = map ?: return
-        val s = style ?: return
+        val s = liveStyle ?: return
         val component = m.locationComponent
         if (!locationActivated) {
             val request =
@@ -978,7 +993,7 @@ class MapController(
     /** The last positions of the device, oldest first, as latitude and longitude pairs. */
     fun showTrail(points: List<Pair<Double, Double>>) {
         trail = points
-        style?.let { TrailLayers.show(it, points) }
+        liveStyle?.let { TrailLayers.show(it, points) }
     }
 
     private fun readCamera(m: MapLibreMap): CameraState {

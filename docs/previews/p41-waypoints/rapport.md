@@ -1873,3 +1873,43 @@ Restent sur Material, non pleins : le bouton à contour de la visionneuse (« Ou
 « Effacement… » est une boîte dessinée (couleurs `secondaryContainer` et `primary` du thème), pas un `Button`.
 
 Code prêt pour l'essai : boutons pleins par le thème (f22213d, CI 49394343846 verte)
+
+### Essai de f22213d : grande police et thème changé (2026-12-14, demande de la session maître)
+
+**Correction de la vérification précédente.** Les rendus à × 1,3 de la section « Thème sombre et police à 1,3 »
+n'agrandissaient pas le texte des feuilles du bas ni des fenêtres : elles ont leur propre fenêtre, qui relit la taille
+de la police dans les ressources du téléphone. `LargeFont` (tests) règle désormais les deux. Rendus refaits :
+`code/sombre/`.
+
+1. **« Ajouter une photo »** : le sous-titre de chaque ligne passe sur deux lignes au lieu d'être coupé (« …leur
+   direction est souven… ») ; à la taille normale, rien ne change. Même défaut et même correction dans « Partager »
+   (« Pour une messagerie… », « Pour une application de cartes… », « Avec une photo réduite… »). `SheetRow` gagne
+   `summaryWraps` (les autres feuilles qui l'utilisent ne changent pas). Test : `LargeFontTest`, qui échoue sans la
+   correction (« 46 caractères visibles sur 55 »).
+2. **« Nouveau waypoint »**, deux défauts à × 1,3 :
+   - la puce « Votre position · ± 5 m ⇄ » perdait « ⇄ » sur un écran étroit : son texte passe sur deux lignes
+     (« ± 5 m » reste ensemble) et « ⇄ » reste à sa place. Corrigé, testé (`LargeFontTest`, qui échoue sans la
+     correction).
+   - « Enregi » : **non corrigé, choix à faire** (question ci-dessous). Une police réduite sur cette seule ligne a été
+     essayée (même disposition) : sur un écran de 320 dp, « Enregistrer » reste coupé (9 lettres sur 11) même à la plus
+     petite taille lisible. Il faut donc changer la disposition, quand la ligne ne tient pas. Code retiré, rien de cet
+     essai n'est poussé.
+3. **Bogue `map.overlay.photos`** : quand on change le thème ou la taille du texte, l'écran est recréé ; la carte est
+   détruite d'abord, MapLibre vide son style, puis « Direction de la photo » se ferme et demande d'effacer son cône sur
+   ce style vidé : `getSourceAs` lève `IllegalStateException`. `MapController` n'utilise plus que le style tant que la
+   carte le tient (`isFullyLoaded`), pour toutes ses couches (les tracés, la mesure, les croquis… avaient le même
+   risque) ; ce qui est demandé entre-temps est gardé et dessiné sur la carte suivante. Test :
+   `PhotoDirectionRecreateTest` (panneau ouvert, style vidé comme par MapLibre, écran recréé : aucun problème
+   signalé ; il vérifie d'abord que le style vidé lève bien l'exception).
+
+**Question « Waypoints 24 »**, les boutons de « Nouveau waypoint » (et « Modifier le waypoint ») quand la police est
+grande et que « Annuler », « Y aller » et « Enregistrer » ne tiennent pas sur une ligne (× 1,3, écran étroit). À la
+taille normale, rien ne change : une seule ligne, comme validé. Aperçus à × 1,3 sur 320 dp, thème sombre :
+
+- actuel : `img/16-actions-13-actuel.png` (« Enregi ») ;
+- **a) (recommandée)** `img/16-actions-13-A.png` : « Y aller » et « Enregistrer » à droite sur la première ligne,
+  « Annuler » en dessous, à droite (la règle de Material quand les boutons d'une fenêtre ne tiennent pas) ;
+- b) `img/16-actions-13-B.png` : les trois l'un sous l'autre, sur toute la largeur : « Enregistrer », « Y aller »,
+  puis « Annuler » centré.
+
+Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (<commit>).

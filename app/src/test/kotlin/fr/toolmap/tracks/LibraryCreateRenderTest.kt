@@ -155,7 +155,7 @@ class LibraryCreateRenderTest {
         rule.mainClock.advanceTimeBy(SETTLE_MS)
         if (swap) {
             // The chip touched: the centre of the map instead of the position, and its altitude.
-            rule.onNodeWithText("Votre position · ± 5 m", useUnmergedTree = true).performClick()
+            rule.onNodeWithText("Votre position · ±\u00A05\u00A0m", useUnmergedTree = true).performClick()
             rule.mainClock.advanceTimeBy(SETTLE_MS)
         }
         save(out, name)

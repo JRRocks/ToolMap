@@ -334,6 +334,7 @@ fun AddPhotoSheet(
                     title = stringResource(R.string.photo_take),
                     summary = stringResource(R.string.photo_take_detail),
                     onClick = onTake,
+                    summaryWraps = true,
                 )
             }
             SheetRow(
@@ -341,6 +342,7 @@ fun AddPhotoSheet(
                 title = stringResource(R.string.photo_pick),
                 summary = stringResource(R.string.photo_pick_detail),
                 onClick = onPick,
+                summaryWraps = true,
             )
         }
     }
