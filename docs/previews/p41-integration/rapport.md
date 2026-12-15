@@ -955,11 +955,124 @@ vérifiée par `gh api …/actions/runs?head_sha=…`) :
 - **Défauts de la seule réunion** : aucun cette fois ; les tests venus des deux branches passent sur la réunion
   (§ 6).
 
+### 3.20 Réponses 7 à 10 codées ; pente, couverture, relief, sortie et photos réunies ; la pastille « Légende » d'un bandeau rangé (0.4.1211)
+
+Demandes de la session maître du 2026-12-15. Les réponses de l'utilisateur à la 9e page (questions 5 à 11, § 4) :
+« Code-les fidèlement à tes aperçus, puis montre une capture à côté de l'aperçu validé pour chaque écran changé. »
+Puis : « Contenu de la version d'essai 0.4.1211, pour que l'utilisateur ait vite une version à jour sur son
+téléphone. 1. Tes réponses Version d'essai 7 à 10, comme prévu (capture à côté de chaque aperçu validé). 2. Réunis
+les branches dont le rapport se termine par « Code prêt pour l'essai », après avoir vérifié que la CI de chaque
+commit est verte […]. 3. Garde « Sans réseau » à `dd4a05fe` […]. » Et pour la pente : « Dans la version d'essai, la
+pastille « Légende » doit donc se montrer quand le bandeau est rangé, même si le risque est le seul calque de données
+à l'écran, et rouvrir sa section du risque. Même chose pour le bandeau d'IGN Pentes « selon le bulletin ». Ne change
+pas la place de la pastille : la position en haut à droite reste en aperçu. »
+
+**Réponses codées** (`bfb8a649`, aperçus validés le 2026-12-15 ; dans chaque image, l'aperçu validé à gauche, le
+rendu du code à droite, à la même taille, par Robolectric) :
+
+| Réponse | Ce qui change | Aperçu et code côte à côte | Écart |
+|---|---|---|---|
+| 7 C | « La carte suit » (panneau « Positionnement ») : marges intérieures des quatre boutons de 12 à 4 dp ; deux rangées de deux dès que les quatre mots ne tiennent plus sur une (× 1,4 et plus) | `img/comparaison-la-carte-suit-130.png` (clair et sombre, × 1,3), `img/comparaison-la-carte-suit-200-sombre.png` (× 2) | aucun : identiques au pixel près |
+| 8 B | Sous-titre de « Traces et waypoints » : une ligne, le texte rapetisse juste ce qu'il faut pour tenir (jamais plus grand que la taille choisie dans Android, « … » sous 6 sp) | `img/comparaison-traces-sous-titre.png` | aucun : identiques au pixel près |
+| 9 a | ⌄ dans la bande des douze panneaux, ordre « ? ⌄ ✕ », sur un disque clair (celui de l'aperçu 42 A du relief) ; bande réduite qui dit l'état ; un toucher sur la bande, ou ⌃, la rouvre telle qu'elle était | `img/comparaison-reduire-carte-clair.png`, `img/comparaison-reduire-carte-sombre-130.png` (les cinq panneaux de la carte), `img/comparaison-bandes-clair.png`, `img/comparaison-bandes-sombre-130.png` (les bandes des douze, ouvertes et réduites) | bandes ouvertes : aucun pixel ; réduites, panneaux de la carte : 7 pixels d'anticrénelage en clair × 1, 49 à 52 en sombre × 1,3 (le fond seul) ; « Soleil et vue » : la date garde son année (« mar. 8 déc. 2026 »), sur deux lignes au texte × 1,3 : correction du relief plus récente que l'aperçu (§ 5, point 13) ; « Enregistrer une zone » : chiffres du jeu d'essai (« 5,0 Mo · 252 tuiles » au lieu de « 9,6 Mo · 481 ») |
+| 10 A | Les cinq panneaux de la carte ne montent jamais au-dessus des pastilles du haut et d'une ligne pour les crédits ; + et − restent à côté des pastilles s'ils y tiennent, sinon le panneau s'arrête plus bas pour qu'ils tiennent dessous | `img/comparaison-petit-ecran-320.png`, `img/comparaison-petit-ecran-411.png` | aucun : mêmes places que A, hauteurs 388, 245, 170 et 591 dp comme dans l'aperçu |
+
+Ce que la réponse 9 a demandé en plus, sans changement de dessin : le disque autour de ⌄ vaut aussi pour la bande du
+relief, qui l'avait déjà ; une étiquette de bande se place avant le chevron (« [étiquette] ⌄ ✕ ») ; les pages
+d'« Imprimer à l'échelle » partagent un seul état réduit. La réponse 10 A ne touche que les cinq panneaux de la
+carte : la question disait que la même règle irait aux panneaux des outils (« à dire avec la réponse ») ; la réponse
+n'en dit rien, ils restent tels quels. Un cas n'était pas dans les aperçus de la question 10 : quand même le panneau
+à sa hauteur la plus petite (160 dp) ne laisse pas la place à + et − sous les pastilles, ils s'effacent tant que le
+panneau est ouvert. Il arrive avec le bandeau du risque sur un écran de 360 dp : question 14 (§ 4). 5 a, 6 a et
+11 a : rien à changer, la version d'essai le faisait déjà (la page « Nouveautés » garde ses quatre lignes).
+
+**Commits réunis** (dans cet ordre, par-dessus `bfb8a649` ; CI verte de chaque commit vérifiée par
+`gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Dans la 0.4.1210 | Réuni dans la 0.4.1211 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| pente (`modest-albattani`) | `4ba90699` | `50e823a7` : `3b73d34e` (Pente 32 b, repères sous les barres ; Pente 34 b, pastille de valeur à texte et crayon foncés en thème clair, commune à l'application) et `50e823a7` (Pente 35 b, ✕ qui range le bandeau du risque et celui d'IGN Pentes selon le bulletin) | 749, 752 | `169b8b75` | `MapScreen`, `DisplayConditionsPanel`, `version.properties`, journal |
+| couverture (`epic-cannon`) | `ed278ea4` | `f694642c` : `9a1fe973` (aperçus de Couches 33), `9fd6aac2` (Couches 29 à 33 : mois en vert foncé, bord du bouton de l'opérateur, données introuvables, titres entiers) et son rapport | 734, 746, 751 | `72108572` | `PanelParts`, `version.properties`, journal |
+| relief (`loving-wright`) | `75c8ae6b` | `14bb9dcf` : `393729ad` (Soleil 17 à 22 : défilement du temps, « Maintenant » en icône, lettres de l'application, heure dorée en gris foncé) et son rapport (`[skip ci]`) | 748 | `e23a346e` | `PanelParts`, `version.properties`, journal |
+| sortie (`charming-albattani`) | `61ea85b8` | `25b18505` : `ab89af89` (Enregistrement 2 A, texte du réglage après une pause ; Demi-tour 26 B, « Retour au départ » dans la feuille pendant le retour) et son rapport (`[skip ci]`) | 742 | `f57eb2cb` | `ui-index.md`, `version.properties`, journal |
+| photos (`brave-lamport`) | `b94e4d3f` | `3530c1ea` : `ae2345ab` et `f7ccb2d4` (aperçus de « Aller vers ce point » avec une autre application, dont la variante d, pas codée avant la réponse de l'utilisateur), `0d511478` (Waypoints 24 b, boutons de « Nouveau waypoint » l'un sous l'autre en grand texte) et `3530c1ea` (rapport) | 750 | `ac78c7c2` | `version.properties`, journal |
+| sans réseau (`sleepy-edison`) | `dd4a05fe` | inchangé : `e6ac4b6` attend l'essai de la session maître | — | — | — |
+| mise à jour, baromètre, interface | `a9d29530`, `d52e49f6`, `f33c6bd5` | inchangés (la mise à jour a depuis `76cd6613`, le test `OperationScreensTest` réparé, et son rapport `b98ab49f` : pas dans la liste de la session maître) | — | — | — |
+
+- **Pente.** `MapScreen` : la pastille « Légende » de la version d'essai et le ✕ de la pente réunis (point suivant).
+  `DisplayConditionsPanel` : la version d'essai y avait mis le pli de la réponse 9, la pente ses repères sous les
+  barres (`EndsRow`, mise en page sur mesure, et le curseur des barres) ; les deux sont gardés : le panneau réduit
+  garde sa bande « nom · conditions » sur deux lignes, le panneau ouvert les repères de la pente. Venus sans conflit :
+  le ✕ et ses réglages (`riskBannerHiddenAt`, `slopesBannerHiddenAt`, `BannerHiding` de `:core`), la pastille de
+  valeur de la réponse 34 b (`ValuePill`, couleur `accentText` #0B5B57 en thème clair), leurs tests. La ligne grise
+  de la source sur trois lignes au texte × 1,3 (question de la pente, que la session maître dit reprise par elle)
+  n'est pas encore dans sa branche.
+- **Couverture.** `PanelParts` : le titre sur deux lignes de Couches 33 a (`titleLines`, seulement dans la bande des
+  fiches de « Cartes et calques ») à côté du pli et du ✕ de la réponse 9. Ses tests (`ChoicesCouchesTest`,
+  `NetworkNoticeTest`) passent sur la réunion.
+- **Relief.** `PanelParts` : le ‖ du défilement du temps (aperçus 45 à 47, variante A : ‖ dans la bande réduite
+  pendant que le temps défile) se place avant le chevron, dans l'ordre « ? ⌄ ✕ » de la réponse 9 : « ‖ ⌃ ✕ ».
+  `ReliefToolTest` passe sur la réunion. À 360 dp au texte × 1,3, « 30 septembre » reste coupé en attendant la
+  réponse Soleil 23 de l'utilisateur (session maître : pas un défaut de la réunion).
+- **Sortie, photos** : aucun conflit de code ; la ligne G8 de l'index de l'interface reçoit la phrase de « Retour au
+  départ » à côté de ce que les autres branches y avaient ajouté.
+
+**La pastille « Légende » d'un bandeau rangé** (`app/src/main/kotlin/fr/toolmap/avalanche/BannerLegend.kt`, liant
+entre la pente et la couverture ; aperçu validé : `docs/previews/p41-pente-zone/ecrans/66-B-range-clair.html`,
+« B · Rangé dans la pastille « Légende » ») :
+- `putAwayBanner` trouve le bandeau que la carte montrerait (la couche la plus haute de la pile, risque ou IGN Pentes
+  selon le bulletin, celle que suit le bandeau) et dit s'il est rangé (`BannerHiding.hidden`, avec le plus haut
+  niveau du massif du centre) ; `showsLegendPill` montre la pastille pour un calque sans bandeau, comme avant, ou pour
+  un bandeau rangé dont la section est dans la légende ;
+- la pastille se montre donc pour un bandeau rangé, même quand le risque est le seul calque de données à l'écran ; la
+  toucher ouvre la légende, avec la section du risque (ou d'IGN Pentes) ; les niveaux ne se voient plus sur la
+  carte ;
+- quand le niveau monte au-dessus de celui du rangement, la pastille n'a plus de raison d'être : le bandeau ressort,
+  une fois, et son choix revient à « montré » (comme dans la branche de la pente) ; un bandeau gris (bulletin
+  expiré, sans clé, hors saison) n'a pas de ✕ ;
+- la règle 19 a ne change pas : le bandeau ne se montre jamais en même temps que la pastille ; avec un autre calque
+  de données à l'écran, la pastille reste et la légende garde la section du risque ;
+- sa place ne change pas : sous les autres boîtes, à gauche (la place en haut à droite : questions 12 et 13, § 4) ;
+- `BannerLegendTest` (7 tests) : bandeau montré, pas de pastille ; rangé au niveau 3, pastille ; niveau 4 au lieu
+  de 3, plus de pastille (le bandeau ressort) ; IGN Pentes et son propre choix ; la couche la plus haute décide ;
+  massif gris ou inconnu ; légende sans section, ou avec la couverture seule.
+
+**« Légende » en haut à droite** (« Pente 35 », la deuxième moitié de la réponse : « et mettre legend en haut à
+droite pour libérer de l'espace au centre de l'écran ») : aperçu en images, rien de codé. Rendus du code de la
+version d'essai (Robolectric), la pastille déplacée seulement dans le rendu, sur un fond de carte tiré des aperçus de
+la pente. Chaque image : clair et sombre, texte × 1 et × 1,3, 411 et 360 dp, avec le bandeau du risque et sans
+(pastille) ; deux images de plus pour la place qui manque (320 dp, coordonnées en degrés, minutes, secondes sur
+360 dp).
+
+| Situation | Aujourd'hui | Proposé |
+|---|---|---|
+| Carte seule | `img/legende-haut-droite-carte-actuel.jpg` | `img/legende-haut-droite-carte-proposee.jpg` |
+| Enregistrement en cours | `img/legende-haut-droite-enregistrement-actuel.jpg` | `img/legende-haut-droite-enregistrement-proposee.jpg` |
+| Panneau de la carte ouvert (« Conditions d'affichage », carte tournée : la boussole est là) | `img/legende-haut-droite-panneau-actuel-clair.jpg`, `…-actuel-sombre.jpg` | A : `img/legende-haut-droite-panneau-A-clair.jpg`, `…-A-sombre.jpg` ; B : `img/legende-haut-droite-panneau-B-clair.jpg`, `…-B-sombre.jpg` |
+| La pastille ne tient pas à côté des boîtes (320 dp ; degrés, minutes, secondes sur 360 dp × 1,3) | `img/legende-haut-droite-etroit-actuel.jpg` | A : `img/legende-haut-droite-etroit-A.jpg` ; B : `img/legende-haut-droite-etroit-B.jpg` |
+
+Ce que montrent les rendus :
+- **Proposé** : la pastille passe au coin en haut à droite, à la hauteur de la première boîte, à 12 dp du bord ; la
+  colonne des boîtes ne garde que les boîtes : à gauche, la carte gagne 40 dp au texte × 1 et 44 dp au texte × 1,3
+  (la pastille et l'écart sous elle). Elle tient à côté des boîtes à 411 et 360 dp, au texte × 1 et × 1,3, avec la position en degrés décimaux
+  (boîtes de 175,5 dp au texte × 1, 200 dp au texte × 1,3 ; pastille de 114 dp), et en degrés, minutes, secondes au
+  texte × 1 (212,5 dp) ;
+- **avec un enregistrement** : la pastille d'enregistrement garde son coin, la pastille « Légende » se met dessous,
+  alignée à droite ; sur 360 dp au texte × 1,3, la colonne du coin passe tout entière sous les boîtes, à droite,
+  comme aujourd'hui la pastille d'enregistrement seule ;
+- **sans panneau**, rien d'autre ne bouge : + et −, la boussole et ⇄ restent en bas à droite ;
+- **avec le bandeau du risque** (colonnes « bandeau » des images) : les images sont les mêmes dans chaque variante,
+  la pastille et le bandeau ne sont jamais à l'écran ensemble (règle 19 a).
+
+Les questions 12 à 15 (§ 4) en viennent ; la 15 vient de la réponse 9 sur les écrans étroits.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
 questions 7 à 11 changent un écran ou un comportement qui existe déjà : rien n'en est codé avant la réponse, la version
-d'essai garde ceux d'aujourd'hui.
+d'essai garde ceux d'aujourd'hui. Les questions 12 à 15 (2026-12-15) viennent de la place de la pastille « Légende »
+(« Pente 35 ») et de la réponse 9 : rien n'en est codé avant la réponse, la version d'essai garde l'état
+d'aujourd'hui.
 
 **Question 1 : l'en-tête du groupe « Données ouvertes » dans « Cartes disponibles ».** Les calques de données
 (couverture : réseau mobile, zones de quiétude) et les cartes calculées sur le téléphone (pente : risque
@@ -1139,6 +1252,60 @@ l'autorisation de localisation est toujours donnée.
 
 Réponse de l'utilisateur (2026-12-15) : « a, comme aujourd'hui ». La version d'essai le fait déjà.
 
+**Question 12 (Version d'essai 12) : la pastille « Légende » en haut à droite, un panneau de la carte ouvert : où vont
++ et − ?** (« Pente 35 » : « et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran » ;
+§ 3.20.) La pastille passe au coin en haut à droite, à la hauteur de la première boîte ; sans panneau, rien d'autre ne
+bouge : `img/legende-haut-droite-carte-actuel.jpg` (aujourd'hui), `img/legende-haut-droite-carte-proposee.jpg`
+(proposé) ; avec un enregistrement, la pastille « Légende » se met sous celle de l'enregistrement, qui garde son coin :
+`img/legende-haut-droite-enregistrement-actuel.jpg`, `img/legende-haut-droite-enregistrement-proposee.jpg`. Avec un
+panneau de la carte ouvert, la réponse 10 A met + et − (et la boussole, ⇄) à côté des pastilles du haut quand elles
+leur laissent la largeur : c'est la place que prend la pastille au coin. Images (« Conditions d'affichage » ouvert,
+carte tournée pour que la boussole se voie ; clair et sombre, texte × 1 et × 1,3, 411 et 360 dp) :
+aujourd'hui `img/legende-haut-droite-panneau-actuel-clair.jpg`, `img/legende-haut-droite-panneau-actuel-sombre.jpg` ;
+A `img/legende-haut-droite-panneau-A-clair.jpg`, `img/legende-haut-droite-panneau-A-sombre.jpg` ; B
+`img/legende-haut-droite-panneau-B-clair.jpg`, `img/legende-haut-droite-panneau-B-sombre.jpg`.
+1. (recommandé) A : + et − restent à côté des boîtes, sous la pastille. Le panneau perd 42 dp au texte × 1 et 46 dp
+   au texte × 1,3 : 500 et 496 dp au lieu de 542 sur 411 dp ; 386 et 382 dp au lieu de 428 sur 360 dp.
+2. B : + et − passent sous toutes les pastilles, la règle du coin d'aujourd'hui (celle de la pastille
+   d'enregistrement) : le panneau perd 116 à 134 dp (426 et 408 dp sur 411 dp ; 312 et 294 dp sur 360 dp).
+
+Avec le bandeau du risque à l'écran, la pastille n'y est pas (règle 19 a) : A et B ne changent rien, voir la question 14.
+
+**Question 13 : quand la pastille « Légende » ne tient pas à côté des boîtes.** Elle tient à côté sur 411 et 360 dp,
+au texte × 1 et × 1,3, avec la position en degrés décimaux, et en degrés, minutes, secondes (d° m′ s″) au texte × 1.
+Elle ne tient pas sur 320 dp (175,5 + 8 + 114 dp > 296), ni en d° m′ s″ sur 360 dp au texte × 1,3 (boîtes de 263 dp).
+Images : aujourd'hui `img/legende-haut-droite-etroit-actuel.jpg`, A `img/legende-haut-droite-etroit-A.jpg`, B
+`img/legende-haut-droite-etroit-B.jpg`.
+1. (recommandé) A : sous les boîtes, à droite, comme la pastille d'enregistrement quand elle ne tient pas à côté : la
+   pastille reste du côté droit, et le centre de la carte reste libre sous les boîtes.
+2. B : sous les boîtes, à gauche, comme aujourd'hui.
+
+**Question 14 : le bandeau du risque et un panneau de la carte ouverts ensemble.** Sur un écran de 360 × 800 dp,
+quand le bandeau du risque est à l'écran (pas rangé) et qu'un panneau de la carte s'ouvre (« Conditions
+d'affichage »), la règle de la réponse 10 A (« rien ne se recouvre ») compte le bandeau avec les pastilles du haut :
+le panneau prend sa hauteur la plus petite, 160 dp (contre 428 dp sans le bandeau), et + et − (avec la boussole et
+⇄) s'effacent tant que le panneau est ouvert (le pincement zoome toujours). Sur 411 dp, le panneau garde 291 dp au
+texte × 1, 194 dp au texte × 1,3, et + et − restent. Les aperçus de la question 10 n'avaient pas de bandeau ; c'est ce
+que fait la version d'essai aujourd'hui. Images : colonnes « bandeau du risque » de
+`img/legende-haut-droite-panneau-actuel-clair.jpg` et `img/legende-haut-droite-panneau-actuel-sombre.jpg`.
+1. (recommandé) Garder ainsi : le ✕ du bandeau (votre réponse Pente 35 b) le range dans la pastille « Légende » et
+   rend la place au panneau (428 dp sur 360 dp).
+2. Le bandeau s'efface tant qu'un panneau de la carte est ouvert, et revient quand le panneau se ferme ou se réduit :
+   les niveaux ne se voient plus pendant ce temps (aperçus à faire d'abord).
+
+**Question 15 : les titres des bandes coupés par ⌄ sur un écran étroit au texte × 1,3.** Le ⌄ de la réponse 9 prend
+48 dp dans la bande. Sur 411 dp, aucun titre ne se coupe, au texte × 1 comme × 1,3. Sur 360 dp au texte × 1,3, trois
+titres perdent leur fin, panneau ouvert : « Conditions d'afficha… », « Enregistrer une z… », « Direction de la ph… ».
+Sur 320 dp au texte × 1,3, sept : aussi « Zone du ca… », « Imprimer à l'éc… », « Effacer une z… », et, réduits,
+« Enregistrer une zo… » et « Direction de la ph… ». Votre réponse Couches 33 a garde les titres de ces panneaux sur
+une ligne (ils étaient assez courts avant le ⌄). Image, aujourd'hui (ouvert et réduit, 360 et 320 dp) :
+`img/titres-coupes-actuel-130.jpg`.
+1. (recommandé) Le titre rapetisse juste ce qu'il faut pour tenir sur sa ligne, comme les nombres de « Traces et
+   waypoints » (votre réponse 8 b) ; jamais plus grand que la taille choisie dans Android.
+2. Deux lignes au plus, comme le titre des fiches de « Cartes et calques » (Couches 33 a) : la bande grandit d'une
+   ligne seulement quand il le faut.
+3. Garder le « … ».
+
 ## 5. À transmettre aux sessions
 
 Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à une session.
@@ -1190,13 +1357,16 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    coupe en « Carte AR… » ; à × 1, « Carte ARCEP » tient (`img/police-130-defauts.png`). Déjà coupé à pleine largeur,
    la place de la 0.4.1204 (« Carte ARC… », rendu fait pour le vérifier) : les marges de 12 dp de la 0.4.1205 en
    ôtent une lettre de plus. Même défaut que « La carte suit » : la réponse à la question 7 vaudrait pour ses trois
-   boutons.
+   boutons. **0.4.1211** : la réponse 7 (C) est codée pour « La carte suit » seulement, la réponse n'a rien dit de
+   « Réseau affiché » : ses trois boutons « Mode » restent tels quels.
 10. **Pente** (`claude/modest-albattani-z1ltvt`), « Conditions d'affichage » : au texte × 1,3, les trois repères sous
     la barre d'altitude se collent (« 0 mcentre 1854 m4800 m », « et + » à la ligne) ; à × 1, ils tiennent avec de
     l'espace (`img/police-130-defauts.png`). Déjà collés à pleine largeur, la place de la 0.4.1204 (rendu fait pour le
     vérifier) : les marges de la 0.4.1205 ne font que passer « et + » à la ligne. La même rangée de trois textes est
     dans la 0.4.292 publique (P20) : vraisemblablement le même défaut sur le téléphone de l'utilisateur, aujourd'hui.
     **0.4.1206** : la pente l'a mesuré et en a dessiné trois variantes (`d3fda030`, question « Pente 32 »), non codées.
+    **0.4.1211** : corrigé par la pente (réponse Pente 32 b, `3b73d34e` : « centre » sous le repère brun quand la place
+    manque ; `EndsRowTest`), réuni (§ 3.20). Reste l'essai sur l'émulateur.
 11. **Couverture**, « Zones affichées » : au texte × 1,3, le sous-titre « Vibration et son : Réglages ▸ Alertes » arrive
     contre l'interrupteur, sans écart (rien de coupé : il passerait à la ligne). Léger. **Corrigé** par la couverture
     (`5cc79269` : écart avant l'interrupteur), réuni dans la 0.4.1206.
@@ -1246,6 +1416,19 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     (celui de la 0.4.292) n'existent que dans la version d'essai, à prendre d'ici : la caméra d'un écran refait
     (`13431b02` : `MapController`, `initialCamera`, `centreInsets` ; `MapScreen` ; `MapCameraRecreateTest`) et la
     fonction de Xerces demandée à Xerces seul (0.4.1209 : `core/xml/SafeSax.kt`, `SafeSaxTest`), § 3.18.
+
+19. **Couverture** (`claude/epic-cannon-mlnbm6`, `159c1258`, pour information) : les crédits qui monteraient sur les
+    boîtes du haut s'effacent (`MapBottomChrome`, paramètre `ceiling`). La limite y est donnée par
+    `topChromeBottom - rootTop`, depuis le haut de l'écran, alors que `MapBottomChrome` la compte depuis le haut de sa
+    boîte, qui commence là où commencent les boîtes du haut (sous la barre d'état et la marge) : les crédits
+    s'effacent alors qu'il leur restait cette hauteur sous les boîtes. Dans la version d'essai, la réponse 10 A garde
+    justement une ligne pour les crédits sous les pastilles : la limite y est comptée depuis le haut de la boîte
+    (`topChromeBottom - topChromeTop`, 0.4.1211). La branche qui réunira P41 pour la version publique prendra cette
+    forme.
+20. **Mise à jour** (`claude/eager-fermi-sh7zkz`), pour la session maître : `76cd6613` (test `OperationScreensTest`
+    réparé, « le rythme des positions sans course entre les deux horloges ») et son rapport `b98ab49f` (« code prêt
+    pour l'essai ») ne sont pas dans la version d'essai, qui garde `a9d29530` : ils n'étaient pas dans la liste de la
+    0.4.1211. Sans effet visible ; à reprendre quand vous le direz.
 
 ## 6. Vérifications
 
