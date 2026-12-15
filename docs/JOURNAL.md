@@ -1663,6 +1663,18 @@
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Avertissement du bandeau entier au texte agrandi
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 50e823a.
+- **Objectif** : suivre l'aperçu validé `66-B-ouvert-sombre-13`, à la demande de la session principale (« Un avertissement ne se coupe pas »).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la ligne grise de la source des bandeaux (« … Une pente sans couleur n'est pas sûre. ») n'est plus coupée à deux lignes ; elle tient sur trois lignes au texte × 1,3. Spécification mise à jour ; capture refaite à côté de l'aperçu (`rendus/67-code-bandeau-sombre-13.png`) ; rapport § 70.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `BannerHideTest` « at 1,3 times the text the warning is whole » : il échoue avec l'ancienne limite remise pour l'essai, et passe sans elle ; tests des bandeaux verts ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai de la version d'essai par la session principale.
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 3b73d34.
 - **Objectif** : coder la réponse de l'utilisateur du 2026-12-15, « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran ».

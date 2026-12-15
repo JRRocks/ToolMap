@@ -443,7 +443,7 @@ private fun BannerLine(text: String) {
     )
 }
 
-/** The last line of a banner, in grey. */
+/** The last line of a banner, in grey: it carries the warning (« Une pente sans couleur n'est pas sûre. »), never cut. */
 @Composable
 private fun SourceLine(text: String) {
     Text(
@@ -452,8 +452,6 @@ private fun SourceLine(text: String) {
         letterSpacing = 0.sp,
         lineHeight = 18.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 2.dp),
     )
 }
