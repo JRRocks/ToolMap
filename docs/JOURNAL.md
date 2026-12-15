@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-15 — P41, suite 34 : la version d'essai sans la boucle de la carte, « Sans réseau » conforme, trois défauts du relief, essai des photos et des couches lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai 11, transmettre ses résultats, lancer l'essai des corrections des photos des waypoints et des couches.
+
+**Essai sur l'émulateur, run 11** (sous-agent, `ToolMap_Essai` démarré à froid, sans fenêtre, mémoire au plus 78,3 %) :
+- Version d'essai 0.4.1206 (`b7c6dcf3`) contre la 0.4.292 : la carte détruite appelée sans fin (essai 10, branche des photos seulement) n'y est pas : 0 ligne sur 23 étapes et 6 recréations de l'écran, pour les deux APK. Après un changement de police, la carte garde son lieu et son échelle dès 2 s, sans écran noir ni carte de France, pour les deux. La version d'essai du téléphone de l'utilisateur n'a donc pas ce défaut.
+- Relief `ffb676ba` (0.4.626) : insécables, « Échanger / A et B » à × 1,3 et bande réduite (§ 37) conformes. Trois défauts transmis : « Ligne de vue » sur deux lignes, son segment plus haut que les deux autres (69,3 dp contre 48 dp à × 1,3 ; 56 dp dès × 1,0 sur 360 dp) ; ✓ de « Ligne de vue » collé au trait qui le sépare de « Vue » (1,3 à 1,5 dp) ; fiche « Soleil ici » à 360 dp × 1,3 : « 08:51 → » sans l'heure de fin. Remarques transmises : jour séparé du mois en fin de ligne ; boutons de « Ligne de vue » de hauteurs différentes à × 1,3.
+- Sans réseau `69299563` (0.4.823, corrections de l'essai 10 : un lien reçu ferme les panneaux de la carte, la carte « Ouvrir par défaut » est notée dès qu'elle paraît) : conforme ; `smoke.sh` vert du premier coup ; les échecs de l'essai 10 venaient de l'émulateur surchargé. Remarque transmise, vue une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée à l'échelle du monde entier.
+- 0 UNEXPECTED, 0 plantage, 0 ANR, 0 `ProblemUpload` ; émulateur arrêté, `adb devices` vide ; rapport dans le dossier de travail de la session maître (hors dépôt).
+
+**Corrections reçues** :
+- Mise à jour `a9d29530` : l'essai conforme de `9f652a1` noté au rapport, rien à corriger.
+- Photos des waypoints `211bd89` (0.4.924, run « CI » 49485643994 vert) : la carte est détachée avant sa destruction (composant de position coupé, ancienne carte et style lâchés, rappels tardifs ignorés ; `MapViewTeardownTest`) ; « Partager », « Partager le waypoint », « Ajouter une photo » et « Nouvelle bibliothèque » s'ouvrent à pleine hauteur (`LargeFontTest`) ; la précision de « Nouveau waypoint » lit la dernière position reçue, celle du « ± » de la carte (`AltitudeService.lastFix`) ; la carte après un changement de police, non reproduite par la session, reste à vérifier.
+- Couverture `1846eb74` (0.4.536) : « Calculer ici » revient après un changement de thème.
+
+**Essai sur l'émulateur, run 12** (lancé, émulateur démarré à froid) : photos `211bd89` (`smoke.sh`, recette de la carte détruite, carte après un changement de police, feuilles à 320 dp × 1,3, précision de « Nouveau waypoint ») ; couverture `1846eb74` (encart « Réseau pas encore calculé ici » après un changement de thème).
+
+**En attente de l'utilisateur** : réponses de la 9e page (23 questions) ; publication des données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public (artefacts gardés jusqu'aux 20 et 21 décembre).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 12 et transmettre ; si les photos sont conformes, demander à l'intégration une nouvelle version d'essai (photos à `211bd89` ou après), l'essayer sur l'émulateur et la mettre sur le Drive « APK debug ».
+
 ## 2026-12-15 — P41, suite 33 : deux demandes depuis le téléphone, 23 questions sur la 9e page, essai de quatre branches lu, essai suivant lancé (Claude, session maître sur le poste)
 
 **Objectif** : transmettre deux demandes de l'utilisateur faites depuis son téléphone, montrer leurs aperçus, lire l'essai de quatre branches (run 10), transmettre les défauts, lancer l'essai suivant.
