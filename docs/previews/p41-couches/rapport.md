@@ -2094,3 +2094,25 @@ Code prêt pour l'essai : « Calculer ici » après un changement de thème (cor
 Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
 que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
 dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
+
+### 21.23 — 2026-12-15 : remarques de l'essai de `1846eb74`
+
+L'essai de la session maître est conforme, sans défaut. Réponses à ses deux remarques (aucun changement de code) :
+
+1. **Titres coupés par « … » à la police 1,3.** Les aperçus validés sont tous à la police 1,0, et les titres y
+   tiennent sur une ligne : « Zones de quiétude de la faune » (`img/08-fiche-calque-quietude.png`), « Tétras-lyre · Rif
+   Nel » (`img/08-fiche-zone.png`). Aucun aperçu ne montre un titre sur deux lignes, donc ce n'est pas un écart :
+   rien n'est changé. Le titre d'une fiche de calque est l'en-tête commun à toutes les fiches de « Cartes et calques »
+   (une ligne, « … » au bout), comme pour toute carte au nom long. Le nom d'une zone a déjà deux lignes au plus avant
+   le « … » : une réserve naturelle au nom très long les dépasse à la police 1,3. À montrer à l'utilisateur ; une
+   autre règle (plus de lignes, ou le nom entier) passerait par un aperçu.
+2. **« Antennes sur la carte » allumé en Auto, éteint en Carte ARCEP.** C'est voulu, mais ce n'est pas un réglage par
+   mode : il n'y a qu'un réglage. En mode Carte ARCEP, les antennes ne sont pas dessinées et l'interrupteur se montre
+   éteint et grisé, comme dans l'aperçu validé `img/04-reseau-affiche-arcep.png` (« Les antennes se cachent dans ce
+   mode », spec § 4.7). Revenu en Auto ou en Calculé, il reprend l'état choisi par l'utilisateur.
+
+Code prêt pour l'essai : « Calculer ici » et « Télécharger » avec leurs corrections (`1846eb74`, essai conforme)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
