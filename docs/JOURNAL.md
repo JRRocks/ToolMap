@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-15 — P41, suite 35 : photos des waypoints et couverture conformes sur l'émulateur, essai du relief et de « Sans réseau » lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai 12, transmettre ses résultats, lancer l'essai des corrections du relief et de « Sans réseau ».
+
+**Essai sur l'émulateur, run 12** (sous-agent, `ToolMap_Essai` démarré à froid, sans fenêtre, mémoire au plus 79,7 %) :
+- Photos des waypoints `211bd89` (0.4.924) : conforme, aucun défaut. `smoke.sh` vert du premier coup. Carte détruite : 0 ligne « after the MapView was destroyed » sur 31 segments de la recette de l'essai 10 (le run 10 en avait 17 660), 0 pour chaque méthode, 0 UNEXPECTED. Carte après un changement de police : même lieu et même échelle dès 2 s, en « Suivi » comme en « Libre ». « Partager », « Exporter », « Ajouter une photo » et « Créer » s'ouvrent à pleine hauteur à 320 dp × 1,3, en clair et en sombre, dernière ligne entière à 14 dp au-dessus de la barre de gestes. Puce de « Nouveau waypoint » égale au « ± » de la carte 10 fois sur 10. Les points conformes de l'essai 10 le restent.
+- Couverture `1846eb74` (0.4.536) : conforme, aucun défaut. Fiche « Réseau mobile » jamais fermée : « Réseau pas encore calculé ici » et « Calculer ici » présents à chaque changement de thème (5 sur 5, 3 sur 3) ; « Pas de carte de l'ARCEP ici » 9 fois sur 9 en « Carte ARCEP ». Les quatre corrections de l'essai 10 tiennent. Deux remarques transmises, identiques en 0.4.535 : à × 1,3, le titre de la fiche du calque et celui d'une zone au nom long sont coupés par « … » (à comparer aux aperçus validés) ; « Antennes sur la carte » change avec le mode (Auto, Carte ARCEP) sans qu'on le touche (à confirmer dans la spécification).
+- 0 plantage, 0 ANR, 0 `ProblemUpload` ; application désinstallée et réglages rétablis ; l'émulateur ne s'arrêtait pas par `emu kill` : ses deux processus, ceux du run, arrêtés par leur numéro, `adb devices` vide ; rapport dans le dossier de travail de la session maître (hors dépôt).
+- Non essayé : « Prendre une photo », les lignes de « Partager » et « Exporter », « Calculer ici », « Télécharger », GPS, boussole, appareil photo et réseau réels.
+
+**Essai sur l'émulateur, run 13** (lancé, émulateur démarré à froid) : relief `d5ed5ea5` (0.4.628 : trois segments de même hauteur, ✓ dans la ligne de son libellé, heures de « Soleil ici » entières à 360 dp × 1,3, jour et mois ensemble, boutons de même hauteur) ; « Sans réseau » `dd4a05fe` (0.4.824 : un lien reçu centre la carte sur la position reçue et arrête « Suivi », sans retour automatique ; essai sur trois installations neuves).
+
+**En attente de l'utilisateur** : réponses de la 9e page (23 questions) ; publication des données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 13 et transmettre ; si le relief et « Sans réseau » sont conformes, demander à l'intégration une nouvelle version d'essai (photos `211bd89`, couverture `1846eb74`, relief `d5ed5ea5`, « Sans réseau » `dd4a05fe`, chiffres de la pente), l'essayer sur l'émulateur et la mettre sur le Drive « APK debug ».
 ## 2026-12-15 — P41, suite 34 : la version d'essai sans la boucle de la carte, « Sans réseau » conforme, trois défauts du relief, essai des photos et des couches lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai 11, transmettre ses résultats, lancer l'essai des corrections des photos des waypoints et des couches.
