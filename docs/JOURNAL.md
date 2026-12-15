@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-15 — P41, suite 36 : relief et « Sans réseau » essayés, trois défauts renvoyés, nouvelle version d'essai demandée (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai 13, transmettre ses résultats, demander une nouvelle version d'essai pour le téléphone.
+
+**Essai sur l'émulateur, run 13** (sous-agent, `ToolMap_Essai` démarré à froid, sans fenêtre, mémoire au plus 81,7 %) :
+- Relief `d5ed5ea5` (0.4.628) : les trois défauts de l'essai 11 sont corrigés. Segments de même hauteur (48 dp à × 1,0, 53,3 dp à × 1,3) ; ✓ de « Ligne de vue » dégagé du trait (5,7 à 6,1 dp, contre 1,3 à 1,5 dp) ; heures de « Soleil ici » entières partout ; boutons de « Ligne de vue » de même hauteur. Le brief demandait 8 dp pour le ✓ : ce chiffre venait de la session maître, pas des aperçus validés ; le § 41 du rapport du relief fixe la marge à 4 dp, c'est conforme. Un défaut renvoyé : à 360 dp × 1,3, la date de l'onglet Soleil est rognée (« mardi / 15 décemb »). À vérifier par la session : le titre de « Soleil ici » perd le mois derrière « … » à 360 dp × 1,3 ; « Heure dorée » à 3,28:1 en clair.
+- « Sans réseau » `dd4a05fe` (0.4.824) : à 411 dp clair × 1,0, conforme sur trois installations neuves (carte centrée sur la position reçue, « Suivi » arrêté comme après un glissé, pas de retour seul). Deux défauts renvoyés : au premier lien, avec la carte « Ouvrir par défaut », la carte reste à l'échelle du monde sur quatre réglages sur cinq (le repère est placé, le zoom ne suit pas) ; après une recréation de l'écran feuille ouverte, une fois sur deux, la feuille revient 90 dp plus bas et sa rangée d'actions sort de l'écran. À vérifier par la session : boutons de la rangée de hauteurs différentes à × 1,3 ; « Boussole » et « Explorer » coupés dans « Positionnement » à 360 dp × 1,3 (peut-être déjà dans la 0.4.292) ; la carte « Ouvrir par défaut » ne revient pas après une recréation.
+- 0 plantage, 0 ANR, 0 UNEXPECTED, 0 `ProblemUpload` ; application désinstallée, réglages rétablis, émulateur arrêté, `adb devices` vide ; rapport dans le dossier de travail de la session maître (hors dépôt).
+- Non essayé : vrai SMS, vrai téléphone, GPS et soleil réels.
+
+**Retours des sessions sur l'essai 12** : les photos des waypoints n'ont rien à corriger et attendent la réponse à « Waypoints 24 ». La couverture (`6ae31bad`, rapport seulement) : ses deux remarques suivent les aperçus validés, tous à la police 1,0 ; « Antennes sur la carte » est un seul réglage, éteint et grisé en mode « Carte ARCEP » comme sur l'aperçu validé. Les titres coupés par « … » à la police 1,3 (couverture, et titre de « Soleil ici ») seront montrés à l'utilisateur sur la prochaine page de choix.
+
+**Nouvelle version d'essai demandée** à la session d'intégration, sans attendre les réponses « Version d'essai 5 à 11 » : photos `211bd89`, couverture `1846eb74`, relief `d5ed5ea5` et « Sans réseau » `dd4a05fe` (pas plus loin pour ces deux-là), chiffres de la pente `3de1532` ; les autres branches à leur dernier commit vert et « Code prêt ». Elle passera sur l'émulateur avant le Drive « APK debug ».
+
+**En attente de l'utilisateur** : réponses de la 9e page (23 questions) ; publication des données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : quand la version d'essai est prête, l'essayer sur l'émulateur (`smoke.sh`, écrans touchés, clair, sombre, police 1,3), puis la copier sur le Drive « APK debug » et en donner le lien ; essayer ensuite les corrections du relief et de « Sans réseau ».
 ## 2026-12-15 — P41, suite 35 : photos des waypoints et couverture conformes sur l'émulateur, essai du relief et de « Sans réseau » lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai 12, transmettre ses résultats, lancer l'essai des corrections du relief et de « Sans réseau ».
