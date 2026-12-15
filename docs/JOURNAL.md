@@ -20,6 +20,74 @@
 
 ---
 
+## 2026-12-16 — P41, suite 43 : essai 18 (« Sans réseau » e6ac4b6), 10e page complétée, 0.4.1211 prête et essai 19 lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai de « Sans réseau » et décider de sa reprise ; poser à l'utilisateur les questions de la pastille « Légende » en haut à droite ; essayer la version d'essai 0.4.1211.
+
+**Pente** : `019f5fad` (0.4.450), rapport § 70 « Code prêt pour l'essai ». La ligne grise de l'avertissement (« … Une pente sans couleur n'est pas sûre. ») est entière sur trois lignes au texte × 1,3, avec un test qui échoue avec l'ancienne limite. Pas dans la 0.4.1211 : pour la 0.4.1212.
+
+**Version d'essai 0.4.1211** (`5fbdacb1`, run « CI » 754 vert, rapport `14bb6a72` § 3.20) :
+- réponses Version d'essai 7 C, 8 B, 9 a et 10 A codées ;
+- réunis :
+  - pente `50e823a7` (Pente 32 b, 34 b, 35 b) ;
+  - couverture `f694642c` (Couches 29 à 33) ;
+  - relief `14bb9dcf` (Soleil 17 à 22) ;
+  - sortie `25b18505` (Enregistrement 2, Demi-tour 26) ;
+  - photos `3530c1ea` (Waypoints 24 b) ;
+- la pastille « Légende » se montre pour un bandeau rangé et rouvre la section du risque ;
+- non repris : « Sans réseau » (gardé à `dd4a05fe`) et la mise à jour `76cd6613` (pas dans la liste demandée).
+
+**10e page de choix** (même adresse), complétée : 12 questions. S'y ajoutent les aperçus de la version d'essai, faits à partir des rendus du code :
+- Version d'essai V1 : la pastille « Légende » en haut à droite, telle que dessinée ;
+- 12 : + et − avec un panneau ouvert ;
+- 13 : la pastille quand elle ne tient pas à côté des boîtes ;
+- 14 : le bandeau du risque et un panneau ouverts ensemble, sur 360 dp ;
+- 15 : les titres coupés par ⌄ sur un petit écran au texte × 1,3.
+
+Rien n'en est codé avant la réponse.
+
+**Essai 18** (« Sans réseau » `e6ac4b6`, 0.4.829, émulateur sans fenêtre) : « C : défauts », deux petits.
+- **Conforme** :
+  - `smoke.sh` vert ;
+  - à 411 dp, point reçu au milieu de la place libre (+0,0 et +0,2 dp ; 48 dp trop haut à l'essai 16) ;
+  - feuille à pleine hauteur après 30 recréations sur 30 (2 sur 36 à l'essai 16) ;
+  - feuille au premier lien 11 fois sur 11, entre 1,05 et 1,54 s ;
+  - échelle d'arrivée stable pour un même lien : la remarque R2 de l'essai 17 ne se reproduit pas ;
+  - tuiles alignées ;
+  - turquoise #107A76 exact en thème clair ;
+  - aucun plantage, ANR, UNEXPECTED ni ProblemUpload.
+- **Défauts** :
+  - à 360 dp avec la carte « Ouvrir par défaut », le point reçu reste à moitié sous les pastilles (déjà vu à l'essai 16) ;
+  - en thème clair, le lien de l'exemple d'alerte est à 4,44:1 sur le gris de son encadré, sous le seuil AA de 4,5:1.
+- Planches C2 et C7 vues par la session maître. Mémoire du poste : pic à 89,0 %.
+- Transmis à « Sans réseau » : corriger, et faire un aperçu d'abord si autre chose que la place du point change à l'écran.
+
+**Demandé à la version d'essai pour la 0.4.1212** :
+- « Sans réseau » `e6ac4b6` : meilleur que `dd4a05fe` et sans régression ;
+- la pente `019f5fad` ;
+- la mise à jour `76cd6613` et son rapport `b98ab49f` ;
+- D2, R1 et R3 de l'essai 17, si elle les a.
+
+**Essai 19 lancé** : la 0.4.1211 entière.
+- mise à jour par-dessus la 0.4.1209, puis `smoke.sh` ;
+- réponses Version d'essai 7 à 10 ;
+- pente 32, 34 et 35 b, et chiffres des massifs ;
+- D1 mesuré de nouveau ;
+- relief, Soleil 17 à 22 ;
+- couverture, Couches 29 à 33 ;
+- sortie ;
+- photos, Waypoints 24 b ;
+- D2 et R1 ;
+- non cassé, journaux.
+
+**Versions** : rien de publié. La dernière version publique reste 0.4.292. Sur le Drive « APK debug » : 0.4.1209.
+
+**Prochaine étape recommandée** :
+- lire l'essai 19 ;
+- sans régression, mettre la 0.4.1211 sur le Drive et en donner le lien ;
+- renvoyer chaque défaut à sa session ;
+- essayer la 0.4.1212 quand elle est prête ;
+- transmettre les réponses de la 10e page mot pour mot.
 ## 2026-12-15 — P41, suite 42 : essai 17, version d'essai 0.4.1209 sur le Drive, 10e page de choix, 0.4.1211 en préparation (Claude, session maître sur le poste)
 
 **Objectif** : essayer la version d'essai 0.4.1209 sur l'émulateur et la donner à l'utilisateur ; lui poser les questions nées du codage de la 9e page ; préparer la version d'essai suivante.
