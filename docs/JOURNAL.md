@@ -487,6 +487,26 @@
 - **Problèmes / dette technique** : aucun nouveau.
 - **Prochaine étape recommandée** : la session maître repasse ces écrans en thème sombre sur l'émulateur.
 
+## 2026-12-15 — Session 136 (codage `p41-couches`, suite) — [P41.12.6] Réponses Couches 29 à 33
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9a1fe973`. Commit de cette entrée.
+- **Objectif** : coder les réponses de l'utilisateur du 15/12/2026 (9e page), transmises par la session maître.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - barre des mois d'une zone de quiétude en vert foncé, lettres blanches (Couches 29 b) ;
+  - bord du bouton de l'opérateur à peine plus foncé (Couches 30 b) ;
+  - barre d'avancement pendant « Calculer ici » gardée (Couches 31 a, déjà codée) ;
+  - données introuvables : une ligne dans l'encart et « Réessayer » (Couches 32 a), pour le fichier des antennes
+    et pour les cartes de l'ARCEP ;
+  - titres entiers en grande police (Couches 33 a) : le nom d'une zone sans limite de lignes, le titre des fiches de
+    « Cartes et calques » sur deux lignes au plus.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ChoicesCouchesTest` (rendus de chaque réponse, clair, sombre, 130 %),
+  `NetworkNoticeTest` (sans fichier des antennes : la ligne et « Réessayer ») ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, étape « Calcul du réseau mobile » des Téléchargements.
+
 ## 2026-12-15 — Session 135 (codage `p41-couches`, suite) — [P41.12.6] Le réseau mobile dans « Enregistrer une zone »
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `6ae31bad`. Commit de cette entrée.
 - **Objectif** : la ligne « Réseau mobile » de « Données » dans « Enregistrer une zone » (spec § 6, aperçu

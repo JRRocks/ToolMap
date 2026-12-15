@@ -125,6 +125,8 @@ internal fun PanelBand(
     leading: (@Composable () -> Unit)? = null,
     /** Two lines for a subtitle that says two things (« Rando Multi-Zoom · 5 cartes », « 1 dessinée au zoom 14 »). */
     subtitleLines: Int = 1,
+    /** Two lines for a title made of a name (the sheet of a map or a layer, choice Couches 33 a). */
+    titleLines: Int = 1,
     /**
      * The chevron that reduces the panel to this band ([PanelFold]): placed after [actions] (« ? ») and before
      * [close] (✕), the band's title, subtitle and lines become the fold's while reduced, and a touch on the band opens it
@@ -156,7 +158,7 @@ internal fun PanelBand(
                 shownTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
                 color = tm.onShell,
-                maxLines = 1,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (shownSubtitle != null) {

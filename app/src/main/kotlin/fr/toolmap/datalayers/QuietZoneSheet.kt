@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.geo.NavTarget
@@ -116,10 +115,9 @@ internal fun QuietZoneSheetContent(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
+                        // Whole, on as many lines as it needs (choice Couches 33 a).
                         zone.name,
                         style = MaterialTheme.typography.titleLarge,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         if (zone.isRegulatory) {
@@ -173,7 +171,12 @@ internal fun QuietZoneSheetContent(
                 fontWeight = FontWeight.Medium,
                 modifier = inset.padding(top = 4.dp),
             )
-            MonthBar(zone.months, facts.month, if (zone.isRegulatory) RULE else GREEN, inset.padding(vertical = 4.dp))
+            MonthBar(
+                zone.months,
+                facts.month,
+                if (zone.isRegulatory) RULE else MONTH_GREEN,
+                inset.padding(vertical = 4.dp),
+            )
             val practices = zone.practices.mapNotNull { facts.practiceNames[it] }
             if (practices.isNotEmpty()) {
                 Text(practices.joinToString(" · "), style = MaterialTheme.typography.bodyLarge, modifier = inset)
@@ -306,4 +309,7 @@ private const val MONTHS = 12
 private const val NON_LEAP_YEAR = 2025
 private const val ISO_DAY = 10
 private val GREEN = Color(0xFF43A047)
+
+/** The months of the bar: the dark green of the edge of the zones, white letters at 5,1 : 1 (choice Couches 29 b). */
+private val MONTH_GREEN = Color(0xFF2E7D32)
 private val RULE = Color(0xFF8E24AA)

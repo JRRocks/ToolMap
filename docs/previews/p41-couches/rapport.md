@@ -2143,3 +2143,57 @@ Code prêt pour l'essai : réseau mobile dans « Données » d'« Enregistrer un
 Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
 que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
 dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
+
+### 21.25 — 2026-12-15 : Couches 33, titres coupés par « … » à la police 1,3 (aperçus, sans code)
+
+**Recommandation** : le nom d'une zone entier, sans limite de lignes (la fiche défile, le nom est ce qu'on cherche à
+lire) ; dans la bande des fiches de « Cartes et calques », le titre sur **deux lignes au plus** (« … » au bout de la
+deuxième), et seulement dans cette bande-là : les autres panneaux gardent leur titre sur une ligne.
+
+**Aperçus** (état actuel à gauche, proposé à droite ; 411 dp et 360 dp, police × 1,3) : `img/couches33-titres-clair-130.png`,
+`img/couches33-titres-sombre-130.png`. Rendus des vraies bandes de l'application pour l'état actuel ; pour l'état
+proposé, la même bande et la même tête de fiche avec le seul nombre de lignes changé. Nom de réserve choisi pour sa
+longueur (« Réserve naturelle nationale de la Haute Chaîne du Jura »), aucune position.
+
+**Ce que la variante change ailleurs** :
+- **Bande des fiches** (`BackBand`, 4 usages) : la fiche d'une carte ou d'un calque, et les pages « Hors ligne » de
+  « Cartes et calques ». Une carte au nom long (aperçu : « Carte topographique IGN des Alpes du Nord ») s'y lit
+  entière aussi ; la bande passe alors de 56 à ≈ 88 dp, la carte au-dessus perd cette hauteur. Un titre court ne
+  change rien, à toutes les polices.
+- **Les autres panneaux** (`PanelBand` sans flèche de retour : menu, légende, « Réseau affiché », « Zones affichées »,
+  « Conditions d'affichage », « Enregistrer une zone », croquis…) ont des titres fixes et courts : rien ne change
+  pour eux si la variante ne touche que la bande des fiches. L'appliquer à tous les panneaux ne changerait rien de
+  visible aujourd'hui, sauf pour un titre fait d'un nom donné par l'utilisateur (le point d'intérêt d'un dessin).
+- **Fiche d'une zone** : seule la tête de la fiche grandit ; le reste (distance, période, pratiques) descend d'autant.
+
+Aucun code avant la réponse de l'utilisateur.
+
+Question pour l'utilisateur : titres coupés par « … » en grande police (Couches 33) : garder l'état actuel, ou les
+écrire entiers (nom d'une zone sans limite, titre des fiches de cartes et calques sur deux lignes au plus,
+recommandé) ? (`img/couches33-titres-clair-130.png`, `img/couches33-titres-sombre-130.png`)
+
+### 21.26 — 2026-12-15 : réponses Couches 29 à 33 (`9fd6aac2`, 0.4.538)
+
+Réponses de l'utilisateur du 15/12/2026 (9e page), toutes sur la recommandation ; codées fidèlement aux aperçus :
+- **Couches 29 b** : la barre des mois d'une zone de quiétude est en vert foncé #2E7D32, lettres blanches (5,1 : 1) ;
+  le disque de la fiche et la légende gardent leur vert. Une zone réglementaire garde son violet. Comparaison :
+  `img/couches29-mois-comparaison.png` (aperçu validé B, code en clair et en sombre à 130 %).
+- **Couches 30 b** : le bord du bouton de l'opérateur passe à #8B969A (3,0 : 1). Comparaison :
+  `img/couches30-bord-comparaison.png`.
+- **Couches 31 a** : la barre d'avancement pendant « Calculer ici » reste telle que codée (`img/code-04-calcul-en-cours.png`).
+- **Couches 32 a** : sans fichier des antennes, l'encart « Réseau pas encore calculé ici » dit « Le fichier des
+  antennes n'a pas pu être téléchargé. Réessayez plus tard. » et son bouton devient « Réessayer » ; de même pour les
+  cartes de l'ARCEP (« Les cartes de l'ARCEP n'ont pas pu être téléchargées. »). La ligne s'efface au nouvel essai.
+  Une panne d'écriture sur le téléphone reste notée au journal sans ligne (ce n'est pas une donnée introuvable).
+  Comparaison : `img/couches32-echec-comparaison.png` ; en sombre à 130 % : `img/code-couches32-echec-sombre-130.png`.
+- **Couches 33 a** : le nom d'une zone s'écrit entier, sur autant de lignes qu'il lui faut ; le titre des fiches de
+  « Cartes et calques » (carte ou calque, pages « Hors ligne ») passe sur deux lignes au plus. Les autres panneaux
+  gardent leur titre sur une ligne. Comparaison à 360 dp × 1,3 : `img/couches33-titres-comparaison-360.png` ; en
+  sombre : `img/code-couches33-titres-360-sombre.png`, `img/code-couches33-titres-411-sombre.png`.
+
+**Comment c'est vérifié** : `ChoicesCouchesTest` (chaque réponse, clair, sombre, 130 %, 360 et 411 dp),
+`NetworkNoticeTest` (« Calculer ici » sans fichier des antennes : la ligne et « Réessayer », actif) ;
+`./gradlew check assembleDebug` vert ; CI 49640933165 verte, émulateur : release et debug lancés, sans plantage ni
+ANR, moteur natif aux commandes. La pastille « Légende » n'a pas bougé (Pente 35, aperçu de la version d'essai).
+
+Code prêt pour l'essai : réponses Couches 29 à 33 (`9fd6aac2`)

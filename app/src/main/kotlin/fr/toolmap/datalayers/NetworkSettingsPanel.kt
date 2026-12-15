@@ -473,5 +473,5 @@ fun networkSummary(
 private const val HALF = 0.5f
 private val OPERATOR_HEIGHT = 32.dp
 
-/** The edge of the operator button (aperçu 04-reseau-affiche). */
-private val OPERATOR_EDGE = Color(0xFF8F9A9E)
+/** The edge of the operator button: the grey of aperçu 04-reseau-affiche, a little darker for 3 : 1 (choice Couches 30 b). */
+private val OPERATOR_EDGE = Color(0xFF8B969A)

@@ -85,6 +85,8 @@ internal fun BackBand(
     PanelBand(
         title = title,
         subtitle = subtitle,
+        // The name of a map or a layer, whole on two lines in a larger text (choice Couches 33 a).
+        titleLines = 2,
         leading = {
             IconButton(onClick = onBack) {
                 Icon(

@@ -60,8 +60,19 @@ class NetworkWork
 
         enum class Kind { COMPUTE, ARCEP }
 
+        /** Data that could not be fetched (choice Couches 32 a): the card says so and offers « Réessayer ». */
+        enum class Failure { ANTENNAS, ARCEP }
+
+        /** A work stopped because [failure] could not be fetched. */
+        class MissingData(
+            val failure: Failure,
+            message: String,
+        ) : IOException(message)
+
         data class State(
             val running: Running? = null,
+            /** The data the last work could not fetch, until the next work starts. */
+            val failure: Failure? = null,
             /** Goes up each time stored levels or ARCEP tiles change: the layer asks its tiles again. */
             val generation: Long = 0L,
         )
@@ -94,7 +105,7 @@ class NetworkWork
         fun computeHere(box: LonLatBox) =
             start(Kind.COMPUTE) {
                 antennas.ensure()
-                val date = antennas.fileDate() ?: throw IOException("no antenna file")
+                val date = antennas.fileDate() ?: throw MissingData(Failure.ANTENNAS, "no antenna file")
                 val relief =
                     DemReliefSampler(
                         masker,
@@ -112,7 +123,7 @@ class NetworkWork
         fun downloadArcep(box: LonLatBox) =
             start(Kind.ARCEP) {
                 arcep.ensureIndex()
-                val added = arcep.fetch(box) ?: throw IOException("ARCEP tiles not downloaded")
+                val added = arcep.fetch(box) ?: throw MissingData(Failure.ARCEP, "ARCEP tiles not downloaded")
                 added > 0
             }
 
@@ -124,7 +135,7 @@ class NetworkWork
             work: () -> Boolean,
         ) {
             // Shown at once: the button greys before the work starts.
-            mutable.update { if (it.running == null) it.copy(running = Running(kind)) else it }
+            mutable.update { if (it.running == null) it.copy(running = Running(kind), failure = null) else it }
             scope.launch {
                 oneAtATime.withLock { execute(kind, work) }
             }
@@ -134,18 +145,25 @@ class NetworkWork
             kind: Kind,
             work: () -> Boolean,
         ) {
-            mutable.update { it.copy(running = Running(kind)) }
+            mutable.update { it.copy(running = Running(kind), failure = null) }
+            var failure: Failure? = null
             val changed =
                 try {
                     work()
                 } catch (e: IOException) {
-                    // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5).
+                    // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5); data
+                    // not found is said in the card (choice Couches 32 a).
                     Problems.expected("donnees.reseau.demande", e, "kind" to kind.name)
+                    failure = (e as? MissingData)?.failure
                     true
                 }
             if (changed) tiles.forget()
             mutable.update {
-                State(running = null, generation = if (changed) it.generation + 1 else it.generation)
+                State(
+                    running = null,
+                    failure = failure,
+                    generation = if (changed) it.generation + 1 else it.generation,
+                )
             }
         }
     }

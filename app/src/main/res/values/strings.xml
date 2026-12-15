@@ -2081,6 +2081,10 @@
   <string name="sa_data_quiet_none">Aucune zone ici · Biodiv\'Sports du %1$s</string>
   <string name="sa_data_computing">Biodiv\'Sports · calcul…</string>
   <string name="sa_data_too_wide">Zone trop étendue pour Biodiv\'Sports : zones non gardées</string>
+  <!-- Data not found (choice Couches 32 a) -->
+  <string name="network_failure_antennas">Le fichier des antennes n\'a pas pu être téléchargé. Réessayez plus tard.</string>
+  <string name="network_failure_arcep">Les cartes de l\'ARCEP n\'ont pas pu être téléchargées. Réessayez plus tard.</string>
+  <string name="network_retry">Réessayer</string>
   <!-- The mobile network of the zone (P41.12.6, spec § 6) -->
   <string name="sa_data_network_computed_name">%1$s · calculé</string>
   <string name="sa_data_network_arcep_name">%1$s · carte ARCEP</string>
