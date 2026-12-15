@@ -558,21 +558,21 @@ class MapController(
     /** The numbers of the massifs below the risk layer's pixel zoom (P41.1.7.4.2), as GeoJSON points. */
     fun showRiskLabels(geoJson: String) {
         riskLabels = geoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.risk_labels") { RiskLabelLayers.show(s, geoJson) }
     }
 
     /** The provisional markers of a received position (P41.10), as [ReceivedLayers.geoJson]. */
     fun showReceived(geoJson: String) {
         received = geoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson) }
     }
 
     /** The antennas of the « Réseau mobile » layer, as GeoJSON (P41.12.5); applied as soon as the style exists. */
     fun showAntennas(geoJson: String) {
         antennas = geoJson
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.antennas") { AntennaLayers.show(s, geoJson) }
     }
 
@@ -865,7 +865,7 @@ class MapController(
     /** The layers of the « Soleil et vue » tool (P41.4.5): computed tiles, night and marks. */
     fun showRelief(overlay: ReliefOverlay) {
         relief = overlay
-        val s = style ?: return
+        val s = liveStyle ?: return
         catchReported("map.overlay.relief") {
             ReliefLayers.show(s, overlay, reliefShown, mapping)
             reliefShown = overlay

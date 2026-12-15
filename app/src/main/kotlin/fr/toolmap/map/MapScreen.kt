@@ -635,11 +635,12 @@ fun MapScreen(
         }
     }
     // A received position opens its sheet over the map alone (`docs/previews/p41-sans-reseau/img/n12-5.png`): the
-    // menus and panels open behind it close, as behind a full screen.
+    // menus and panels open behind it close, as behind a full screen (« Guide » too, in the place of the menu).
     val receivedSerial = receivedText?.serial
     LaunchedEffect(receivedSerial) {
         if (receivedSerial != null) {
             showMenu = false
+            showGuide = false
             showPositioning = false
             showTracks = false
             showSketches = false
