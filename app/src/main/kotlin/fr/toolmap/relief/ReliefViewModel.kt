@@ -24,6 +24,7 @@ import fr.toolmap.map.ReliefLayers
 import fr.toolmap.map.ReliefOverlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +36,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -99,8 +101,12 @@ data class ReliefUi(
     val missing: Boolean = false,
     /** The panel reduced to its band, the map left free (aperçu 42, variant A, chosen on 2026-12-14). */
     val folded: Boolean = false,
+    /** The time runs by itself, a minute of the day each second (aperçus 45 to 47, variant A, chosen on 2026-12-15). */
+    val playing: Boolean = false,
+    /** The minute the playback reached, to the minute; the shadow, [minute], follows it by steps of 5 minutes. */
+    val playMinute: Int? = null,
 ) {
-    val shownMinute: Int get() = dragMinute ?: minute
+    val shownMinute: Int get() = dragMinute ?: playMinute ?: minute
 }
 
 /**
@@ -144,6 +150,7 @@ class ReliefViewModel
         private var sheetJob: Job? = null
         private var viewJob: Job? = null
         private var lineJob: Job? = null
+        private var playJob: Job? = null
 
         init {
             viewModelScope.launch {
@@ -190,6 +197,7 @@ class ReliefViewModel
         }
 
         fun close() {
+            playJob?.cancel()
             sheetJob?.cancel()
             viewJob?.cancel()
             lineJob?.cancel()
@@ -198,6 +206,7 @@ class ReliefViewModel
         }
 
         fun setTab(tab: ReliefTab) {
+            if (tab != mutableUi.value.tab) pause()
             mutableUi.update {
                 it.copy(tab = tab, sheet = if (tab == ReliefTab.SUN) it.sheet else null, folded = false)
             }
@@ -210,6 +219,7 @@ class ReliefViewModel
         }
 
         fun shiftDay(days: Long) {
+            stop()
             mutableUi.update { it.copy(date = it.date.plusDays(days)) }
             refreshDay()
             refreshSheet()
@@ -217,6 +227,7 @@ class ReliefViewModel
 
         /** « Maintenant »: today, the time of now. */
         fun now() {
+            stop()
             val local = Instant.ofEpochMilli(System.currentTimeMillis()).atZone(zone)
             mutableUi.update {
                 it.copy(
@@ -231,8 +242,91 @@ class ReliefViewModel
 
         /** The slider moves: the time follows the finger, the shadow stays until it is let go (spec § 6.2). */
         fun drag(minute: Int) {
+            stop()
             mutableUi.update { it.copy(dragMinute = snap(minute)) }
         }
+
+        /**
+         * ▶ or ‖ (spec § 6.2): the time runs from the cursor, or from sunrise when the sun is down there, a minute of
+         * the day each second, and stops at sunset (at 24:00 on a day without sunset); ▶ at sunset starts again at
+         * sunrise. The shadow follows by its steps of 5 minutes.
+         */
+        fun togglePlay() {
+            if (mutableUi.value.playing) {
+                pause()
+                return
+            }
+            val ui = mutableUi.value
+            val (rise, set) = playSpan(ui.day) ?: return
+            val at = ui.shownMinute
+            val start = if (at < rise || at >= set) rise else at
+            mutableUi.update {
+                it.copy(playing = true, playMinute = start, minute = start.floorStep(), dragMinute = null)
+            }
+            publish()
+            playJob?.cancel()
+            playJob =
+                viewModelScope.launch {
+                    while (mutableUi.value.playing) {
+                        delay(PLAY_TICK_MS)
+                        playStep()
+                    }
+                }
+        }
+
+        /** Stops the playback where it is; the bubble keeps its minute. */
+        fun pause() {
+            playJob?.cancel()
+            playJob = null
+            if (mutableUi.value.playing) mutableUi.update { it.copy(playing = false) }
+        }
+
+        /** Stops the playback and lets the time go back to the cursor's steps (another day, « Maintenant », a drag). */
+        private fun stop() {
+            pause()
+            mutableUi.update { it.copy(playMinute = null) }
+        }
+
+        /** One second of playback: a minute more, the shadow at each step of 5 minutes, the end at sunset. */
+        internal fun playStep() {
+            val ui = mutableUi.value
+            if (!ui.playing) return
+            val (_, set) = playSpan(ui.day) ?: return pause()
+            val next = ((ui.playMinute ?: ui.minute) + 1).coerceAtMost(set)
+            val step = next.floorStep()
+            mutableUi.update { it.copy(playMinute = next, minute = step, playing = next < set) }
+            if (step != ui.minute) publish()
+            if (next >= set) {
+                playJob?.cancel()
+                playJob = null
+            }
+        }
+
+        /** The minutes of sunrise and sunset of the day shown at the tool's point; null when the sun stays down. */
+        private fun playSpan(day: SunDay?): Pair<Int, Int>? {
+            day ?: return null
+            return when (day.polar) {
+                SunDay.Polar.NIGHT -> {
+                    null
+                }
+
+                SunDay.Polar.DAY -> {
+                    0 to DAY_MINUTES - 1
+                }
+
+                SunDay.Polar.NONE -> {
+                    val rise = day.sunrise ?: return null
+                    val set = day.sunset ?: return null
+                    val ui = mutableUi.value
+                    val start = dayStart(ui.date)
+                    val riseMinute = ceil((rise - start) / MINUTE_MS.toDouble()).toInt().coerceIn(0, DAY_MINUTES - 1)
+                    val setMinute = ((set - start) / MINUTE_MS).toInt().coerceIn(riseMinute, DAY_MINUTES - 1)
+                    riseMinute to setMinute
+                }
+            }
+        }
+
+        private fun Int.floorStep(): Int = this / STEP_MINUTES * STEP_MINUTES
 
         fun release() {
             mutableUi.update { it.copy(minute = it.dragMinute ?: it.minute, dragMinute = null) }
@@ -244,6 +338,7 @@ class ReliefViewModel
             lat: Double,
             lon: Double,
         ) {
+            pause()
             sheetJob?.cancel()
             mutableUi.update { it.copy(sheet = SunSheetUi(lat, lon)) }
             publish()
@@ -564,6 +659,8 @@ class ReliefViewModel
 
         companion object {
             const val STEP_MINUTES = 5
+            const val PLAY_TICK_MS = 1_000L
+            private const val MINUTE_MS = 60_000L
             const val DAY_MINUTES = 24 * 60
             const val MAX_EYE_M = 100.0
             const val EYE_STEP_M = 0.1

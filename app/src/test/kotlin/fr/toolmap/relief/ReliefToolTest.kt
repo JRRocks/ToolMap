@@ -322,28 +322,37 @@ class ReliefToolTest {
     /**
      * The day row (essai du 2026-12-15): the date keeps a visible margin from the discs of its arrows, « Maintenant »
      * stays clear of the touch area of « › » (4 dp beyond its disc), and the date reads whole, on one line or as the
-     * day of the week then the day with its month. At 360 dp with the text 1,3 times larger, the longest months do not
-     * fit: that waits for the user's choice (rapport § 43).
+     * day of the week then the day with its month, with ▶ and the round « Maintenant » in the row (Soleil 17 a and 20 c,
+     * chosen on 2026-12-15), at 360 dp with the text 1,3 times larger too.
      */
     @Test
-    fun keepsTheDateClearOfItsArrows() = checkTheDayRow(listOf(1f))
+    fun keepsTheDateClearOfItsArrows() = checkTheDayRow(listOf(1f, 1.3f), longestAt13 = false)
 
     @Test
     @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
-    fun keepsTheDateClearOfItsArrowsAt411() = checkTheDayRow(listOf(1f, 1.3f))
+    fun keepsTheDateClearOfItsArrowsAt411() = checkTheDayRow(listOf(1f, 1.3f), longestAt13 = true)
 
-    private fun checkTheDayRow(scales: List<Float>) {
+    /**
+     * [longestAt13] false: at 360 dp ×1,3, « 30 septembre » does not hold beside ▶ and the round « Maintenant » (rapport
+     * § 45, question Soleil 23); only « 15 décembre » is checked there.
+     */
+    private fun checkTheDayRow(
+        scales: List<Float>,
+        longestAt13: Boolean,
+    ) {
         openAtChamonix()
         vm.closeSheet()
         val dp = rule.density.density
         for (scale in scales) {
             for (date in listOf(LocalDate.of(2026, 9, 30), LocalDate.of(2026, 12, 15))) {
+                if (scale > 1f && !longestAt13 && date.monthValue == 9) continue
                 vm.shiftDay(java.time.temporal.ChronoUnit.DAYS.between(vm.ui.value.date, date))
                 fontScale = scale
                 show()
                 val previous = rule.onNodeWithContentDescription("Jour précédent").fetchSemanticsNode().boundsInRoot
                 val next = rule.onNodeWithContentDescription("Jour suivant").fetchSemanticsNode().boundsInRoot
-                val now = rule.onNodeWithText("Maintenant").fetchSemanticsNode().boundsInRoot
+                val play = rule.onNodeWithTag("relief-play").fetchSemanticsNode().boundsInRoot
+                val now = rule.onNodeWithTag("relief-now").fetchSemanticsNode().boundsInRoot
                 val node = rule.onNodeWithTag("relief-date", useUnmergedTree = true).fetchSemanticsNode()
                 val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
@@ -358,11 +367,121 @@ class ReliefToolTest {
                     )
                     assertTrue(b <= next.left - 4 * dp + 0.5f, "$scale $text: ${b / dp} by › ${next.left / dp}")
                 }
-                assertTrue(now.left >= next.right + 4 * dp - 0.5f, "$scale « Maintenant » in the touch area of ›")
+                // Each button clear of the touch area of its neighbour (4 dp beyond a disc of 40 dp, 2 beyond 44).
+                assertTrue(play.left >= next.right + 4 * dp - 0.5f, "$scale ▶ in the touch area of ›")
+                assertTrue(now.left >= play.right + 4 * dp - 0.5f, "$scale « Maintenant » in the touch area of ▶")
+                assertTrue(
+                    now.right <= rule.onRoot().fetchSemanticsNode().boundsInRoot.right,
+                    "$scale « Maintenant » cut",
+                )
                 val lines = (0 until l.lineCount).map { text.substring(l.getLineStart(it), l.getLineEnd(it)).trim() }
-                assertTrue(lines == listOf(text) || (lines.size == 2 && ' ' !in lines[1]), "$scale $text: $lines")
+                // Whole: every letter on a line shown, on one line, or as the day of the week then the day and month.
+                assertEquals(text.length, l.getLineEnd(l.lineCount - 1), "$scale $text cut: $lines")
+                assertTrue(!l.hasVisualOverflow || l.lineCount <= 2, "$scale $text cut: $lines")
+                assertTrue(lines == listOf(text) || lines == text.split(' ', limit = 2), "$scale $text: $lines")
             }
         }
+        fontScale = 1f
+    }
+
+    /**
+     * ▶ (Soleil 17 a and 18 a, chosen on 2026-12-15): a minute of the day each second from the cursor, the shadow by
+     * its steps of 5 minutes, the stop at sunset, the start at sunrise when the sun is down, and what pauses it.
+     */
+    @Test
+    fun playsTheDayAMinuteEachSecond() {
+        openAtChamonix()
+        vm.closeSheet()
+        vm.togglePlay()
+        assertTrue(vm.ui.value.playing)
+        assertEquals(630, vm.ui.value.shownMinute)
+        val first = vm.overlay.value.shadowTemplate
+        repeat(4) { vm.playStep() }
+        assertEquals(634, vm.ui.value.shownMinute)
+        assertEquals(630, vm.ui.value.minute)
+        assertEquals(first, vm.overlay.value.shadowTemplate, "The shadow keeps its step of 5 minutes")
+        vm.playStep()
+        assertEquals(635, vm.ui.value.minute)
+        assertTrue(vm.overlay.value.shadowTemplate != first, "The shadow follows at each step")
+        // Reduced to its band, it goes on.
+        vm.fold(true)
+        vm.playStep()
+        assertEquals(636, vm.ui.value.shownMinute)
+        assertTrue(vm.ui.value.playing)
+        vm.fold(false)
+        // ‖ stops it where it is.
+        vm.togglePlay()
+        assertTrue(!vm.ui.value.playing)
+        assertEquals(636, vm.ui.value.shownMinute)
+        // To sunset (16:47 on 8 December at the valley floor), where it stops and stays.
+        vm.togglePlay()
+        repeat(DAY) { vm.playStep() }
+        val day = assertNotNull(vm.ui.value.day)
+        val set = ((day.sunset!! - vm.instantOf(vm.ui.value.date, 0)) / 60_000).toInt()
+        assertTrue(!vm.ui.value.playing)
+        assertEquals(set, vm.ui.value.shownMinute)
+        // ▶ at sunset starts again at sunrise.
+        vm.togglePlay()
+        val rise = kotlin.math.ceil((day.sunrise!! - vm.instantOf(vm.ui.value.date, 0)) / 60_000.0).toInt()
+        assertEquals(rise, vm.ui.value.shownMinute)
+        // Touching the cursor pauses it and gives the time back to the finger.
+        vm.drag(900)
+        assertTrue(!vm.ui.value.playing)
+        vm.release()
+        assertEquals(900, vm.ui.value.shownMinute)
+        // From a time with the sun down: from sunrise.
+        vm.drag(20 * 60)
+        vm.release()
+        vm.togglePlay()
+        assertEquals(rise, vm.ui.value.shownMinute)
+        // A touch on the map, another tab, another day: pause.
+        vm.touch(LAT, LON)
+        assertTrue(!vm.ui.value.playing)
+        vm.closeSheet()
+        vm.togglePlay()
+        vm.setTab(ReliefTab.VIEW)
+        assertTrue(!vm.ui.value.playing)
+        vm.setTab(ReliefTab.SUN)
+        vm.togglePlay()
+        vm.shiftDay(1)
+        assertTrue(!vm.ui.value.playing)
+        assertNull(vm.ui.value.playMinute)
+    }
+
+    /** ▶ and the band reduced while it plays, for the comparison with aperçus 45 to 47 (411 dp, then 360 dp ×1,3). */
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
+    fun rendersThePlaybackAt411() = renderThePlayback("411")
+
+    @Test
+    fun rendersThePlaybackAt360() = renderThePlayback("360")
+
+    private fun renderThePlayback(width: String) {
+        val out = folder()
+        openAtChamonix()
+        vm.closeSheet()
+        render(out, "relief-lecture-arret-$width")
+        vm.togglePlay()
+        repeat(114) { vm.playStep() }
+        render(out, "relief-lecture-$width")
+        vm.fold(true)
+        render(out, "relief-lecture-reduit-$width")
+        vm.fold(false)
+        vm.togglePlay()
+        // The longest date, at 1,3 in both themes, as aperçus 48 and 49.
+        vm.shiftDay(java.time.temporal.ChronoUnit.DAYS.between(vm.ui.value.date, LocalDate.of(2026, 9, 30)))
+        for ((theme, dark) in listOf("clair" to false, "sombre" to true)) {
+            night = dark
+            fontScale = 1.3f
+            rule.waitForIdle()
+            save(out, "relief-lecture-30-sept-arret-$width-$theme-1.3")
+            vm.togglePlay()
+            repeat(60) { vm.playStep() }
+            rule.waitForIdle()
+            save(out, "relief-lecture-30-sept-$width-$theme-1.3")
+            vm.togglePlay()
+        }
+        night = false
         fontScale = 1f
     }
 
@@ -455,6 +574,7 @@ class ReliefToolTest {
     }
 
     private companion object {
+        private const val DAY = 24 * 60
         const val LAT = 45.9237
         const val LON = 6.8694
         const val TIMEOUT_MS = 60_000L

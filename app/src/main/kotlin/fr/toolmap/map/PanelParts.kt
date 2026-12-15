@@ -174,6 +174,8 @@ internal fun PanelBand(
         }
         CompositionLocalProvider(LocalContentColor provides tm.onShell) {
             actions()
+            // ‖ of the Sun tab while the time runs, before the chevron (relief, aperçus 45 to 47, variant A).
+            if (folded) fold.extra?.invoke()
             if (fold != null) FoldButton(fold)
             close?.invoke(this)
         }
@@ -567,6 +569,8 @@ data class PanelFold(
     val subtitle: String? = null,
     /** The lines of the subtitle while reduced; null keeps the band's. */
     val subtitleLines: Int? = null,
+    /** A button shown before the chevron while reduced (‖ of the playback of the Sun tab, P41.4.5). */
+    val extra: (@Composable () -> Unit)? = null,
 )
 
 /** ⌄ to reduce, ⌃ to open again, on a light disc of the band (aperçu 42 A of the relief; question 9, 12 bands). */

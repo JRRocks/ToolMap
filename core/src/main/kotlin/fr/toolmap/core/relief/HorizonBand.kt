@@ -88,7 +88,8 @@ class HorizonBand(
         /** The room on each side of a scale label that an hour label keeps clear of. */
         const val LINE_LABEL_SIDE_DP = 12f
 
-        private val DIRECTIONS = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
+        // The letters of the application, as `Navigation` (Soleil 19 a, chosen on 2026-12-15).
+        private val DIRECTIONS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
         /**
          * Lays out the band of [horizon] for the day [dayStartMs]..[dayEndMs] at ([lat], [lon]). [lit] says whether the
