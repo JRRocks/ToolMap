@@ -678,6 +678,9 @@ fun MapScreen(
     var barTop by remember { mutableIntStateOf(0) }
     var endButtons by remember { mutableStateOf(Rect.Zero) }
     var leftZoom by remember { mutableStateOf(Rect.Zero) }
+    // Each stop of the camera, a slide of its centre included (a tool panel opened or closed): the numbers of the
+    // massifs are placed again then, the target of the camera being the same.
+    var cameraIdles by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing.asPaddingValues()
@@ -1989,7 +1992,8 @@ fun MapScreen(
     // Asked before the map is ready too: a screen made anew comes back with that room at once (essai du 2026-12-15).
     LaunchedEffect(insetTop, insetBottom, controller.isReady) { controller.setCentreInsets(insetTop, insetBottom) }
     // Below the risk layer's pixel zoom, the number of each massif (P41.1.7.4.2, aperçu `10-massifs`), where neither
-    // the boxes and the banner of the top, nor the buttons, nor the bar cover it; again when the camera stops.
+    // the boxes and the banner of the top, nor the buttons, nor the bar, nor the panel of a tool cover it; again at each
+    // stop of the camera, after the slide of its centre too.
     val riskNumbers = followsBulletin && mapping.requestedTileZoom(state.camera.zoom) < RiskLayer.PIXEL_ZOOM
     val riskLeftZoom = chromeShown && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded
     LaunchedEffect(
@@ -1997,9 +2001,12 @@ fun MapScreen(
         riskNumbers,
         state.camera,
         riskStamp,
+        cameraIdles,
         rootSize,
         topChromeBottom,
         chromeTop,
+        toolShown,
+        toolPanelTop,
         endButtons,
         leftZoom,
         riskLeftZoom,
@@ -2018,8 +2025,13 @@ fun MapScreen(
         val free =
             with(density) {
                 val margin = RISK_NUMBER_MARGIN.toPx()
-                val clear = chromeTop.takeIf { it > 0 }?.let { (it - rootTop).toFloat() }
-                val bottom = clear ?: (height - safe.calculateBottomPadding().toPx())
+                // The top of the bar, or of a panel of the map standing on it (chromeTop), and the top of a tool panel.
+                val bottom =
+                    riskNumbersBottom(
+                        barTop = if (chromeTop > 0) chromeTop - rootTop else 0,
+                        toolTop = (toolPanelTop - rootTop).takeIf { toolShown && toolPanelTop > 0 },
+                        fallback = height - safe.calculateBottomPadding().toPx(),
+                    )
                 MassifLabels.Free(
                     left = safe.calculateStartPadding(layoutDirection).toPx() + margin,
                     top = (topChromeBottom - rootTop) + margin,
@@ -2047,6 +2059,7 @@ fun MapScreen(
                 modifier = Modifier.fillMaxSize(),
                 factory = {
                     controller.onCameraIdle = { camera ->
+                        cameraIdles++
                         vm.setCamera(camera)
                         avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
                     }
@@ -3954,6 +3967,20 @@ private val CENTRE_MIN_ROOM = 96.dp
 
 /** The figures of the UTM grid keep this far from the edge of the screen and from the boxes (variant A, 2026-10-28). */
 private val FIGURE_MARGIN = 5.dp
+
+/**
+ * The bottom of the map left free for the numbers of the massifs, in pixels from the top of the map: the top of the
+ * panel of a tool when one is shown ([toolTop]), else the top of the bar ([barTop], 0 before it is measured), else
+ * [fallback].
+ */
+internal fun riskNumbersBottom(
+    barTop: Int,
+    toolTop: Int?,
+    fallback: Float,
+): Float {
+    val bar = if (barTop > 0) barTop.toFloat() else fallback
+    return if (toolTop != null) minOf(bar, toolTop.toFloat()) else bar
+}
 
 /** The margin of the numbers of the massifs at the edges of the free map (6 dp in aperçu `10-massifs`). */
 private val RISK_NUMBER_MARGIN = 6.dp
