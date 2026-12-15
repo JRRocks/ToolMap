@@ -1874,3 +1874,7 @@ Vérification :
     arrondi ;
   - la ligne des heures de la fiche, entière sur sa ligne.
 - Rendus : `img/code-15-segments-heures.png` (à gauche, l'onglet Ligne de vue ; à droite, la fiche).
+
+CI : run 49500263831 (commit d5ed5ea), verte, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.4.5, P41.5.2 (d5ed5ea)

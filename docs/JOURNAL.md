@@ -36,6 +36,7 @@
 - **Tests / vérifications** :
   - `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` (nouveau).
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49500263831 (commit d5ed5ea) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : l'essai sur l'émulateur ; la réponse de l'utilisateur sur la lecture de l'heure (rapport § 40).
 
