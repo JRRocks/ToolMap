@@ -112,7 +112,9 @@ import fr.toolmap.avalanche.BulletinBanner
 import fr.toolmap.avalanche.BulletinSheet
 import fr.toolmap.avalanche.RISK_DAY
 import fr.toolmap.avalanche.RISK_TIME
+import fr.toolmap.avalanche.putAwayBanner
 import fr.toolmap.avalanche.riskLevelsText
+import fr.toolmap.avalanche.showsLegendPill
 import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
@@ -750,9 +752,6 @@ fun MapScreen(
             DataLegend.sections(state.stack, liveTileZoom, { id -> sources.firstOrNull { it.id == id } }, legendDay)
         }
     }
-    val legendPill = DataLegend.showsPill(legendSections)
-    // Without the pill there is no legend: no data layer, or only those that keep their banner (choice 19 a).
-    if (legendOpen && !legendPill) legendOpen = false
     // The quiet zones (P41.13): asked for the screen, alert on entry, taps on a zone; out of this (too long) function.
     QuietZoneEffects(controller, vm, alerts, state.stack, legendSections, state.camera) {
         navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
@@ -775,6 +774,7 @@ fun MapScreen(
     // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
     val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
     val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
+    val bannersHidden by avalanche.bannersHidden.collectAsStateWithLifecycle()
     val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
     // The seasons of the layers (P41.2.4) are read on the date of the phone: a new day can turn a layer on or off.
     val today = LocalToday.current
@@ -809,6 +809,12 @@ fun MapScreen(
     LaunchedEffect(needsBulletins, state.camera, riskStamp, hasKey) {
         riskCentre = if (needsBulletins) avalanche.centre(state.camera.lat, state.camera.lon) else null
     }
+    // The « Légende » pill: for a data layer without a banner of its own, or for the banner of the risk layer (or of IGN
+    // Pentes « selon le bulletin ») put away by its ✕ (answer « Pente 35 », b, aperçu `66-B-range`), even when that
+    // layer is the only data layer on screen; a level that rises takes the banner out again (spec § 5.12).
+    val legendPill = showsLegendPill(legendSections, putAwayBanner(state.stack, riskCentre, bannersHidden))
+    // Without the pill there is no legend: no data layer, or only those that keep their banner (choice 19 a).
+    if (legendOpen && !legendPill) legendOpen = false
     DisposableEffect(lifecycleOwner, controller) {
         val observer =
             LifecycleEventObserver { _, event ->
@@ -2424,7 +2430,8 @@ fun MapScreen(
                                         },
                                 )
                                 // Under the pills, 8 dp below the third (spec § 5.6). While the « Légende » pill is on
-                                // screen, the banner gives way to its section of the legend (§ 5.12, choice 19 a).
+                                // screen, the banner gives way to its section of the legend (§ 5.12, choice 19 a); its ✕
+                                // puts it there (answer « Pente 35 », b): see [legendPill].
                                 if (!legendPill) {
                                     BulletinBanner(
                                         stack = state.stack,
@@ -2433,6 +2440,9 @@ fun MapScreen(
                                         onBulletin = { avalanche.openBulletin(it) },
                                         onRetry = avalanche::retry,
                                         onSettings = onOpenAvalancheSettings,
+                                        hidden = bannersHidden,
+                                        onHide = avalanche::hideBanner,
+                                        onShow = avalanche::showBanner,
                                     )
                                 }
                             }

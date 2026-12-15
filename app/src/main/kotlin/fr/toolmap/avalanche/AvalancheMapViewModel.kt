@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.toolmap.core.avalanche.AvalancheSettings
+import fr.toolmap.core.avalanche.BannerHiding
 import fr.toolmap.core.avalanche.BulletinPage
 import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.RiskLayer
@@ -59,6 +61,46 @@ class AvalancheMapViewModel
             settings.settings
                 .map { it.avalanche.enabled }
                 .stateIn(viewModelScope, SharingStarted.Eagerly, settings.settings.value.avalanche.enabled)
+
+        /**
+         * The banners put away by their ✕ (answer « Pente 35 », b): the level at the centre of then, for the risk layer
+         * and for IGN Pentes « selon le bulletin » ([BannerHiding]). The « Légende » pill of the layers shows itself for
+         * a banner put away, even with the risk layer as the only data layer.
+         */
+        val bannersHidden: StateFlow<BannersHidden> =
+            settings.settings
+                .map { BannersHidden.of(it.avalanche) }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, BannersHidden.of(settings.settings.value.avalanche))
+
+        /** The ✕ of a banner: put away while the level at the centre stays at most [level]. */
+        fun hideBanner(
+            slopes: Boolean,
+            level: Int?,
+        ) {
+            val at = BannerHiding.hiddenAt(level)
+            settings.update {
+                val avalanche =
+                    if (slopes) {
+                        it.avalanche.copy(slopesBannerHiddenAt = at)
+                    } else {
+                        it.avalanche.copy(riskBannerHiddenAt = at)
+                    }
+                it.copy(avalanche = avalanche)
+            }
+        }
+
+        /** The level at the centre rose above that of the ✕: the banner is shown again, once. */
+        fun showBanner(slopes: Boolean) {
+            settings.update {
+                val avalanche =
+                    if (slopes) {
+                        it.avalanche.copy(slopesBannerHiddenAt = BannerHiding.SHOWN)
+                    } else {
+                        it.avalanche.copy(riskBannerHiddenAt = BannerHiding.SHOWN)
+                    }
+                it.copy(avalanche = avalanche)
+            }
+        }
 
         /** A key is set: without one, turning on a setting that follows the bulletin opens Réglages ▸ Avalanche. */
         val hasKey: Boolean get() = settings.settings.value.avalanche.hasKey
@@ -219,3 +261,14 @@ class AvalancheMapViewModel
             viewModelScope.launch { bulletins.onScreen(stack, area.south, area.west, area.north, area.east) }
         }
     }
+
+/** The banners put away by their ✕: the level of then, [BannerHiding.SHOWN] for a banner shown. */
+data class BannersHidden(
+    val risk: Int = BannerHiding.SHOWN,
+    val slopes: Int = BannerHiding.SHOWN,
+) {
+    companion object {
+        fun of(settings: AvalancheSettings): BannersHidden =
+            BannersHidden(settings.riskBannerHiddenAt, settings.slopesBannerHiddenAt)
+    }
+}

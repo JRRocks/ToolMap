@@ -1520,6 +1520,40 @@
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 3b73d34.
+- **Objectif** : coder la réponse de l'utilisateur du 2026-12-15, « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Un ✕ au bout de la ligne des niveaux du bandeau du risque et de celui d'IGN Pentes selon le bulletin range le bandeau. Le choix est gardé (prochain lancement, autre massif, nouveau bulletin). Le bandeau se rouvre seul quand le niveau monte. Chaque bandeau a son propre choix. Les bandeaux gris n'ont pas de ✕ (aperçus `66-B-*`, validés le 2026-12-15).
+  - Réponses « Pente 32 » à « Pente 36 » consignées dans questions.md ; étiquettes des écrans `66-*` ; spécification § 5.12 ; captures du code à côté des aperçus validés (`rendus/67-code-*`) ; rapport § 69.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `BannerHidingTest` (`:core`) et `BannerHideTest` (Robolectric), avec `RiskBannerTest`, `SlopesBannerTest` et `LevelCaseTest`, verts ;
+  - `./gradlew check assembleDebug` vert ;
+  - `preview_screens.py check` : seulement des « no image » de `rendus/`, comme avant.
+- **Problèmes / dette technique** :
+  - La pastille « Légende » vient de la session des couches. Elle doit se montrer pour un bandeau rangé, même avec la seule couche de risque : à la réunion des branches.
+  - Sa place en haut à droite passera d'abord par un aperçu, avec la session d'essai.
+  - Au texte × 1,3, la ligne de la source est coupée à deux lignes : question non bloquante, rapport § 69.
+- **Prochaine étape recommandée** : essai de la version d'essai par la session principale ; aperçu de la pastille « Légende » en haut à droite.
+
+---
+
+## 2026-12-15 — Session de codage P41 pente — [P41.1.3] Repères sous les barres et pastille de valeur (réponses Pente 32 et 34)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : coder les réponses de l'utilisateur du 2026-12-15, « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun » et « Pente 34. couleur de la pastille de valeur en thème clair : b, texte et crayon foncés ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Sous les barres d'altitude et de pente, les trois repères restent sur une ligne tant qu'ils tiennent ; sinon « centre 1854 m » (ou « centre 35° ») passe sur une deuxième ligne, centré sous le trait brun de la barre sans sortir du panneau, et les bornes restent entières sur la première (aperçu validé `rendus/64-reperes-etroits.png`, B).
+  - Pastille de valeur (« toutes », « dès 13 », « dès 35° »), dans toute l'application : texte et crayon en #0B5B57 en thème clair (7,9:1), contour turquoise ; rien ne change en thème sombre (aperçu validé `rendus/65-pastilles-contraste.png`, B).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `EndsRowTest` (Robolectric, mesure réelle du texte) : une ligne à 411 dp ; centre sous le trait brun (± 2 dp) à 411 dp × 1,3, 360 dp × 1 et × 1,3, 320 dp × 1,3 ; bornes entières et séparées à × 2 ; `./gradlew check assembleDebug` vert. Captures du code à côté des aperçus : rapport § 69 (commit suivant).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : coder la réponse « Pente 35 » (ranger le bandeau du risque dans la pastille « Légende »).
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P36.8] Test instable des favoris corrigé à sa cause (collecte sur le fil principal)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : rendre verte la CI du commit 3fcdf6a, rouge deux fois sans lien avec lui.

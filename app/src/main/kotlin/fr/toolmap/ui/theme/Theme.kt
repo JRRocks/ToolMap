@@ -124,6 +124,11 @@ data class ToolMapColors(
     val onInfoVariant: Color,
     /** Menus and dialogs (P29.10): the white of the panels by day, a step above the panel by night. */
     val popup: Color,
+    /**
+     * Text and pencil of a value pill on the panels (answer « Pente 34 », b): the dark turquoise of the chosen chips by
+     * day (7.9:1 on white; [accent] is 3.85:1), [accent] itself by night, where it reads well.
+     */
+    val accentText: Color,
 )
 
 private val LightToolMapColors =
@@ -142,6 +147,7 @@ private val LightToolMapColors =
         onInfo = Petrol,
         onInfoVariant = Color(0xFF506169),
         popup = Color.White,
+        accentText = Color(0xFF0B5B57),
     )
 
 private val DarkToolMapColors =
@@ -160,6 +166,7 @@ private val DarkToolMapColors =
         onInfo = Color(0xFFDDE7EA),
         onInfoVariant = Color(0xFFA9BAC1),
         popup = Color(0xFF1A2F38),
+        accentText = Color(0xFF5CC9C2),
     )
 
 private val LocalToolMapColors = staticCompositionLocalOf { LightToolMapColors }

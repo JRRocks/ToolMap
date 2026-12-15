@@ -509,6 +509,9 @@ Les trois choix :
 - **C. Le centre sous la valeur, à gauche** : sous la pastille « toutes », comme « centre SO » sous la pastille de
   l'orientation. La ligne grandit vers le haut ; à × 2, le centre y passe sur deux lignes.
 
+**Réponse (2026-12-15) : B.** « b, sous le repère brun ». Non retenus : A (au milieu) et C (sous la valeur). Codé
+(rapport, § 69) : `rendus/67-code-reperes-etroits.png` montre l'aperçu et le code côte à côte.
+
 ## Questions 33 et 34, après l'essai de la version d'essai 0.4.1205 (2026-12-14)
 
 **33. « Saison du calque » sur un écran de 320 dp : garder la fenêtre d'un bord à l'autre ?** Image
@@ -523,6 +526,8 @@ d'écran de 320 dp.
   perd son point, faute de place dans le champ. Pour être cohérente, la règle irait aussi aux autres fenêtres de valeurs,
   dont le code est commun à toute l'application.
 
+**Réponse (2026-12-15) : A.** « a, ainsi ». Non retenu : B (des marges de 16 dp). Rien ne change dans le code.
+
 **34. La pastille de valeur (« toutes », « dès 13 », « dès 35° ») : quelle couleur en thème clair ?** Image
 `rendus/65-pastilles-contraste.png`. Aujourd'hui, son texte, son crayon et son contour sont du turquoise du thème
 (#14918C) : 3,85:1 sur blanc, sous le minimum de 4,5:1 pour un texte (WCAG AA). Déjà ainsi dans la 0.4.292. Le thème a un
@@ -533,6 +538,9 @@ turquoise foncé, celui du texte d'une puce choisie (« Hiver ») : #0B5B57, 7,9
 - **B. Texte et crayon en #0B5B57, contour turquoise** (recommandé) : le texte se lit à 7,9:1 ; le contour garde la
   couleur de l'application (3,85:1, au-dessus des 3:1 d'un contour).
 - **C. Tout en #0B5B57** : texte, crayon et contour foncés ; la pastille se distingue moins du reste du panneau.
+
+**Réponse (2026-12-15) : B.** « b, texte et crayon foncés ». Non retenus : A (tout turquoise) et C (tout foncé). Codé
+pour toute l'application (rapport, § 69) : `rendus/67-code-pastille-clair.png`.
 
 ## Questions 35 et 36, le bandeau du risque qui reste à l'écran (2026-12-15)
 
@@ -565,6 +573,12 @@ Dans les trois cas :
 - le bandeau d'IGN Pentes selon le bulletin a le même geste et les mêmes règles (réponse Pente 21 : « comme le
   risque »), avec son propre choix gardé.
 
+**Réponse (2026-12-15) : B.** « b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de
+l'espace au centre de l'écran ». Non retenus : A (le chevron et la bande) et C (le chevron et la pastille du risque).
+Le ✕ et ses règles sont codés (rapport, § 69) : `rendus/67-code-bandeau-clair.png`,
+`rendus/67-code-bandeau-sombre-13.png`. La place de la pastille « Légende » (en haut à droite) passera d'abord par un
+aperçu, avec la session d'essai : la pastille n'est pas dans cette branche.
+
 **36. Au texte agrandi (× 1,3), comment se présente le titre du bandeau ?** Images `66-A-ouvert-sombre-13`,
 `66-B-ouvert-sombre-13` et `66-titre-B-sombre-13`. Aujourd'hui (version d'essai 0.4.1206), il est coupé :
 « Risque d'avalanche · Mont-… » (`66-actuel-sombre-13`). À la taille normale, rien ne change dans aucun choix.
@@ -574,3 +588,24 @@ Dans les trois cas :
   qui est coupé ») ; il reste à votre choix.
 - **B. Le massif sur la ligne des niveaux** : le titre ne dit que « Risque d'avalanche », et la ligne suivante commence
   par le massif : « Mont-Blanc · 3 au-dessus de 2200 m… ».
+
+**Réponse (2026-12-15) : A.** « a, sur deux lignes ». Non retenu : B (le massif sur la ligne des niveaux). Déjà codé
+(3de1532) ; rien ne change.
+
+## Vos réponses du 2026-12-15 (neuvième page de choix)
+
+Mot pour mot, telles que la session principale me les a transmises, et ce que chacune change (rapport, § 69).
+
+- « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun » : quand les trois repères
+  ne tiennent pas sur une ligne, « centre 1854 m » (ou « centre 35° ») passe sur une deuxième ligne, centré sous le
+  trait brun de la barre, sans sortir du panneau ; les bornes restent entières sur la première.
+- « Pente 33. « Saison du calque » sur un écran étroit : a, ainsi » : rien ne change.
+- « Pente 34. couleur de la pastille de valeur en thème clair : b, texte et crayon foncés » : texte et crayon en
+  #0B5B57, contour turquoise, dans toute l'application ; en thème sombre, rien ne change.
+- « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour
+  libérer de l'espace au centre de l'écran » : un ✕ au bout de la ligne des niveaux range le bandeau (risque et
+  IGN Pentes, chacun son choix gardé) ; il se rouvre seul quand le niveau monte. La pastille en haut à droite passera
+  d'abord par un aperçu, avec la session d'essai.
+- « Pente 36. titre du bandeau à votre taille de texte : a, sur deux lignes » : déjà ainsi ; rien ne change.
+
+Toutes les questions ont maintenant leur réponse.

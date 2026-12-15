@@ -61,6 +61,8 @@ fun ValuePill(
     small: Boolean = false,
 ) {
     val accent = MaterialTheme.toolMap.accent
+    // Text and pencil in the dark turquoise by day, the edge in the turquoise (answer « Pente 34 », b).
+    val ink = MaterialTheme.toolMap.accentText
     // Without [onClick] the pill only names a value set elsewhere (the aspects, by the rose: « Pente 22 », answer a):
     // no pencil, nothing to touch.
     val description =
@@ -77,7 +79,7 @@ fun ValuePill(
     ) {
         Text(
             text,
-            color = accent,
+            color = ink,
             fontWeight = FontWeight.SemiBold,
             style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
             maxLines = 1,
@@ -86,7 +88,7 @@ fun ValuePill(
             Icon(
                 Icons.Filled.Edit,
                 contentDescription = null,
-                tint = accent,
+                tint = ink,
                 modifier = Modifier.size(if (small) 12.dp else 14.dp),
             )
         }
