@@ -3047,3 +3047,43 @@ pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du b
 recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
 `rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
 32 à 36.
+
+## 67. 2026-12-15 : chiffres des massifs et panneau d'un outil (relecture de la session de la version d'essai)
+
+La session principale transmet deux défauts possibles. La session de la version d'essai les a trouvés en lisant mon
+code (son point 17), sans les voir sur l'émulateur. Je les ai vérifiés dans le code de `MapScreen` et de
+`MapController` : les deux se confirment, et les deux sont corrigés. C'est un retour à ce qui doit se voir, sans
+changement de dessin : pas d'aperçu.
+
+1. **Chiffres décalés après l'ouverture ou la fermeture du panneau d'un outil** (Dessin, Mesure). Le panneau change
+   les marges du centre de la carte (`setCentreInsets`) : la carte glisse en 300 ms, sans que la cible de la caméra
+   change. Les chiffres sont des points de la carte, placés d'après les coins de l'écran. Ils étaient placés quand les
+   mesures du panneau changeaient, au début du glissement ; ensuite, ils glissaient avec la carte, et rien ne les
+   replaçait, puisque `state.camera` restait le même. Correction : un compteur des arrêts de la caméra
+   (`onCameraIdle`) fait partie des clés du placement. Les chiffres sont donc replacés à la fin du glissement, et à
+   chaque arrêt.
+2. **Chiffre sous le panneau d'un outil.** La partie libre des chiffres s'arrêtait en haut de la barre. Correction :
+   quand le panneau d'un outil est à l'écran, elle s'arrête en haut du panneau (`riskNumbersBottom`), et le haut du
+   panneau fait partie des clés du placement. La règle est vérifiée par un test nouveau, `RiskNumbersBottomTest`.
+   « Soleil et vue » n'existe que dans la branche de la version d'essai : là-bas, son panneau devra donner la même
+   limite.
+
+**Pas vu sur l'émulateur** : la session cloud n'en a pas. Le contrôle de la CI lance l'application, sans ouvrir ces
+panneaux au zoom des chiffres. L'essai est à faire sur l'émulateur du poste : couche de risque allumée, zoom des
+chiffres, ouvrir puis fermer Mesure.
+
+Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+erreur de version. Commit : « [P41.1.7] Chiffres des massifs replacés après le glissement du centre, au-dessus du
+panneau d'un outil ».
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3,
+chiffres des massifs avec le panneau d'un outil.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp), « Pente 34 » (couleur de la pastille de
+valeur en thème clair), « Pente 35 » (comment masquer le bandeau du risque : A une bande d'une ligne, recommandé, B la
+pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du bandeau au texte agrandi : A deux lignes,
+recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
+32 à 36.

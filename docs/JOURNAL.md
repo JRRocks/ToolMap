@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Chiffres des massifs replacés après le glissement du centre, au-dessus du panneau d'un outil
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : vérifier deux défauts possibles des chiffres des massifs, relevés à la lecture du code par la session de la version d'essai (son point 17) ; corriger ceux qui se confirment.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Confirmé et corrigé : les chiffres restaient décalés après le glissement du centre que fait le panneau de Dessin ou de Mesure (`setCentreInsets`, cible de la caméra inchangée) ; un compteur des arrêts de la caméra entre dans les clés de leur placement.
+  - Confirmé et corrigé : leur partie libre s'arrêtait en haut de la barre, pas du panneau d'un outil (`riskNumbersBottom`).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `RiskNumbersBottomTest` (nouveau) ; `./gradlew check assembleDebug` vert ; rapport § 67. Pas d'émulateur dans la session cloud : essai à faire sur le poste (Mesure ouverte puis fermée au zoom des chiffres).
+- **Problèmes / dette technique** : « Soleil et vue » (branche de la version d'essai) devra donner la même limite à son panneau.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 36 ».
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Masquer le bandeau du risque : trois façons dessinées, cases gardées par un test
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : demande de l'utilisateur du 2026-12-15, transmise par la session principale : pouvoir cacher le bandeau du risque d'avalanche, qui reste à l'écran ; aperçus d'abord, rien de codé avant son oui.
