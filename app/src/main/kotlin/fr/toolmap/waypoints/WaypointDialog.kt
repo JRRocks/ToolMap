@@ -41,12 +41,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.geo.CoordinateFormat
@@ -357,23 +359,30 @@ fun WaypointDialog(
                 }
             }
         },
-        // The three actions share one row (the dialog's own slots wrap "Cancel" onto a second line on a phone).
+        // The three actions share one row (the dialog's own slots wrap "Cancel" onto a second line on a phone); one
+        // under the other when they do not fit (large font, narrow phone: Waypoints 24 b, `16-actions-13-B.png`).
         confirmButton = {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDismiss, contentPadding = COMPACT_BUTTON) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-                Spacer(Modifier.weight(1f))
-                FilledTonalButton(
-                    enabled = build() != null,
-                    onClick = { build()?.let(onSaveAndGo) },
-                    contentPadding = COMPACT_BUTTON,
-                ) { Text(stringResource(R.string.waypoint_go_to), maxLines = 1) }
-                Spacer(Modifier.width(8.dp))
-                Button(enabled = build() != null, onClick = { build()?.let(onSave) }, contentPadding = COMPACT_BUTTON) {
-                    Text(stringResource(R.string.waypoint_save), maxLines = 1)
-                }
-            }
+            DialogActions(
+                cancel = {
+                    TextButton(onClick = onDismiss, contentPadding = COMPACT_BUTTON) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                },
+                goTo = {
+                    FilledTonalButton(
+                        enabled = build() != null,
+                        onClick = { build()?.let(onSaveAndGo) },
+                        contentPadding = COMPACT_BUTTON,
+                    ) { Text(stringResource(R.string.waypoint_go_to), maxLines = 1) }
+                },
+                save = {
+                    Button(
+                        enabled = build() != null,
+                        onClick = { build()?.let(onSave) },
+                        contentPadding = COMPACT_BUTTON,
+                    ) { Text(stringResource(R.string.waypoint_save), maxLines = 1) }
+                },
+            )
         },
     )
 }
@@ -582,3 +591,51 @@ internal fun FormatButton(
         }
     }
 }
+
+/**
+ * « Annuler » on the left, « Y aller » and « Enregistrer » on the right, on one row. When the three do not fit whole
+ * (large font, narrow phone), they go one under the other, the whole width: « Enregistrer », « Y aller », then
+ * « Annuler » centred (Waypoints 24 b, `docs/previews/p41-waypoints/img/16-actions-13-B.png`).
+ */
+@Composable
+private fun DialogActions(
+    cancel: @Composable () -> Unit,
+    goTo: @Composable () -> Unit,
+    save: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(cancel, goTo, save), modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val (cancelM, goM, saveM) = measurables.map { it.first() }
+        val gap = ACTIONS_GAP.roundToPx()
+        val width = constraints.maxWidth
+        val wanted = listOf(cancelM, goM, saveM).sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } + gap
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        if (wanted <= width) {
+            val c = cancelM.measure(loose)
+            val g = goM.measure(loose)
+            val sv = saveM.measure(loose)
+            val height = maxOf(c.height, g.height, sv.height)
+            layout(width, height) {
+                c.placeRelative(0, (height - c.height) / 2)
+                sv.placeRelative(width - sv.width, (height - sv.height) / 2)
+                g.placeRelative(width - sv.width - gap - g.width, (height - g.height) / 2)
+            }
+        } else {
+            val whole = loose.copy(minWidth = width, maxWidth = width)
+            val sv = saveM.measure(whole)
+            val g = goM.measure(whole)
+            val c = cancelM.measure(loose)
+            val stackGap = ACTIONS_STACK_GAP.roundToPx()
+            val height = sv.height + g.height + c.height + 2 * stackGap
+            layout(width, height) {
+                sv.placeRelative(0, 0)
+                g.placeRelative(0, sv.height + stackGap)
+                c.placeRelative((width - c.width) / 2, sv.height + g.height + 2 * stackGap)
+            }
+        }
+    }
+}
+
+private val ACTIONS_GAP = 8.dp
+
+// Between two buttons one under the other: 13 dp apart with the touch area around them, as in the preview.
+private val ACTIONS_STACK_GAP = 8.dp
