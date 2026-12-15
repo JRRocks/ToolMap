@@ -251,13 +251,21 @@ class OperationScreensTest {
             Thread.sleep(POLL_MS)
             settling += POLL_MS.toInt()
         }
+        // A message is drawn from two views that each stayed 1.2 s unchanged by the clock of the main thread
+        // (`debounce` on Dispatchers.Main, a clock that moves only when the test moves it), while the simulated room
+        // carries the change in real time on its own threads. Moving both clocks together in small steps (100 ms of
+        // each) tied the outcome to the speed of the machine: a frame of the room within any 1.2 s of the main clock
+        // starts the settling again. So: every phone settles first, the new rhythm is awaited as a state in real
+        // time, then the main clock jumps by a whole settling time at once until Membre 7 is told.
+        settleViews()
         session.setPositionInterval(45)
-        var waited = 0
-        while (session.noticesOf(7).none { it is Notice.RhythmChanged } && waited < DEMO_WAIT_MS) {
-            // The clock of the main thread moves too: a message is drawn from the view once it has settled (1.2 s).
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(POLL_MS))
-            Thread.sleep(POLL_MS)
-            waited += POLL_MS.toInt()
+        waitFor("Membre 7 has the new rhythm") {
+            shadowOf(Looper.getMainLooper()).idle()
+            session.demoSeat(7)?.view?.value?.hierarchy?.positionIntervalS == 45
+        }
+        waitFor("Membre 7 is told of the new rhythm") {
+            settleViews()
+            session.noticesOf(7).any { it is Notice.RhythmChanged }
         }
         assertEquals(45, session.demoSeat(7)?.view?.value?.hierarchy?.positionIntervalS)
         assertTrue(session.noticesOf(7).contains(Notice.RhythmChanged(45)))
@@ -273,17 +281,36 @@ class OperationScreensTest {
         seen("Toutes les 45 s")
     }
 
+    /** The clock of the main thread jumps by more than the settling time of the views, in one go. */
+    private fun settleViews() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SETTLE_MS + POLL_MS))
+
+    /** Waits for [state] in real time: the simulated room carries the changes on its own threads. */
+    private fun waitFor(
+        what: String,
+        state: () -> Boolean,
+    ) {
+        val end = System.nanoTime() + Duration.ofMillis(DEMO_WAIT_MS.toLong()).toNanos()
+        while (!state()) {
+            assertTrue(System.nanoTime() < end, "$what (no answer in ${DEMO_WAIT_MS / 1000} s)")
+            Thread.sleep(POLL_MS)
+        }
+    }
+
     private companion object {
         const val DEMO_WAIT_MS = 120_000
 
         /** Twice the time a phone waits for its view to settle (`OperationSession`, 1.2 s), and some more. */
         const val SETTLE_WAIT_MS = 3_000
         const val POLL_MS = 100L
+
+        /** `OperationSession`'s settling time of a view before its messages are drawn. */
+        const val SETTLE_MS = 1_200L
         const val MESSAGE_SHOWN_MS = 1_000L
 
         /**
-         * More than the 1.2 s a phone of the demonstration waits for its view to settle. Two branches of P41 made this
-         * test steady each in its own way (this clock moved at once, the loop below in real time): both are kept.
+         * More than the 1.2 s a phone of the demonstration waits for its view to settle. Three branches of P41 made this
+         * test steady each in its own way (this clock moved at once, the loop below in real time, then [settleViews] and
+         * the waits for a state in real time): all are kept, in that order.
          */
         const val SETTLE_IDLE_MS = 2_000L
     }
