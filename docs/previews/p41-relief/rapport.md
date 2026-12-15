@@ -2001,3 +2001,8 @@ code de l'application ne change avant la réponse de l'utilisateur.
 - Maintenant, c'est la boîte de l'heure de la marque qui compte, avec 8 dp d'écart. Le 30 septembre à 360 dp ×1,3,
   « 24:00 » disparaît et « 19:15 » reste seul, comme à ×1,0.
 - Le § 43 disait l'inverse (« la marque du coucher cède la place ») : c'est « 24:00 » qui cède, comme l'aperçu 8.
+
+CI : run 49569145570 (commit fab1a79, qui contient aussi 38ea3df, § 43), verte, contrôle sur émulateur compris. Ses
+artefacts ont déjà été remplacés par le run d'une autre branche : la CI ne garde que le dernier APK de debug du dépôt.
+
+Code prêt pour l'essai : P41.4.5, la date sans recouvrir les flèches et « › » libre (§ 43), « 24:00 » sous le curseur (§ 44) (fab1a79)

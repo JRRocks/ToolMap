@@ -34,6 +34,7 @@
 - **Tests / vérifications** :
   - Rendu du curseur le 30 septembre à 360 dp ×1,3 : « 19:15 » seul.
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49569145570 (commit fab1a79, avec 38ea3df dont le run a été annulé par ce push) : verte, contrôle sur émulateur compris. Ses artefacts ont été remplacés par le run d'une autre branche (49568049241) : la CI ne garde que le dernier APK de debug du dépôt.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : les réponses « Soleil 20 » à « Soleil 22 » ; l'essai sur l'émulateur.
 
