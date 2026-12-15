@@ -71,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -84,6 +85,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -678,6 +680,16 @@ fun MapScreen(
     var barTop by remember { mutableIntStateOf(0) }
     var endButtons by remember { mutableStateOf(Rect.Zero) }
     var leftZoom by remember { mutableStateOf(Rect.Zero) }
+    // The room of the pills of the top (its top, and the right edge of the boxes, of the panels and of the chip of the
+    // corner, 0 when empty) and the size of the column of the right, measured even while it makes way: a panel of the
+    // map stops under them (question 10 of the test version, answer A, 2026-12-15).
+    // The top of the map in the root (pixels): the parts measured in the root are shifted by it.
+    var rootTop by remember { mutableIntStateOf(0) }
+    var topChromeTop by remember { mutableIntStateOf(0) }
+    var topBoxesRight by remember { mutableIntStateOf(0) }
+    var topPanelsRight by remember { mutableIntStateOf(0) }
+    var topCornerRight by remember { mutableIntStateOf(0) }
+    var endSize by remember { mutableStateOf(IntSize.Zero) }
     // Each stop of the camera, a slide of its centre included (a tool panel opened or closed): the numbers of the
     // massifs are placed again then, the target of the camera being the same.
     var cameraIdles by remember { mutableIntStateOf(0) }
@@ -1932,6 +1944,12 @@ fun MapScreen(
             printUi.stage == PrintStage.CONFIRM
     val toolShown = toolOpen && !barPanelOpen
     val toolLift = if (toolShown) with(density) { toolPanelHeight.toDp() } + 12.dp else 0.dp
+    // Panels reduced to their band (question 9 of the test version, answer A, 2026-12-15: « les douze »): each keeps
+    // its own while a panel of the bar covers it, and opens unfolded again once closed by ✕.
+    var legendFolded by rememberSaveable(legendOpen) { mutableStateOf(false) }
+    var measureFolded by rememberSaveable(measureUi.active) { mutableStateOf(false) }
+    var drawFolded by rememberSaveable(drawUi.active) { mutableStateOf(false) }
+    var printFolded by rememberSaveable(printUi.stage == PrintStage.CONFIRM) { mutableStateOf(false) }
     // The panels of the map (« Conditions d'affichage » and « Zone du calque », « Réseau affiché », « Zones affichées »,
     // « Légende ») open above the bar and the panel of a tool, never under the bar, which stays at the bottom (rule of
     // the user, 2026-12-14: « Remet tout onglet au dessus des menus »). As the panel of a tool, a panel of the bar or the
@@ -1949,14 +1967,64 @@ fun MapScreen(
             else -> legendPanelHeight
         }
     val mapPanelLift = if (mapPanelShown) with(density) { mapPanelHeight.toDp() } + 12.dp else 0.dp
-    val mapPanelMaxHeight = (menuMaxHeight - toolLift).coerceAtLeast(MAP_PANEL_MIN_HEIGHT)
+    // Under the pills of the top and a line of credits, the buttons of the right beside the pills when these leave them
+    // the width, else under them (question 10 of the test version, answer A, 2026-12-15: « à côté des pastilles »).
+    val mapPanelMost = (menuMaxHeight - toolLift).coerceAtLeast(MAP_PANEL_MIN_HEIGHT)
+    // The line of credits as AttributionText lays it out (its text, 1 dp above and under), counted even while faded.
+    val creditsMeasurer = rememberTextMeasurer()
+    val creditsStyle = MaterialTheme.typography.labelSmall
+    val creditsLine =
+        remember(creditsMeasurer, creditsStyle, density) {
+            creditsMeasurer.measure("©", creditsStyle, maxLines = 1).size.height + with(density) { 2.dp.roundToPx() }
+        }
+    val pillsRight = maxOf(topBoxesRight, topPanelsRight, topCornerRight)
+    val chromeRight = rootSize.width - with(density) { (safe.calculateEndPadding(layoutDirection) + 12.dp).roundToPx() }
+    val endBeside =
+        ChromePlacement.endBesidePills(
+            pillsRight,
+            chromeRight - endSize.width,
+            with(density) {
+                8.dp.roundToPx()
+            },
+        )
+    val mapPanelMaxHeight =
+        if (rootSize.height == 0 || barHeight == 0 || topChromeBottom == 0) {
+            mapPanelMost
+        } else {
+            with(density) {
+                val chromeBottom = rootTop + rootSize.height - (safe.calculateBottomPadding() + 12.dp).roundToPx()
+                ChromePlacement
+                    .mapPanelMaxHeight(
+                        panelBottom = chromeBottom - barHeight - (12.dp + toolLift).roundToPx(),
+                        roomTop = topChromeTop,
+                        pillsBottom = topChromeBottom,
+                        beside = endBeside,
+                        endHeight = endSize.height,
+                        creditsHeight = creditsLine,
+                        creditsGap = 6.dp.roundToPx(),
+                        gap = 8.dp.roundToPx(),
+                        least = MAP_PANEL_MIN_HEIGHT.roundToPx(),
+                        most = mapPanelMost.roundToPx(),
+                    ).toDp()
+            }
+        }
+    // On the smallest screens the panel keeps its least height: the buttons of the right make way while it is open.
+    val endMakesWay =
+        mapPanelShown && mapPanelTop > 0 &&
+            !ChromePlacement.endFitsAbovePanel(
+                panelTop = mapPanelTop,
+                roomTop = topChromeTop,
+                pillsBottom = topChromeBottom,
+                beside = endBeside,
+                endHeight = endSize.height,
+                gap = with(density) { 8.dp.roundToPx() },
+            )
     // The massif numbers and the figures of the grid stop at the top of that panel, as they did when the bar stood on it.
     val chromeTop = if (mapPanelShown && mapPanelTop > 0) mapPanelTop else barTop
     val toolMaxHeight =
         (with(density) { rootSize.height.toDp() } - barDp - TOOL_PANEL_TOP_ROOM).coerceAtLeast(TOOL_PANEL_MIN_HEIGHT)
     // While a drawing or measuring panel is open, the centre point and the camera target go to the middle of the map
     // left between the top boxes and the panel, so that the panel never covers the point « Ajouter ici » aims at.
-    var rootTop by remember { mutableIntStateOf(0) }
     val centreTop = (topChromeBottom - rootTop).coerceAtLeast(0)
     // The markers of a received text, framed between the top boxes and the open sheet (a4-4a).
     ReceivedMarkers(controller, receivedText, top = maxOf(centreTop, infoBoxesEnd.y - rootTop))
@@ -2038,7 +2106,7 @@ fun MapScreen(
                     right = width - safe.calculateEndPadding(layoutDirection).toPx() - margin,
                     bottom = bottom - margin,
                     blocked =
-                        listOfNotNull(endButtons, leftZoom.takeIf { riskLeftZoom })
+                        listOfNotNull(endButtons.takeIf { !endMakesWay }, leftZoom.takeIf { riskLeftZoom })
                             .filter { it != Rect.Zero }
                             .map { r -> r.translate(shift).let { floatArrayOf(it.left, it.top, it.right, it.bottom) } },
                 )
@@ -2102,7 +2170,7 @@ fun MapScreen(
                             },
                         blocked =
                             listOfNotNull(
-                                endButtons.translate(shift),
+                                endButtons.takeIf { !endMakesWay }?.translate(shift),
                                 leftZoom.translate(shift).takeIf {
                                     leftZoomShown
                                 },
@@ -2216,7 +2284,10 @@ fun MapScreen(
                 // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
                 MapTopChrome(
                     boxes = {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(
+                            modifier = Modifier.onGloballyPositioned { topBoxesRight = it.rightIfShown() },
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
                             val route = drawUi.route
                             if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
                                 // Variant A of P19: the length, climb and time of the route take the place of the boxes.
@@ -2271,6 +2342,7 @@ fun MapScreen(
                     },
                     panels = {
                         Column(
+                            modifier = Modifier.onGloballyPositioned { topPanelsRight = it.rightIfShown() },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -2368,18 +2440,22 @@ fun MapScreen(
                     },
                     // P29.1, « Pastilles »: the recording is a chip of the top right corner, its figures under a tap.
                     corner = {
-                        if (!framing) {
-                            RecordingChip(
-                                ui = recordingUi,
-                                onPause = recording::pause,
-                                onResume = recording::resume,
-                                onStop = recording::stop,
-                            )
+                        Box(Modifier.onGloballyPositioned { topCornerRight = it.rightIfShown() }) {
+                            if (!framing) {
+                                RecordingChip(
+                                    ui = recordingUi,
+                                    onPause = recording::pause,
+                                    onResume = recording::resume,
+                                    onStop = recording::stop,
+                                )
+                            }
                         }
                     },
                     modifier =
                         Modifier.onGloballyPositioned {
-                            topChromeBottom = it.boundsInRoot().bottom.roundToInt()
+                            val bounds = it.boundsInRoot()
+                            topChromeTop = bounds.top.roundToInt()
+                            topChromeBottom = bounds.bottom.roundToInt()
                         },
                 )
                 if (chromeShown && !framing && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded) {
@@ -2393,7 +2469,9 @@ fun MapScreen(
                 MapBottomChrome(
                     modifier = Modifier.padding(bottom = bottomClearance),
                     lift = toolLift + mapPanelLift,
-                    ceiling = topChromeBottom - rootTop,
+                    // From the top of this chrome, which starts where the top chrome starts (the same padded box):
+                    // the line of credits kept under the pills by mapPanelMaxHeight stays shown (question 10, A).
+                    ceiling = topChromeBottom - topChromeTop,
                     attribution = { if (!framing) AttributionText(attribution) },
                     bar = {
                         when {
@@ -2460,7 +2538,11 @@ fun MapScreen(
                     },
                     end = {
                         Column(
-                            modifier = Modifier.onGloballyPositioned { endButtons = it.boundsInRoot() },
+                            modifier =
+                                Modifier
+                                    .placedIf(!endMakesWay)
+                                    .onSizeChanged { endSize = it }
+                                    .onGloballyPositioned { endButtons = it.boundsInRoot() },
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -2845,6 +2927,7 @@ fun MapScreen(
                     mapPanelPlace,
                     relief,
                     mapping,
+                    PanelFold(legendFolded, { legendFolded = it }),
                 ) { legendPanelHeight = it }
             }
             dataLayer?.let { layer ->
@@ -2940,6 +3023,7 @@ fun MapScreen(
                             maxHeight = toolMaxHeight,
                             modifier = toolModifier,
                             backEnabled = !locked,
+                            fold = PanelFold(drawFolded, { drawFolded = it }),
                             hooks =
                                 RouteHooks(
                                     insertLegAt = {
@@ -2996,6 +3080,7 @@ fun MapScreen(
                             modifier = toolModifier,
                             backEnabled = !locked,
                             onDownloadArea = onDownloadZone,
+                            fold = PanelFold(measureFolded, { measureFolded = it }),
                         )
                     }
                     if (printUi.active) {
@@ -3028,6 +3113,7 @@ fun MapScreen(
                                 actions = printActions,
                                 maxHeight = toolMaxHeight,
                                 modifier = printModifier,
+                                fold = PanelFold(printFolded, { printFolded = it }),
                             )
                         }
                     }
@@ -3507,10 +3593,21 @@ private fun BoxScope.ConditionsPanelLayer(
     val panelModifier = place.onSizeChanged { onHeight(it.height) }
     // « Zone du calque » in place of the panel (P41.2.3): ← comes back to it.
     var zoneOpen by rememberSaveable(layer.id) { mutableStateOf(false) }
+    // Each reduced to its band (question 9 of the test version), until closed; « Zone du calque » opens unfolded.
+    var conditionsFolded by rememberSaveable(layer.id) { mutableStateOf(false) }
+    var zoneFolded by rememberSaveable(layer.id, zoneOpen) { mutableStateOf(false) }
     if (zoneOpen) {
-        ZoneSheetLayer(controller, layer, name, vm, sketch, onBack = {
-            zoneOpen = false
-        }, onClose = maps::closeConditions, modifier = panelModifier)
+        ZoneSheetLayer(
+            controller,
+            layer,
+            name,
+            vm,
+            sketch,
+            onBack = { zoneOpen = false },
+            onClose = maps::closeConditions,
+            modifier = panelModifier,
+            fold = PanelFold(zoneFolded, { zoneFolded = it }),
+        )
         return
     }
     val bulletinsOn by avalanche.enabled.collectAsStateWithLifecycle()
@@ -3572,6 +3669,7 @@ private fun BoxScope.ConditionsPanelLayer(
         onZone = { vm.setZone(layer.id, it) },
         onSeason = { vm.setSeason(layer.id, it) },
         modifier = panelModifier,
+        fold = PanelFold(conditionsFolded, { conditionsFolded = it }),
     )
 }
 
@@ -3589,6 +3687,7 @@ private fun BoxScope.ZoneSheetLayer(
     onBack: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    fold: PanelFold,
 ) {
     val countryNames = remember { CountryNames() }
     val countries by produceState(emptyList<String>(), layer.id) {
@@ -3623,6 +3722,7 @@ private fun BoxScope.ZoneSheetLayer(
         onBack = onBack,
         onClose = onClose,
         modifier = modifier,
+        fold = fold,
     )
 }
 
@@ -3761,10 +3861,13 @@ private fun SaveAreaSheet(
     modifier: Modifier,
 ) {
     val resources = LocalResources.current
+    // Reduced to its band at the bottom edge (question 9 of the test version), until closed.
+    var folded by rememberSaveable { mutableStateOf(false) }
     SaveAreaPanel(
         ui = area,
         currentTileZoom = liveTileZoom,
         maps = maps,
+        fold = PanelFold(folded, { folded = it }),
         onSave = {
             val name =
                 area.corridor?.let { resources.getString(R.string.sa_job_corridor, it.name) }
@@ -3838,8 +3941,11 @@ private fun PurgeAreaSheet(
     val figures by maps.storageFigures.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
+    // Reduced to its band at the bottom edge (question 9 of the test version), until closed.
+    var folded by rememberSaveable { mutableStateOf(false) }
     PurgeAreaPanel(
         ui = area,
+        fold = PanelFold(folded, { folded = it }),
         freeBytes = figures?.freeBytes,
         onZooms = maps.purge::setZooms,
         onChecked = maps.purge::setChecked,
@@ -3958,6 +4064,10 @@ private val BULLETIN_SHEET_MIN = 200.dp
 /** Room left over a tool panel at the top of the screen, for the pill of the route figures (P29.10). */
 private val TOOL_PANEL_TOP_ROOM = 140.dp
 private val TOOL_PANEL_MIN_HEIGHT = 200.dp
+
+/** The right edge of a part of the top in the root, in pixels; 0 while it shows nothing. */
+private fun LayoutCoordinates.rightIfShown(): Int =
+    if (size.width > 0 && size.height > 0) boundsInRoot().right.roundToInt() else 0
 
 /** The least height of a panel of the map above the bar (that of the panels of the bar, [menuMaxHeight]). */
 private val MAP_PANEL_MIN_HEIGHT = 160.dp
@@ -4203,6 +4313,8 @@ private fun BoxScope.LegendLayer(
     /** The tiles of the shadow: « Altitudes manquantes ici » of the sun layer (relief spec § 13). */
     relief: ReliefViewModel,
     mapping: ZoomMapping,
+    /** The panel reduced to its band (question 9 of the test version). */
+    fold: PanelFold,
     onHeight: (Int) -> Unit,
 ) {
     val context = LocalContext.current
@@ -4250,6 +4362,7 @@ private fun BoxScope.LegendLayer(
         onClose = onClose,
         actions = risk.actions,
         modifier = place.onSizeChanged { onHeight(it.height) },
+        fold = fold,
     )
 }
 
@@ -4267,6 +4380,9 @@ private fun BoxScope.DataSettingsLayer(
     onHeight: (Int) -> Unit,
 ) {
     val panelModifier = place.onSizeChanged { onHeight(it.height) }
+    // Reduced to its band (question 9 of the test version), until closed.
+    var folded by rememberSaveable(layer.id) { mutableStateOf(false) }
+    val fold = PanelFold(folded, { folded = it })
     val sources by vm.sources.collectAsStateWithLifecycle()
     if (DataLayers.dataSetOf(sources.firstOrNull { it.id == layer.sourceId }) == DataSet.NETWORK) {
         val context = LocalContext.current
@@ -4306,6 +4422,7 @@ private fun BoxScope.DataSettingsLayer(
             onParams = { vm.setDataParams(layer.id, it) },
             onClose = maps::closeConditions,
             modifier = panelModifier,
+            fold = fold,
         )
         return
     }
@@ -4318,6 +4435,7 @@ private fun BoxScope.DataSettingsLayer(
         onParams = { vm.setDataParams(layer.id, it) },
         onClose = maps::closeConditions,
         modifier = panelModifier,
+        fold = fold,
     )
 }
 

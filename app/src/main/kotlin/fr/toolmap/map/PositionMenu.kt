@@ -1,7 +1,11 @@
 package fr.toolmap.map
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
@@ -10,8 +14,14 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -300,7 +310,15 @@ private fun followHelp(choice: FollowChoice?): Int =
 /** The red dot of a running recording, as on its chip of the map. */
 private val RECORDING_DOT = Color(0xFFE53935)
 
-/** « La carte suit »: four segments, none chosen while the position is off; choosing one turns it on. */
+/** The inner margins of the segments of « La carte suit » on one row (question 7, C: 4 dp instead of 12). */
+private val ONE_ROW_PADDING = 4.dp
+
+/**
+ * « La carte suit »: four segments, none chosen while the position is off; choosing one turns it on. One row, its
+ * segments with inner margins of 4 dp instead of 12, while the four names fit whole on it at the size of the text
+ * chosen (they do up to × 1,3); else two rows of two (Libre · Suivi, Boussole · Explorer) with the usual margins
+ * (question 7 of the test version, answer a, the recommended C, 2026-12-15: « deux rangées si besoin »).
+ */
 @Composable
 private fun FollowChoices(
     selected: FollowChoice?,
@@ -313,16 +331,61 @@ private fun FollowChoices(
             FollowChoice.COMPASS to R.string.position_follow_compass,
             FollowChoice.EXPLORER to R.string.position_follow_explorer,
         )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp)) {
-        labels.forEachIndexed { index, (choice, label) ->
-            SegmentedButton(
-                selected = choice == selected,
-                onClick = { onSelect(choice) },
-                shape = SegmentedButtonDefaults.itemShape(index, labels.size),
-                // No tick: it would take the room of the name, and the colour already says which one is chosen.
-                icon = {},
-                label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            )
+    // Tried again on a new width or text size: the row of four comes back when the names fit on it.
+    var twoRows by remember(LocalConfiguration.current.screenWidthDp, LocalDensity.current.fontScale) {
+        mutableStateOf(false)
+    }
+    if (!twoRows) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp)) {
+            labels.forEachIndexed { index, (choice, label) ->
+                SegmentedButton(
+                    selected = choice == selected,
+                    onClick = { onSelect(choice) },
+                    shape = SegmentedButtonDefaults.itemShape(index, labels.size),
+                    // No tick: it would take the room of the name, and the colour already says which one is chosen.
+                    icon = {},
+                    contentPadding = PaddingValues(horizontal = ONE_ROW_PADDING),
+                    label = {
+                        Text(
+                            stringResource(label),
+                            maxLines = 1,
+                            softWrap = false,
+                            onTextLayout = { if (it.hasVisualOverflow) twoRows = true },
+                        )
+                    },
+                )
+            }
+        }
+    } else {
+        val base = SegmentedButtonDefaults.baseShape
+        val square = CornerSize(0.dp)
+        Column(Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp)) {
+            for (row in 0..1) {
+                // The second row overlaps the first by the width of their border, as the segments of a row do.
+                SingleChoiceSegmentedButtonRow(
+                    Modifier.fillMaxWidth().then(if (row == 1) Modifier.offset(y = (-1).dp) else Modifier),
+                ) {
+                    for (column in 0..1) {
+                        val index = row * 2 + column
+                        val (choice, label) = labels[index]
+                        // Only the four outer corners of the block are round.
+                        val shape =
+                            when (index) {
+                                0 -> base.copy(topEnd = square, bottomEnd = square, bottomStart = square)
+                                1 -> base.copy(topStart = square, bottomStart = square, bottomEnd = square)
+                                2 -> base.copy(topStart = square, topEnd = square, bottomEnd = square)
+                                else -> base.copy(topStart = square, topEnd = square, bottomStart = square)
+                            }
+                        SegmentedButton(
+                            selected = choice == selected,
+                            onClick = { onSelect(choice) },
+                            shape = shape,
+                            icon = {},
+                            label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        )
+                    }
+                }
+            }
         }
     }
 }

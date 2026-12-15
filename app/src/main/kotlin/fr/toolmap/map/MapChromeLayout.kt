@@ -85,6 +85,62 @@ object ChromePlacement {
     ): Int = if (endWidth == 0) width else (width - endWidth - gap).coerceAtLeast(0)
 
     /**
+     * Whether the buttons of the right (zoom, base swap, compass), whose column starts at [endLeft], can rise beside the
+     * pills of the top, which end at [pillsRight] (0 without pills): the pills leave them the width.
+     */
+    fun endBesidePills(
+        pillsRight: Int,
+        endLeft: Int,
+        gap: Int,
+    ): Boolean = pillsRight <= 0 || pillsRight + gap <= endLeft
+
+    /**
+     * How high a panel of the map (« Légende », « Conditions d'affichage » and « Zone du calque », « Réseau affiché »,
+     * « Zones affichées ») may rise above the bar (question 10 of the test version, answer A, 2026-12-15). It never
+     * rises over the pills of the top ([pillsBottom]) and a line of credits under them ([creditsHeight], [creditsGap]
+     * above the panel). The buttons of the right, lifted with the panel ([endHeight] high, [gap] above it), stay beside
+     * the pills when these leave them the width ([beside]), up to [roomTop]; else they stand under the pills, and the
+     * panel stops lower for them. Nothing covers anything, and the panel keeps the most height it can, between [least]
+     * and [most]. Pixels, from the top of the screen; the panel ends at [panelBottom].
+     */
+    fun mapPanelMaxHeight(
+        panelBottom: Int,
+        roomTop: Int,
+        pillsBottom: Int,
+        beside: Boolean,
+        endHeight: Int,
+        creditsHeight: Int,
+        creditsGap: Int,
+        gap: Int,
+        least: Int,
+        most: Int,
+    ): Int {
+        val room = panelBottom - pillsBottom
+        val underCredits = room - gap - creditsHeight - creditsGap
+        val forButtons =
+            when {
+                endHeight <= 0 -> underCredits
+                beside -> panelBottom - roomTop - endHeight - gap
+                else -> room - gap - endHeight - gap
+            }
+        return max(least, minOf(underCredits, forButtons, most))
+    }
+
+    /**
+     * Whether the buttons of the right, [endHeight] high, still have their room above a panel of the map whose top is
+     * at [panelTop] (question 10, answer A): beside the pills up to [roomTop], else under the pills. On the smallest
+     * screens the panel keeps its least height and they make way while it is open; the pinch still zooms.
+     */
+    fun endFitsAbovePanel(
+        panelTop: Int,
+        roomTop: Int,
+        pillsBottom: Int,
+        beside: Boolean,
+        endHeight: Int,
+        gap: Int,
+    ): Boolean = endHeight <= 0 || panelTop - gap - endHeight >= if (beside) roomTop else pillsBottom + gap
+
+    /**
      * The part of the screen ([width] × [height]) that the info boxes, ending at [boxesRight] × [boxesBottom], leave
      * free: below them or right of them, whichever is larger. A zone being selected starts there, so that its handles
      * are not under the boxes.

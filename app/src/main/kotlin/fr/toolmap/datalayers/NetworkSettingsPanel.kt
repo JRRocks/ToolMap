@@ -54,6 +54,7 @@ import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
@@ -110,6 +111,8 @@ fun NetworkSettingsPanel(
     modifier: Modifier = Modifier,
     /** « Pas de carte de l'ARCEP ici » and « Télécharger », above the source (aperçu 04-reseau-affiche-arcep). */
     arcepNotice: (@Composable () -> Unit)? = null,
+    /** Reduced to its band, which says what is shown, as the legend's title (question 9 of the test version). */
+    fold: PanelFold? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val mode = NetworkParams.mode(params)
@@ -123,52 +126,65 @@ fun NetworkSettingsPanel(
             PanelBand(
                 title = stringResource(R.string.network_settings_title),
                 subtitle = stringResource(R.string.network_settings_subtitle),
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
-                }
-            }
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Label(R.string.network_settings_mode)
-                Segments(
-                    listOf(
-                        NetworkParams.Mode.AUTO to stringResource(R.string.network_mode_auto),
-                        NetworkParams.Mode.CALCULATED to stringResource(R.string.network_mode_calculated),
-                        NetworkParams.Mode.ARCEP to stringResource(R.string.network_mode_arcep),
-                    ),
-                    mode,
-                ) { onParams(params.with(NetworkParams.MODE, it.key.takeIf { _ -> it != NetworkParams.Mode.AUTO })) }
-                if (mode == NetworkParams.Mode.AUTO) {
-                    Text(hereText(facts), style = MaterialTheme.typography.bodySmall, color = muted)
-                }
-                Label(R.string.network_settings_operator, top = 6)
-                OperatorChoice(NetworkParams.operator(params), sim) { chosen ->
-                    // The operator of the SIM card is the default: it follows the card, not an operator kept.
-                    onParams(params.with(NetworkParams.OPERATOR, chosen?.takeIf { it != sim }?.key))
-                }
-                Label(R.string.network_settings_use, top = 6)
-                Segments(
-                    listOf(
-                        NetworkParams.Use.CALLS to stringResource(R.string.network_settings_calls),
-                        NetworkParams.Use.INTERNET to stringResource(R.string.network_settings_internet),
-                    ),
-                    NetworkParams.use(params),
-                ) { onParams(params.with(NetworkParams.USE, it.key.takeIf { _ -> it != NetworkParams.Use.CALLS })) }
-                AntennasRow(params, mode, onParams)
-                LegendRow(arcep = facts.shownHere(mode) == NetworkFacts.Shown.ARCEP)
-                if (arcepNotice != null && mode == NetworkParams.Mode.ARCEP) {
-                    Box(Modifier.padding(top = 8.dp)) { arcepNotice() }
-                }
-                sourceText(mode, facts)?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = muted,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-                    )
+                fold = fold?.copy(subtitle = networkTitle(params, sim)),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                    }
+                },
+            )
+            if (fold?.folded != true) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Label(R.string.network_settings_mode)
+                    Segments(
+                        listOf(
+                            NetworkParams.Mode.AUTO to stringResource(R.string.network_mode_auto),
+                            NetworkParams.Mode.CALCULATED to stringResource(R.string.network_mode_calculated),
+                            NetworkParams.Mode.ARCEP to stringResource(R.string.network_mode_arcep),
+                        ),
+                        mode,
+                    ) {
+                        onParams(
+                            params.with(
+                                NetworkParams.MODE,
+                                it.key.takeIf { _ ->
+                                    it != NetworkParams.Mode.AUTO
+                                },
+                            ),
+                        )
+                    }
+                    if (mode == NetworkParams.Mode.AUTO) {
+                        Text(hereText(facts), style = MaterialTheme.typography.bodySmall, color = muted)
+                    }
+                    Label(R.string.network_settings_operator, top = 6)
+                    OperatorChoice(NetworkParams.operator(params), sim) { chosen ->
+                        // The operator of the SIM card is the default: it follows the card, not an operator kept.
+                        onParams(params.with(NetworkParams.OPERATOR, chosen?.takeIf { it != sim }?.key))
+                    }
+                    Label(R.string.network_settings_use, top = 6)
+                    Segments(
+                        listOf(
+                            NetworkParams.Use.CALLS to stringResource(R.string.network_settings_calls),
+                            NetworkParams.Use.INTERNET to stringResource(R.string.network_settings_internet),
+                        ),
+                        NetworkParams.use(params),
+                    ) { onParams(params.with(NetworkParams.USE, it.key.takeIf { _ -> it != NetworkParams.Use.CALLS })) }
+                    AntennasRow(params, mode, onParams)
+                    LegendRow(arcep = facts.shownHere(mode) == NetworkFacts.Shown.ARCEP)
+                    if (arcepNotice != null && mode == NetworkParams.Mode.ARCEP) {
+                        Box(Modifier.padding(top = 8.dp)) { arcepNotice() }
+                    }
+                    sourceText(mode, facts)?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = muted,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                        )
+                    }
                 }
             }
         }

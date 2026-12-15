@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import fr.toolmap.R
 import fr.toolmap.ui.theme.TextButton
@@ -46,9 +48,16 @@ fun screenInsets(): WindowInsets =
 /** Light icons for the subtitle, the arrow and the actions: the bar is dark in both themes. */
 private const val LIGHT_THEME_LUMINANCE = 0.5f
 
+/** The smallest size a shrinking subtitle goes down to, and the step it goes down by; « … » below the smallest. */
+private val SUBTITLE_SMALLEST = 6.sp
+private val SUBTITLE_STEP = 0.25.sp
+
 /**
  * The top bar of a screen: [title] (and a [subtitle]) in white on the petrol band, [onBack] on the arrow at the start
- * ([navigationIcon] and [navigationDescription] for an editor, which a ✕ cancels), [actions] at the end.
+ * ([navigationIcon] and [navigationDescription] for an editor, which a ✕ cancels), [actions] at the end. A subtitle
+ * too long for its line ends with « … »; with [shrinkSubtitle], its text gets smaller just enough to fit whole on the
+ * line instead, never bigger than the size chosen in Android (« Traces et waypoints », question 8 of the test
+ * version, answer B, 2026-12-15).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +67,7 @@ fun ToolMapTopBar(
     subtitle: String? = null,
     navigationIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
     navigationDescription: String = stringResource(R.string.action_back),
+    shrinkSubtitle: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tm = MaterialTheme.toolMap
@@ -67,12 +77,19 @@ fun ToolMapTopBar(
             Column {
                 Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) {
+                    val style = MaterialTheme.typography.bodySmall
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = style,
                         color = tm.onShellVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        autoSize =
+                            if (shrinkSubtitle) {
+                                TextAutoSize.StepBased(SUBTITLE_SMALLEST, style.fontSize, SUBTITLE_STEP)
+                            } else {
+                                null
+                            },
                     )
                 }
             }

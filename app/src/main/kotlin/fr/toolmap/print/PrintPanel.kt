@@ -83,6 +83,7 @@ import fr.toolmap.core.print.PrintWarning
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.RouteIcons
+import fr.toolmap.map.PanelFold
 import fr.toolmap.map.ToolPanel
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.ui.theme.AlertDialog
@@ -484,7 +485,13 @@ fun PrintConfirmSheet(
     actions: PrintActions,
     maxHeight: Dp,
     modifier: Modifier = Modifier,
+    /**
+     * Reduced to its band, which says the choices of the sheet (« A4 · Paysage · 1:25 000 »), on its pages too (question
+     * 9 of the test version, answer A).
+     */
+    fold: PanelFold? = null,
 ) {
+    val sheetFold = fold?.copy(subtitle = sheetChoices(ui.template))
     when (ui.sheetPage) {
         PrintSheetPage.MAIN -> {
             ToolPanel(
@@ -494,6 +501,7 @@ fun PrintConfirmSheet(
                 onClose = actions.onClose,
                 closeDescription = stringResource(R.string.print_close),
                 footer = { ConfirmActions(ui, actions) },
+                fold = sheetFold,
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -503,14 +511,27 @@ fun PrintConfirmSheet(
         }
 
         PrintSheetPage.ELEMENTS -> {
-            SettingsPage(R.string.print_elements_title, ui, actions, maxHeight, modifier) { ElementsPage(ui, actions) }
+            SettingsPage(R.string.print_elements_title, ui, actions, maxHeight, modifier, sheetFold) {
+                ElementsPage(ui, actions)
+            }
         }
 
         PrintSheetPage.QUALITY -> {
-            SettingsPage(R.string.print_quality_title, ui, actions, maxHeight, modifier) { QualityPage(ui, actions) }
+            SettingsPage(R.string.print_quality_title, ui, actions, maxHeight, modifier, sheetFold) {
+                QualityPage(ui, actions)
+            }
         }
     }
 }
+
+/** « A4 · Paysage · 1:25 000 »: the sheet, its orientation and the scale, as the band of the reduced panel says them. */
+@Composable
+private fun sheetChoices(template: PrintTemplate): String =
+    listOf(
+        paperName(template.page),
+        orientationName(template.page),
+        PrintFormat.scale(template.scale, PrintTexts()),
+    ).joinToString(" · ")
 
 @Composable
 private fun MainSettings(
@@ -574,6 +595,7 @@ private fun SettingsPage(
     actions: PrintActions,
     maxHeight: Dp,
     modifier: Modifier,
+    fold: PanelFold?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val back = stringResource(R.string.print_back_to_settings)
@@ -591,6 +613,7 @@ private fun SettingsPage(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = back, tint = tint)
             }
         },
+        fold = fold,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp),

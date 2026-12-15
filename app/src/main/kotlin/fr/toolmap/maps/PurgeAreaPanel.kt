@@ -45,6 +45,7 @@ import fr.toolmap.R
 import fr.toolmap.download.formatBytes
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.CheckRow
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
@@ -70,6 +71,8 @@ fun PurgeAreaPanel(
     onClose: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Reduced to its band, which says what the frame holds (question 9 of the test version, answer A). */
+    fold: PanelFold? = null,
 ) {
     var unfolded by rememberSaveable { mutableStateOf(false) }
     Surface(
@@ -79,44 +82,78 @@ fun PurgeAreaPanel(
         shadowElevation = 8.dp,
     ) {
         Column {
-            PanelBand(title = stringResource(R.string.purge_band)) {
-                IconButton(onClick = onHelp) {
-                    Icon(MenuIcons.Help, contentDescription = stringResource(R.string.menu_help))
-                }
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.purge_close))
-                }
-            }
-            PurgeWeight(ui, freeBytes)
-            ZoomsRow(ui, onZooms)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PurgeMapsLine(ui, unfolded) { unfolded = !unfolded }
-            if (unfolded) {
-                Column(Modifier.heightIn(max = ROWS_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
-                    ui.shownRows().forEachIndexed { index, row ->
-                        if (index > 0) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                modifier = Modifier.padding(start = 52.dp, end = 16.dp),
-                            )
-                        }
-                        PurgeMapRow(row, enabled = ui.progress == null) { onChecked(row.storageId, it) }
+            val folded = fold?.folded == true
+            PanelBand(
+                title = stringResource(R.string.purge_band),
+                fold = fold?.copy(subtitle = purgeSummary(ui)),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.purge_close))
+                    }
+                },
+            ) {
+                // « ? » goes with the panel and comes back with it.
+                if (!folded) {
+                    IconButton(onClick = onHelp) {
+                        Icon(MenuIcons.Help, contentDescription = stringResource(R.string.menu_help))
                     }
                 }
             }
-            val modifierButton =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
-                    .heightIn(min = 48.dp)
-            val progress = ui.progress
-            if (progress == null) {
-                Button(onClick = onErase, enabled = ui.canErase, modifier = modifierButton) {
-                    Text(stringResource(R.string.purge_erase))
+            if (!folded) {
+                PurgeWeight(ui, freeBytes)
+                ZoomsRow(ui, onZooms)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PurgeMapsLine(ui, unfolded) { unfolded = !unfolded }
+                if (unfolded) {
+                    Column(Modifier.heightIn(max = ROWS_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
+                        ui.shownRows().forEachIndexed { index, row ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    modifier = Modifier.padding(start = 52.dp, end = 16.dp),
+                                )
+                            }
+                            PurgeMapRow(row, enabled = ui.progress == null) { onChecked(row.storageId, it) }
+                        }
+                    }
                 }
-            } else {
-                PurgeProgressButton(progress.done, progress.total, progress.compacting, modifierButton)
+                val modifierButton =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+                        .heightIn(min = 48.dp)
+                val progress = ui.progress
+                if (progress == null) {
+                    Button(onClick = onErase, enabled = ui.canErase, modifier = modifierButton) {
+                        Text(stringResource(R.string.purge_erase))
+                    }
+                } else {
+                    PurgeProgressButton(progress.done, progress.total, progress.compacting, modifierButton)
+                }
             }
+        }
+    }
+}
+
+/**
+ * « 1,0 Mo · 36 tuiles à effacer »: the large figure of the panel and the line under it (or « Calcul… », « Aucune tuile
+ * stockée… »), which its band says once reduced (question 9 of the test version, answer A).
+ */
+@Composable
+private fun purgeSummary(ui: PurgeAreaUi): String {
+    val figures = ui.figures
+    return when {
+        figures == null -> {
+            stringResource(R.string.purge_counting)
+        }
+
+        figures.tiles == 0L -> {
+            stringResource(R.string.purge_nothing)
+        }
+
+        else -> {
+            formatBytes(figures.bytes) + " · " +
+                stringResource(R.string.purge_to_erase, tilesText(LocalResources.current, figures.tiles))
         }
     }
 }

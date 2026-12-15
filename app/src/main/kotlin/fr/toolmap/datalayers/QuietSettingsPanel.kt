@@ -42,6 +42,7 @@ import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
@@ -65,6 +66,8 @@ fun QuietSettingsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     currentMonth: Int = LocalDate.now().monthValue,
+    /** Reduced to its band, which says the month shown, as the legend's title (question 9 of the test version). */
+    fold: PanelFold? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
@@ -77,101 +80,105 @@ fun QuietSettingsPanel(
             PanelBand(
                 title = stringResource(R.string.quiet_settings_title),
                 subtitle = stringResource(R.string.quiet_settings_subtitle),
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
-                }
-            }
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    stringResource(R.string.quiet_settings_month),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = muted,
-                )
-                MonthChoice(QuietParams.month(params), currentMonth) { month ->
-                    onParams(params.with(QuietParams.MONTH, month?.toString()))
-                }
-                Text(
-                    stringResource(R.string.quiet_settings_practices),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = muted,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                val kept = QuietParams.practices(params)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PracticeChip(stringResource(R.string.quiet_settings_all), kept.isEmpty()) {
-                        onParams(params.with(QuietParams.PRACTICES, null))
+                fold = fold?.copy(subtitle = quietTitle(params, currentMonth)),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
                     }
-                    practices.forEach { practice ->
-                        val id = practice.id.toString()
-                        PracticeChip(practice.name, id in kept) {
-                            val next = if (id in kept) kept - id else kept + id
-                            onParams(
-                                params.with(
-                                    QuietParams.PRACTICES,
-                                    next.sorted().joinToString(",").ifEmpty {
-                                        null
-                                    },
-                                ),
+                },
+            )
+            if (fold?.folded != true) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.quiet_settings_month),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = muted,
+                    )
+                    MonthChoice(QuietParams.month(params), currentMonth) { month ->
+                        onParams(params.with(QuietParams.MONTH, month?.toString()))
+                    }
+                    Text(
+                        stringResource(R.string.quiet_settings_practices),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = muted,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    val kept = QuietParams.practices(params)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PracticeChip(stringResource(R.string.quiet_settings_all), kept.isEmpty()) {
+                            onParams(params.with(QuietParams.PRACTICES, null))
+                        }
+                        practices.forEach { practice ->
+                            val id = practice.id.toString()
+                            PracticeChip(practice.name, id in kept) {
+                                val next = if (id in kept) kept - id else kept + id
+                                onParams(
+                                    params.with(
+                                        QuietParams.PRACTICES,
+                                        next.sorted().joinToString(",").ifEmpty {
+                                            null
+                                        },
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    // The whole row turns the alert on or off, its words as well as the switch (essai du 2026-12-13).
+                    val alert = QuietParams.alert(params)
+                    val toggleAlert = { on: Boolean -> onParams(params.with(QuietParams.ALERT, if (on) "1" else null)) }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(value = alert, role = Role.Switch, onValueChange = toggleAlert)
+                            .padding(top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // A gap before the switch, also with a larger text (essai de la version d'essai, 2026-12-14).
+                        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                            Text(
+                                stringResource(R.string.quiet_settings_alert),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                stringResource(R.string.quiet_settings_alert_sound),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = muted,
                             )
                         }
+                        // The row takes the touch: the switch only shows the state.
+                        Switch(checked = alert, onCheckedChange = null)
                     }
-                }
-                // The whole row turns the alert on or off, its words as well as the switch (essai du 2026-12-13).
-                val alert = QuietParams.alert(params)
-                val toggleAlert = { on: Boolean -> onParams(params.with(QuietParams.ALERT, if (on) "1" else null)) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .toggleable(value = alert, role = Role.Switch, onValueChange = toggleAlert)
-                        .padding(top = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // A gap before the switch, also with a larger text (essai de la version d'essai, 2026-12-14).
-                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text(
-                            stringResource(R.string.quiet_settings_alert),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            stringResource(R.string.quiet_settings_alert_sound),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = muted,
-                        )
-                    }
-                    // The row takes the touch: the switch only shows the state.
-                    Switch(checked = alert, onCheckedChange = null)
-                }
-                val dark = MaterialTheme.toolMap.panel.luminance() < HALF
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    listOf(
-                        Swatch.Dots to R.string.quiet_class_active,
-                        Swatch.Dashed to R.string.quiet_class_off,
-                        Swatch.Rule to R.string.quiet_class_rule,
-                    ).forEach { (swatch, word) ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            LegendSwatch(swatch, dark)
-                            Text(stringResource(word), style = MaterialTheme.typography.bodyMedium)
+                    val dark = MaterialTheme.toolMap.panel.luminance() < HALF
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        listOf(
+                            Swatch.Dots to R.string.quiet_class_active,
+                            Swatch.Dashed to R.string.quiet_class_off,
+                            Swatch.Rule to R.string.quiet_class_rule,
+                        ).forEach { (swatch, word) ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                LegendSwatch(swatch, dark)
+                                Text(stringResource(word), style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
-                }
-                dataDate?.let {
-                    Text(
-                        stringResource(R.string.quiet_settings_source, date(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = muted,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-                    )
+                    dataDate?.let {
+                        Text(
+                            stringResource(R.string.quiet_settings_source, date(it)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = muted,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                        )
+                    }
                 }
             }
         }

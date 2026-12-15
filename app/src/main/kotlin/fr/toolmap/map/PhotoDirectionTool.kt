@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -95,6 +96,8 @@ internal fun PhotoDirectionTool(
     LaunchedEffect(cone) { controller.showPhotoTool(cone) }
     DisposableEffect(Unit) { onDispose { controller.showPhotoTool(null) } }
     var help by remember { mutableStateOf(false) }
+    // Reduced to its band at the bottom edge (question 9 of the test version), until closed: the cone stays.
+    var folded by rememberSaveable(photo.id) { mutableStateOf(false) }
     ConeTurner(controller, lat, lon) { degrees ->
         mode = DirectionMode.BY_HAND
         fixed = degrees
@@ -102,6 +105,7 @@ internal fun PhotoDirectionTool(
     PhotoDirectionPanel(
         photo = photo,
         bearingDeg = bearing,
+        fold = PanelFold(folded, { folded = it }),
         state =
             when (mode) {
                 DirectionMode.COMPASS -> {

@@ -94,6 +94,7 @@ import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.CheckRow
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.AlertDialog
@@ -273,6 +274,8 @@ fun SaveAreaPanel(
     onClose: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Reduced to its band, which says what the zone weighs (question 9 of the test version, answer A). */
+    fold: PanelFold? = null,
 ) {
     val figures by maps.storageFigures.collectAsStateWithLifecycle()
     var unfolded by rememberSaveable { mutableStateOf(false) }
@@ -284,71 +287,82 @@ fun SaveAreaPanel(
     ) {
         Column {
             val band = ui.corridor
-            PanelBand(title = stringResource(if (band != null) R.string.sa_band_corridor else R.string.sa_band)) {
-                IconButton(onClick = onHelp) {
-                    Icon(MenuIcons.Help, contentDescription = stringResource(R.string.menu_help))
-                }
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.sa_close))
+            val folded = fold?.folded == true
+            PanelBand(
+                title = stringResource(if (band != null) R.string.sa_band_corridor else R.string.sa_band),
+                fold = fold?.copy(subtitle = weightSummary(ui)),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.sa_close))
+                    }
+                },
+            ) {
+                // « ? » goes with the panel and comes back with it.
+                if (!folded) {
+                    IconButton(onClick = onHelp) {
+                        Icon(MenuIcons.Help, contentDescription = stringResource(R.string.menu_help))
+                    }
                 }
             }
-            Weight(ui, figures?.freeBytes)
-            if (band != null) CorridorWidthRow(band.radiusMeters, maps::setCorridorRadius)
-            if (ui.sliderMax > 0) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.sa_zoom_label),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            "${ui.maxZoom}",
-                            style = MaterialTheme.typography.titleMedium,
+            if (!folded) {
+                Weight(ui, figures?.freeBytes)
+                if (band != null) CorridorWidthRow(band.radiusMeters, maps::setCorridorRadius)
+                if (ui.sliderMax > 0) {
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.sa_zoom_label),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                "${ui.maxZoom}",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Slider(
+                            value = ui.maxZoom.toFloat(),
+                            onValueChange = { maps.setAreaMaxZoom(it.roundToInt()) },
+                            valueRange = 0f..ui.sliderMax.toFloat(),
+                            steps = (ui.sliderMax - 1).coerceAtLeast(0),
                         )
                     }
-                    Slider(
-                        value = ui.maxZoom.toFloat(),
-                        onValueChange = { maps.setAreaMaxZoom(it.roundToInt()) },
-                        valueRange = 0f..ui.sliderMax.toFloat(),
-                        steps = (ui.sliderMax - 1).coerceAtLeast(0),
-                    )
                 }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            if (ui.rows.isEmpty()) {
-                Text(
-                    stringResource(R.string.sa_no_maps),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else {
-                MapsLine(ui, unfolded) { unfolded = !unfolded }
-                if (unfolded) {
-                    Column(Modifier.heightIn(max = ROWS_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
-                        ui.rows.forEachIndexed { index, row ->
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                    modifier = Modifier.padding(start = 52.dp, end = 16.dp),
-                                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (ui.rows.isEmpty()) {
+                    Text(
+                        stringResource(R.string.sa_no_maps),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                } else {
+                    MapsLine(ui, unfolded) { unfolded = !unfolded }
+                    if (unfolded) {
+                        Column(Modifier.heightIn(max = ROWS_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
+                            ui.rows.forEachIndexed { index, row ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                        modifier = Modifier.padding(start = 52.dp, end = 16.dp),
+                                    )
+                                }
+                                MapRow(row, ui, currentTileZoom, maps)
                             }
-                            MapRow(row, ui, currentTileZoom, maps)
                         }
                     }
                 }
-            }
-            SaveAreaData(ui) { row, checked -> maps.setDataChecked(row.set, checked) }
-            Button(
-                onClick = onSave,
-                enabled = ui.canSave && !ui.estimating,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
-                        .heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(if (band != null) R.string.sa_download_corridor else R.string.sa_download))
+                SaveAreaData(ui) { row, checked -> maps.setDataChecked(row.set, checked) }
+                Button(
+                    onClick = onSave,
+                    enabled = ui.canSave && !ui.estimating,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+                            .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(if (band != null) R.string.sa_download_corridor else R.string.sa_download))
+                }
             }
         }
     }
@@ -465,20 +479,9 @@ private fun Weight(
     ui: SaveAreaUi,
     freeBytes: Long?,
 ) {
-    val resources = LocalResources.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    // The elevations of the network and the ARCEP tiles count in the total (spec § 6).
-    val (dataTiles, dataBytes) = ui.dataFetch
     val estimate = ui.estimate.takeUnless { ui.estimating }
-    val total =
-        (estimate as? ZoneEstimate.Ready)?.let {
-            Total(
-                it.tiles + dataTiles,
-                it.missing + dataTiles,
-                it.bytes + dataBytes,
-                it.stored,
-            )
-        }
+    val total = totalOf(ui)
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             val big =
@@ -530,25 +533,62 @@ private fun Weight(
         }
         total?.let { ready ->
             Text(
-                when {
-                    ready.missing == 0L -> {
-                        tilesText(resources, ready.tiles)
-                    }
-
-                    ready.stored == 0L -> {
-                        stringResource(R.string.sa_to_fetch, tilesText(resources, ready.missing))
-                    }
-
-                    else -> {
-                        stringResource(R.string.sa_to_fetch, tilesText(resources, ready.missing)) + " · " +
-                            storedText(resources, ready.stored)
-                    }
-                },
+                tilesLine(ready),
                 style = MaterialTheme.typography.bodyMedium,
                 color = muted,
             )
         }
     }
+}
+
+/** The total of the zone once estimated: the maps, and the elevations and ARCEP tiles of the data (spec § 6). */
+private fun totalOf(ui: SaveAreaUi): Total? {
+    val (dataTiles, dataBytes) = ui.dataFetch
+    val estimate = ui.estimate.takeUnless { ui.estimating }
+    return (estimate as? ZoneEstimate.Ready)?.let {
+        Total(
+            it.tiles + dataTiles,
+            it.missing + dataTiles,
+            it.bytes + dataBytes,
+            it.stored,
+        )
+    }
+}
+
+/** « 481 tuiles à télécharger », with « · 12 déjà enregistrées » when some are. */
+@Composable
+private fun tilesLine(ready: Total): String {
+    val resources = LocalResources.current
+    return when {
+        ready.missing == 0L -> {
+            tilesText(resources, ready.tiles)
+        }
+
+        ready.stored == 0L -> {
+            stringResource(R.string.sa_to_fetch, tilesText(resources, ready.missing))
+        }
+
+        else -> {
+            stringResource(R.string.sa_to_fetch, tilesText(resources, ready.missing)) + " · " +
+                storedText(resources, ready.stored)
+        }
+    }
+}
+
+/**
+ * « 9,6 Mo · 481 tuiles à télécharger »: the large figure of the panel (or the state of its total) and the line under
+ * it, which its band says once reduced (question 9 of the test version, answer A).
+ */
+@Composable
+private fun weightSummary(ui: SaveAreaUi): String {
+    val total = totalOf(ui)
+    val big =
+        if (total == null || total.missing == 0L) {
+            totalState(ui.estimate.takeUnless { ui.estimating })
+        } else {
+            formatBytes(total.bytes)
+        }
+    return listOfNotNull(big, total?.let { tilesLine(it) }).joinToString(" · ")
 }
 
 /** The figures of the total: the maps, and the elevations and ARCEP tiles of the data (spec § 6). */

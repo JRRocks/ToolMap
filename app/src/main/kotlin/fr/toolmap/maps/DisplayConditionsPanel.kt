@@ -58,6 +58,7 @@ import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.layers.RangeBar
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.ValueDialog
@@ -103,6 +104,11 @@ fun DisplayConditionsPanel(
     onZone: (ZoneCondition?) -> Unit = {},
     /** « Saison » (P41.2.4): `null` for all year. */
     onSeason: (Season?) -> Unit = {},
+    /**
+     * Reduced to its band, which says the layer and its conditions as the line « Conditions d'affichage » of its sheet,
+     * on two lines at most (question 9 of the test version, answer A).
+     */
+    fold: PanelFold? = null,
 ) {
     var seasonOpen by remember { mutableStateOf(false) }
     // What the bars show while a finger moves them; the layer itself changes when it lifts.
@@ -148,205 +154,225 @@ fun DisplayConditionsPanel(
         shadowElevation = 8.dp,
     ) {
         Column {
-            PanelBand(title = stringResource(R.string.maps_layer_conditions), subtitle = name) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
-                }
-            }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 8.dp)) {
-                val zoomSummary = zoomSummary(zoomMin, zoomMax)
-                val zoomLabel = stringResource(R.string.cond_section_zoom)
-                BarRow(
-                    label = zoomLabel,
-                    value = { ValuePill(zoomShort(zoomMin, zoomMax), zoomLabel, onClick = { typing = Typed.ZOOM }) },
-                    onReset = { onZoomRange(null, null) }.takeIf { layer.hasZoomRange },
-                ) {
-                    RangeBar(
-                        range = zoomDraft,
-                        max = ZoomBar.MAX,
-                        cursor = currentZoom,
-                        activeNow = drawnNow,
-                        description = stringResource(R.string.layers_display_bar),
-                        stateText = zoomSummary,
-                        onChange = { zoomDraft = it },
-                        onRelease = {
-                            val (low, high) =
-                                ZoomBar.keptBounds(
-                                    layer.displayMinZoom to layer.displayMaxZoom,
-                                    zoomBar,
-                                    zoomDraft,
-                                    ZoomBar::toBounds,
-                                )
-                            if (low != layer.displayMinZoom || high != layer.displayMaxZoom) onZoomRange(low, high)
-                        },
-                        beyondEnd = ZoomBar.isBeyond(zoomMax),
-                    )
-                }
-                if (ZoomBar.isBeyond(zoomMax)) BeyondLine(stringResource(R.string.cond_beyond_zoom, zoomMax ?: 0))
-                val bandSummary = bandSummary(bandMin, bandMax)
-                val bandLabel = stringResource(R.string.cond_section_elevation)
-                BarRow(
-                    label = bandLabel,
-                    value = {
-                        ValuePill(bandPill(bandMin, bandMax), bandLabel, onClick = { typing = Typed.ELEVATION })
-                    },
-                    onReset = { onElevationRange(null, null, layer.rangeLogic) }.takeIf { layer.hasElevationRange },
-                ) {
-                    RangeBar(
-                        range = bandDraft,
-                        max = ElevationBar.STEPS,
-                        cursor = centerElevation?.let(ElevationBar::positionOf),
-                        activeNow = drawnNow,
-                        description = stringResource(R.string.cond_elevation_bar),
-                        stateText = bandSummary,
-                        onChange = { bandDraft = it },
-                        onRelease = {
-                            val (low, high) =
-                                ZoomBar.keptBounds(
-                                    layer.displayMinElevation to layer.displayMaxElevation,
-                                    bandBar,
-                                    bandDraft,
-                                    ElevationBar::toBounds,
-                                )
-                            if (low != layer.displayMinElevation || high != layer.displayMaxElevation) {
-                                onElevationRange(low, high, layer.rangeLogic)
-                            }
-                        },
-                        belowStart = ElevationBar.isBelow(bandMin),
-                        beyondEnd = ElevationBar.isBeyond(bandMax),
-                    )
-                }
-                if (ElevationBar.isBelow(bandMin)) BeyondLine(stringResource(R.string.cond_below_alt, bandMin ?: 0))
-                if (ElevationBar.isBeyond(bandMax)) BeyondLine(stringResource(R.string.cond_beyond_alt, bandMax ?: 0))
-                EndsRow(
-                    start = stringResource(R.string.cond_alt_start),
-                    centre = centerElevation?.let { stringResource(R.string.cond_alt_center, it.roundToInt()) },
-                    end = stringResource(R.string.cond_alt_end, ElevationBar.MAX_METERS),
-                )
-                if (showSlope) {
-                    val slopeLabel = stringResource(R.string.cond_section_slope)
+            PanelBand(
+                title = stringResource(R.string.maps_layer_conditions),
+                subtitle = name,
+                fold = fold?.copy(subtitle = "$name · ${conditionsSummary(layer)}", subtitleLines = 2),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                    }
+                },
+            )
+            if (fold?.folded != true) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 8.dp)) {
+                    val zoomSummary = zoomSummary(zoomMin, zoomMax)
+                    val zoomLabel = stringResource(R.string.cond_section_zoom)
                     BarRow(
-                        label = slopeLabel,
+                        label = zoomLabel,
                         value = {
-                            ValuePill(slopeShort(slopeMin, slopeMax), slopeLabel, onClick = { typing = Typed.SLOPE })
+                            ValuePill(zoomShort(zoomMin, zoomMax), zoomLabel, onClick = { typing = Typed.ZOOM })
                         },
-                        onReset = null,
-                        onRemove = {
-                            added = added - Added.SLOPE
-                            if (layer.displayMinSlope != null || layer.displayMaxSlope != null) onSlopeRange(null, null)
-                        },
-                        removeLabel = slopeLabel,
+                        onReset = { onZoomRange(null, null) }.takeIf { layer.hasZoomRange },
                     ) {
                         RangeBar(
-                            range = slopeDraft,
-                            max = SlopeBar.MAX,
-                            cursor = centerTerrain?.slope?.toDouble(),
+                            range = zoomDraft,
+                            max = ZoomBar.MAX,
+                            cursor = currentZoom,
                             activeNow = drawnNow,
-                            description = stringResource(R.string.cond_slope_bar),
-                            stateText = slopeSummary(slopeMin, slopeMax),
-                            onChange = { slopeDraft = it },
+                            description = stringResource(R.string.layers_display_bar),
+                            stateText = zoomSummary,
+                            onChange = { zoomDraft = it },
                             onRelease = {
                                 val (low, high) =
                                     ZoomBar.keptBounds(
-                                        layer.displayMinSlope to layer.displayMaxSlope,
-                                        slopeBar,
-                                        slopeDraft,
-                                        SlopeBar::toBounds,
+                                        layer.displayMinZoom to layer.displayMaxZoom,
+                                        zoomBar,
+                                        zoomDraft,
+                                        ZoomBar::toBounds,
                                     )
-                                if (low != layer.displayMinSlope || high != layer.displayMaxSlope) {
-                                    onSlopeRange(low, high)
+                                if (low != layer.displayMinZoom || high != layer.displayMaxZoom) onZoomRange(low, high)
+                            },
+                            beyondEnd = ZoomBar.isBeyond(zoomMax),
+                        )
+                    }
+                    if (ZoomBar.isBeyond(zoomMax)) BeyondLine(stringResource(R.string.cond_beyond_zoom, zoomMax ?: 0))
+                    val bandSummary = bandSummary(bandMin, bandMax)
+                    val bandLabel = stringResource(R.string.cond_section_elevation)
+                    BarRow(
+                        label = bandLabel,
+                        value = {
+                            ValuePill(bandPill(bandMin, bandMax), bandLabel, onClick = { typing = Typed.ELEVATION })
+                        },
+                        onReset = { onElevationRange(null, null, layer.rangeLogic) }.takeIf { layer.hasElevationRange },
+                    ) {
+                        RangeBar(
+                            range = bandDraft,
+                            max = ElevationBar.STEPS,
+                            cursor = centerElevation?.let(ElevationBar::positionOf),
+                            activeNow = drawnNow,
+                            description = stringResource(R.string.cond_elevation_bar),
+                            stateText = bandSummary,
+                            onChange = { bandDraft = it },
+                            onRelease = {
+                                val (low, high) =
+                                    ZoomBar.keptBounds(
+                                        layer.displayMinElevation to layer.displayMaxElevation,
+                                        bandBar,
+                                        bandDraft,
+                                        ElevationBar::toBounds,
+                                    )
+                                if (low != layer.displayMinElevation || high != layer.displayMaxElevation) {
+                                    onElevationRange(low, high, layer.rangeLogic)
+                                }
+                            },
+                            belowStart = ElevationBar.isBelow(bandMin),
+                            beyondEnd = ElevationBar.isBeyond(bandMax),
+                        )
+                    }
+                    if (ElevationBar.isBelow(bandMin)) BeyondLine(stringResource(R.string.cond_below_alt, bandMin ?: 0))
+                    if (ElevationBar.isBeyond(
+                            bandMax,
+                        )
+                    ) {
+                        BeyondLine(stringResource(R.string.cond_beyond_alt, bandMax ?: 0))
+                    }
+                    EndsRow(
+                        start = stringResource(R.string.cond_alt_start),
+                        centre = centerElevation?.let { stringResource(R.string.cond_alt_center, it.roundToInt()) },
+                        end = stringResource(R.string.cond_alt_end, ElevationBar.MAX_METERS),
+                    )
+                    if (showSlope) {
+                        val slopeLabel = stringResource(R.string.cond_section_slope)
+                        BarRow(
+                            label = slopeLabel,
+                            value = {
+                                ValuePill(slopeShort(slopeMin, slopeMax), slopeLabel, onClick = {
+                                    typing = Typed.SLOPE
+                                })
+                            },
+                            onReset = null,
+                            onRemove = {
+                                added = added - Added.SLOPE
+                                if (layer.displayMinSlope != null ||
+                                    layer.displayMaxSlope != null
+                                ) {
+                                    onSlopeRange(null, null)
+                                }
+                            },
+                            removeLabel = slopeLabel,
+                        ) {
+                            RangeBar(
+                                range = slopeDraft,
+                                max = SlopeBar.MAX,
+                                cursor = centerTerrain?.slope?.toDouble(),
+                                activeNow = drawnNow,
+                                description = stringResource(R.string.cond_slope_bar),
+                                stateText = slopeSummary(slopeMin, slopeMax),
+                                onChange = { slopeDraft = it },
+                                onRelease = {
+                                    val (low, high) =
+                                        ZoomBar.keptBounds(
+                                            layer.displayMinSlope to layer.displayMaxSlope,
+                                            slopeBar,
+                                            slopeDraft,
+                                            SlopeBar::toBounds,
+                                        )
+                                    if (low != layer.displayMinSlope || high != layer.displayMaxSlope) {
+                                        onSlopeRange(low, high)
+                                    }
+                                },
+                            )
+                        }
+                        EndsRow(
+                            start = stringResource(R.string.cond_slope_start),
+                            centre = centerTerrain?.let { stringResource(R.string.cond_slope_center, it.slope) },
+                            end = stringResource(R.string.cond_slope_end, SlopeBar.MAX),
+                        )
+                        if (LayerZoom.shownZoom(currentZoom) < SlopeBar.SHARP_ZOOM) {
+                            Text(
+                                stringResource(R.string.cond_slope_soft, SlopeBar.SHARP_ZOOM),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = muted,
+                                modifier = Modifier.padding(start = 16.dp + LABEL_WIDTH + 4.dp + 18.dp, bottom = 2.dp),
+                            )
+                        }
+                    }
+                    if (showAspects) {
+                        val aspectLabel = stringResource(R.string.cond_section_aspect)
+                        val aspectText = aspectShort(layer.displayAspects)
+                        val centreIndex = centerTerrain?.let { AspectRose.indexOf(it.aspect) } ?: -1
+                        BarRow(
+                            label = aspectLabel,
+                            value = {
+                                // The rose is the way to change the aspects: the pill only names them, with no pencil and
+                                // nothing behind it (« Pente 22 », answer a, 2026-12-13).
+                                ValuePill(aspectText, aspectLabel, onClick = null)
+                                if (centreIndex >= 0) {
+                                    Text(
+                                        stringResource(R.string.cond_aspect_center, Navigation.POINTS[centreIndex]),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                    )
+                                }
+                            },
+                            onReset = null,
+                            onRemove = {
+                                added = added - Added.ASPECTS
+                                if (layer.displayAspects != 0) onAspects(0)
+                            },
+                            removeLabel = aspectLabel,
+                        ) {
+                            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                AspectRoseView(
+                                    aspects = layer.displayAspects,
+                                    centre = centreIndex,
+                                    stateText = aspectText,
+                                    onToggle = { onAspects(AspectRose.toggled(layer.displayAspects, it)) },
+                                )
+                            }
+                        }
+                    }
+                    layer.displayZone?.let { zone -> ZoneLine(zone, onOpen = onOpenZone, onRemove = { onZone(null) }) }
+                    layer.displaySeason?.let { season ->
+                        SeasonLine(season, onOpen = { seasonOpen = true }, onRemove = { onSeason(null) })
+                    }
+                    if (layer.displaySnowLine) SnowLine(layer, snowBulletin, onRemove = { onSnowLine(false) })
+                    val offerSnow = snowOffered && !layer.displaySnowLine
+                    val offerZone = layer.displayZone == null
+                    val offerSeason = layer.displaySeason == null
+                    if (!showSlope || !showAspects || offerZone || offerSeason || offerSnow) {
+                        AddCondition(
+                            slope = !showSlope,
+                            aspects = !showAspects,
+                            zone = offerZone,
+                            season = offerSeason,
+                            snow = offerSnow,
+                            onAdd = {
+                                when (it) {
+                                    Added.SNOW -> onSnowLine(true)
+                                    Added.ZONE -> onOpenZone()
+                                    Added.SEASON -> seasonOpen = true
+                                    else -> added = added + it
                                 }
                             },
                         )
                     }
-                    EndsRow(
-                        start = stringResource(R.string.cond_slope_start),
-                        centre = centerTerrain?.let { stringResource(R.string.cond_slope_center, it.slope) },
-                        end = stringResource(R.string.cond_slope_end, SlopeBar.MAX),
-                    )
-                    if (LayerZoom.shownZoom(currentZoom) < SlopeBar.SHARP_ZOOM) {
+                    // ET / OU changes the drawing only when both a zoom range and another condition are set.
+                    if (layer.hasZoomRange && layer.hasDisplayConditions) {
+                        LogicChoice(
+                            selected = layer.rangeLogic,
+                            onSelect = { onElevationRange(layer.displayMinElevation, layer.displayMaxElevation, it) },
+                            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 4.dp),
+                        )
                         Text(
-                            stringResource(R.string.cond_slope_soft, SlopeBar.SHARP_ZOOM),
-                            style = MaterialTheme.typography.labelSmall,
+                            explanation(draft),
+                            style = MaterialTheme.typography.bodySmall,
                             color = muted,
-                            modifier = Modifier.padding(start = 16.dp + LABEL_WIDTH + 4.dp + 18.dp, bottom = 2.dp),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         )
                     }
-                }
-                if (showAspects) {
-                    val aspectLabel = stringResource(R.string.cond_section_aspect)
-                    val aspectText = aspectShort(layer.displayAspects)
-                    val centreIndex = centerTerrain?.let { AspectRose.indexOf(it.aspect) } ?: -1
-                    BarRow(
-                        label = aspectLabel,
-                        value = {
-                            // The rose is the way to change the aspects: the pill only names them, with no pencil and
-                            // nothing behind it (« Pente 22 », answer a, 2026-12-13).
-                            ValuePill(aspectText, aspectLabel, onClick = null)
-                            if (centreIndex >= 0) {
-                                Text(
-                                    stringResource(R.string.cond_aspect_center, Navigation.POINTS[centreIndex]),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                )
-                            }
-                        },
-                        onReset = null,
-                        onRemove = {
-                            added = added - Added.ASPECTS
-                            if (layer.displayAspects != 0) onAspects(0)
-                        },
-                        removeLabel = aspectLabel,
-                    ) {
-                        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                            AspectRoseView(
-                                aspects = layer.displayAspects,
-                                centre = centreIndex,
-                                stateText = aspectText,
-                                onToggle = { onAspects(AspectRose.toggled(layer.displayAspects, it)) },
-                            )
-                        }
-                    }
-                }
-                layer.displayZone?.let { zone -> ZoneLine(zone, onOpen = onOpenZone, onRemove = { onZone(null) }) }
-                layer.displaySeason?.let { season ->
-                    SeasonLine(season, onOpen = { seasonOpen = true }, onRemove = { onSeason(null) })
-                }
-                if (layer.displaySnowLine) SnowLine(layer, snowBulletin, onRemove = { onSnowLine(false) })
-                val offerSnow = snowOffered && !layer.displaySnowLine
-                val offerZone = layer.displayZone == null
-                val offerSeason = layer.displaySeason == null
-                if (!showSlope || !showAspects || offerZone || offerSeason || offerSnow) {
-                    AddCondition(
-                        slope = !showSlope,
-                        aspects = !showAspects,
-                        zone = offerZone,
-                        season = offerSeason,
-                        snow = offerSnow,
-                        onAdd = {
-                            when (it) {
-                                Added.SNOW -> onSnowLine(true)
-                                Added.ZONE -> onOpenZone()
-                                Added.SEASON -> seasonOpen = true
-                                else -> added = added + it
-                            }
-                        },
-                    )
-                }
-                // ET / OU changes the drawing only when both a zoom range and another condition are set.
-                if (layer.hasZoomRange && layer.hasDisplayConditions) {
-                    LogicChoice(
-                        selected = layer.rangeLogic,
-                        onSelect = { onElevationRange(layer.displayMinElevation, layer.displayMaxElevation, it) },
-                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 4.dp),
-                    )
-                    Text(
-                        explanation(draft),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = muted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    )
                 }
             }
         }

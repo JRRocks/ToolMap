@@ -35,12 +35,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.LegendKind
 import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.toolMap
 import java.time.LocalDate
 import java.time.LocalTime
@@ -120,6 +122,8 @@ fun LegendPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     actions: LegendActions = LegendActions(),
+    /** Reduced to its band, which keeps its words (question 9 of the test version, answer A). */
+    fold: PanelFold? = null,
 ) {
     val shown = sections.filter(facts::shows)
     val count = pluralStringResource(R.plurals.legend_layers, shown.size, shown.size)
@@ -133,20 +137,24 @@ fun LegendPanel(
             PanelBand(
                 title = stringResource(R.string.legend_title),
                 subtitle = favoriteName?.let { stringResource(R.string.legend_subtitle_favorite, it, count) } ?: count,
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
-                }
-            }
-            Column(
-                Modifier
-                    .heightIn(max = MAX_BODY)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-            ) {
-                shown.forEachIndexed { index, section ->
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    LegendSectionView(section, facts, actions)
+                fold = fold,
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                    }
+                },
+            )
+            if (fold?.folded != true) {
+                Column(
+                    Modifier
+                        .heightIn(max = MAX_BODY)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                ) {
+                    shown.forEachIndexed { index, section ->
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        LegendSectionView(section, facts, actions)
+                    }
                 }
             }
         }
@@ -174,21 +182,7 @@ private fun networkText(
     facts: LegendFacts,
 ): SectionText {
     val params = section.params
-    val use =
-        stringResource(
-            if (NetworkParams.use(params) == NetworkParams.Use.CALLS) {
-                R.string.network_use_calls
-            } else {
-                R.string.network_use_internet
-            },
-        )
-    val operator = NetworkParams.operatorShown(params, facts.sim)
-    val title =
-        if (operator == NetworkParams.Operator.ALL) {
-            stringResource(R.string.legend_network_all_title, use)
-        } else {
-            stringResource(R.string.legend_network_title, operatorName(operator), use)
-        }
+    val title = networkTitle(params, facts.sim)
     val mode = NetworkParams.mode(params)
     // The words of the ARCEP only where its map is drawn: forced without a map here, nothing is drawn (spec § 4.6),
     // and the classes keep the words of the panel « Réseau affiché » (essai du 2026-12-14).
@@ -227,15 +221,52 @@ private fun networkText(
     return SectionText(title, swatches.zip(words.map { stringResource(it) }), source)
 }
 
+/**
+ * « Réseau Free · appels et SMS »: the title of the section of a mobile network layer, which its panel « Réseau affiché »
+ * also says once reduced to its band (question 9 of the test version).
+ */
+@Composable
+fun networkTitle(
+    params: DataParams,
+    sim: NetworkParams.Operator,
+): String {
+    val use =
+        stringResource(
+            if (NetworkParams.use(params) == NetworkParams.Use.CALLS) {
+                R.string.network_use_calls
+            } else {
+                R.string.network_use_internet
+            },
+        )
+    val operator = NetworkParams.operatorShown(params, sim)
+    return if (operator == NetworkParams.Operator.ALL) {
+        stringResource(R.string.legend_network_all_title, use)
+    } else {
+        stringResource(R.string.legend_network_title, operatorName(operator), use)
+    }
+}
+
+/**
+ * « Zones de quiétude · décembre »: the title of the section of a quiet zones layer, the month chosen or [currentMonth];
+ * its panel « Zones affichées » says it too once reduced to its band.
+ */
+@Composable
+fun quietTitle(
+    params: DataParams,
+    currentMonth: Int,
+): String {
+    val month = QuietParams.month(params) ?: currentMonth
+    val monthName = java.time.Month.of(month).getDisplayName(TextStyle.FULL, Locale.FRENCH)
+    return stringResource(R.string.legend_quiet_title, monthName)
+}
+
 @Composable
 private fun quietText(
     section: LegendSection,
     facts: LegendFacts,
-): SectionText {
-    val month = QuietParams.month(section.params) ?: facts.month
-    val monthName = java.time.Month.of(month).getDisplayName(TextStyle.FULL, Locale.FRENCH)
-    return SectionText(
-        title = stringResource(R.string.legend_quiet_title, monthName),
+): SectionText =
+    SectionText(
+        title = quietTitle(section.params, facts.month),
         entries =
             listOf(
                 Swatch.Dots to stringResource(R.string.quiet_class_active),
@@ -244,7 +275,6 @@ private fun quietText(
             ),
         source = facts.quietDate?.let { stringResource(R.string.quiet_source, date(it)) },
     )
-}
 
 @Composable
 fun operatorName(operator: NetworkParams.Operator): String =

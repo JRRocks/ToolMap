@@ -490,6 +490,8 @@ fun TracksScreen(
                         lib?.takeIf { !it.isEmpty }?.let {
                             libraryCounts(it.tracks.size, it.routes.size, it.waypoints.size)
                         },
+                    // The numbers whole on one line, a little smaller when the text is big (question 8, answer B).
+                    shrinkSubtitle = true,
                     actions = {
                         IconButton(onClick = {
                             searchOpen = !searchOpen

@@ -126,10 +126,13 @@ internal fun PanelBand(
     /** Two lines for a subtitle that says two things (« Rando Multi-Zoom · 5 cartes », « 1 dessinée au zoom 14 »). */
     subtitleLines: Int = 1,
     /**
-     * The chevron that reduces the panel to this band ([PanelFold]): placed before [actions] (« ? », ✕), the band's
-     * title, subtitle and lines become the fold's while reduced, and a touch on the band opens it again.
+     * The chevron that reduces the panel to this band ([PanelFold]): placed after [actions] (« ? ») and before
+     * [close] (✕), the band's title, subtitle and lines become the fold's while reduced, and a touch on the band opens it
+     * again.
      */
     fold: PanelFold? = null,
+    /** ✕, at the end of the band, after the chevron of [fold] (question 9 of the test version: « ? ⌄ ✕ »). */
+    close: (@Composable RowScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tm = MaterialTheme.toolMap
@@ -168,8 +171,9 @@ internal fun PanelBand(
             }
         }
         CompositionLocalProvider(LocalContentColor provides tm.onShell) {
-            if (fold != null) FoldButton(fold)
             actions()
+            if (fold != null) FoldButton(fold)
+            close?.invoke(this)
         }
     }
 }
@@ -179,7 +183,7 @@ internal fun PanelBand(
 internal fun PanelHeader(
     title: String,
     onHelp: () -> Unit,
-    /** The chevron that reduces the panel to this band, before the « ? » ([PanelFold]). */
+    /** The chevron that reduces the panel to this band, after the « ? » ([PanelFold]). */
     fold: PanelFold? = null,
 ) {
     PanelBand(title = title, fold = fold) {
@@ -531,11 +535,16 @@ internal fun ToolPanel(
                 leading = leading,
                 subtitleLines = subtitleLines,
                 fold = fold,
+                close =
+                    onClose?.let { close ->
+                        {
+                            IconButton(onClick = close) {
+                                Icon(Icons.Filled.Close, contentDescription = closeDescription)
+                            }
+                        }
+                    },
             ) {
                 tag?.invoke()
-                if (onClose != null) {
-                    IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = closeDescription) }
-                }
             }
         },
         content = content,
@@ -549,7 +558,7 @@ internal fun ToolPanel(
  * `BarPanel(showContent = !folded)` around it. [title] and [subtitle] replace those of the band while it is reduced, to say
  * the state that matters (« Soleil · 10:30 »); null keeps the panel's own.
  */
-internal data class PanelFold(
+data class PanelFold(
     val folded: Boolean,
     val onFold: (Boolean) -> Unit,
     val title: String? = null,
@@ -558,15 +567,26 @@ internal data class PanelFold(
     val subtitleLines: Int? = null,
 )
 
+/** ⌄ to reduce, ⌃ to open again, on a light disc of the band (aperçu 42 A of the relief; question 9, 12 bands). */
 @Composable
 private fun FoldButton(fold: PanelFold) {
     IconButton(onClick = { fold.onFold(!fold.folded) }) {
-        Icon(
-            if (fold.folded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            contentDescription = stringResource(if (fold.folded) R.string.panel_unfold else R.string.panel_fold),
-        )
+        Box(
+            Modifier.size(
+                FOLD_DISC,
+            ).background(MaterialTheme.toolMap.onShell.copy(alpha = FOLD_DISC_ALPHA), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (fold.folded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = stringResource(if (fold.folded) R.string.panel_unfold else R.string.panel_fold),
+            )
+        }
     }
 }
+
+private val FOLD_DISC = 36.dp
+private const val FOLD_DISC_ALPHA = 0.14f
 
 /**
  * The foot of a tool panel: undo and redo as icons, read « Annuler la dernière action » and « Rétablir » (the word

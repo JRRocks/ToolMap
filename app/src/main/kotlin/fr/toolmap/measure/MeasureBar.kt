@@ -41,6 +41,7 @@ import fr.toolmap.draw.RouteIcons
 import fr.toolmap.map.ActionTile
 import fr.toolmap.map.ActionTiles
 import fr.toolmap.map.PANEL_INSET
+import fr.toolmap.map.PanelFold
 import fr.toolmap.map.TextMenu
 import fr.toolmap.map.ToolFooter
 import fr.toolmap.map.ToolPanel
@@ -70,6 +71,8 @@ fun MeasureBar(
     backEnabled: Boolean = true,
     /** « Télécharger cette zone… » (F10): the download form with the surface measured. */
     onDownloadArea: (ZoneShape) -> Unit = {},
+    /** Reduced to its band, which keeps its figures (question 9 of the test version, answer A). */
+    fold: PanelFold? = null,
 ) {
     val fmt = LocalFormats.current
     var askName by remember { mutableStateOf<ItemKind?>(null) }
@@ -88,6 +91,7 @@ fun MeasureBar(
             },
         onClose = vm::close,
         closeDescription = stringResource(R.string.draw_quit),
+        fold = fold,
     ) {
         val modes =
             listOf(

@@ -79,6 +79,7 @@ import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.core.zone.ZoneForm
 import fr.toolmap.core.zone.ZoneKind
 import fr.toolmap.map.PanelBand
+import fr.toolmap.map.PanelFold
 import fr.toolmap.sketch.SketchPatterns
 import fr.toolmap.sketch.fillNote
 import fr.toolmap.ui.theme.toolMap
@@ -107,6 +108,8 @@ fun LayerZoneSheet(
     onBack: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Reduced to its band, which says the layer and its zone as the pill « Zone » (question 9 of the test version). */
+    fold: PanelFold? = null,
 ) {
     BackHandler(onBack = onBack)
     // Dedans | Dehors before anything is ticked: kept for the first choice.
@@ -144,88 +147,92 @@ fun LayerZoneSheet(
                         )
                     }
                 },
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                fold = fold?.copy(subtitle = zone?.let { "$name · ${zoneShort(it)}" } ?: name, subtitleLines = 2),
+                close = {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                    }
+                },
+            )
+            if (fold?.folded != true) {
+                Row(
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val choices = listOf(true to R.string.zone_inside, false to R.string.zone_outside)
+                    SingleChoiceSegmentedButtonRow(Modifier.width(SEGMENT_WIDTH)) {
+                        choices.forEachIndexed { index, (value, label) ->
+                            SegmentedButton(
+                                selected = inside == value,
+                                onClick = {
+                                    insideChoice = value
+                                    if (zone != null && zone.inside != value) onZone(zone.copy(inside = value))
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                                icon = {},
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
+                    }
+                    Text(stringResource(R.string.zone_applied), style = noteStyle(), color = muted)
                 }
-            }
-            Row(
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                val choices = listOf(true to R.string.zone_inside, false to R.string.zone_outside)
-                SingleChoiceSegmentedButtonRow(Modifier.width(SEGMENT_WIDTH)) {
-                    choices.forEachIndexed { index, (value, label) ->
-                        SegmentedButton(
-                            selected = inside == value,
-                            onClick = {
-                                insideChoice = value
-                                if (zone != null && zone.inside != value) onZone(zone.copy(inside = value))
+                ZoneTabs(tabs, tab, onSelect = { tab = it })
+                when (tab) {
+                    ZoneKind.COUNTRY -> {
+                        val ticked = zone?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()
+                        // The countries ticked when the list arrives come first (answer a, rapport § 56); a country ticked
+                        // or unticked meanwhile stays where it is, under the finger.
+                        val ordered = remember(countries) { tickedFirst(countries, ticked) }
+                        CheckList(
+                            hint = stringResource(R.string.zone_search_country),
+                            entries = ordered,
+                            label = countryNames::of,
+                            matches = countryNames::matches,
+                            ticked = ticked::contains,
+                            onToggle = { onZone(toggled(ZoneKind.COUNTRY, it)) },
+                            groups = emptyMap(),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Credit(stringResource(R.string.zone_countries_credit))
+                    }
+
+                    ZoneKind.MASSIF -> {
+                        val ticked = zone?.takeIf { it.kind == ZoneKind.MASSIF }?.ids.orEmpty()
+                        val massifs = remember { MassifMap.FRANCE.massifs.sortedBy { it.number } }
+                        val names =
+                            remember(massifs) {
+                                massifs.associate {
+                                    it.region to
+                                        (MassifNames.of(it.number) ?: it.region)
+                                }
+                            }
+                        CheckList(
+                            hint = stringResource(R.string.zone_search_massif),
+                            entries = massifs.map { it.region },
+                            label = { names[it] ?: it },
+                            matches = { region, query ->
+                                CountryNames.plain(names[region] ?: region).contains(CountryNames.plain(query.trim()))
                             },
-                            shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-                            icon = {},
-                            label = { Text(stringResource(label)) },
+                            ticked = ticked::contains,
+                            onToggle = { onZone(toggled(ZoneKind.MASSIF, it)) },
+                            groups = mapOf(0 to stringResource(R.string.zone_group_france)),
+                            footer = stringResource(R.string.zone_group_swiss),
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Credit(stringResource(R.string.zone_massifs_credit))
+                    }
+
+                    ZoneKind.FORM -> {
+                        FormList(
+                            zones = sketchZones,
+                            chosen = zone?.takeIf { it.kind == ZoneKind.FORM }?.form,
+                            onChoose = { chosen, title ->
+                                onZone(ZoneCondition(ZoneKind.FORM, listOf(chosen.id), inside, chosen.form, title))
+                            },
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                }
-                Text(stringResource(R.string.zone_applied), style = noteStyle(), color = muted)
-            }
-            ZoneTabs(tabs, tab, onSelect = { tab = it })
-            when (tab) {
-                ZoneKind.COUNTRY -> {
-                    val ticked = zone?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()
-                    // The countries ticked when the list arrives come first (answer a, rapport § 56); a country ticked
-                    // or unticked meanwhile stays where it is, under the finger.
-                    val ordered = remember(countries) { tickedFirst(countries, ticked) }
-                    CheckList(
-                        hint = stringResource(R.string.zone_search_country),
-                        entries = ordered,
-                        label = countryNames::of,
-                        matches = countryNames::matches,
-                        ticked = ticked::contains,
-                        onToggle = { onZone(toggled(ZoneKind.COUNTRY, it)) },
-                        groups = emptyMap(),
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Credit(stringResource(R.string.zone_countries_credit))
-                }
-
-                ZoneKind.MASSIF -> {
-                    val ticked = zone?.takeIf { it.kind == ZoneKind.MASSIF }?.ids.orEmpty()
-                    val massifs = remember { MassifMap.FRANCE.massifs.sortedBy { it.number } }
-                    val names =
-                        remember(massifs) {
-                            massifs.associate {
-                                it.region to
-                                    (MassifNames.of(it.number) ?: it.region)
-                            }
-                        }
-                    CheckList(
-                        hint = stringResource(R.string.zone_search_massif),
-                        entries = massifs.map { it.region },
-                        label = { names[it] ?: it },
-                        matches = { region, query ->
-                            CountryNames.plain(names[region] ?: region).contains(CountryNames.plain(query.trim()))
-                        },
-                        ticked = ticked::contains,
-                        onToggle = { onZone(toggled(ZoneKind.MASSIF, it)) },
-                        groups = mapOf(0 to stringResource(R.string.zone_group_france)),
-                        footer = stringResource(R.string.zone_group_swiss),
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Credit(stringResource(R.string.zone_massifs_credit))
-                }
-
-                ZoneKind.FORM -> {
-                    FormList(
-                        zones = sketchZones,
-                        chosen = zone?.takeIf { it.kind == ZoneKind.FORM }?.form,
-                        onChoose = { chosen, title ->
-                            onZone(ZoneCondition(ZoneKind.FORM, listOf(chosen.id), inside, chosen.form, title))
-                        },
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
                 }
             }
         }

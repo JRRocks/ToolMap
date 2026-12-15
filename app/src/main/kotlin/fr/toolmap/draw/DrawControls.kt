@@ -65,6 +65,7 @@ import fr.toolmap.core.track.WaypointSymbols
 import fr.toolmap.map.ActionTile
 import fr.toolmap.map.ActionTiles
 import fr.toolmap.map.PANEL_INSET
+import fr.toolmap.map.PanelFold
 import fr.toolmap.map.TextMenu
 import fr.toolmap.map.ToolFooter
 import fr.toolmap.map.ToolPanel
@@ -112,6 +113,8 @@ fun DrawBar(
         duration: PointDuration,
         alert: Boolean,
     ) -> Boolean = { _, _, _, _ -> false },
+    /** Reduced to its band, which keeps its title and figures (question 9 of the test version, answer A). */
+    fold: PanelFold? = null,
 ) {
     val fmt = LocalFormats.current
     var askGroup by remember { mutableStateOf(false) }
@@ -212,6 +215,7 @@ fun DrawBar(
                     R.string.draw_quit
                 },
             ),
+        fold = fold,
     ) {
         if (route != null && hooks != null && stopsOpen && route.plan.stops.isNotEmpty()) {
             Column(Modifier.padding(horizontal = PANEL_INSET)) {
