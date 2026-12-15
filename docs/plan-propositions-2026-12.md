@@ -703,6 +703,49 @@ Réponses de l'utilisateur, mot pour mot :
 
 Toutes sont la recommandation, sauf Soleil 13 (b) et Baromètre 9 (c). Soleil 16 : le geste de Soleil 15 vaut pour tous les panneaux qui laissent voir la carte ; la session de la version d'essai montre d'abord la liste des panneaux et un aperçu. Transmises mot pour mot le 14/12 aux sessions du relief, de la version d'essai, de la sortie, des couches et du baromètre. Défaut 1 et Enregistrement 1 touchent du code déjà publié (0.4.292) : ils entreront dans la prochaine version publique, avec le feu vert de l'utilisateur.
 
+### 3.14 Choix pendant le codage (9e page, 15/12/2026)
+
+Réponses de l'utilisateur, mot pour mot :
+
+- « Version d’essai 5. lignes de la page « Nouveautés » : a, ces quatre lignes »
+- « Version d’essai 6. feuilles qui couvrent tout l’écran : a, laisser ainsi »
+- « Version d’essai 7. « La carte suit » en grand texte : a, deux rangées si besoin »
+- « Version d’essai 8. en-tête de « Traces et waypoints » en grand texte : b, texte plus petit »
+- « Version d’essai 9. quels panneaux se réduisent : a, les douze »
+- « Version d’essai 10. panneau ouvert sur un petit écran ou en grand texte : a, à côté des pastilles »
+- « Version d’essai 11. position après une mise à jour : a, comme aujourd’hui »
+- « Couches 29. barre des mois d’une zone de quiétude : b, vert foncé »
+- « Couches 30. bord du bouton de l’opérateur : b, à peine plus foncé »
+- « Couches 31. pendant « Calculer ici » : a, barre d’avancement »
+- « Couches 32. données introuvables : a, une ligne et « Réessayer » »
+- « Couches 33. titres coupés au texte agrandi : a, entiers »
+- « Enregistrement 2. texte du réglage « Réinitialiser les statistiques du segment » : a, titre gardé »
+- « Demi-tour 26. feuille « Heure de demi-tour » pendant le retour : b, « Retour au départ » »
+- « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun »
+- « Pente 33. « Saison du calque » sur un écran étroit : a, ainsi »
+- « Pente 34. couleur de la pastille de valeur en thème clair : b, texte et crayon foncés »
+- « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran »
+- « Pente 36. titre du bandeau à votre taille de texte : a, sur deux lignes »
+- « Soleil 17. faire défiler le temps : a, un bouton ▶ dans la rangée du jour »
+- « Soleil 18. l’ombre pendant la lecture : a, au pas de 5 minutes »
+- « Soleil 19. lettres des directions : a, lettres de l’application »
+- « Soleil 20. la date sur un écran étroit : c, bouton à icône — icone même pour les grands écran »
+- « Soleil 21. titre de la fiche « Soleil ici » : b, une ligne »
+- « Soleil 22. heure dorée cachée par le relief : a, gris foncé »
+- « Waypoints 24. boutons de « Nouveau waypoint » en grand texte : b, l’un sous l’autre »
+- « Waypoints 25. « Aller vers ce point » avec une autre application : pas de choix — d, remplace 'modifier' par ouvrir avec, met modifier dans le menu à 3 petit point »
+- « Waypoints 26. ce que reçoit l’autre application : a, le guidage »
+- « Waypoints 27. retenir une application : c, le même réglage »
+- « Waypoints 28. les autres « Aller vers » : a, boutons pleins »
+- « Sans réseau 26. turquoise des pastilles et du lien en thème clair : b, plus foncé »
+
+Toutes suivent la recommandation, sauf Version d'essai 8 (b), Pente 35 (b, avec une demande), Soleil 20 (c, avec une demande), Soleil 21 (b), Waypoints 24 (b), Waypoints 25 (variante d de l'utilisateur) et Waypoints 27 (c). Suites :
+
+- Pente 35 : la pente code la partie b (masquer le bandeau depuis la pastille « Légende »). La pastille « Légende » en haut à droite part d'abord en aperçu chez la session de la version d'essai, avec le reste du haut de la carte ; questions à partir de « Version d'essai 12 » ; rien de codé avant le « oui ».
+- Pente 34 : la pastille de valeur change dans toute l'application ; la pente la code, la version d'essai la reprend.
+- Soleil 20 : le bouton à icône remplace « Maintenant » sur tous les écrans, grands compris.
+- Waypoints 25 : variante d de l'utilisateur. Dans la fiche du waypoint, « Ouvrir avec » prend la place de « Modifier », qui passe dans le menu ⋮ ; « Aller vers ce point » garde le guidage de ToolMap. Aperçu d'abord, avec 26 a, 27 c et 28 a (fiche « Position reçue » comprise) ; questions à partir de « Waypoints 29 ».
+
 ## 4. Après la conception
 
 - Demande de l'utilisateur, 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Une session cloud d'intégration (« P41 · Version d'essai pour le téléphone ») réunit dans sa propre branche le dernier commit vert des neuf branches P41, versions 0.4.1200 et suivantes, marqueur `.conception-privee` gardé ; son APK de debug (clé de publication, `fr.toolmap`) s'installe par-dessus la version publique, données gardées. Le Master le passe sur l'émulateur, le copie dans le dossier Drive « APK debug » et le refait à la demande (« Refais la version d'essai »).

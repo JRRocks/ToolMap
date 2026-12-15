@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-15 — P41, suite 41 : réponses de l'utilisateur à la 9e page, transmises aux sept sessions (Claude, session maître sur le poste)
+
+**Objectif** : transmettre mot pour mot les 31 réponses de la 9e page de choix et lancer leurs suites.
+
+**Réponses** : mot pour mot dans `docs/plan-propositions-2026-12.md` § 3.14. Toutes suivent la recommandation, sauf Version d'essai 8 (b), Pente 35 (b, avec une demande), Soleil 20 (c, avec une demande), Soleil 21 (b), Waypoints 24 (b), Waypoints 25 (variante d proposée par l'utilisateur) et Waypoints 27 (c).
+
+**Transmises**, chacune mot pour mot à la session qui la tient :
+- version d'essai : 5 à 11 ;
+- couverture : 29 à 33 ;
+- demi-tour : Enregistrement 2 et Demi-tour 26 ;
+- pente : 32 à 36 ;
+- relief : Soleil 17 à 22 ;
+- photos des waypoints : 24 à 28 ;
+- « Sans réseau » : 26, plus Waypoints 28 pour information.
+
+**Suites** :
+- **Codées par les sessions**, fidèlement à leurs aperçus, avec une capture à comparer à l'aperçu validé : toutes les réponses, sauf les deux qui suivent.
+- **Deux demandes nouvelles passent d'abord par un aperçu**, sans code avant le « oui » :
+  - la pastille « Légende » en haut à droite (réponse à Pente 35), confiée à la session de la version d'essai, qui tient le haut de la carte ; questions à partir de « Version d'essai 12 » ;
+  - la variante d de Waypoints 25 : « Ouvrir avec » à la place de « Modifier » dans la fiche du waypoint, « Modifier » dans le menu ⋮. Elle est confiée à la session des photos des waypoints, avec 26 a, 27 c et 28 a, fiche « Position reçue » comprise ; questions à partir de « Waypoints 29 ».
+- **Soleil 20** : le bouton à icône remplace « Maintenant » sur tous les écrans, à la demande de l'utilisateur. Le relief vérifie qu'il tient avec le ▶ de Soleil 17 dans la même rangée, à 360 dp × 1,3 ; sinon, nouvel aperçu.
+- **Pente 34** : la pastille de valeur change dans toute l'application ; la pente la code, la version d'essai la reprend.
+
+**En cours** : essai 17 sur l'émulateur de la version d'essai 0.4.1209 ; « Sans réseau » a poussé ses corrections (1d9524a, 0.4.828, CI en cours).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai 17 ; mettre la 0.4.1209 sur le Drive si elle est conforme ; essayer les corrections de « Sans réseau », puis les versions qui codent la 9e page ; montrer à l'utilisateur, sur une 10e page, les aperçus de la pastille « Légende » et de « Ouvrir avec ».
 ## 2026-12-15 — P41, suite 40 : essai 16 (« Sans réseau » renvoyé, relief conforme), version d'essai 0.4.1209 prête, essai 17 lancé (Claude, session maître sur le poste)
 
 **Objectif** : essayer les corrections de « Sans réseau » et du relief ; relayer les réponses de la version d'essai aux remarques de l'essai 15 ; essayer la nouvelle version d'essai.
