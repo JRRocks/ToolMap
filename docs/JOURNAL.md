@@ -36,6 +36,7 @@
   - `keepsTheDateClearOfItsArrows` : ▶ et le bouton rond, hors des zones de toucher.
   - `HorizonBandTest` : lettres SW, W.
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49641746587 (commit 393729a) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : à 360 dp ×1,3, « 30 septembre » se coupe à côté de ▶ et du bouton rond (question Soleil 23, rapport § 45).
 - **Prochaine étape recommandée** : la réponse Soleil 23 ; l'essai sur l'émulateur.
 

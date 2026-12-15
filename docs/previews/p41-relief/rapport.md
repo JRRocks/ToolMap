@@ -2065,3 +2065,7 @@ Tests de la lecture : `ReliefToolTest.playsTheDayAMinuteEachSecond`. Il vérifie
 - le curseur, la carte, l'onglet et le jour qui mettent en pause.
 
 Question pour l'utilisateur : Soleil 23. à 360 dp avec le texte ×1,3, « 30 septembre » ne tient plus à côté de ▶ et du bouton rond « Maintenant » : A resserrer la rangée sur tous les écrans, ▶ à 40 dp, écarts de 6 dp (recommandée), B le mois abrégé quand il ne tient pas, « 30 sept. », ou C ▶ dans la bande du titre ?
+
+CI : run 49641746587 (commit 393729a), verte, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.4.5, Soleil 17 à 22 (393729a) ; à 360 dp ×1,3, « 30 septembre » reste coupé en attendant la réponse Soleil 23
