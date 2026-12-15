@@ -14,7 +14,9 @@ des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'envelo
 carte qui s'ouvraient dessous, à la demande de l'utilisateur (§ 3.12). Après elle, deux cas sont seulement dessinés,
 sans code ni version nouvelle (§ 3.13) : l'en-tête de « Traces et waypoints » au texte × 1,3 (question 8), et le geste
 qui réduit les panneaux sans les fermer (question 9). Les réponses de l'utilisateur aux questions 1 à 4 sont notées au
-§ 4 : la version d'essai les suivait déjà.
+§ 4 : la version d'essai les suivait déjà. La 0.4.1206 réunit le dernier commit « Code prêt » vert de huit des
+neuf branches (la pente, pas encore annoncée prête, reste à `fd589a10`), branche dans la pile le calque « Ombre du
+soleil » que le relief a préparé, et range le groupe « Données ouvertes » comme les aperçus validés (§ 3.14).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -71,20 +73,20 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 684 (artefact `toolmap-debug-apk` n° 16810591199,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49386209133/artifacts/16810591199`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1205.apk`), identifiant `fr.toolmap`, numéro de build 401205, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 706 (artefact `toolmap-debug-apk` n° 16826352530,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49419351304/artifacts/16826352530`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1206.apk`), identifiant `fr.toolmap`, numéro de build 401206, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1204, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
-  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669 et 674, 0.4.1200, 0.4.1201, 0.4.1203 et 0.4.1204,
-  ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle, § 6.)
+  0.4.1205, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674 et 684, 0.4.1200, 0.4.1201, 0.4.1203, 0.4.1204
+  et 0.4.1205, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 684 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 706 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
-- Le repli de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) bute sur le
-  fichier au nom invalide sous Windows du § 5.1, tant qu'il est dans la branche des photos des waypoints.
+- Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
+  de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
 - La prochaine version publique devra porter un numéro plus haut que la version d'essai installée pour être proposée
   par la mise à jour (déjà dit à l'utilisateur par la session maître).
 
@@ -494,6 +496,120 @@ Après la réponse, pas de seconde pièce : fusionner la branche du relief, qui 
 comme une pièce réutilisable, puis la poser dans la mise en page commune (`ToolPanel`, la place `mapPanelPlace` des
 panneaux de la carte et le cadre des trois panneaux du bord bas) pour les panneaux retenus.
 
+### 3.14 Huit branches à leur dernier « Code prêt », l'ombre de maintenant dans la pile (0.4.1206)
+
+Demande de la session maître du 2026-12-14 : « Prépare la version d'essai suivante (0.4.1206) par-dessus e9bfd7e9 »,
+chaque branche à son commit « Code prêt » dont la CI est verte ; la pente, le relief et la sortie attendus 1 h 30 au
+plus, sinon la version se construit sans eux. Puis deux compléments : le relief prêt à `cf5035a0`, avec le raccord du
+calque « Ombre du soleil » à faire ici (son rapport, § 37, point 1), et la couverture à son dernier « Code prêt » vert.
+
+**Fusions** (dans cet ordre ; chaque commit nommé et sa CI verte, vérifiés par `gh api …/actions/runs`) :
+
+| Branche | Commit fusionné (« Code prêt ») | Run vert | Commit de fusion | Conflits |
+|---|---|---|---|---|
+| mise à jour (`eager-fermi`) | `28e7b066` | 683 | `31db18f6` | `version.properties` seul |
+| baromètre (`laughing-babbage`) | `7357f44c` (`50dea634` et son rapport : ligne sans baromètre, variante C) | 689 | `85f7eb27` | `MeasureViewModelTest` (notre attente de fermeture gardée), imports de `BarometerRenderTest` (les deux), ligne « Alertes (6 + 5) » de `ui-index.md` (texte de la variante C), journal |
+| sans réseau (`sleepy-edison`) | `fae5349d` (`878061a` et son rapport) | 685 | `069c772a` | ligne G12 de `ui-index.md` (les deux : « Partager » retiré, P41.9.3), journal |
+| photos (`brave-lamport`) | `e84da100` (`f22213d`) | 695 | `78502dfd` | `Controls.kt` : le `PillButton` identique des deux côtés, gardé une fois ; journal. Cette fusion retire le fichier au nom invalide sous Windows du § 5.1 |
+| interface (`amazing-wright`) | `f33c6bd5` (`b47f676` avec la garde `LightBackgroundsTest` et la spec `f3d6aa0`, et son rapport) | 697 | `c41910bc` | journal |
+| couverture (`epic-cannon`) | `95d2e200`, puis `5d008f9e`, puis `14702d6a` | 679, 700, 704 | `01b0675e`, `b79925a9`, `c5088908` | voir plus bas |
+| sortie (`charming-albattani`) | `60cb988b` (`5c7b89f3`), puis `61ea85b8` (rapport) | 699 | `7a4f6dd4`, `8431c574` | `AndroidAlertNotifier` (numéros 41600 à 41699 et étiquette du baromètre, les deux), `MapScreen` (« Confier ma sortie » et le chemin du retour unique, avec la place des panneaux de la 0.4.1205), `OutingSheets` (boutons du thème de la sortie, dans les enveloppes du mode nuit rouge) |
+| relief (`loving-wright`) | `ba70b901` (`cf5035a0`), puis `9100012a` | 696, 703 | `cff595b0`, `4071cbce` | `strings.xml` (les deux : « Réduire le panneau », « Rouvrir le panneau »), `PLAN.md`, journal ; puis `LightBackgroundsTest` (la nôtre) |
+
+- **Couverture** : la session maître demandait son dernier « Code prêt » vert plutôt que `95d2e200` ; la CI de
+  `5d008f9e` (run 700) a fini verte avant le build, il est donc fusionné (avec `2df59f78`, « Calculer ici » et
+  « Télécharger », et `5cc79269`, mes points 11 et 12). Conflit dans `MapScreen` : la couverture cache la légende sous
+  « Réseau affiché » et « Zones affichées » et passe le contrôleur au panneau du réseau ; ces deux changements sont
+  reportés dans la place commune des panneaux au-dessus de la barre (0.4.1205), qui ne change pas. Son `desiredStyle`
+  (sorti de `MapScreen`, trop long) reçoit aussi le risque, la saison et le négatif du mode nuit rouge que les autres
+  branches y avaient mis. `LayerSheet` et `MapsRootPanel` gardent les deux côtés (encart « Calculer ici » sous l'état
+  du calque, lignes du risque). Ses deux questions (bord de l'opérateur, barre d'avancement de « Calculer ici ») sont
+  chez l'utilisateur : ce qu'elle a codé est gardé. `14702d6a`, venu après (`NetworkNoticeTest` en français,
+  « ≈ 5,3 Mo » vérifié mot pour mot, rendus refaits), a fini vert (run 704) avant le build : fusionné aussi
+  (`c5088908`), test vert sur la réunion.
+- **Relief** : `9100012a`, venu après `cf5035a0`, n'ajoute qu'une copie de `LightBackgroundsTest` identique à celle
+  de l'interface, et ses documents ; sa CI (run 703) a fini verte avant le build : fusionné (`4071cbce`), la garde de
+  la version d'essai gardée (la même, plus ses deux fonds blancs voulus). Les trois fonds clairs de `ReliefPanel.kt`
+  que la garde relevait sont corrigés dans `cf5035a0` (`84d96ec`, `e52ab52`) : la garde n'en relève plus aucun ici.
+- **Sortie** : `61ea85b8`, venu après, ne change que son rapport (aperçus de deux questions pour l'utilisateur) :
+  fusionné aussi (`8431c574`) ; son code reste `5c7b89f3`.
+- **Pente** : pas annoncée prête dans l'heure et demie donnée (jusqu'à 23 h 26 UTC). Ses deux commits de code
+  venus après la 0.4.1204, `3de1532a` (run 682 vert : thème sombre et texte à 1,3) et `d3fda030` (run 698 vert :
+  champs « Du » et « Au » à la taille de l'aperçu `14-saison`, § 5, point 8), portent bien la ligne « Code prêt pour
+  l'essai » de son rapport ; mais la dernière ligne, à `d3fda030` comme à `4253aa9f` (documents seuls : questions 33
+  et 34), reste « Question pour l'utilisateur : « Pente 32 » à « Pente 34 » », et les repères d'altitude (§ 5,
+  point 10) attendent la réponse à la question 32. Comme demandé, la version se construit sans elle : la pente reste
+  à `fd589a10` (0.4.1204). La session maître n'a pas pu être jointe d'ici pour en décider autrement (envoi refusé).
+- La bande réduite commune du relief (`PanelFold`, `PanelBand` avec `fold`, dans `PanelParts.kt`) est réunie, sur ses
+  panneaux seulement : elle n'est pas étendue aux autres avant la réponse à la question 9.
+- « Nouveautés » garde ses quatre lignes et les feuilles restent telles quelles, en attendant les réponses aux
+  questions « Version d'essai 5 » à « 9 » ; rien n'est codé de « La carte suit », de l'en-tête de « Traces et
+  waypoints » ni des panneaux réduits.
+
+**Défauts de la seule réunion, corrigés ici** :
+
+- `DarkLargeRenderTest` (interface) créait les réglages sans les bulletins de la pente ni le baromètre, devenus
+  obligatoires ; `DarkScreensRenderTest` (couverture) donnait la légende par `DataSet` au lieu de `LegendKind`
+  (légende commune, 0.4.1201). Les deux suivent les signatures de la version d'essai (`b635534f`).
+- **Le calque « Ombre du soleil » de la pile** (rapport du relief, § 37, point 1 ; validé par l'utilisateur : ligne au
+  catalogue, groupe « Données ouvertes », P41.4.5, et « Couches 17 : a, l'ombre de maintenant »), `6c9d28c6` :
+  - (a) `builtin-sources.aqx` : source `relief-shadow`, « Ombre du soleil », copyright « Mapzen », zooms 8 à 20,
+    serveur `toolmap-computed:relief-shadow`. Elle va d'elle-même dans le groupe « Données ouvertes », après le risque
+    d'avalanche, avec « Calculée sur le téléphone » en troisième ligne, rien à enregistrer ni à exporter (comme le
+    risque). Son lieu d'aperçu est celui du risque (Chamonix), que le test des sources intégrées exige ;
+  - (b) `StackToStyle.desired(…, sunQuery)` : ce calque a la source `relief-shadow?sun=…`
+    (`ReliefTiles.nowQuery`), recalculée à chaque pas de 5 minutes par `rememberSunQuery`, le minuteur de
+    `rememberSunFacts`, avec le soleil vu du centre de la carte au début du pas (pas à chaque déplacement, qui
+    redemanderait toutes ses tuiles) ; sans soleil (la nuit) le calque est caché et ne demande rien. Outil « Soleil et
+    vue » ouvert, le calque de la pile est caché aussi : l'outil garde sa propre ombre à l'heure du curseur, comme
+    avant, et le calque revient à maintenant quand l'outil se ferme. L'heure est lue dans la composition même où le
+    calque s'allume (`2fde1926`) : une image durant, la première version prenait l'heure de l'ouverture de la carte,
+    et MapLibre pouvait demander pour rien les tuiles d'une ombre périmée ;
+  - (c) la légende : `rememberSunFacts(…, missingHere)` reçoit `ReliefTiles.missingAt(lat, lon, zoom)`, relu quand
+    une tuile manque d'altitudes ; le zoom est celui des tuiles que demande MapLibre (`ZoomMapping.requestedTileZoom`,
+    qui arrondit le zoom de la caméra décalé de la taille des tuiles) plutôt que `floor(zoom)` du § 37 c : c'est celui
+    de la tuile d'ombre réellement dessinée sous le centre ;
+  - (d) **pas fait** : le favori « Couverture » (P41.12.11) n'est pas encore codé dans la branche de la couverture
+    (il n'existe dans aucun fichier de code) ; quand il le sera, il mettra ce calque (§ 5) ;
+  - ordre du groupe (`142560f7`) : les deux aperçus validés qui montrent « Données ouvertes » au complet
+    (`02-cartes-disponibles-un-groupe` des couches, choix 21 a du 2026-12-12 ; `16-premiere-fois` de la pente) donnent
+    d'abord les données (« Réseau mobile », « Zones de quiétude de la faune »), puis les calques calculés sur le
+    téléphone (« Risque d'avalanche », « Ombre du soleil ») ; le catalogue mettait le risque et l'ombre en tête, parce
+    qu'ils sont dans le fichier des sources intégrées et les données après. `MapCatalog.groups` range maintenant ce
+    groupe comme les aperçus ; l'ordre des autres groupes ne change pas ;
+  - image de la ligne (`142560f7`) : l'aperçu montre une image de l'ombre ; la vignette demande l'ombre de
+    maintenant au lieu d'aperçu (`thumbnailUrl`, même requête que le calque) ; la nuit, pas d'image, comme une carte
+    dont la tuile manque. Sans requête, l'intercepteur répondait « malformed sun » et la ligne restait sans image ;
+  - zooms : l'aperçu écrit « Zooms 0 à 20 » sous l'ombre, et sa légende dit que la spec du relief ne le disait pas
+    encore ; le relief ne dessine l'ombre qu'à partir du zoom 8 (`ReliefTiles.MIN_ZOOM`) et son § 37 a donne
+    `z="8-20"` : la ligne dit donc « Zooms 8 à 20 », sans autre écart avec l'aperçu ;
+  - garde ajoutée dans `TileInterceptor` : sous un calque fusionné (P26), la tuile de l'ombre ne porte pas son heure ;
+    elle n'y dessine rien, plutôt que le risque d'avalanche, que la branche « tuile calculée » dessinait jusque-là pour
+    toute source calculée ;
+  - tests : `SunLayerStyleTest` (`:core` : source et requête, nouveau pas, caché sans soleil, calque masqué,
+    opacité), `SunLayerTilesTest` (`:data` : l'adresse des tuiles du calque est celle de l'outil pour le même soleil,
+    même cache ; pas de 5 minutes ; nuit), `MapCatalogTest` (ligne du catalogue), `ThumbnailUrlTest` (image de la
+    ligne, rien la nuit), `SunQueryTest` (l'ombre de maintenant dès la première image ; essai à rebours : rouge avec
+    la première version, « sun=1594,186 » de 10:03 avant celle de 12:03), `AvailableMapsScreenTest` (la ligne dans
+    « Données ouvertes » : « Zooms 8 à 20 », « Calculée sur le téléphone », rien à télécharger, exporter ni copier) ;
+    `BuiltinSourcesTest`, `MapCatalogTest` et `DataLayersTest` comptent la nouvelle source et l'ordre du groupe ;
+  - limite connue : la vignette de l'ombre passe par les mêmes tuiles d'altitude que l'outil « Soleil et vue ». Hors
+    ligne, sans les altitudes de Chamonix, elle compte une tuile manquante ; si l'outil est ouvert à ce moment-là
+    (« Cartes disponibles » ouvert par-dessus, ligne de l'ombre à l'écran), il dit « Altitudes manquantes ici :
+    enregistrez la zone » pour une tuile qui n'est pas la sienne. La légende du calque n'est pas touchée (elle regarde
+    la tuile sous le centre de la carte) ;
+  - `docs/specs/ui-index.md` : une ligne pour le groupe « Données ouvertes » de « Cartes disponibles » (`24f0e5eb`) ;
+  - comparaison : `img/comparaison-donnees-ouvertes-ombre.png`, l'aperçu validé à gauche, le rendu du code à droite
+    (Robolectric, téléphone de 411 dp, sources intégrées et calques de données du test). Mêmes lignes, même ordre,
+    mêmes textes, sauf « Zooms 8 à 20 » ; les images des lignes ne sont pas dessinées par le test (aucune tuile), d'où
+    l'icône d'attente.
+- `LightBackgroundsTest` : ses deux fonds blancs voulus relevés dans la version d'essai, ajoutés à sa liste avec leur
+  raison, sans texte ni l'un ni l'autre : l'anneau blanc de la pastille « photos » d'une icône de waypoint
+  (`tracks/TracksScreen.kt`) et le point de la page en cours sous la visionneuse (`photos/PhotoViewer.kt`)
+  (`04eb42b3`).
+- Les deux textes de l'autre choix de la question 1 (`am_group_data_credit`, `am_group_open_data`), inutilisés,
+  sont retirés (`04eb42b3`), comme annoncé.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -629,7 +745,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    sortie égarée. Son nom contient `"`, `?` et `|`, interdits sous Windows : un checkout de la branche, ou de la
    version d'essai, échoue sur le poste (`git worktree add` de `branch-check.sh`). À retirer dans la branche ; la
    version d'essai suivante le perdra avec la fusion. Retiré dans la branche par `91f62143` (vert), hors du périmètre
-   de la 0.4.1204 : il est encore dans cette version, et part à la prochaine.
+   de la 0.4.1204 : il est encore dans cette version, et part à la prochaine. **Parti** avec la 0.4.1206 (fusion de
+   `e84da100`).
 2. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`, commit `91645187` [P41.9.3]) : « Partager »
    a quitté la rangée d'icônes du point central (`CenterPointTest`), mais la ligne G12 de `docs/specs/ui-index.md`
    dit toujours « Copier · Partager · Ouvrir avec ».
@@ -641,7 +758,9 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    calque de source `relief-shadow` (un autre id se change dans `DataLegend.SUN_SOURCE_ID` seul), qui dise les
    altitudes manquantes par `SunFacts.missing`. Le favori « Couverture » (P41.12.11, couverture) l'attend aussi. Le
    reste de la légende (risque, IGN Pentes, bandeau caché sous la pastille), qu'aucune branche n'avait codé, l'est dans
-   la version d'essai (§ 3.9) : la pente et les couches n'ont rien à y refaire.
+   la version d'essai (§ 3.9) : la pente et les couches n'ont rien à y refaire. **0.4.1206** : le relief a préparé
+   l'ombre de maintenant (son rapport, § 37) ; le raccord (a) à (c) est fait ici (§ 3.14), (d) attend le favori
+   « Couverture » (point 14).
 4. **Nouveautés** : réunies dans la 0.4.1204 (§ 3.11) : quatre lignes dans la page, les 27 autres dans ce rapport
    (question 5). Aucune n'est inventée ni récrite. Une ligne qui entre dans la page avec un émoji nouveau demande sa
    vérification dans `emoji-test.txt` et son ajout à la liste de `WhatsNewFileTest`.
@@ -659,7 +778,9 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    échelle (le titre a la même largeur des deux côtés ; `img/comparaison-14-saison-320.png`, et le rendu
    `rendus/62-saison-320.png` de la pente montre le même écart). Le champ (`OutlinedTextField`, style par défaut)
    prend sans doute le style du texte du dialogue (`bodyMedium`, 14 sp) au lieu de celui d'un champ (`bodyLarge`,
-   16 sp). Non corrigé ici : défaut d'une seule branche.
+   16 sp). Non corrigé ici : défaut d'une seule branche. **0.4.1206** : la pente l'a corrigé dans `d3fda030` (run 698
+   vert), mais elle n'est pas encore annoncée prête (dernière ligne de son rapport : questions « Pente 32 » à « 34 ») :
+   pas réuni, le défaut reste dans cette version.
 
 9. **Couverture** (`claude/epic-cannon-mlnbm6`), « Réseau affiché » : au texte × 1,3, le troisième bouton « Mode » se
    coupe en « Carte AR… » ; à × 1, « Carte ARCEP » tient (`img/police-130-defauts.png`). Déjà coupé à pleine largeur,
@@ -671,19 +792,34 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     l'espace (`img/police-130-defauts.png`). Déjà collés à pleine largeur, la place de la 0.4.1204 (rendu fait pour le
     vérifier) : les marges de la 0.4.1205 ne font que passer « et + » à la ligne. La même rangée de trois textes est
     dans la 0.4.292 publique (P20) : vraisemblablement le même défaut sur le téléphone de l'utilisateur, aujourd'hui.
+    **0.4.1206** : la pente l'a mesuré et en a dessiné trois variantes (`d3fda030`, question « Pente 32 »), non codées.
 11. **Couverture**, « Zones affichées » : au texte × 1,3, le sous-titre « Vibration et son : Réglages ▸ Alertes » arrive
-    contre l'interrupteur, sans écart (rien de coupé : il passerait à la ligne). Léger.
+    contre l'interrupteur, sans écart (rien de coupé : il passerait à la ligne). Léger. **Corrigé** par la couverture
+    (`5cc79269` : écart avant l'interrupteur), réuni dans la 0.4.1206.
 12. **Couverture**, d'après le code : « Légende » et « Réseau affiché » (ou « Zones affichées ») ouverts ensemble se
     posent à la même place, l'un sur l'autre : la légende ne se cache que pour « Conditions d'affichage »
     (`legendOpen && conditionsLayer == null`, P41.12.1). Déjà ainsi dans la branche et dans la 0.4.1204 (les deux en
-    bas de l'écran) ; la 0.4.1205 garde ce comportement.
+    bas de l'écran) ; la 0.4.1205 garde ce comportement. **Corrigé** par la couverture (`5cc79269` : légende cachée
+    sous « Réseau affiché » et « Zones affichées »), réuni dans la 0.4.1206.
 13. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour sa bande réduite de l'aperçu 42 A
     (choix Soleil 15 a), qu'elle code comme une pièce réutilisable : avec le chevron ⌄ en plus du ×, la bande ouverte
     de « Soleil et vue » perd son année au texte × 1,3 (« Ombre du relief · mar. 8 déc. » au lieu de « … 2026 »), et
     `PanelBand` coupe un sous-titre au dernier mot entier, sans « … » (`img/reduire-bandes-sombre-130.png`, § 3.13).
     Pour information aussi : la version d'essai reprendra sa pièce pour les panneaux retenus à la question 9 (réponse
     Soleil 16 a, « tous les panneaux ») ; une pièce qui prend le titre, le sous-titre, le nombre de lignes et les
-    boutons de la bande (aide, retour) servira aux douze panneaux du § 3.13.
+    boutons de la bande (aide, retour) servira aux douze panneaux du § 3.13. **Corrigé** par le relief (`cf5035a0`,
+    son § 37, point 2 : « … » au bout d'un sous-titre trop long, deux lignes pour « Soleil et vue », `PanelFold` donné
+    à la bande elle-même), réuni dans la 0.4.1206 sur ses panneaux seulement.
+14. **Couverture** (`claude/epic-cannon-mlnbm6`), favori « Couverture » (P41.12.11), pas encore codé : il y mettra le
+    calque « Ombre du soleil », source `relief-shadow` (`DataLegend.SUN_SOURCE_ID`), que la version d'essai a au
+    catalogue (§ 3.14) ; la pile lui donne d'elle-même l'ombre de maintenant (`StackToStyle.desired(…, sunQuery)`,
+    réponse « Couches 17 : a »). Rien d'autre à coder pour l'ombre dans le favori.
+15. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`) et **session maître** : le raccord du calque
+    « Ombre du soleil » (`6c9d28c6`, `142560f7` : ligne au catalogue, ombre de maintenant dans la pile, « Altitudes
+    manquantes ici » de la légende, ordre du groupe, image de la ligne, tests) n'existe que dans la version d'essai.
+    La branche qui réunira le travail P41 pour la version publique le prendra d'ici. Pour information aussi :
+    l'image de la ligne passe par `ReliefTiles` et compte, hors ligne, une tuile manquante qui n'est pas celle de
+    l'outil (§ 3.14, limite connue) ; un compte des tuiles manquantes propre à l'écran de l'outil l'éviterait.
 
 ## 6. Vérifications
 
@@ -852,4 +988,44 @@ Après la 0.4.1205, documents seuls (§ 3.13 ; commit `93702776`, `[skip ci]`, s
   identique à celle du vrai panneau hors de l'anticrénelage des coins ; images sans métadonnées ;
 - `CI=true ./gradlew help` : vert (la version reste 0.4.1205).
 
-Code prêt pour l'essai : version 0.4.1205, commit e9bfd7e9, run « CI » n° 684 vert (contrôle sur émulateur compris).
+Version 0.4.1206 (huit branches à leur dernier « Code prêt », l'ombre de maintenant dans la pile, § 3.14), en local :
+
+- CI verte avant chaque fusion : `28e7b066` (mise à jour, run « CI » n° 683), `50dea634` (baromètre, n° 689),
+  `878061a` (sans réseau, n° 685), `f22213d` (photos, n° 695), `b47f676` (interface, n° 697), `95d2e200`, `5d008f9e`
+  et `14702d6a` (couverture, n° 679, 700 et 704), `5c7b89f3` (sortie, n° 699 ; puis `61ea85b8`, documents seuls, sans
+  run), `cf5035a0` et `9100012a` (relief, n° 696 et 703). La pente (`d3fda030`, n° 698 vert ; `4253aa9f`, documents,
+  n° 705 vert) n'est pas réunie : la dernière ligne de son rapport pose encore des questions (§ 3.14).
+- Première `./gradlew check --continue` après les fusions et le raccord de l'ombre : rouge sur un seul test,
+  `AvailableMapsScreenTest` (« Calculée sur le téléphone » sous deux lignes, le risque et l'ombre : le test du risque
+  trouvait deux nœuds) ; lint vert. Corrigé dans `142560f7` (le test cherche l'interrupteur de la ligne du risque par
+  son nom et ce texte).
+- Tests ciblés du raccord, verts : `SunLayerStyleTest` (`:core`, 5), `SunLayerTilesTest` (`:data`, 3),
+  `ThumbnailUrlTest` (3), `SunQueryTest` (2 ; essai à rebours, l'heure lue comme dans la première version :
+  rouge, « expected [null, sun=1886,208] but was [null, sun=1594,186, sun=1886,208] »), `AvailableMapsScreenTest`
+  (11), `DataLayersTest` (13), `MapCatalogTest` (13), `BuiltinSourcesTest` (13), `LegendPanelTest` (12),
+  `NetworkNoticeTest` (6, venu de la couverture), `LightBackgroundsTest` (2).
+- `./gradlew check --continue` sur `8431c574`, puis sur `2fde1926` : verts (9 min 31 s, puis 6 min 49 s).
+- `./gradlew spotlessApply` seul (rien à reprendre), puis `./gradlew check assembleDebug` : **vert** en 7 min 58 s
+  (« version 0.4.1205 → 0.4.1206 »). Tests : `:core` 1909 (4 sautés), `:app` 1116 (318 sautés, dont les rendus
+  d'aperçus sans `-Ptoolmap.renders`), `:data` 563 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16, `RiskParityTest` 3 et `TerrainParityTest` 5 (moteur natif inchangé depuis la 0.4.1205) ;
+  aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1206.apk`.
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
+
+Version 0.4.1206 sur GitHub :
+
+- Commit `b7c6dcf3` (0.4.1206), avec les fusions et les corrections du § 3.14 (`31db18f6` à `2fde1926`), poussé sur
+  `claude/determined-bell-eysbyw` ; run « CI » n° 706 (49419351304) **vert** : style, lint, tests, APK de debug et de
+  release signés « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur (API 34, `tools/emulator/smoke.sh`) de l'APK
+  de release puis de debug : démarrés devant, sans plantage ni ANR, moteur natif aux commandes (`abi=4`, x86_64) ;
+  textes à l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue dans ToolMap »), point central, écrans du
+  partage, feuille « Position reçue » ouverte par un lien `geo:` ; moteur mesuré contre le code Kotlin (gain de 1,8 à 38
+  selon l'étape ; l'ombre du relief à 1,0 et la vue d'ici à 0,9, comme avant) ; marques de « Soleil et vue » sur la
+  carte ; « OK: 101 screens of the « Opération » mode » ; « OK: 17 screens of the barometer taken in barometer/, the
+  alert checked (0 warnings) ». Aucune release publiée (« publish: skipped », `.conception-privee`). Le run
+  « Opération, bout en bout » n° 43 du même commit est vert aussi.
+- La pile de départ n'a pas le calque « Ombre du soleil », et « Cartes disponibles » ne s'ouvre pas dans ce contrôle :
+  leur essai à l'écran (ligne de l'ombre dans « Données ouvertes », calque allumé dans la pile, de jour et de nuit)
+  revient à `branch-check.sh`.
+
+Code prêt pour l'essai : version 0.4.1206, commit b7c6dcf3, run « CI » n° 706 vert (contrôle sur émulateur compris).
