@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowLooper
 import java.util.Locale
 import kotlin.test.assertEquals
@@ -40,6 +41,8 @@ class ReceivedSheetHeightTest {
         fontScale: Float = FONT_SCALE,
     ) {
         Locale.setDefault(Locale.FRANCE)
+        // The trace of the sheet (SheetTrace) in the output of the test.
+        ShadowLog.stream = System.out
         val found = PositionExtractor.extract(text)
         val received = ReceivedText(text, found, selected = 0, serial = 1)
         rule.mainClock.autoAdvance = false

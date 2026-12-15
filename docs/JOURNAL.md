@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 18) — [P41.10.3] Trace de diagnostic de la feuille « Position reçue »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : la feuille revenue 90 dp plus bas après une recréation de l'écran (une fois sur deux) n'est pas reproduite dans les tests : la session maître demande de quoi la voir sur l'émulateur, sans rien changer à l'écran.
+- **Copies** : suite de l'entrée précédente (0.4.826 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : `SheetTrace`, lignes logcat d'étiquette `ToolMapSheet` (numéro d'ordre, temps) : création de l'activité (`recreated=`), thème appliqué (`dark=`), carte prête, hauteurs du contenu et de la fenêtre de la feuille, chaque arrêt de la feuille (`state`, `offset` en px, `expected` = fenêtre − contenu − poignée, `window`, `content`), et chaque renvoi à pleine hauteur par la garde (`sheet.reexpand reason=`). Lecture : `adb logcat -s ToolMapSheet`. Aucun changement à l'écran.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReceivedSheetHeightTest` écrit la trace dans sa sortie (`ShadowLog`) : feuille posée avec `offset` égal à `expected` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : trace à retirer quand la cause sera trouvée.
+- **Prochaine étape recommandée** : scénario de recréation sur l'émulateur, trace lue par la session maître ; réponse de l'utilisateur sur le turquoise du thème clair.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 17) — [P41.10.3] Position reçue : zoom dans une bande étroite, feuille à pleine hauteur, tuiles égales
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `dd4a05f` (0.4.824) : (1) au premier lien, avec la carte « Ouvrir par défaut » et « Suivi », la carte reste à l'échelle du monde sur quatre réglages sur cinq ; (2) après une recréation de l'écran, une fois sur deux, la feuille revient 90 dp plus bas, sa dernière rangée hors de l'écran ; (3) les deux tuiles de la rangée d'actions n'ont pas la même hauteur quand un seul nom passe sur deux lignes.

@@ -44,13 +44,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -64,6 +68,7 @@ import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.geo.ReceivedWords
 import fr.toolmap.core.geo.UnresolvedLink
+import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.download.DownloadIcons
@@ -80,6 +85,7 @@ import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
+import kotlinx.coroutines.flow.filter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -178,14 +184,41 @@ private fun InPlaceSheet(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun fullSheetState(height: Int): SheetState {
+private fun fullSheetState(
+    height: Int,
+    windowHeight: Int,
+    /** The drag handle that the sheet draws above the measured content (none when the content draws its own). */
+    handle: Boolean = true,
+): SheetState {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
     val top = insets.getTop(density)
     val bottom = insets.getBottom(density)
     LaunchedEffect(height, top, bottom) {
-        if (height > 0 && state.targetValue == SheetValue.Expanded) state.expand()
+        if (height > 0 && state.targetValue == SheetValue.Expanded) {
+            SheetTrace.log("sheet.reexpand", "reason=content:$height,insets:$top/$bottom state=${state.currentValue}")
+            state.expand()
+        }
+    }
+    // The trace (SheetTrace): the sizes as they change, and each time the sheet stops moving, where it is in its window.
+    LaunchedEffect(height) { if (height > 0) SheetTrace.log("sheet.content", "h=$height") }
+    LaunchedEffect(windowHeight) { if (windowHeight > 0) SheetTrace.log("sheet.window", "h=$windowHeight") }
+    val handlePx = if (handle) with(density) { SHEET_HANDLE.roundToPx() } else 0
+    val windowNow by rememberUpdatedState(windowHeight)
+    val heightNow by rememberUpdatedState(height)
+    LaunchedEffect(state) {
+        snapshotFlow { state.isAnimationRunning to state.currentValue }
+            .filter { !it.first }
+            .collect { (_, value) ->
+                val offset =
+                    catchExpected("received.sheet.offset", IllegalStateException::class) { state.requireOffset() }
+                SheetTrace.log(
+                    "sheet.settled",
+                    "state=$value offset=${offset.getOrNull()?.toInt()} expected=${windowNow - heightNow - handlePx} " +
+                        "window=$windowNow content=$heightNow handle=$handlePx",
+                )
+            }
     }
     return state
 }
@@ -207,17 +240,19 @@ private fun SheetWithBanner(
         return
     }
     var height by remember { mutableIntStateOf(0) }
+    var windowHeight by remember { mutableIntStateOf(0) }
     val measured =
-        Modifier.onSizeChanged {
-            height = it.height
-            onSheetHeight(it.height)
-        }
+        Modifier
+            .onSizeChanged {
+                height = it.height
+                onSheetHeight(it.height)
+            }.onGloballyPositioned { windowHeight = it.findRootCoordinates().size.height }
     if (banner == null) {
         // At its full height from the start: half open, a short screen or a large font cuts the row « Enregistrer
         // comme waypoint · Copier les coordonnées » (as on `n12-5.png`, the sheet shows it whole).
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            sheetState = fullSheetState(height),
+            sheetState = fullSheetState(height, windowHeight),
             scrimColor = Color.Transparent,
         ) {
             Column(measured) { content() }
@@ -228,7 +263,7 @@ private fun SheetWithBanner(
     // whose window is transparent, so that no gap shows the map under it.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = fullSheetState(height),
+        sheetState = fullSheetState(height, windowHeight, handle = false),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         shape = RectangleShape,
@@ -460,6 +495,7 @@ private fun ReceivedListSheet(
     // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold. The map is
     // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
     var listHeight by remember { mutableIntStateOf(0) }
+    var listWindow by remember { mutableIntStateOf(0) }
     val sheet: @Composable (@Composable () -> Unit) -> Unit =
         if (LocalSheetsInPlace.current) {
             { InPlaceSheet(null, it) }
@@ -467,7 +503,7 @@ private fun ReceivedListSheet(
             {
                 ModalBottomSheet(
                     onDismissRequest = onDismiss,
-                    sheetState = fullSheetState(listHeight),
+                    sheetState = fullSheetState(listHeight, listWindow),
                     scrimColor = Color.Transparent,
                 ) { it() }
             }
@@ -479,7 +515,7 @@ private fun ReceivedListSheet(
                 .onSizeChanged {
                     listHeight = it.height
                     onSheetHeight(it.height)
-                }
+                }.onGloballyPositioned { listWindow = it.findRootCoordinates().size.height }
                 .navigationBarsPadding()
                 .padding(bottom = 12.dp),
         ) {
@@ -604,6 +640,9 @@ private fun NoPositionDialog(
 
 /** No line break inside « 1,57 km » or « ± 5 m ». */
 private fun String.unbroken(): String = replace(' ', '\u00A0')
+
+/** The drag handle of [ModalBottomSheet], above its content. */
+private val SHEET_HANDLE = 48.dp
 
 /** The text on one line, for a subtitle or a quote. */
 private fun oneLine(text: String): String = text.trim().replace(Regex("""\s+"""), " ")

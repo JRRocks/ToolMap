@@ -33,6 +33,7 @@ import fr.toolmap.received.OpenByDefaultCard
 import fr.toolmap.received.ReceivedOverlay
 import fr.toolmap.received.ReceivedText
 import fr.toolmap.received.ReceivedViewModel
+import fr.toolmap.received.SheetTrace
 import fr.toolmap.received.WaypointPrefillFromText
 import fr.toolmap.record.AndroidLocationSource
 import fr.toolmap.record.isGpsRefusal
@@ -135,6 +136,7 @@ internal fun ReceivedMarkers(
     /** Pixels of the map under the boxes of its top. */
     top: Int = 0,
 ) {
+    LaunchedEffect(controller.isReady) { if (controller.isReady) SheetTrace.log("map.ready") }
     LaunchedEffect(controller.isReady, receivedText?.serial) {
         if (!controller.isReady) return@LaunchedEffect
         controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()))

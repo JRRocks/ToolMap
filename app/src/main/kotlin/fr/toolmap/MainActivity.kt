@@ -102,6 +102,7 @@ import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.received.ReceivedViewModel
+import fr.toolmap.received.SheetTrace
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
@@ -248,6 +249,7 @@ class MainActivity : ComponentActivity() {
         (application as ToolMapApp).ensureMapLibre()
         // A new start of the app asks GitHub for a newer version (P31); a turned screen is not a start.
         if (savedInstanceState == null) updateController.checkAtLaunch()
+        SheetTrace.log("screen.create", "recreated=${savedInstanceState != null}")
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -273,6 +275,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val formats = Formats(settings)
+            LaunchedEffect(dark) { SheetTrace.log("theme.applied", "dark=$dark") }
             ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
                 CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
