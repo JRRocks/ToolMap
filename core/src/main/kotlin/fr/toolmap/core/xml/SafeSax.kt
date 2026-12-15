@@ -33,6 +33,49 @@ object SafeSax {
     private const val HEADER_SCAN = 64 * 1024
     private const val LEXICAL_HANDLER = "http://xml.org/sax/properties/lexical-handler"
 
+    /** Xerces's own feature that keeps it from fetching the DTD a document names. */
+    internal const val LOAD_EXTERNAL_DTD = "http://apache.org/xml/features/nonvalidating/load-external-dtd"
+
+    /**
+     * A namespace-aware factory, with the features that keep it from fetching anything: those of SAX, that every
+     * parser knows, and Xerces's own, asked of Xerces only (the parser of the JVM, that of the tests). Android's parser
+     * refuses every feature outside `http://xml.org/sax/features/`: asking it logged an expected problem at each read
+     * (essai du 2026-12-15, « xml.sax.feature_external_dtd »). Whatever the parser, the DOCTYPE check, [NoDoctype] and
+     * the entity resolver of [parse] guard the read without these features.
+     */
+    internal fun factory(): SAXParserFactory {
+        val factory = SAXParserFactory.newInstance()
+        factory.isNamespaceAware = true
+        catchExpected(
+            "xml.sax.feature_general_entities",
+            SAXException::class,
+            ParserConfigurationException::class,
+        ) {
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+        }
+        catchExpected(
+            "xml.sax.feature_parameter_entities",
+            SAXException::class,
+            ParserConfigurationException::class,
+        ) {
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        }
+        if (isXerces(factory)) {
+            catchExpected(
+                "xml.sax.feature_external_dtd",
+                SAXException::class,
+                ParserConfigurationException::class,
+            ) {
+                factory.setFeature(LOAD_EXTERNAL_DTD, false)
+            }
+        }
+        return factory
+    }
+
+    /** Whether [factory] is that of Xerces (the JDK's copy, or Apache's), the parser that knows [LOAD_EXTERNAL_DTD]. */
+    internal fun isXerces(factory: SAXParserFactory): Boolean =
+        factory.javaClass.name.contains("xerces", ignoreCase = true)
+
     fun parse(
         bytes: ByteArray,
         handler: DefaultHandler,
@@ -53,32 +96,7 @@ object SafeSax {
             }
             val prepared = neutralizeDoctype(head.copyOf(filled), wholeDocument = filled < head.size)
             val stream = SequenceInputStream(ByteArrayInputStream(prepared), input)
-            val factory = SAXParserFactory.newInstance()
-            factory.isNamespaceAware = true
-            // Not every parser knows every feature (Android's does not know the Apache one): the DOCTYPE check
-            // above and the entity resolver below guard the read without them.
-            catchExpected(
-                "xml.sax.feature_general_entities",
-                SAXException::class,
-                ParserConfigurationException::class,
-            ) {
-                factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
-            }
-            catchExpected(
-                "xml.sax.feature_parameter_entities",
-                SAXException::class,
-                ParserConfigurationException::class,
-            ) {
-                factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
-            }
-            catchExpected(
-                "xml.sax.feature_external_dtd",
-                SAXException::class,
-                ParserConfigurationException::class,
-            ) {
-                factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
-            }
-            val reader = factory.newSAXParser().xmlReader
+            val reader = factory().newSAXParser().xmlReader
             reader.contentHandler = handler
             // A second guard, in the parser itself: any DOCTYPE the scan above let through stops the read.
             catchExpected("xml.sax.lexical_handler", SAXException::class) {

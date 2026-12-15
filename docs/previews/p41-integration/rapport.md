@@ -28,7 +28,9 @@ leur rapport dit « Code prêt » (pas plus loin pour le relief et « Sans rése
 leur dernier « Code prêt » ; « Position reçue » y ferme aussi « Guide » (§ 3.17). La 0.4.1208 répond aux cinq
 remarques de la session maître sur l'essai de la 0.4.1207 : la carte d'un écran refait (autre thème, autre taille du
 texte) revient tout de suite à sa caméra, sans vue par défaut ni glissement, dans le code commun de la caméra ; le
-reste est décrit ou proposé, sans code (§ 3.18).
+reste est décrit ou proposé, sans code (§ 3.18). La 0.4.1209 prend, sur décision de la session maître, le choix 1 de
+la remarque 5 : la fonction de sécurité propre à Xerces n'est plus demandée qu'à Xerces, ce qui éteint le bruit du
+journal sur le téléphone (§ 3.18).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -805,7 +807,7 @@ vérifiée par `gh api …/actions/runs?head_sha=…`) :
   massifs (pente), position reçue (sans réseau), antennes (couverture), « Soleil et vue » (relief). Ils prennent la
   même garde ; rien ne change tant que le style est chargé.
 
-### 3.18 Après l'essai de la 0.4.1207 sur l'émulateur : cinq remarques (0.4.1208)
+### 3.18 Après l'essai de la 0.4.1207 sur l'émulateur : cinq remarques (0.4.1208, 0.4.1209)
 
 Message de la session maître du 2026-12-15 : la 0.4.1207 (`9289ebaf`) est conforme sur tous les écrans essayés (mise
 à jour par-dessus la 0.4.1206, `smoke.sh`, carte détruite sans appel tardif, photos, couverture, relief, « Sans
@@ -821,7 +823,7 @@ aperçu. »
 | 2. Le « 3 » d'un massif 14 dp plus haut après le passage en sombre | Le glissement du centre après une recréation, oui (Dessin, Mesure) ; les chiffres des massifs (pente) et le centre décalé pour « Soleil et vue » (relief), non | Commun (caméra) ; pente pour ce qui reste | Recréation : **corrigé** (0.4.1208) ; ouverture d'un outil : pente (§ 5, point 17) |
 | 3. « Réseau affiché » ouvert pendant un changement de thème : carte vide ≈ 5 s, crédits à moitié sous le panneau | Non | Panneau : couverture ; sa place au-dessus de la barre et les crédits au-dessus de lui : version d'essai (0.4.1205) ; plafond des crédits : couverture (0.4.1207) | Pas reproduit, rien de corrigé ; à vérifier (ci-dessous) |
 | 4. Pastilles turquoise à 3,85:1 en thème clair | Oui (même code) | Commun : `ValuePill` (`ui/ValueWindow.kt`, P23), couleur d'accent du thème | Déjà posée par la pente (« Pente 34 ») ; changement visible : rien de codé |
-| 5. « xml.sax.feature_external_dtd » noté 5 fois | Oui (même code) | Commun : `core/xml/SafeSax.kt` (revue P36) | Du bruit ; proposition ci-dessous ; rien de codé (ni carte, ni caméra, ni crédits) |
+| 5. « xml.sax.feature_external_dtd » noté 5 fois | Oui (même code) | Commun : `core/xml/SafeSax.kt` (revue P36) | Du bruit ; choix 1 **codé** (0.4.1209), sur décision de la session maître |
 
 **Remarque 1.** La caméra que lisent les boîtes (`MapController.liveCamera`) partait de `CameraState()`, la vue par
 défaut de l'application (46,5 ; 2,5 ; zoom 5, soit 1:10 657 802 sur cet écran), et ne prenait la caméra gardée qu'au
@@ -888,8 +890,19 @@ charge jamais de DTD externe, et la lecture a trois autres gardes (le DOCTYPE vi
 `NoDoctype` dans l'analyseur, un résolveur d'entités qui rend une source vide). Proposition, pour la branche qui tient
 ce code (la 0.4.292 l'a déjà) : 1. ne demander cette fonction qu'à l'analyseur qui la connaît (Xerces) : rien ne
 change sur la JVM, le bruit s'éteint sur le téléphone (recommandée) ; 2. la retirer, les trois autres gardes suffisent ;
-3. laisser tel quel. Rien de codé ici (ni carte, ni caméra, ni crédits) ; la version d'essai peut le prendre sur
-demande.
+3. laisser tel quel. Rien de codé dans la 0.4.1208 (ni carte, ni caméra, ni crédits).
+
+**0.4.1209, remarque 5, choix 1** (message de la session maître : « prends le choix 1 dans la version d'essai […] C'est
+un sujet de journal, invisible pour l'utilisateur : la session maître le décide sans lui poser la question, selon la
+règle du projet sur le debug. Ajoute un test qui montre que, sur la JVM, Xerces reçoit toujours la fonction. ») :
+`SafeSax.factory()` prépare la fabrique et ne demande `load-external-dtd` qu'à celle de Xerces (`isXerces` : le nom
+de sa classe, `com.sun.org.apache.xerces…` sur la JVM, `org.apache.harmony…` sur Android) ; les deux fonctions de SAX
+et les trois autres gardes restent, et un refus de Xerces serait encore noté (`catchExpected`, même lieu). Test
+`SafeSaxTest` (3) : sur la JVM, la fabrique est celle de Xerces et sa fonction vaut `false` (son défaut est `true`),
+sans aucun problème noté ; une fabrique qui ne connaît que les fonctions de SAX, comme celle d'Android, n'est pas
+interrogée sur celle de Xerces : la lecture se fait, rien n'est noté ; avec elle, un DOCTYPE qui nomme une DTD est
+toujours vidé avant la lecture, et une déclaration d'entité toujours refusée. Code commun de la 0.4.292 : la branche
+qui réunira P41 pour la version publique le prendra d'ici.
 
 ## 4. Questions pour l'utilisateur
 
@@ -1155,6 +1168,10 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     la caméra (§ 3.18, remarque 2). Vu aussi : leur partie libre s'arrête en haut de la barre ou d'un panneau de la
     carte (`chromeTop`), pas en haut du panneau d'un outil : avec Dessin, Mesure ou « Soleil et vue » ouvert, un
     chiffre peut se placer sous le panneau.
+18. **Session maître**, pour la branche qui réunira P41 pour la version publique : deux corrections du code commun
+    (celui de la 0.4.292) n'existent que dans la version d'essai, à prendre d'ici : la caméra d'un écran refait
+    (`13431b02` : `MapController`, `initialCamera`, `centreInsets` ; `MapScreen` ; `MapCameraRecreateTest`) et la
+    fonction de Xerces demandée à Xerces seul (0.4.1209 : `core/xml/SafeSax.kt`, `SafeSaxTest`), § 3.18.
 
 ## 6. Vérifications
 
@@ -1434,6 +1451,16 @@ Version 0.4.1208 (remarques de l'essai de la 0.4.1207, § 3.18), en local :
 - `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
 - Pas d'émulateur dans la session cloud : la recréation (thème, taille du texte) avec « Soleil et vue » ouvert, les
   chiffres des massifs et « Réseau affiché » reviennent à l'essai de la session maître.
+
+Version 0.4.1209 (remarque 5, choix 1, § 3.18), en local :
+
+- `./gradlew spotlessApply` seul ; tests ciblés de `:core` : `SafeSaxTest` (3, nouveau), `OgcXmlTest` (5), `GpxTest`
+  (16), `BulletinReaderTest` (6), `RoutePlanGpxTest` (5), `SilentFailureTest` (2), tests des capacités et de l'AQX :
+  verts ;
+- `./gradlew check assembleDebug` : **vert** en 8 min 32 s (« version 0.4.1208 → 0.4.1209 ») : `:core` 1913
+  (4 sautés), `:app` 1162 (339 sautés), `:data` 564 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1209.apk` ;
+- `CI=true ./gradlew help` : vert.
 
 Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte × 1,3 avec un panneau de la carte ouvert
 (« © OSM · IGN » et « − » sur les pastilles du haut dans la 0.4.1206 ; « − » seul dans la 0.4.1207, où la couverture
