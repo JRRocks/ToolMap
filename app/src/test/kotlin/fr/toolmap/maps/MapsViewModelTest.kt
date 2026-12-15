@@ -106,6 +106,7 @@ class MapsViewModelTest {
                 settingsStore = settings,
                 jobStore = ZoneJobStore(File(root, "jobs")),
                 quietZones = offlineQuietZones(File(root, "datasets")),
+                networkWork = offlineNetworkWork(File(root, "datasets"), store, offline),
             )
     }
 

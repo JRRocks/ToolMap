@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.time.LocalDate
@@ -85,6 +87,9 @@ class NetworkWork
         /** What « Télécharger » would add for [box]: ARCEP tiles and bytes. Blocking. */
         fun arcepEstimate(box: LonLatBox): Pair<Int, Long> = arcep.estimate(box)
 
+        /** The date of the ARCEP maps on the phone, `null` before their index is downloaded. */
+        fun arcepDate(): LocalDate? = arcep.index()?.date
+
         /** Computes the levels of [box] (the screen) in the background. */
         fun computeHere(box: LonLatBox) =
             start(Kind.COMPUTE) {
@@ -111,27 +116,36 @@ class NetworkWork
                 added > 0
             }
 
+        private val oneAtATime = Mutex()
+
+        /** Runs [work] once the work under way, if any, is done: a saved zone waits for « Calculer ici ». */
         private fun start(
             kind: Kind,
             work: () -> Boolean,
         ) {
-            synchronized(this) {
-                if (mutable.value.running != null) return
-                mutable.update { it.copy(running = Running(kind)) }
-            }
+            // Shown at once: the button greys before the work starts.
+            mutable.update { if (it.running == null) it.copy(running = Running(kind)) else it }
             scope.launch {
-                val changed =
-                    try {
-                        work()
-                    } catch (e: IOException) {
-                        // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5).
-                        Problems.expected("donnees.reseau.demande", e, "kind" to kind.name)
-                        true
-                    }
-                if (changed) tiles.forget()
-                mutable.update {
-                    State(running = null, generation = if (changed) it.generation + 1 else it.generation)
+                oneAtATime.withLock { execute(kind, work) }
+            }
+        }
+
+        private fun execute(
+            kind: Kind,
+            work: () -> Boolean,
+        ) {
+            mutable.update { it.copy(running = Running(kind)) }
+            val changed =
+                try {
+                    work()
+                } catch (e: IOException) {
+                    // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5).
+                    Problems.expected("donnees.reseau.demande", e, "kind" to kind.name)
+                    true
                 }
+            if (changed) tiles.forget()
+            mutable.update {
+                State(running = null, generation = if (changed) it.generation + 1 else it.generation)
             }
         }
     }

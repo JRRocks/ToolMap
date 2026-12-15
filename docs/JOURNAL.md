@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-15 — Session 135 (codage `p41-couches`, suite) — [P41.12.6] Le réseau mobile dans « Enregistrer une zone »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `6ae31bad`. Commit de cette entrée.
+- **Objectif** : la ligne « Réseau mobile » de « Données » dans « Enregistrer une zone » (spec § 6, aperçu
+  10-enregistrer-zone-A) ; essai de `1846eb74` conforme (rapport § 21.23).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : « Données » offre aussi le calque « Réseau mobile », coché d'office, dans le mode de son calque :
+  « Réseau mobile · calculé » (« 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le calcul · 3 Ko
+  gardés ») ou « Réseau mobile · carte ARCEP » (« 1 tuile à télécharger · 40 Ko · ARCEP du 30/06/2026 »). Ces tuiles
+  comptent dans le total en tête du panneau. À l'enregistrement de la zone, le réseau se calcule (ou les cartes de
+  l'ARCEP se téléchargent) en arrière-plan, après le calcul déjà en cours s'il y en a un.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `CoverageScanTest` (≈ 3 Ko de niveaux pour le cadre de l'aperçu 10), `SaveAreaDataTest`
+  (lignes calculée et ARCEP, total) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'étape « Calcul du réseau mobile » des Téléchargements n'est pas encore là : le
+  calcul d'une zone ne se voit que sur la fiche du calque.
+- **Prochaine étape recommandée** : P41.12.6, étape « Calcul du réseau mobile » des Téléchargements.
+
 ## 2026-12-15 — Session 134 (codage `p41-couches`, suite) — [P41.12.6] « Calculer ici » revient après un changement de thème
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `159c1258`. Commit de cette entrée.
 - **Objectif** : essai de `159c1258` par la session maître : la correction 4 ne tenait pas pour la fiche du calque.

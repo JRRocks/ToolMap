@@ -103,6 +103,7 @@ class MapsPanelFixture(
             settingsStore = settings,
             jobStore = jobs,
             quietZones = offlineQuietZones(File(root, "datasets-maps")),
+            networkWork = offlineNetworkWork(File(root, "datasets-maps"), store, offline),
         )
 
     val vm =

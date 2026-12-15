@@ -1777,6 +1777,25 @@
   <string name="sa_data_quiet_none">Aucune zone ici · Biodiv\'Sports du %1$s</string>
   <string name="sa_data_computing">Biodiv\'Sports · calcul…</string>
   <string name="sa_data_too_wide">Zone trop étendue pour Biodiv\'Sports : zones non gardées</string>
+  <!-- The mobile network of the zone (P41.12.6, spec § 6) -->
+  <string name="sa_data_network_computed_name">%1$s · calculé</string>
+  <string name="sa_data_network_arcep_name">%1$s · carte ARCEP</string>
+  <string name="sa_data_network_computing">Réseau mobile · calcul…</string>
+  <plurals name="sa_data_network_computed">
+    <item quantity="one">%1$d\u00A0tuile d\'altitudes à télécharger · %2$s, effacées après le calcul · %3$s gardés</item>
+    <item quantity="many">%1$d\u00A0tuiles d\'altitudes à télécharger · %2$s, effacées après le calcul · %3$s gardés</item>
+    <item quantity="other">%1$d\u00A0tuiles d\'altitudes à télécharger · %2$s, effacées après le calcul · %3$s gardés</item>
+  </plurals>
+  <plurals name="sa_data_network_arcep">
+    <item quantity="one">%1$d\u00A0tuile à télécharger · %2$s · ARCEP du %3$s</item>
+    <item quantity="many">%1$d\u00A0tuiles à télécharger · %2$s · ARCEP du %3$s</item>
+    <item quantity="other">%1$d\u00A0tuiles à télécharger · %2$s · ARCEP du %3$s</item>
+  </plurals>
+  <plurals name="sa_data_network_arcep_undated">
+    <item quantity="one">%1$d\u00A0tuile à télécharger · %2$s</item>
+    <item quantity="many">%1$d\u00A0tuiles à télécharger · %2$s</item>
+    <item quantity="other">%1$d\u00A0tuiles à télécharger · %2$s</item>
+  </plurals>
   <string name="sa_data_no_answer">Biodiv\'Sports n\'a pas répondu : nouvel essai à l\'enregistrement</string>
   <string name="sa_row_stored">Zooms %1$d à %2$d (sur %3$d) · %4$s à télécharger · %5$s · %6$s</string>
   <string name="sa_row_all_stored">Zooms %1$d à %2$d (sur %3$d) · déjà enregistrée</string>

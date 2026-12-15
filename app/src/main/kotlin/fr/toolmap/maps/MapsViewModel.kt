@@ -12,8 +12,10 @@ import fr.toolmap.core.aqx.AqxWriter
 import fr.toolmap.core.datalayer.DataArea
 import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.core.download.ZoneMargin
 import fr.toolmap.core.download.ZoneRequest
@@ -31,6 +33,7 @@ import fr.toolmap.core.maps.MapCatalog
 import fr.toolmap.core.maps.MapGroup
 import fr.toolmap.core.maps.OnlineCatalog
 import fr.toolmap.core.maps.ZoneStrips
+import fr.toolmap.core.network.CoverageScan
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.relief.DistanceBands
@@ -46,6 +49,7 @@ import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.ForcedRefresh
 import fr.toolmap.data.tiles.OfflineMode
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.download.ZoneQueue
@@ -67,6 +71,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
@@ -135,6 +140,8 @@ data class DataAreaRow(
     val set: DataSet,
     val name: String,
     val checked: Boolean = true,
+    /** « Réseau mobile · carte ARCEP » rather than « · calculé »: the mode of the layer (spec § 6). */
+    val arcep: Boolean = false,
 )
 
 /** What the data of one row would keep over the zone. */
@@ -149,6 +156,17 @@ sealed interface DataAreaFigures {
 
     data class Quiet(
         val figures: QuietAreaFigures,
+    ) : DataAreaFigures
+
+    /**
+     * The mobile network of the zone (P41.12.6, spec § 6): computed, [tiles] of elevations to fetch ([bytes]), erased
+     * after the computation, and [kept] bytes of levels; or the ARCEP maps, [tiles] to fetch ([bytes]) of [arcepDate].
+     */
+    data class Network(
+        val tiles: Int,
+        val bytes: Long,
+        val kept: Long = 0L,
+        val arcepDate: LocalDate? = null,
     ) : DataAreaFigures
 }
 
@@ -177,6 +195,14 @@ data class SaveAreaUi(
 
     /** The ground of the zone for its data: the rectangle around the zone or the band. */
     val dataBox: LonLatBox get() = DataArea.boxOf(corridor?.toShape() ?: selection.toShape())
+
+    /** What the checked data fetch beyond the maps: tiles and bytes, in the total (spec § 6: elevations included). */
+    val dataFetch: Pair<Long, Long>
+        get() =
+            dataRows
+                .filter { it.checked }
+                .mapNotNull { dataFigures[it.set] as? DataAreaFigures.Network }
+                .fold(0L to 0L) { (n, b), f -> (n + f.tiles) to (b + f.bytes) }
 }
 
 /** Why a save could not start. */
@@ -202,6 +228,7 @@ class MapsViewModel
         private val settingsStore: SettingsStore,
         jobStore: ZoneJobStore,
         private val quietZones: QuietZones,
+        private val networkWork: NetworkWork,
     ) : ViewModel() {
         /** The zone downloads, newest first: their state on the « Hors ligne » page of the panel (P34). */
         val jobs: StateFlow<List<ZoneJob>> = jobStore.jobs
@@ -395,6 +422,14 @@ class MapsViewModel
                     .debounce(ESTIMATE_DEBOUNCE_MS)
                     .collect { box -> if (box != null) recomputeQuiet(box) }
             }
+            viewModelScope.launch {
+                mutableArea
+                    .map { ui ->
+                        ui?.dataRows?.firstOrNull { it.set == DataSet.NETWORK }?.let { ui.dataBox to it.arcep }
+                    }.distinctUntilChanged()
+                    .debounce(ESTIMATE_DEBOUNCE_MS)
+                    .collect { input -> if (input != null) recomputeNetwork(input.first, input.second) }
+            }
         }
 
         /**
@@ -415,9 +450,32 @@ class MapsViewModel
             setDataFigures(box, figures)
         }
 
+        /**
+         * The mobile network of the zone (P41.12.6, spec § 6): the elevations its computation fetches and the levels it
+         * keeps, or the ARCEP tiles it lacks. Nothing is fetched to count them.
+         */
+        private suspend fun recomputeNetwork(
+            box: LonLatBox,
+            arcep: Boolean,
+        ) {
+            setDataFigures(box, DataAreaFigures.Computing, DataSet.NETWORK)
+            val figures =
+                withContext(Dispatchers.IO) {
+                    if (arcep) {
+                        val (tiles, bytes) = networkWork.arcepEstimate(box)
+                        DataAreaFigures.Network(tiles, bytes, arcepDate = networkWork.arcepDate())
+                    } else {
+                        val (tiles, bytes) = networkWork.reliefEstimate(box)
+                        DataAreaFigures.Network(tiles, bytes, kept = CoverageScan.levelBytes(box))
+                    }
+                }
+            setDataFigures(box, figures, DataSet.NETWORK)
+        }
+
         private fun setDataFigures(
             box: LonLatBox,
             figures: DataAreaFigures,
+            set: DataSet = DataSet.QUIET_ZONES,
         ) = mutableArea.update { ui ->
             // The zone moved meanwhile: its own figures are on the way.
             if (ui == null ||
@@ -425,7 +483,7 @@ class MapsViewModel
             ) {
                 ui
             } else {
-                ui.copy(dataFigures = ui.dataFigures + (DataSet.QUIET_ZONES to figures))
+                ui.copy(dataFigures = ui.dataFigures + (set to figures))
             }
         }
 
@@ -437,15 +495,18 @@ class MapsViewModel
             ui?.copy(dataRows = ui.dataRows.map { if (it.set == set) it.copy(checked = checked) else it })
         }
 
-        /** The data layers of [stack] that a zone keeps (only the quiet zones so far: the network comes with P41.12). */
+        /** The data layers of [stack] that a zone keeps: the network (in the mode of its layer) and the quiet zones. */
         private fun dataRows(stack: LayerStack): List<DataAreaRow> =
             stack.layers
-                .mapNotNull { layer -> repository.find(layer.sourceId) }
-                .distinctBy { it.id }
-                .mapNotNull { source ->
-                    DataLayers.dataSetOf(source)?.takeIf {
-                        it == DataSet.QUIET_ZONES
-                    }?.let { DataAreaRow(it, source.name) }
+                .mapNotNull { layer -> repository.find(layer.sourceId)?.let { layer to it } }
+                .distinctBy { (_, source) -> source.id }
+                .mapNotNull { (layer, source) ->
+                    DataLayers.dataSetOf(source)?.let { set ->
+                        val arcep =
+                            set == DataSet.NETWORK &&
+                                NetworkParams.mode(DataParams.parse(layer.dataParams)) == NetworkParams.Mode.ARCEP
+                        DataAreaRow(set, source.name, arcep = arcep)
+                    }
                 }.asReversed()
 
         fun open(page: MapsPage) {
@@ -726,6 +787,12 @@ class MapsViewModel
                         },
                 ),
             )
+            if (DataSet.NETWORK in sets) {
+                // Computed or fetched now, in the background of the application (one work at a time, spec § 6).
+                val box = ui.dataBox
+                val arcep = ui.dataRows.firstOrNull { it.set == DataSet.NETWORK }?.arcep == true
+                if (arcep) networkWork.downloadArcep(box) else networkWork.computeHere(box)
+            }
             if (DataSet.QUIET_ZONES in sets) {
                 // Already asked by the figures, unless the service did not answer then.
                 val box = ui.dataBox

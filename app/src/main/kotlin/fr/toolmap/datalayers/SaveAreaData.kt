@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.maps.DataAreaFigures
 import fr.toolmap.maps.DataAreaRow
 import fr.toolmap.maps.SaveAreaUi
@@ -63,7 +64,7 @@ fun SaveAreaData(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    row.name,
+                    rowName(row),
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -116,6 +117,15 @@ private fun DataLine(
     }
 }
 
+/** « Réseau mobile · calculé », « Réseau mobile · carte ARCEP » (spec § 6), or the name of the layer. */
+@Composable
+private fun rowName(row: DataAreaRow): String =
+    when {
+        row.set != DataSet.NETWORK -> row.name
+        row.arcep -> stringResource(R.string.sa_data_network_arcep_name, row.name)
+        else -> stringResource(R.string.sa_data_network_computed_name, row.name)
+    }
+
 /** « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 », « Aucune zone ici · Biodiv'Sports du 08/12/2026 » (spec § 6). */
 @Composable
 private fun dataDetail(
@@ -125,7 +135,19 @@ private fun dataDetail(
     if (!row.checked) return stringResource(R.string.sa_row_unchecked)
     return when (figures) {
         DataAreaFigures.Computing -> {
-            stringResource(R.string.sa_data_computing)
+            stringResource(
+                if (row.set ==
+                    DataSet.NETWORK
+                ) {
+                    R.string.sa_data_network_computing
+                } else {
+                    R.string.sa_data_computing
+                },
+            )
+        }
+
+        is DataAreaFigures.Network -> {
+            networkDetail(row, figures)
         }
 
         DataAreaFigures.TooWide -> {
@@ -144,6 +166,32 @@ private fun dataDetail(
             } else {
                 pluralStringResource(R.plurals.sa_data_quiet, zones, zones, weight(figures.figures.bytes), day)
             }
+        }
+    }
+}
+
+/**
+ * « 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le calcul · 3 Ko gardés », or for the ARCEP maps « 1
+ * tuile à télécharger · 40 Ko · ARCEP du 30/06/2026 » (spec § 6).
+ */
+@Composable
+private fun networkDetail(
+    row: DataAreaRow,
+    figures: DataAreaFigures.Network,
+): String {
+    val n = figures.tiles
+    val day = figures.arcepDate
+    return when {
+        !row.arcep -> {
+            pluralStringResource(R.plurals.sa_data_network_computed, n, n, weight(figures.bytes), weight(figures.kept))
+        }
+
+        day != null -> {
+            pluralStringResource(R.plurals.sa_data_network_arcep, n, n, weight(figures.bytes), date(day))
+        }
+
+        else -> {
+            pluralStringResource(R.plurals.sa_data_network_arcep_undated, n, n, weight(figures.bytes))
         }
     }
 }
