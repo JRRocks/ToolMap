@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.3] Repères sous les barres et pastille de valeur (réponses Pente 32 et 34)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : coder les réponses de l'utilisateur du 2026-12-15, « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun » et « Pente 34. couleur de la pastille de valeur en thème clair : b, texte et crayon foncés ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Sous les barres d'altitude et de pente, les trois repères restent sur une ligne tant qu'ils tiennent ; sinon « centre 1854 m » (ou « centre 35° ») passe sur une deuxième ligne, centré sous le trait brun de la barre sans sortir du panneau, et les bornes restent entières sur la première (aperçu validé `rendus/64-reperes-etroits.png`, B).
+  - Pastille de valeur (« toutes », « dès 13 », « dès 35° »), dans toute l'application : texte et crayon en #0B5B57 en thème clair (7,9:1), contour turquoise ; rien ne change en thème sombre (aperçu validé `rendus/65-pastilles-contraste.png`, B).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `EndsRowTest` (Robolectric, mesure réelle du texte) : une ligne à 411 dp ; centre sous le trait brun (± 2 dp) à 411 dp × 1,3, 360 dp × 1 et × 1,3, 320 dp × 1,3 ; bornes entières et séparées à × 2 ; `./gradlew check assembleDebug` vert. Captures du code à côté des aperçus : rapport § 69 (commit suivant).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : coder la réponse « Pente 35 » (ranger le bandeau du risque dans la pastille « Légende »).
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P36.8] Test instable des favoris corrigé à sa cause (collecte sur le fil principal)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : rendre verte la CI du commit 3fcdf6a, rouge deux fois sans lien avec lui.

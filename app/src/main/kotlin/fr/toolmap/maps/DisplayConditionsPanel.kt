@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -68,6 +69,16 @@ import kotlin.math.roundToInt
 
 private val LOGIC_WIDTH = 168.dp
 private val LABEL_WIDTH = 116.dp
+
+// The row under a bar (EndsRow): where its ends start and stop, as in the aperçus; the track of the bar between the
+// handles' room (16 dp of the row, the label, 4 dp, then 18 dp of the bar; 4 + 48 + 18 dp at the other end); 16 dp of
+// the panel's edge at most, and 6 dp between two words.
+private val ENDS_START = LABEL_WIDTH + 27.dp
+private val ENDS_END = 59.dp
+private val TRACK_START = LABEL_WIDTH + 38.dp
+private val TRACK_END = 70.dp
+private val ENDS_EDGE = 16.dp
+private val ENDS_GAP = 6.dp
 
 /**
  * « Conditions d'affichage » of a layer (P20, variant A validated on 2026-10-23), compact since P29.3 (« Strates »): a
@@ -222,6 +233,7 @@ fun DisplayConditionsPanel(
                     start = stringResource(R.string.cond_alt_start),
                     centre = centerElevation?.let { stringResource(R.string.cond_alt_center, it.roundToInt()) },
                     end = stringResource(R.string.cond_alt_end, ElevationBar.MAX_METERS),
+                    cursor = centerElevation?.let { (ElevationBar.positionOf(it) / ElevationBar.STEPS).toFloat() },
                 )
                 if (showSlope) {
                     val slopeLabel = stringResource(R.string.cond_section_slope)
@@ -263,6 +275,7 @@ fun DisplayConditionsPanel(
                         start = stringResource(R.string.cond_slope_start),
                         centre = centerTerrain?.let { stringResource(R.string.cond_slope_center, it.slope) },
                         end = stringResource(R.string.cond_slope_end, SlopeBar.MAX),
+                        cursor = centerTerrain?.let { it.slope.toFloat() / SlopeBar.MAX },
                     )
                     if (LayerZoom.shownZoom(currentZoom) < SlopeBar.SHARP_ZOOM) {
                         Text(
@@ -644,29 +657,61 @@ private fun AddItem(
     )
 }
 
-/** Under a bar: its two ends and, between them, the brown mark of the centre when it is known. */
+/**
+ * Under a bar: its two ends and, between them, the centre in the brown of its mark when it is known. On one line while
+ * the three fit, the centre in the middle of the room the ends leave (6 dp at least on each side); else the centre goes
+ * to a second line, under the brown mark of the bar ([cursor], 0 to 1 along it; answer « Pente 32 », b). The ends stay
+ * whole on their line, pushed outward only if they would touch.
+ */
 @Composable
 private fun EndsRow(
     start: String,
     centre: String?,
     end: String,
+    cursor: Float? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    // The centre in the middle of the room left by the two ends (as « space between » placed it), with at least 6 dp
-    // on each side: with larger text the words no longer touch, the centre goes to a second line if it must.
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = LABEL_WIDTH + 27.dp, end = 59.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(start, style = MaterialTheme.typography.labelSmall, color = muted)
-        Text(
-            centre.orEmpty(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.tertiary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
-        Text(end, style = MaterialTheme.typography.labelSmall, color = muted)
+    val style = MaterialTheme.typography.labelSmall
+    Layout(
+        content = {
+            Text(start, style = style, color = muted, maxLines = 1, softWrap = false)
+            Text(end, style = style, color = muted, maxLines = 1, softWrap = false)
+            if (centre != null) {
+                Text(centre, style = style, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, softWrap = false)
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val first = measurables[0].measure(loose)
+        val last = measurables[1].measure(loose)
+        val middle = measurables.getOrNull(2)?.measure(loose)
+        val width = constraints.maxWidth
+        val edge = ENDS_EDGE.roundToPx()
+        val gap = ENDS_GAP.roundToPx()
+        var firstX = ENDS_START.roundToPx()
+        var lastX = width - ENDS_END.roundToPx() - last.width
+        if (firstX + first.width + gap > lastX) lastX = minOf(width - edge - last.width, firstX + first.width + gap)
+        if (firstX + first.width + gap > lastX) firstX = maxOf(edge, lastX - gap - first.width)
+        val line = maxOf(first.height, last.height)
+        val oneLine = middle == null || middle.width <= lastX - gap - (firstX + first.width + gap)
+        layout(width, if (oneLine) line else line + middle!!.height) {
+            first.placeRelative(firstX, 0)
+            last.placeRelative(lastX, 0)
+            if (middle != null) {
+                if (oneLine) {
+                    middle.placeRelative((firstX + first.width + lastX - middle.width) / 2, 0)
+                } else {
+                    val trackStart = TRACK_START.roundToPx()
+                    val trackEnd = width - TRACK_END.roundToPx()
+                    val mark =
+                        cursor?.let { trackStart + ((trackEnd - trackStart) * it.coerceIn(0f, 1f)).roundToInt() }
+                            ?: ((trackStart + trackEnd) / 2)
+                    val x = (mark - middle.width / 2).coerceIn(edge, maxOf(edge, width - edge - middle.width))
+                    middle.placeRelative(x, line)
+                }
+            }
+        }
     }
 }
 
