@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -99,7 +102,7 @@ fun ReliefPanel(
     val subtitle =
         when (ui.tab) {
             ReliefTab.SUN -> {
-                stringResource(R.string.relief_band_sun, ui.date.format(pattern("EEE d MMM yyyy")))
+                stringResource(R.string.relief_band_sun, ui.date.format(pattern("EEE d\u00A0MMM yyyy")))
             }
 
             ReliefTab.VIEW -> {
@@ -164,15 +167,30 @@ fun ReliefPanel(
                 ReliefTab.VIEW to R.string.relief_tab_view,
                 ReliefTab.LINE to R.string.relief_tab_line,
             )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp)) {
+        // The three segments keep one height when a label takes two lines (essai du 2026-12-15).
+        SingleChoiceSegmentedButtonRow(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = PANEL_INSET, vertical = 4.dp),
+        ) {
             tabs.forEachIndexed { index, (tab, label) ->
+                val selected = ui.tab == tab
                 SegmentedButton(
-                    selected = ui.tab == tab,
+                    selected = selected,
                     onClick = { vm.setTab(tab) },
                     shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                    modifier = Modifier.fillMaxHeight().testTag("relief-tab-$index"),
+                    // Narrow inner sides, where the segments meet by a straight divider, so that a two-line label
+                    // keeps room for its ✓ (essai du 2026-12-15, 360 dp, ×1,3). The rounded ends keep the
+                    // selector's own padding, plus SEGMENT_END_PAD below.
+                    contentPadding =
+                        PaddingValues(
+                            start = if (index == 0) SEGMENT_OUTER_PAD else SEGMENT_INNER_PAD,
+                            end = if (index == tabs.lastIndex) SEGMENT_OUTER_PAD else SEGMENT_INNER_PAD,
+                        ),
+                    // The ✓ is drawn in the label's row so that the label's width leaves room for it: the
+                    // selector's own icon slot lets a two-line label run under it (essai du 2026-12-15).
+                    icon = {},
                     label = {
-                        Text(
-                            stringResource(label),
+                        Row(
                             // Clear of the rounded ends of the selector, at 1,3 as at 1,0 (essai du 2026-12-15:
                             // « ✓ Ligne de vue » had its last letter cut by the outline).
                             modifier =
@@ -180,11 +198,26 @@ fun ReliefPanel(
                                     start = if (index == 0) SEGMENT_END_PAD else 0.dp,
                                     end = if (index == tabs.lastIndex) SEGMENT_END_PAD else 0.dp,
                                 ),
-                            // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (selected) {
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                )
+                                Spacer(Modifier.width(SEGMENT_ICON_GAP))
+                            }
+                            Text(
+                                stringResource(label),
+                                // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                style =
+                                    MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
                     },
                 )
             }
@@ -226,7 +259,7 @@ private fun SunTab(
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.relief_previous_day))
         }
         Text(
-            ui.date.format(pattern("EEEE d MMMM")),
+            ui.date.format(pattern("EEEE d\u00A0MMMM")),
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
@@ -349,7 +382,7 @@ private fun SunSheetPanel(
             }
         }
     ToolPanel(
-        title = stringResource(R.string.relief_sheet_title, ui.date.format(pattern("EEE d MMM"))),
+        title = stringResource(R.string.relief_sheet_title, ui.date.format(pattern("EEE d\u00A0MMM"))),
         subtitle = subtitle,
         maxHeight = maxHeight,
         modifier = modifier,
@@ -378,13 +411,20 @@ private fun SunSheetPanel(
         Column(Modifier.padding(horizontal = 16.dp)) {
             val first = facts.firstSunMs
             val last = facts.lastSunMs
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The pill goes under the hours when both do not fit on one line, rather than the end hour being
+            // dropped (essai du 2026-12-15, 360 dp, ×1,3).
+            FlowRow(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(
-                    if (first != null && last != null) "${hm(first)} → ${hm(last)}" else "—",
+                    if (first != null && last != null) "${hm(first)}\u00A0→\u00A0${hm(last)}" else "—",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 8.dp).testTag("relief-sheet-hours"),
                 )
                 if (first != null) {
                     Text(
@@ -722,13 +762,14 @@ private fun LineTab(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Both buttons keep one height when one label takes two lines (essai du 2026-12-15).
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(
                 onClick = {
                     val (lat, lon) = center()
                     vm.aimB(lat, lon)
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 contentPadding = BUTTON_PADDING,
             ) {
                 Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -743,7 +784,7 @@ private fun LineTab(
             FilledTonalButton(
                 onClick = vm::swap,
                 enabled = line.b != null,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 contentPadding = BUTTON_PADDING,
             ) {
                 Icon(MenuIcons.SwapHoriz, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -866,6 +907,15 @@ private val BUTTON_TEXT = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Me
 
 /** The room kept between a label and the rounded end of the tab selector. */
 private val SEGMENT_END_PAD = 8.dp
+
+/** Between the ✓ and its label. */
+private val SEGMENT_ICON_GAP = 6.dp
+
+/** The selector's own padding, at its rounded ends. */
+private val SEGMENT_OUTER_PAD = 12.dp
+
+/** Where two segments meet by a straight divider. */
+private val SEGMENT_INNER_PAD = 4.dp
 
 internal val HORIZON_BAND_HEIGHT = 150.dp
 internal val PROFILE_HEIGHT = 170.dp

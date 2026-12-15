@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (17) — [P41.4.5] Segments de même hauteur, ✓ dégagé, heures de la fiche entières
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les trois défauts de l'essai de ffb676ba sur l'émulateur, à 360 dp ou à ×1,3.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Les segments « Soleil · Vue · Ligne de vue » ont tous la hauteur du plus haut.
+  - Le ✓ est dans la ligne du libellé ; les marges intérieures des segments passent à 4 dp.
+  - La fiche « Soleil ici » : heures insécables, et la pastille passe sous les heures faute de place.
+  - Le jour reste avec son mois ; les deux boutons de Ligne de vue ont la même hauteur.
+  - Rapport § 41.
+- **Aperçus** : corrections d'écarts aux aperçus validés (aperçus 8, 9, 39), sans nouvel aperçu ; rendus `docs/previews/p41-relief/img/code-15-segments-heures.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` (nouveau).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; la réponse de l'utilisateur sur la lecture de l'heure (rapport § 40).
+
 ## 2026-12-15 — Session code-p41-relief (16) — [P41.4.5] Aperçus : faire défiler le temps dans l'onglet Soleil
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : aperçus de la demande « Permet de faire défilé le temps. Les minutes s'écoule en seconde » (aucun code de l'interface avant l'accord).

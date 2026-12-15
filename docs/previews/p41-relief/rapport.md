@@ -1840,3 +1840,37 @@ Le point est le centre de Chamonix, pas une position réelle.
   variante.
 
 Question pour l'utilisateur : pour faire défiler le temps dans l'onglet Soleil (une minute de la journée par seconde, l'ombre suit) : A un bouton ▶ dans la rangée du jour, arrêt au coucher (recommandée), B le même avec un choix de vitesse (1, 2 ou 5 min/s), ou C le bouton dans la bulle de l'heure, en boucle sur la journée de soleil ? Et l'ombre : au pas de 5 minutes, qui change toutes les 5 secondes (recommandé), ou chaque minute, plus coûteux ?
+
+## 41. Corrections de l'essai sur l'émulateur de ffb676ba : segments, ✓ et heures de la fiche (2026-12-15)
+
+L'essai de la session maître a trouvé trois défauts, à ×1,3 ou sur un écran de 360 dp. Ils sont corrigés sans
+s'écarter des aperçus validés : pas de libellé raccourci, pas de texte plus petit, pas de rangée qui défile.
+
+1. **Les trois segments « Soleil · Vue · Ligne de vue » gardent la même hauteur.**
+   - Quand « Ligne de vue » passe sur deux lignes, la rangée prend la hauteur du plus haut, et les deux autres
+     segments s'étirent avec lui.
+   - Aucun ne dépasse plus de la rangée.
+2. **Le ✓ ne touche plus le trait de séparation.**
+   - Le ✓ est maintenant dans la ligne du libellé : la largeur du libellé lui laisse sa place. Avant, la case
+     du libellé passait sous le ✓ et débordait de 16 dp vers la gauche.
+   - Pour que « Ligne de vue » tienne encore sur deux lignes avec son ✓ (sinon, à 360 dp ×1,3, il lui fallait trois
+     lignes et « vue » était rogné), les côtés droits des segments, là où ils se touchent, ont une marge de 4 dp au lieu de 12.
+   - L'écart entre le ✓ et le libellé passe à 6 dp, au lieu de 8.
+   - Les bouts arrondis gardent leur marge : 12 dp, plus les 8 dp du § 39.
+3. **Fiche « Soleil ici » : l'heure de fin ne disparaît plus.**
+   - « 12:18 → 16:19 » ne se coupe plus (espaces insécables).
+   - Quand la ligne n'a plus la place pour la pastille « 4 h 01 de soleil », la pastille passe dessous, sans
+     changer de taille. À 411 dp, et à 360 dp ×1,0, rien ne change : la pastille reste à droite.
+
+Remarques de l'essai, corrigées aussi :
+- le jour ne se sépare plus de son mois en fin de ligne (« mardi / 8 décembre », « mar. 8 déc. / 2026 ») ;
+- les deux boutons de la rangée de « Ligne de vue » gardent la même hauteur.
+
+Vérification :
+- Le test `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` mesure, à 360 dp, en sombre et
+  ×1,3 :
+  - les trois segments, de même hauteur ;
+  - la case de « Ligne de vue », à 26 dp au moins du bord gauche de son segment et à 8 dp au moins de son bout
+    arrondi ;
+  - la ligne des heures de la fiche, entière sur sa ligne.
+- Rendus : `img/code-15-segments-heures.png` (à gauche, l'onglet Ligne de vue ; à droite, la fiche).
