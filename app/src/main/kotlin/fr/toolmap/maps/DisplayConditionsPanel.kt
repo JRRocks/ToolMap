@@ -652,14 +652,20 @@ private fun EndsRow(
     end: String,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // The centre in the middle of the room left by the two ends (as « space between » placed it), with at least 6 dp
+    // on each side: with larger text the words no longer touch, the centre goes to a second line if it must.
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = LABEL_WIDTH + 27.dp, end = 59.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(start, style = MaterialTheme.typography.labelSmall, color = muted)
-        if (centre != null) {
-            Text(centre, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-        }
+        Text(
+            centre.orEmpty(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.tertiary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
         Text(end, style = MaterialTheme.typography.labelSmall, color = muted)
     }
 }

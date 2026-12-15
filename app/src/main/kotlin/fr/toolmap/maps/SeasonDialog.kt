@@ -189,6 +189,8 @@ private fun DayField(
         OutlinedTextField(
             state = state,
             readOnly = true,
+            // A field's own style, as in the preview (16 sp): inside the dialog's text, it would take its 14 sp.
+            textStyle = MaterialTheme.typography.bodyLarge,
             label = { Text(label) },
             trailingIcon = { Icon(SettingsIcons.Event, contentDescription = null) },
             lineLimits = TextFieldLineLimits.SingleLine,

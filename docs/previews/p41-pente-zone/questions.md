@@ -487,3 +487,90 @@ Mot pour mot, telles que la session principale me les a transmises, et ce que ch
   2026-12-14) ; rien ne change.
 
 Toutes les questions ont maintenant leur réponse.
+
+## Question 32, après l'essai de la version d'essai au texte agrandi (2026-12-14)
+
+**32. Sous les barres d'altitude et de pente, où va « centre 1854 m » quand les trois repères ne tiennent pas sur une
+ligne ?** Images `rendus/64-reperes-411.png` (écran de 411 dp, avec les marges de 12 dp de la version d'essai) et
+`rendus/64-reperes-etroits.png` (360 et 320 dp). Chaque planche montre d'abord la version d'essai et la 0.4.292 publique
+(fd589a1) : les mots se collent, « 4800 m et + » se coupe lettre par lettre à × 2. Puis la branche d'aujourd'hui
+(3de1532) : le centre se coupe à son tour. Avec le texte à × 1 sur un écran de 411 dp, rien ne change dans aucun choix :
+les trois repères tiennent sur une ligne, comme dans l'aperçu validé. Dans les trois choix, quand la place manque :
+
+- « 0 m » et « 4800 m et + » restent entiers sur une ligne, chacun sous son bout de la barre, poussé vers le bord
+  seulement s'il le faut (à × 2 sur 320 dp, « 0 m » passe sous la colonne du nom) ;
+- les deux repères de la barre de pente (« 0° », « centre 35° », « 70° et + ») suivent la même règle.
+
+Les trois choix :
+
+- **A. Le centre sur une deuxième ligne, au milieu** : sous les deux bornes, centré sous la barre.
+- **B. Le centre sur une deuxième ligne, sous le repère brun** (recommandé) : sous les deux bornes, centré sous le
+  trait brun de la barre, qu'il nomme (sans dépasser le panneau). Le lien entre le chiffre et le trait reste visible.
+- **C. Le centre sous la valeur, à gauche** : sous la pastille « toutes », comme « centre SO » sous la pastille de
+  l'orientation. La ligne grandit vers le haut ; à × 2, le centre y passe sur deux lignes.
+
+## Questions 33 et 34, après l'essai de la version d'essai 0.4.1205 (2026-12-14)
+
+**33. « Saison du calque » sur un écran de 320 dp : garder la fenêtre d'un bord à l'autre ?** Image
+`rendus/65-saison-320-marges.png`. Sur un écran de 411 dp, la fenêtre fait 320 dp, avec une marge de 45 dp de chaque côté,
+comme dans l'aperçu validé `14-saison`. C'est Android qui choisit ces 320 dp, pour toute fenêtre de l'application dont le
+contenu prend toute la largeur. Sur un écran de 320 dp, la même règle donne une fenêtre d'un bord à l'autre, comme pour
+les autres fenêtres de valeurs de l'application (« Zoom du calque », « Altitude », « Pente »). L'aperçu ne dessinait pas
+d'écran de 320 dp.
+
+- **A. Ainsi** (recommandé) : comme les autres fenêtres de valeurs ; les puces tiennent sur deux rangées.
+- **B. Des marges de 16 dp** : la fenêtre fait 288 dp ; « Toute l'année » passe sur une troisième rangée, et « 30 avr. »
+  perd son point, faute de place dans le champ. Pour être cohérente, la règle irait aussi aux autres fenêtres de valeurs,
+  dont le code est commun à toute l'application.
+
+**34. La pastille de valeur (« toutes », « dès 13 », « dès 35° ») : quelle couleur en thème clair ?** Image
+`rendus/65-pastilles-contraste.png`. Aujourd'hui, son texte, son crayon et son contour sont du turquoise du thème
+(#14918C) : 3,85:1 sur blanc, sous le minimum de 4,5:1 pour un texte (WCAG AA). Déjà ainsi dans la 0.4.292. Le thème a un
+turquoise foncé, celui du texte d'une puce choisie (« Hiver ») : #0B5B57, 7,9:1. La pastille est commune à l'application
+(aussi dans « Partage » et dans l'opacité et les couleurs des calques de « Cartes et calques ») : le choix vaut pour toutes. En thème sombre, rien ne change.
+
+- **A. Ainsi** : tout en turquoise #14918C.
+- **B. Texte et crayon en #0B5B57, contour turquoise** (recommandé) : le texte se lit à 7,9:1 ; le contour garde la
+  couleur de l'application (3,85:1, au-dessus des 3:1 d'un contour).
+- **C. Tout en #0B5B57** : texte, crayon et contour foncés ; la pastille se distingue moins du reste du panneau.
+
+## Questions 35 et 36, le bandeau du risque qui reste à l'écran (2026-12-15)
+
+Votre demande du 2026-12-15 : « Permet de caché la légende risque avalanche, qui est persistent ». Quand la couche de
+risque est le seul calque de données à l'écran, son bandeau reste sous les pastilles du haut, sans pastille « Légende »
+(spécification, § 5.12) : rien ne le cache, sauf éteindre la couche. Images `66-actuel-clair`, `66-actuel-sombre`,
+`66-actuel-sombre-13`.
+
+**35. Comment masquer le bandeau du risque ?** Images `66-A-ouvert-clair`, `66-A-replie-clair`, `66-A-replie-sombre`,
+`66-A-ouvert-sombre-13`, `66-A-replie-sombre-13`, `66-B-ouvert-clair`, `66-B-range-clair`, `66-B-range-sombre`,
+`66-B-ouvert-sombre-13`, `66-B-range-sombre-13`, `66-C-replie-clair`, `66-C-replie-sombre`, `66-C-replie-sombre-13`.
+
+- **A. Un chevron, puis une bande d'une ligne** (recommandé) : un chevron ⌃ au bout de la ligne des niveaux replie le
+  bandeau en une bande d'une ligne, à la même place : les niveaux du bulletin, le massif et un chevron ⌄. La toucher
+  rouvre le bandeau. C'est le geste « la bande et un chevron » que vous avez choisi pour les panneaux (réponses
+  Soleil 15 et 16), et les niveaux restent visibles sur la carte.
+- **B. Un ✕, puis la pastille « Légende »** : un ✕ au même endroit range le bandeau dans la pastille « Légende » des
+  couches, sous les autres pastilles. La toucher ouvre la légende, avec la section du risque. Les niveaux ne se voient
+  plus sur la carte.
+- **C. Un chevron, puis une pastille du risque** : le chevron de A ; replié, le bandeau devient une pastille de la forme
+  des autres, sous elles : les niveaux, le massif et un chevron ⌄. Elle cache moins de carte que la bande de A.
+
+Dans les trois cas :
+
+- au prochain lancement, le bandeau reste replié ou rangé : le choix est gardé ;
+- au changement de massif et à l'arrivée d'un nouveau bulletin, il reste replié ou rangé ; la bande ou la pastille de
+  A et C disent le massif et les niveaux du moment, la légende de B suit ;
+- quand le niveau monte (le plus haut niveau du massif du centre dépasse celui du moment où vous l'avez replié), le
+  bandeau se rouvre seul, une fois ;
+- le bandeau d'IGN Pentes selon le bulletin a le même geste et les mêmes règles (réponse Pente 21 : « comme le
+  risque »), avec son propre choix gardé.
+
+**36. Au texte agrandi (× 1,3), comment se présente le titre du bandeau ?** Images `66-A-ouvert-sombre-13`,
+`66-B-ouvert-sombre-13` et `66-titre-B-sombre-13`. Aujourd'hui (version d'essai 0.4.1206), il est coupé :
+« Risque d'avalanche · Mont-… » (`66-actuel-sombre-13`). À la taille normale, rien ne change dans aucun choix.
+
+- **A. Sur deux lignes** (recommandé) : « Risque d'avalanche · » puis « Mont-Blanc », le nom du massif entier. C'est
+  déjà ainsi dans la branche depuis le commit 3de1532 (demande de la session principale du 2026-12-14 : « corrige ce
+  qui est coupé ») ; il reste à votre choix.
+- **B. Le massif sur la ligne des niveaux** : le titre ne dit que « Risque d'avalanche », et la ligne suivante commence
+  par le massif : « Mont-Blanc · 3 au-dessus de 2200 m… ».

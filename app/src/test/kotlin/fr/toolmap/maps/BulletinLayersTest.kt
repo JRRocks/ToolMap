@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RangeLogic
@@ -202,6 +203,24 @@ class BulletinLayersTest {
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File(folder).mkdirs()
         FileOutputStream(File(folder, name)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeSheet() {
+        DarkLargeText.largeText()
+        sheet(on = true, onChange = {})
+        DarkLargeText.save(rule, "fiche-ign-bulletin")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeSnow() {
+        DarkLargeText.largeText()
+        panel(snowBase.copy(displaySnowLine = true), offered = true, bulletin = montBlanc)
+        DarkLargeText.save(rule, "panneau-neige")
     }
 
     private companion object {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -163,7 +164,7 @@ internal fun SlopeCases(modifier: Modifier = Modifier) {
         labels.forEachIndexed { k, label ->
             Box(
                 Modifier
-                    .height(19.dp)
+                    .heightIn(min = 19.dp)
                     .background(SLOPE_CLASSES[k], shape)
                     .border(2.dp, MaterialTheme.colorScheme.onSurface, shape)
                     .padding(horizontal = 7.dp),
@@ -173,6 +174,8 @@ internal fun SlopeCases(modifier: Modifier = Modifier) {
                     label,
                     fontSize = 12.5.sp,
                     letterSpacing = 0.sp,
+                    // A tight line: 19 dp at the normal text size, taller with larger text, never cut.
+                    lineHeight = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (k >= FIRST_WHITE_CLASS) Color.White else INK,
                 )
@@ -327,7 +330,9 @@ private fun BannerShell(
                     letterSpacing = 0.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
+                    // One line at the normal text size; with larger text the name of the massif goes to a second
+                    // line rather than being cut.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(end = ACTION_ROOM),
                 )
@@ -394,13 +399,21 @@ internal fun LevelCases(
         modifier.clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        for (level in 1..LEVELS) LevelCase(level, on = level in present, Modifier.size(34.dp, 19.dp), 12.5.sp)
+        for (level in 1..LEVELS) {
+            LevelCase(
+                level,
+                on = level in present,
+                Modifier.sizeIn(minWidth = 34.dp, minHeight = 19.dp),
+                12.5.sp,
+            )
+        }
     }
 }
 
 /**
  * One case of a level (§ 5.10): full and ringed by the text colour when the bulletin gives it ([on]), faded with a thin
- * edge otherwise; its digit white on 4 and 5. In the banner (34 × 19 dp), the sheet and the full page (30 × 22 dp).
+ * edge otherwise; its digit white on 4 and 5. In the banner (34 × 19 dp), the sheet and the full page (30 × 22 dp): sizes
+ * at least, a larger text makes the case taller rather than cutting its digit.
  */
 @Composable
 internal fun LevelCase(
@@ -421,6 +434,8 @@ internal fun LevelCase(
             level.toString(),
             fontSize = fontSize,
             letterSpacing = 0.sp,
+            // A tight line, so that the case keeps its size at the normal text size and grows with larger text.
+            lineHeight = fontSize * LINE_RATIO,
             fontWeight = FontWeight.Bold,
             color = if (on && level >= FIRST_WHITE_LEVEL) Color.White else INK,
         )
@@ -504,6 +519,9 @@ private fun faded(color: Color): Color =
 
 private val ACTION_ROOM = 80.dp
 private val INK = Color(0xFF122027)
+
+/** Line height of a digit in its case, from its size. */
+private const val LINE_RATIO = 1.2f
 private val DIM_EDGE = Color(0x1F000000) // black at 12 %
 internal val RISK_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 internal val RISK_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)

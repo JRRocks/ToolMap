@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
+import fr.toolmap.DarkLargeText
 import fr.toolmap.backup.BackupPage
 import fr.toolmap.backup.BackupUi
 import fr.toolmap.backup.OfflineMapFile
@@ -112,6 +113,14 @@ class SettingsRenderTest {
     @Test
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
     fun avalancheNight() = renderAvalanche(night = true, "avalanche-night")
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-night-xxhdpi")
+    fun darkLargeAvalanche() {
+        DarkLargeText.largeText()
+        renderAvalanche(night = true, "sombre-13-avalanche")
+    }
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()

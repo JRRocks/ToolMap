@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.core.layers.Season
@@ -189,6 +190,25 @@ class SeasonDialogTest {
         val bitmap = node.captureToImage().asAndroidBitmap()
         File(folder).mkdirs()
         FileOutputStream(File(folder, file)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargePanel() {
+        DarkLargeText.largeText()
+        panel(Season.WINTER)
+        DarkLargeText.save(rule, "panneau-saison")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "w320dp-h914dp-night-xhdpi")
+    fun darkLargeDialog() {
+        DarkLargeText.largeText()
+        panel(Season.WINTER)
+        rule.onNodeWithText("1 déc. au 30 avr.").performClick()
+        DarkLargeText.save(rule, "saison", dialog = true)
     }
 
     private companion object {

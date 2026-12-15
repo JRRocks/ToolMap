@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.data.avalanche.RiskBulletins
@@ -209,6 +210,42 @@ class RiskBannerTest {
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File(folder).mkdirs()
         FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeBanner() {
+        DarkLargeText.largeText()
+        show(dark = true)
+        DarkLargeText.save(rule, "bandeau")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeExpired() {
+        DarkLargeText.largeText()
+        showExpired(dark = true)
+        DarkLargeText.save(rule, "bandeau-expire")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeNoKey() {
+        DarkLargeText.largeText()
+        showMissing(RiskBulletins.Missing.NO_KEY)
+        DarkLargeText.save(rule, "bandeau-sans-cle")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeOutOfSeason() {
+        DarkLargeText.largeText()
+        showMissing(RiskBulletins.Missing.OUT_OF_SEASON)
+        DarkLargeText.save(rule, "bandeau-hors-saison")
     }
 
     private companion object {

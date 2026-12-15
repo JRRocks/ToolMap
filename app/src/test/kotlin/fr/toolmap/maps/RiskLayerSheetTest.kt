@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.data.sources.SourceRepository
@@ -148,6 +149,25 @@ class RiskLayerSheetTest {
         FileOutputStream(File(folder, "46-fiche-risque.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeSheet() {
+        DarkLargeText.largeText()
+        show()
+        DarkLargeText.save(rule, "fiche-risque")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "w320dp-h914dp-night-xhdpi")
+    fun darkLargeMinSlope() {
+        DarkLargeText.largeText()
+        show()
+        rule.onNodeWithText("30° · les pentes plus douces restent sans couleur").performClick()
+        DarkLargeText.save(rule, "pente-minimale", dialog = true)
     }
 
     private companion object {

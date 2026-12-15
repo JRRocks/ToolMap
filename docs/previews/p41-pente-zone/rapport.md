@@ -2850,5 +2850,200 @@ saison, 30 a, 31 a, le lien vers meteofrance.com.
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
+
+## 63. Code, 2026-12-14 : thème sombre et texte agrandi à 1,3 (demande de la session principale)
+
+Le téléphone de l'utilisateur est en thème sombre, avec un texte plus grand que celui de l'émulateur. Les essais et les
+rendus étaient en thème clair (et en nuit rouge). Chaque écran de cette branche est maintenant rendu par le code en
+thème sombre, avec le texte 1,3 fois plus grand : nouveaux tests `darkLarge…` (qualificatif `night`, échelle de police
+1,3 par `DarkLargeText`, dialogues à 320 dp de large), rendus dans `<dossier>/sombre-13/` avec
+`-Ptoolmap.renders=<dossier>`. Planche de tous les écrans : `rendus/63-sombre-13-ecrans.png`.
+
+**Écrans vérifiés** (20) : bandeau de la couche de risque, bandeaux « Bulletin … expiré », « Pas de clé Météo-France »,
+« Pas de bulletin (hors saison) », bandeau « IGN Pentes · bulletin » ; feuille du bulletin, bulletin complet ; fiche
+de la couche de risque, fiche d'IGN Pentes (« Selon le bulletin ») ; panneau « Conditions d'affichage » avec Pente et
+Orientation, avec Neige du bulletin, avec Saison ; menu « Ajouter une condition » ; fenêtres « Pente du calque »,
+« Pente minimale », « Risque d'avalanche » (première activation), « Saison du calque » ; feuille « Zone du calque »,
+onglets Pays et Massif ; Réglages ▸ Avalanche.
+
+**Couleurs** : aucun fond clair écrit en dur sous un texte qui suit le thème, ni l'inverse. Les seules couleurs écrites
+en dur sont celles des cases des niveaux et des classes de pente d'IGN : leur fond et leur chiffre sont fixés tous les
+deux (encre #122027, blanc sur 4 et 5, et sur 40-45° et 45° et +). Elles se lisent de la même façon en clair et en
+sombre. Contrastes du thème sombre mesurés (WCAG) :
+- texte du bandeau sur son fond (`onSurface` sur `secondaryContainer`) : 7,5 ;
+- ligne grise de la source : 4,7 ;
+- action « Bulletin » : 5,6 ;
+- bandeau gris sans bulletin : 6,1 pour le texte gris, 7,3 pour l'action ;
+- « centre » brun (`tertiary`) : 10,0 ;
+- « Valable » des Réglages : 9,9.
+
+Tout est au-dessus de AA (4,5).
+
+**Corrigé** (coupé ou collé avec le texte à 1,3 ; `rendus/63-sombre-13-avant-apres.png`) :
+
+- **Chiffres des cases des niveaux** (bandeau, feuille du bulletin, bulletin complet) et **classes de pente d'IGN**
+  (« 30-35° »…) : coupés en haut et en bas. Leur taille (34 × 19 dp, 30 × 22 dp) est maintenant une taille minimale,
+  et la hauteur de ligne de leur chiffre est serrée (1,2 fois sa taille). À la taille normale, les cases gardent leur
+  taille ; le chiffre y est un peu mieux centré qu'avant (il était un peu bas). Avec un texte plus grand, la case
+  grandit au lieu de couper le chiffre.
+- **Titre des bandeaux** (« Risque d'avalanche · Mont-B… ») : le nom du massif était coupé. Le titre a maintenant deux
+  lignes au plus : une seule à la taille normale, comme l'aperçu.
+- **Bornes sous les barres du panneau** (« 0 mcentre 1854 m4800 m et + ») : les mots se touchaient. Le centre est au
+  milieu de la place laissée par les deux bornes, comme avant, avec 6 dp au moins de chaque côté. S'il ne tient pas,
+  il passe sur deux lignes (« centre / 1854 m »). Vu aussi : sur un écran de 360 dp, ces mots se touchaient déjà à la
+  taille normale (rendu `conditions-day`) ; ils passent maintenant sur deux lignes.
+
+**Vu, sans correction** :
+
+- « Saison du calque » à 320 dp avec le texte à 1,3 : les puces passent sur trois rangées, sans rien couper.
+- Feuille « Zone du calque » : la liste défile, la mention des contours reste visible.
+- Bandeau de la fiche (« Rando Hiver (modifié) · 1re carte » au lieu de « … · 1re carte sur 6 » à 1,3) : code commun
+  de la fiche (P34), pas de cette branche ; signalé à la session de la version d'essai.
+
+**À choisir** : rien. Aucune couleur nouvelle à décider.
+
+**Vérifié** :
+
+- 20 rendus en sombre et à 1,3 (`sombre-13`), regardés un par un.
+- Les rendus à la taille normale d'avant et d'après, comparés pixel à pixel. Seuls changent les chiffres des cases
+  (légèrement mieux centrés) et le centre des bornes (au même endroit, et sur deux lignes sur l'écran de 360 dp).
+- `RiskBannerTest`, `SlopesBannerTest`, `BulletinSheetTest`, `FullBulletinScreenTest`, `MapsPanelRenderTest`,
+  `SeasonDialogTest`, `BulletinLayersTest`, `RiskLayerSheetTest` verts.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
-l'essai de 0.4.434 et de la version d'essai 0.4.1201 (commit de cette section).
+l'essai de 0.4.434 et de la version d'essai 0.4.1201, thème sombre et texte à 1,3 (commit de cette section).
+
+## 64. Code, 2026-12-14 : champs « Du » et « Au », repères sous les barres (version d'essai, § 5, points 8 et 10)
+
+Demande de la session principale : deux défauts relevés par la session de la version d'essai (son rapport
+`docs/previews/p41-integration/rapport.md`, § 5, points 8 et 10), et deux relevés de son essai de fd589a1 sur
+l'émulateur.
+
+**Corrigé : texte des champs « Du » et « Au »** (point 8). « 1 déc. » était plus petit que dans l'aperçu validé
+`14-saison`. Le champ prenait le style du texte du dialogue (14 sp) au lieu de celui d'un champ (16 sp). Il a
+maintenant le style d'un champ, comme l'aperçu (`rendus/64-saison-champs.png` : aperçu, avant, après). Rien d'autre
+ne bouge dans le dialogue.
+
+**À choisir : repères sous les barres** (point 10, question 32). Le code d'aujourd'hui (3de1532) ne suffit pas.
+Mesuré au texte × 1, 1,3 et 2, sur des écrans de 411 dp (avec les marges de 12 dp de la version d'essai), 360 et 320 dp :
+
+- × 1 sur 411 dp : les trois repères tiennent sur une ligne, comme l'aperçu ;
+- × 1,3 sur 411 dp, et déjà × 1 sur 360 dp : « 0 m », « centre 1854 m » et « 4800 m et + » ne tiennent plus
+  ensemble sous la barre (174 dp de texte pour 158 dp sur 360 dp) ;
+- × 2 : « 4800 m et + » seul ne tient plus entre les deux bouts de la barre ; la 0.4.292 le coupe lettre par lettre
+  (comme le relevé à 320 dp : « 480 / 0 m / et + »), et 3de1532 coupe le centre de la même façon.
+
+Garder les bornes entières demande donc une place pour le centre, quand il ne tient pas : c'est un choix visible, dessiné
+avec le vrai panneau rendu par le code (prototype, non commité) et non codé : `rendus/64-reperes-411.png`,
+`rendus/64-reperes-etroits.png`, variantes A, B et C de la question 32. La règle commune aux trois choix : les bornes
+restent entières sur une ligne, sous leur bout de la barre, poussées vers le bord seulement s'il le faut.
+
+**Vu, laissé ainsi** : à × 1,3 dans « Saison du calque », « Toute l'année » part seule sur une troisième rangée ;
+rien n'est coupé. Je ne vois pas de disposition plus nette : deux puces par rangée sur trois rangées allongeraient le
+dialogue à toutes les tailles. Le panneau « Conditions d'affichage » garde sa place dans la branche (la version
+d'essai l'a placé au-dessus de la barre des menus).
+
+**Vérifié** :
+
+- `SeasonDialogTest` vert ; rendu du dialogue à 320 dp regardé à côté de l'aperçu (`rendus/64-saison-champs.png`).
+- Les mesures des repères : textes du panneau rendus par le code (Robolectric, graphisme natif), largeur et nombre de
+  lignes de chaque repère.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 », où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne (A au milieu, B sous le repère brun, recommandé, ou C sous la valeur) ; images
+`rendus/64-reperes-411.png` et `rendus/64-reperes-etroits.png`, questions.md, question 32.
+
+## 65. 2026-12-14 : essai de la version d'essai 0.4.1205 (session principale)
+
+L'essai sur l'émulateur ne trouve pas de défaut nouveau dans les écrans de cette branche. Deux remarques :
+
+**« Saison du calque » d'un bord à l'autre sur un écran de 320 dp** (question 33). Ce n'est pas un écart à l'aperçu.
+L'aperçu `14-saison` est dessiné sur un écran de 411 dp : une fenêtre de 320 dp, 45 dp de marge de chaque côté. Le code
+donne la même chose. Ces 320 dp viennent d'Android, qui donne d'abord 320 dp à une fenêtre dont le contenu prend toute
+la largeur ; sur un écran de 320 dp, cela fait une fenêtre sans marge. Les autres fenêtres de valeurs de l'application
+(« Zoom du calque », « Altitude », « Pente », code commun) font de même : leurs deux champs prennent toute la largeur.
+Une marge serait donc un choix nouveau, dessiné et non codé (`rendus/65-saison-320-marges.png`, rendu par le code avec
+un prototype non commité). Avec 16 dp de marge, « Toute l'année » passe sur une troisième rangée et « 30 avr. » perd
+son point. Je recommande de garder la fenêtre ainsi.
+
+**Pastille de valeur à 3,85:1 en thème clair** (question 34). La pastille (`ValuePill`, code commun : conditions
+d'affichage, « Partage », opacité et couleurs des calques) est en turquoise #14918C. Le thème a un turquoise foncé qui atteint
+4,5:1 : #0B5B57 (7,9:1), le texte d'une puce choisie. Avant et après rendus par le code (prototype non commité) :
+`rendus/65-pastilles-contraste.png`. Je recommande B : texte et crayon foncés, contour turquoise. En thème sombre, le
+turquoise clair (#5CC9C2) se lit déjà bien sur le panneau : rien n'y change.
+
+**Rien de codé** dans cette section : deux choix pour la prochaine page. Les repères sous les barres (question 32)
+attendent toujours leur réponse.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp) et « Pente 34 » (couleur de la pastille de
+valeur en thème clair) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png` et `rendus/65-pastilles-contraste.png`, questions.md, questions 32 à 34.
+
+## 66. 2026-12-15 : le bandeau du risque qui reste à l'écran (demande de l'utilisateur, par la session principale)
+
+Votre demande du 2026-12-15 : « Permet de caché la légende risque avalanche, qui est persistent ». Dans la version
+d'essai 0.4.1206 (thème sombre, texte agrandi), la couche de risque est le seul calque de données à l'écran. Son
+bandeau reste donc sous les pastilles du haut, sans pastille « Légende » (spécification, § 5.12) : rien ne le cache,
+sauf éteindre la couche. La session principale demande des aperçus d'abord, rien à coder avant votre oui.
+
+**Point 1, masquer le bandeau** (question 35). Dix-sept écrans `66-*`, à 411 dp, en thème clair, en thème sombre et en
+sombre avec le texte à 1,3 :
+
+- aujourd'hui (`66-actuel-clair`, `66-actuel-sombre`, `66-actuel-sombre-13`, ce dernier comme la 0.4.1206) ;
+- **A, recommandé** : un chevron ⌃ au bout de la ligne des niveaux replie le bandeau en une bande d'une ligne, à la
+  même place : les niveaux, le massif et un chevron ⌄. C'est le geste « la bande et un chevron » de vos réponses
+  Soleil 15 et 16, et les niveaux restent sur la carte ;
+- **B** : un ✕ range le bandeau dans la pastille « Légende » des couches (aperçu 15-legende de la session des
+  couches) ; les niveaux ne se voient plus sur la carte ;
+- **C** : le chevron de A, et le bandeau replié devient une pastille du risque sous les autres pastilles.
+
+Pour les trois, les mêmes règles, écrites sous les images et dans questions.md :
+
+- au prochain lancement, le choix est gardé ;
+- au changement de massif et à l'arrivée d'un nouveau bulletin, le bandeau reste replié ou rangé, avec le massif et
+  les niveaux du moment ;
+- quand le niveau monte au-dessus de celui du moment où il a été replié, il se rouvre seul, une fois ;
+- le bandeau d'IGN Pentes selon le bulletin suit le même geste et les mêmes règles (réponse Pente 21 : « comme le
+  risque »), avec son propre choix gardé.
+
+Le chevron et le ✕ sont au bout de la ligne des niveaux, et non en haut à droite : en haut à droite, le titre passait
+sur deux lignes à la taille normale, ce qui changeait l'aperçu validé.
+
+**Point 2, chiffres des cases coupés en bas au texte agrandi** : déjà corrigé dans cette branche depuis 3de1532
+(0.4.442, § 63). La 0.4.1206 a été compilée avant ce commit. Les cases grandissent avec leur chiffre au lieu de le
+couper. La section du risque de la légende (branche de la session des couches) dessine ses cases avec `LevelCases` du
+bandeau : la même correction y vaut. Un test nouveau, `LevelCaseTest`, le garde. Il vérifie la case du bandeau à 1,
+1,3 et 2, et celle de la feuille du bulletin à 2 : le chiffre tient dans sa case, sans débordement. Remise à une
+hauteur fixe de 19 dp, comme avant 3de1532, la case fait échouer les quatre cas (essai fait puis défait).
+
+**Point 3, massif coupé dans le titre** (question 36) : à 1,3, la 0.4.1206 coupe « Risque d'avalanche · Mont-… ».
+Depuis 3de1532, le titre passe sur deux lignes et garde le nom entier (A, recommandé). B garde le titre court et met
+le massif en tête de la ligne des niveaux (`66-titre-B-sombre-13`). À la taille normale, rien ne change.
+
+**Vérifications** : `preview_screens.py write`, captures (`capture.js`, typographie sans problème), `pack`, puis
+`check`, sans alerte nouvelle (restent les 51 « no image » d'avant). Aucune position réelle : le bulletin d'exemple
+(Mont-Blanc, 8 déc.) et les coordonnées des pastilles sont ceux des aperçus d'avant. Build :
+`./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans erreur de
+version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp), « Pente 34 » (couleur de la pastille de
+valeur en thème clair), « Pente 35 » (comment masquer le bandeau du risque : A une bande d'une ligne, recommandé, B la
+pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du bandeau au texte agrandi : A deux lignes,
+recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
+32 à 36.

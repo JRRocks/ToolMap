@@ -326,6 +326,36 @@ justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .ban.pl.dark .pk{color:#A9BAC1}
 
 .ban.grey{background:#E2ECEF}
+/* 66: hiding the risk banner. .big: the text 1.3 times larger (the user's phone); .cut: as 0.4.1206 draws it at
+   1.3, title on one line cut, the chips 19 dp high whatever the digit (cut at the bottom) */
+.ban.big .b1{font-size:21.45px;line-height:28.6px}
+.ban.big .b2{font-size:18.85px;line-height:26px}
+.ban.big .b3{font-size:17.55px;line-height:23.4px}
+.ban.big .act{font-size:20.8px;height:28.6px}
+.ban.big .lv span{height:auto;min-height:19px;min-width:34px;width:auto;font-size:16.25px;line-height:19.5px}
+.ban.cut .b1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ban.cut .lv span{height:19px;min-height:0;overflow:hidden;align-items:flex-start;line-height:31px}
+.ban .ctlb{position:absolute;right:10px;top:33.5px;width:24px;height:24px;color:var(--pet)}
+.ban.big .ctlb{top:68.8px}
+.ban.big.tb .ctlb{top:40.2px}
+.ban.dark .ctlb{color:#DDE7EA}
+.fold{position:absolute;left:12.2px;width:386.6px;top:128.4px;background:#D3EEEC;border-radius:12px;color:var(--on);
+box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;
+font-size:15.5px;line-height:21px;font-weight:500}
+.fold .lv{margin:0;flex:none}.fold .ft{flex:1}.fold svg{flex:none}
+.fold.dark{background:#0E4F4B;color:#DDE7EA}
+.fold.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+.fold.big{font-size:20.15px;line-height:27px}
+.fold.big .lv span{height:auto;min-height:19px;min-width:34px;width:auto;font-size:16.25px;line-height:19.5px}
+.ipill{position:absolute;left:12.5px;top:128.4px;height:31px;border-radius:12px;background:rgba(255,255,255,.94);
+color:#122027;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;font-size:15.5px;font-weight:500;
+box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ipill svg{color:var(--pet)}
+.ipill .lv{margin:0}.ipill .lv span{width:26px;height:19px}
+.ipill.dark{background:#1A2831;color:#E6EEF0}.ipill.dark svg{color:var(--pill)}
+.ipill.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+.ipill.big{height:40px;font-size:20.15px;gap:10px}
+.ipill.big .lv span{height:auto;min-height:19px;min-width:26px;width:auto;font-size:16.25px;line-height:19.5px}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
 border-radius:6px;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%)}
@@ -844,6 +874,7 @@ def build():
     g5 = "Où l'on règle et où l'on trouve (questions 9, 13, 18 et 20)"
     g6 = "Zone et saison (questions 10 à 12)"
     g7 = "Petites décisions (questions 14 et 15)"
+    g8 = "Masquer le bandeau du risque (questions 35 et 36)"
 
     # --- Today -------------------------------------------------------------------------------------------------
     screen("01-actuel-carte", "« Rando Hiver » au zoom 14", ["Aujourd'hui", "Q6-C", "Capture"],
@@ -1793,9 +1824,133 @@ def build():
            "changent pas. "
            "Marqué en vert pour l'aperçu seulement.", g7)
 
+    # --- 66: hiding the risk banner (questions 35 and 36, 2026-12-15) ---------------------------------------------
+    # « Permet de caché la légende risque avalanche, qui est persistent » (the user, 2026-12-15). The risk layer
+    # alone on the map: the banner under the three pills, no « Légende » pill (spec § 5.12). Light: the map of
+    # 05-B-couleurs; dark: the map of 20-sombre. Text 1.3 times larger: the banner only, the pills of the captures
+    # stay at their normal size.
+    def present_chips(dark):
+        cells = "".join(f'<span class="on" style="background-color:{SETS["B"][lv - 1]};'
+                        f'color:{digit_colour(SETS["B"][lv - 1])}">{lv}</span>' for lv in (2, 3))
+        return f'<div class="lv">{cells}</div>'
+
+    def risk66(dark=False, big=False, cut=False, ctl=None, title_b=False):
+        cls = " ".join(c for c, on in (("dark", dark), ("big", big), ("cut", cut), ("tb", title_b)) if on)
+        title = ("Risque d" + Q + "avalanche" if title_b else
+                 "Risque d" + Q + "avalanche · " + '<span style="white-space:nowrap">Mont-Blanc</span>')
+        first = (f"Mont-Blanc · 3 au-dessus de 2200{NB}m, 2 en dessous · surtout NW à E" if title_b else
+                 f"3 au-dessus de 2200{NB}m, 2 en dessous · surtout NW à E")
+        ctl_html = f'<span class="ctlb">{icon(ctl)}</span>' if ctl else ""
+        return (f'<div class="ban {cls}"><span class="act">Bulletin</span>{ctl_html}<div class="b1">{title}</div>'
+                f'{level_chips(SETS["B"], dark=dark)}<div class="b2">{first}</div>'
+                f'<div class="b3">Météo-France, 8 déc. à 16:00 · {warn_line()}</div></div>')
+
+    def fold66(dark=False, big=False):
+        cls = " ".join(c for c, on in (("dark", dark), ("big", big)) if on)
+        return (f'<div class="fold {cls}">{present_chips(dark)}<span class="ft">Avalanche · Mont-Blanc</span>'
+                f'{icon("expand")}</div>')
+
+    def pill66(kind, dark=False, big=False):
+        cls = " ".join(c for c, on in (("dark", dark), ("big", big)) if on)
+        if kind == "legend":
+            return f'<div class="ipill {cls}">{icon("legend", 20)}Légende</div>'
+        return f'<div class="ipill {cls}">{present_chips(dark)}Mont-Blanc{icon("expand", 20)}</div>'
+
+    light, darkbg = "rh-risque-B.jpg", "rh-sombre.jpg"
+    rules_a = ("Au prochain lancement, il reste replié (le choix est gardé). Au changement de massif et à "
+               "l" + Q + "arrivée d" + Q + "un nouveau bulletin, il reste replié et dit le massif et les niveaux "
+               "du moment. Quand le niveau monte (le plus haut niveau du massif du centre dépasse celui du moment où "
+               "il a été replié), il se rouvre seul, une fois. Le bandeau d" + Q + "IGN Pentes selon le bulletin a "
+               "le même chevron et les mêmes règles (réponse Pente 21 : « comme le risque »).")
+    screen("66-actuel-clair", "Aujourd'hui : le bandeau reste", ["Aujourd'hui", "Approché : carte"],
+           phone(risk66(), light),
+           "La couche de risque seule calque de données à l" + Q + "écran : le bandeau reste sous les trois "
+           "pastilles, sans pastille « Légende » (spécification, § 5.12), et rien ne le cache, sauf éteindre la "
+           "couche. « Bulletin » ouvre le bulletin du massif.", g8)
+    screen("66-actuel-sombre", "Aujourd'hui, en thème sombre", ["Aujourd'hui", "Approché : carte"],
+           phone(risk66(dark=True), darkbg),
+           "Le même bandeau en thème sombre (20-sombre).", g8)
+    screen("66-actuel-sombre-13", "Aujourd'hui, en sombre et texte × 1,3 (0.4.1206)",
+           ["Aujourd'hui", "Approché : carte"],
+           phone(risk66(dark=True, big=True, cut=True), darkbg),
+           "Comme sur le téléphone, version d" + Q + "essai 0.4.1206 : le titre sur une ligne, coupé "
+           "(« Risque d" + Q + "avalanche · Mont-… »), et les chiffres des cases coupés en bas (les cases gardent "
+           "19 dp de haut). Ces deux défauts sont corrigés dans la branche depuis le commit 3de1532 (0.4.442), "
+           "après la 0.4.1206 : les cases grandissent avec le chiffre (A, B, C ci-dessous) ; le titre passe sur "
+           "deux lignes, ce que la question 36 vous demande de confirmer. Les pastilles du haut sont celles de la "
+           "capture, à la taille normale.", g8)
+
+    screen("66-A-ouvert-clair", "A · Un chevron sur le bandeau", ["Proposé", "Q35-A", "Approché : carte"],
+           phone(risk66(ctl="collapse"), light),
+           "Un chevron ⌃ au bout de la ligne des niveaux, sous « Bulletin » : le geste « la bande et un chevron » que "
+           "vous avez choisi pour les panneaux (réponses Soleil 15 et 16). Le toucher replie le bandeau.", g8)
+    screen("66-A-replie-clair", "A · Le bandeau replié", ["Proposé", "Q35-A", "Approché : carte"],
+           phone(fold66(), light),
+           "Replié : une bande d" + Q + "une ligne, à la même place, avec les niveaux du bulletin (2 et 3 "
+           "cerclés), le massif et un chevron ⌄ ; la toucher rouvre le bandeau. " + rules_a, g8)
+    screen("66-A-replie-sombre", "A · Replié, en thème sombre", ["Proposé", "Q35-A", "Approché : carte"],
+           phone(fold66(dark=True), darkbg),
+           "La bande repliée aux couleurs du bandeau sombre.", g8)
+    screen("66-A-ouvert-sombre-13", "A · Ouvert, en sombre et texte × 1,3", ["Proposé", "Q35-A", "Q36-A",
+                                                                              "Approché : carte"],
+           phone(risk66(dark=True, big=True, ctl="collapse"), darkbg),
+           "Le chevron au bout de la ligne des niveaux ; le titre sur deux lignes (question 36, A) ; les cases grandissent "
+           "avec le chiffre (corrigé depuis 3de1532).", g8)
+    screen("66-A-replie-sombre-13", "A · Replié, en sombre et texte × 1,3", ["Proposé", "Q35-A",
+                                                                             "Approché : carte"],
+           phone(fold66(dark=True, big=True), darkbg),
+           "La bande repliée garde une ligne au texte × 1,3.", g8)
+
+    rules_b = ("Au prochain lancement, la pastille reste (le choix est gardé). Au changement de massif et à "
+               "l" + Q + "arrivée d" + Q + "un nouveau bulletin, rien ne bouge à l" + Q + "écran : la section du "
+               "risque de la légende suit. Quand le niveau monte, le bandeau ressort de la pastille, une fois. "
+               "IGN Pentes selon le bulletin : même ✕, même pastille ; sa section de la légende existe déjà "
+               "(version d" + Q + "essai, § 3.9).")
+    screen("66-B-ouvert-clair", "B · Un ✕ sur le bandeau", ["Proposé", "Q35-B", "Approché : carte"],
+           phone(risk66(ctl="close"), light),
+           "Un ✕ au bout de la ligne des niveaux, sous « Bulletin » : le bandeau se range dans la pastille « Légende ».", g8)
+    screen("66-B-range-clair", "B · Rangé dans la pastille « Légende »", ["Proposé", "Q35-B",
+                                                                          "Approché : carte"],
+           phone(pill66("legend"), light),
+           "La pastille « Légende » des couches (aperçu 15-legende de la session des couches), sous les trois "
+           "autres ; la toucher ouvre la légende, avec la section du risque. Les niveaux ne se voient plus sur la "
+           "carte. " + rules_b, g8)
+    screen("66-B-range-sombre", "B · Rangé, en thème sombre", ["Proposé", "Q35-B", "Approché : carte"],
+           phone(pill66("legend", dark=True), darkbg),
+           "La pastille aux couleurs des pastilles sombres.", g8)
+    screen("66-B-ouvert-sombre-13", "B · Ouvert, en sombre et texte × 1,3", ["Proposé", "Q35-B", "Q36-A",
+                                                                             "Approché : carte"],
+           phone(risk66(dark=True, big=True, ctl="close"), darkbg),
+           "Le ✕ au bout de la ligne des niveaux ; le titre sur deux lignes (question 36, A).", g8)
+    screen("66-B-range-sombre-13", "B · Rangé, en sombre et texte × 1,3", ["Proposé", "Q35-B",
+                                                                           "Approché : carte"],
+           phone(pill66("legend", dark=True, big=True), darkbg),
+           "La pastille « Légende » au texte × 1,3.", g8)
+
+    screen("66-C-replie-clair", "C · Une pastille du risque", ["Proposé", "Q35-C", "Approché : carte"],
+           phone(pill66("risk"), light),
+           "Ouvert, le bandeau a le chevron ⌃ de A (66-A-ouvert-clair). Replié, il devient une pastille sous les "
+           "trois autres, de leur forme : les niveaux du bulletin, le massif et un chevron ⌄ ; la toucher rouvre "
+           "le bandeau. Elle cache moins de carte que la bande de A. Mêmes règles que A : " + rules_a[0].lower()
+           + rules_a[1:], g8)
+    screen("66-C-replie-sombre", "C · Replié, en thème sombre", ["Proposé", "Q35-C", "Approché : carte"],
+           phone(pill66("risk", dark=True), darkbg),
+           "La pastille du risque aux couleurs des pastilles sombres.", g8)
+    screen("66-C-replie-sombre-13", "C · Replié, en sombre et texte × 1,3", ["Proposé", "Q35-C",
+                                                                             "Approché : carte"],
+           phone(pill66("risk", dark=True, big=True), darkbg),
+           "La pastille du risque au texte × 1,3.", g8)
+
+    screen("66-titre-B-sombre-13", "Titre, B · le massif sur la ligne des niveaux", ["Proposé", "Q36-B",
+                                                                                     "Approché : carte"],
+           phone(risk66(dark=True, big=True, ctl="collapse", title_b=True), darkbg),
+           "Au texte × 1,3, le titre ne dit que « Risque d" + Q + "avalanche » et le massif ouvre la ligne des "
+           "niveaux : « Mont-Blanc · 3 au-dessus de 2200 m… ». Avec A (66-A-ouvert-sombre-13), le titre passe sur "
+           "deux lignes. À la taille normale, rien ne change dans les deux cas.", g8)
+
     # The index shows the groups in this order, each screen in the order written (10-massifs, written with the zone
     # screens, goes with the risk layer: round 5, defect 9).
-    order = [g1, g2, g3, g4, g5, g6, g7]
+    order = [g1, g2, g3, g4, g5, g6, g7, g8]
     SCREENS_LIST.sort(key=lambda s: order.index(s["group"]))
 
 

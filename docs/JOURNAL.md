@@ -1399,6 +1399,66 @@
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Masquer le bandeau du risque : trois façons dessinées, cases gardées par un test
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : demande de l'utilisateur du 2026-12-15, transmise par la session principale : pouvoir cacher le bandeau du risque d'avalanche, qui reste à l'écran ; aperçus d'abord, rien de codé avant son oui.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Dix-sept écrans `66-*` (411 dp ; clair, sombre, sombre à 1,3) : aujourd'hui, puis A (chevron, bande d'une ligne, recommandé), B (✕, pastille « Légende ») et C (chevron, pastille du risque), avec leurs règles (lancement suivant, massif, nouveau bulletin, niveau qui monte, IGN Pentes) ; question « Pente 35 ».
+  - Titre du bandeau au texte agrandi : deux lignes depuis 3de1532 (A) ou massif sur la ligne des niveaux (B) ; question « Pente 36 ».
+  - Chiffres des cases coupés au texte agrandi : déjà corrigés depuis 3de1532 (0.4.442), légende des couches comprise ; nouveau test `LevelCaseTest` qui le garde.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `preview_screens.py write`, `capture.js` (typographie sans problème), `pack`, `check` (aucune alerte nouvelle) ; `LevelCaseTest` vert, et rouge aux quatre cas avec une case de hauteur fixe (essai défait) ; `./gradlew check assembleDebug` : rapport § 66.
+- **Problèmes / dette technique** : aucune nouvelle.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 36 ».
+
+---
+
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4] Essai de la version d'essai 0.4.1205 : deux choix dessinés (fenêtre de la saison à 320 dp, couleur de la pastille de valeur)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : répondre aux deux remarques de la session principale sur la 0.4.1205.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » d'un bord à l'autre sur un écran de 320 dp : ce n'est pas un écart à l'aperçu (320 dp et 45 dp de marge sur 411 dp, choisis par Android, comme les autres fenêtres de valeurs) ; avec ou sans marges, dessiné, question « Pente 33 ».
+  - Pastille de valeur à 3,85:1 en thème clair : le turquoise foncé du thème (#0B5B57, 7,9:1) l'atteint ; avant et après dessinés, question « Pente 34 ».
+  - Rien de codé : deux prototypes de rendu, non commités.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus `rendus/65-saison-320-marges.png` et `rendus/65-pastilles-contraste.png` ; contrastes WCAG calculés sur les couleurs du thème ; `./gradlew check assembleDebug` : rapport § 65.
+- **Problèmes / dette technique** : aucune nouvelle.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 34 ».
+
+---
+
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Champs « Du » et « Au » de la saison à la taille de l'aperçu ; repères sous les barres à choisir
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger les deux défauts de la branche relevés par la version d'essai (rapport de `claude/determined-bell-eysbyw`, § 5, points 8 et 10), demande de la session principale.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » : le texte des champs « Du » et « Au » prend le style d'un champ (16 sp), comme l'aperçu validé `14-saison`, au lieu de celui du dialogue (14 sp).
+  - Repères sous les barres d'altitude et de pente : mesurés au texte × 1, 1,3 et 2 sur 411, 360 et 320 dp ; ils ne tiennent pas sur une ligne dès × 1,3 (ou × 1 sur 360 dp). La place du centre est un choix visible : trois variantes rendues par le code (prototype non commité), question « Pente 32 », sans code.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `SeasonDialogTest` vert, rendu comparé à l'aperçu (`rendus/64-saison-champs.png`) ; planches `rendus/64-reperes-411.png` et `rendus/64-reperes-etroits.png` ; `./gradlew check assembleDebug` : rapport § 64.
+- **Problèmes / dette technique** : repères sous les barres collés ou coupés au texte agrandi tant que la question 32 n'a pas de réponse (déjà ainsi dans la 0.4.292).
+- **Prochaine étape recommandée** : coder la réponse à « Pente 32 ».
+
+---
+
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.1.3] Thème sombre et texte agrandi à 1,3 : chiffres des cases, titre des bandeaux, bornes des barres
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : vérifier chaque écran de la branche en thème sombre et avec le texte à 1,3, comme sur le téléphone de l'utilisateur (demande de la session principale), et corriger ce qui est coupé ou illisible.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - 20 écrans rendus par le code en sombre et à 1,3 (tests `darkLarge…`, `DarkLargeText`) ; aucun fond clair écrit en dur sous un texte qui suit le thème ; contrastes du thème sombre tous au-dessus de AA.
+  - Chiffres des cases des niveaux et classes de pente d'IGN : plus coupés (taille minimale, la case grandit avec le texte).
+  - Titre des bandeaux sur deux lignes au plus : le nom du massif n'est plus coupé.
+  - Bornes sous les barres du panneau : les mots ne se touchent plus, le centre passe sur deux lignes s'il le faut.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus `rendus/63-sombre-13-ecrans.png` et `rendus/63-sombre-13-avant-apres.png` ; rendus à la taille normale comparés pixel à pixel ; `./gradlew check assembleDebug` : rapport § 63.
+- **Problèmes / dette technique** : bandeau commun de la fiche (P34) coupé à 1,3, hors de cette branche, signalé.
+- **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur, texte agrandi.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Essai de la version 0.4.1201 : puces de « Saison du calque » à 320 dp, menu « Ajouter une condition »
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : corriger les deux écarts relevés par la session principale sur l'émulateur, dans la version d'essai 0.4.1201.
