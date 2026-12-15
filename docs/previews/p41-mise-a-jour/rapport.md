@@ -1687,3 +1687,12 @@ le test échoue sans le correctif (0 dp mesuré dans Robolectric) et passe avec.
 Run « CI » 49425957468 (9f652a1) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
+
+## 2026-12-15 (suite) — Essai de 9f652a1 : P41.18.7 conforme
+
+**Retour de la session principale** (essai de 9f652a1, 0.4.1113, émulateur du poste) : P41.18.7 conforme, rien à
+corriger. « Rechercher au lancement » garde 12 dp avant son interrupteur, comme l'aperçu validé ; à × 1,3 le texte passe
+sur deux lignes sans rien couper ; à × 1,0 rien d'autre n'a bougé. Les 16 dp de sa demande étaient une erreur de sa
+part : rien n'est changé. Pas encore essayé : une vraie mise à jour téléchargée puis installée.
+
+Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
