@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Masquer le bandeau du risque : trois façons dessinées, cases gardées par un test
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : demande de l'utilisateur du 2026-12-15, transmise par la session principale : pouvoir cacher le bandeau du risque d'avalanche, qui reste à l'écran ; aperçus d'abord, rien de codé avant son oui.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Dix-sept écrans `66-*` (411 dp ; clair, sombre, sombre à 1,3) : aujourd'hui, puis A (chevron, bande d'une ligne, recommandé), B (✕, pastille « Légende ») et C (chevron, pastille du risque), avec leurs règles (lancement suivant, massif, nouveau bulletin, niveau qui monte, IGN Pentes) ; question « Pente 35 ».
+  - Titre du bandeau au texte agrandi : deux lignes depuis 3de1532 (A) ou massif sur la ligne des niveaux (B) ; question « Pente 36 ».
+  - Chiffres des cases coupés au texte agrandi : déjà corrigés depuis 3de1532 (0.4.442), légende des couches comprise ; nouveau test `LevelCaseTest` qui le garde.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `preview_screens.py write`, `capture.js` (typographie sans problème), `pack`, `check` (aucune alerte nouvelle) ; `LevelCaseTest` vert, et rouge aux quatre cas avec une case de hauteur fixe (essai défait) ; `./gradlew check assembleDebug` : rapport § 66.
+- **Problèmes / dette technique** : aucune nouvelle.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 36 ».
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.2.4] Essai de la version d'essai 0.4.1205 : deux choix dessinés (fenêtre de la saison à 320 dp, couleur de la pastille de valeur)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : répondre aux deux remarques de la session principale sur la 0.4.1205.

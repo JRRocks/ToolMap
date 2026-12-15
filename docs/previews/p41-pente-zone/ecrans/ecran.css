@@ -213,6 +213,36 @@ justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .ban.pl.dark .pk{color:#A9BAC1}
 
 .ban.grey{background:#E2ECEF}
+/* 66: hiding the risk banner. .big: the text 1.3 times larger (the user's phone); .cut: as 0.4.1206 draws it at
+   1.3, title on one line cut, the chips 19 dp high whatever the digit (cut at the bottom) */
+.ban.big .b1{font-size:21.45px;line-height:28.6px}
+.ban.big .b2{font-size:18.85px;line-height:26px}
+.ban.big .b3{font-size:17.55px;line-height:23.4px}
+.ban.big .act{font-size:20.8px;height:28.6px}
+.ban.big .lv span{height:auto;min-height:19px;min-width:34px;width:auto;font-size:16.25px;line-height:19.5px}
+.ban.cut .b1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ban.cut .lv span{height:19px;min-height:0;overflow:hidden;align-items:flex-start;line-height:31px}
+.ban .ctlb{position:absolute;right:10px;top:33.5px;width:24px;height:24px;color:var(--pet)}
+.ban.big .ctlb{top:68.8px}
+.ban.big.tb .ctlb{top:40.2px}
+.ban.dark .ctlb{color:#DDE7EA}
+.fold{position:absolute;left:12.2px;width:386.6px;top:128.4px;background:#D3EEEC;border-radius:12px;color:var(--on);
+box-shadow:0 1px 3px rgba(0,0,0,.16);display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;
+font-size:15.5px;line-height:21px;font-weight:500}
+.fold .lv{margin:0;flex:none}.fold .ft{flex:1}.fold svg{flex:none}
+.fold.dark{background:#0E4F4B;color:#DDE7EA}
+.fold.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+.fold.big{font-size:20.15px;line-height:27px}
+.fold.big .lv span{height:auto;min-height:19px;min-width:34px;width:auto;font-size:16.25px;line-height:19.5px}
+.ipill{position:absolute;left:12.5px;top:128.4px;height:31px;border-radius:12px;background:rgba(255,255,255,.94);
+color:#122027;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;font-size:15.5px;font-weight:500;
+box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ipill svg{color:var(--pet)}
+.ipill .lv{margin:0}.ipill .lv span{width:26px;height:19px}
+.ipill.dark{background:#1A2831;color:#E6EEF0}.ipill.dark svg{color:var(--pill)}
+.ipill.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+.ipill.big{height:40px;font-size:20.15px;gap:10px}
+.ipill.big .lv span{height:auto;min-height:19px;min-width:26px;width:auto;font-size:16.25px;line-height:19.5px}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
 border-radius:6px;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%)}

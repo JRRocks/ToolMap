@@ -533,3 +533,44 @@ turquoise foncé, celui du texte d'une puce choisie (« Hiver ») : #0B5B57, 7,9
 - **B. Texte et crayon en #0B5B57, contour turquoise** (recommandé) : le texte se lit à 7,9:1 ; le contour garde la
   couleur de l'application (3,85:1, au-dessus des 3:1 d'un contour).
 - **C. Tout en #0B5B57** : texte, crayon et contour foncés ; la pastille se distingue moins du reste du panneau.
+
+## Questions 35 et 36, le bandeau du risque qui reste à l'écran (2026-12-15)
+
+Votre demande du 2026-12-15 : « Permet de caché la légende risque avalanche, qui est persistent ». Quand la couche de
+risque est le seul calque de données à l'écran, son bandeau reste sous les pastilles du haut, sans pastille « Légende »
+(spécification, § 5.12) : rien ne le cache, sauf éteindre la couche. Images `66-actuel-clair`, `66-actuel-sombre`,
+`66-actuel-sombre-13`.
+
+**35. Comment masquer le bandeau du risque ?** Images `66-A-ouvert-clair`, `66-A-replie-clair`, `66-A-replie-sombre`,
+`66-A-ouvert-sombre-13`, `66-A-replie-sombre-13`, `66-B-ouvert-clair`, `66-B-range-clair`, `66-B-range-sombre`,
+`66-B-ouvert-sombre-13`, `66-B-range-sombre-13`, `66-C-replie-clair`, `66-C-replie-sombre`, `66-C-replie-sombre-13`.
+
+- **A. Un chevron, puis une bande d'une ligne** (recommandé) : un chevron ⌃ au bout de la ligne des niveaux replie le
+  bandeau en une bande d'une ligne, à la même place : les niveaux du bulletin, le massif et un chevron ⌄. La toucher
+  rouvre le bandeau. C'est le geste « la bande et un chevron » que vous avez choisi pour les panneaux (réponses
+  Soleil 15 et 16), et les niveaux restent visibles sur la carte.
+- **B. Un ✕, puis la pastille « Légende »** : un ✕ au même endroit range le bandeau dans la pastille « Légende » des
+  couches, sous les autres pastilles. La toucher ouvre la légende, avec la section du risque. Les niveaux ne se voient
+  plus sur la carte.
+- **C. Un chevron, puis une pastille du risque** : le chevron de A ; replié, le bandeau devient une pastille de la forme
+  des autres, sous elles : les niveaux, le massif et un chevron ⌄. Elle cache moins de carte que la bande de A.
+
+Dans les trois cas :
+
+- au prochain lancement, le bandeau reste replié ou rangé : le choix est gardé ;
+- au changement de massif et à l'arrivée d'un nouveau bulletin, il reste replié ou rangé ; la bande ou la pastille de
+  A et C disent le massif et les niveaux du moment, la légende de B suit ;
+- quand le niveau monte (le plus haut niveau du massif du centre dépasse celui du moment où vous l'avez replié), le
+  bandeau se rouvre seul, une fois ;
+- le bandeau d'IGN Pentes selon le bulletin a le même geste et les mêmes règles (réponse Pente 21 : « comme le
+  risque »), avec son propre choix gardé.
+
+**36. Au texte agrandi (× 1,3), comment se présente le titre du bandeau ?** Images `66-A-ouvert-sombre-13`,
+`66-B-ouvert-sombre-13` et `66-titre-B-sombre-13`. Aujourd'hui (version d'essai 0.4.1206), il est coupé :
+« Risque d'avalanche · Mont-… » (`66-actuel-sombre-13`). À la taille normale, rien ne change dans aucun choix.
+
+- **A. Sur deux lignes** (recommandé) : « Risque d'avalanche · » puis « Mont-Blanc », le nom du massif entier. C'est
+  déjà ainsi dans la branche depuis le commit 3de1532 (demande de la session principale du 2026-12-14 : « corrige ce
+  qui est coupé ») ; il reste à votre choix.
+- **B. Le massif sur la ligne des niveaux** : le titre ne dit que « Risque d'avalanche », et la ligne suivante commence
+  par le massif : « Mont-Blanc · 3 au-dessus de 2200 m… ».

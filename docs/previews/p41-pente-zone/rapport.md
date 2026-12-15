@@ -2989,3 +2989,61 @@ Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous le
 pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp) et « Pente 34 » (couleur de la pastille de
 valeur en thème clair) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
 `rendus/65-saison-320-marges.png` et `rendus/65-pastilles-contraste.png`, questions.md, questions 32 à 34.
+
+## 66. 2026-12-15 : le bandeau du risque qui reste à l'écran (demande de l'utilisateur, par la session principale)
+
+Votre demande du 2026-12-15 : « Permet de caché la légende risque avalanche, qui est persistent ». Dans la version
+d'essai 0.4.1206 (thème sombre, texte agrandi), la couche de risque est le seul calque de données à l'écran. Son
+bandeau reste donc sous les pastilles du haut, sans pastille « Légende » (spécification, § 5.12) : rien ne le cache,
+sauf éteindre la couche. La session principale demande des aperçus d'abord, rien à coder avant votre oui.
+
+**Point 1, masquer le bandeau** (question 35). Dix-sept écrans `66-*`, à 411 dp, en thème clair, en thème sombre et en
+sombre avec le texte à 1,3 :
+
+- aujourd'hui (`66-actuel-clair`, `66-actuel-sombre`, `66-actuel-sombre-13`, ce dernier comme la 0.4.1206) ;
+- **A, recommandé** : un chevron ⌃ au bout de la ligne des niveaux replie le bandeau en une bande d'une ligne, à la
+  même place : les niveaux, le massif et un chevron ⌄. C'est le geste « la bande et un chevron » de vos réponses
+  Soleil 15 et 16, et les niveaux restent sur la carte ;
+- **B** : un ✕ range le bandeau dans la pastille « Légende » des couches (aperçu 15-legende de la session des
+  couches) ; les niveaux ne se voient plus sur la carte ;
+- **C** : le chevron de A, et le bandeau replié devient une pastille du risque sous les autres pastilles.
+
+Pour les trois, les mêmes règles, écrites sous les images et dans questions.md :
+
+- au prochain lancement, le choix est gardé ;
+- au changement de massif et à l'arrivée d'un nouveau bulletin, le bandeau reste replié ou rangé, avec le massif et
+  les niveaux du moment ;
+- quand le niveau monte au-dessus de celui du moment où il a été replié, il se rouvre seul, une fois ;
+- le bandeau d'IGN Pentes selon le bulletin suit le même geste et les mêmes règles (réponse Pente 21 : « comme le
+  risque »), avec son propre choix gardé.
+
+Le chevron et le ✕ sont au bout de la ligne des niveaux, et non en haut à droite : en haut à droite, le titre passait
+sur deux lignes à la taille normale, ce qui changeait l'aperçu validé.
+
+**Point 2, chiffres des cases coupés en bas au texte agrandi** : déjà corrigé dans cette branche depuis 3de1532
+(0.4.442, § 63). La 0.4.1206 a été compilée avant ce commit. Les cases grandissent avec leur chiffre au lieu de le
+couper. La section du risque de la légende (branche de la session des couches) dessine ses cases avec `LevelCases` du
+bandeau : la même correction y vaut. Un test nouveau, `LevelCaseTest`, le garde. Il vérifie la case du bandeau à 1,
+1,3 et 2, et celle de la feuille du bulletin à 2 : le chiffre tient dans sa case, sans débordement. Remise à une
+hauteur fixe de 19 dp, comme avant 3de1532, la case fait échouer les quatre cas (essai fait puis défait).
+
+**Point 3, massif coupé dans le titre** (question 36) : à 1,3, la 0.4.1206 coupe « Risque d'avalanche · Mont-… ».
+Depuis 3de1532, le titre passe sur deux lignes et garde le nom entier (A, recommandé). B garde le titre court et met
+le massif en tête de la ligne des niveaux (`66-titre-B-sombre-13`). À la taille normale, rien ne change.
+
+**Vérifications** : `preview_screens.py write`, captures (`capture.js`, typographie sans problème), `pack`, puis
+`check`, sans alerte nouvelle (restent les 51 « no image » d'avant). Aucune position réelle : le bulletin d'exemple
+(Mont-Blanc, 8 déc.) et les coordonnées des pastilles sont ceux des aperçus d'avant. Build :
+`./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans erreur de
+version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp), « Pente 34 » (couleur de la pastille de
+valeur en thème clair), « Pente 35 » (comment masquer le bandeau du risque : A une bande d'une ligne, recommandé, B la
+pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du bandeau au texte agrandi : A deux lignes,
+recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
+32 à 36.
