@@ -497,7 +497,10 @@ fun MapScreen(
     // The red night draws the map in a TextureView (P41.16): another view, so another controller, the camera and the
     // position kept by the view model and by `keptLocation` below.
     val redMap = appSettings.maps.redNight
-    val controller = remember(redMap) { MapController(context.applicationContext, redNight = redMap) }
+    val controller =
+        remember(redMap) {
+            MapController(context.applicationContext, redNight = redMap, initialCamera = vm.state.value.camera)
+        }
     // The app's own receiver first, the one whose accuracy the map shows: the marker's last fix may come from the
     // network (± 75 m, ± 100 m) and ages while a full screen covers the map (essai du 2026-12-15).
     val lastFix =
@@ -1983,9 +1986,8 @@ fun MapScreen(
             rootSize.height - centreTop - centreBottom >= with(density) { CENTRE_MIN_ROOM.roundToPx() }
     val insetTop = if (centreShifted) centreTop else 0
     val insetBottom = if (centreShifted) centreBottom else 0
-    LaunchedEffect(insetTop, insetBottom, controller.isReady) {
-        if (controller.isReady) controller.setCentreInsets(insetTop, insetBottom)
-    }
+    // Asked before the map is ready too: a screen made anew comes back with that room at once (essai du 2026-12-15).
+    LaunchedEffect(insetTop, insetBottom, controller.isReady) { controller.setCentreInsets(insetTop, insetBottom) }
     // Below the risk layer's pixel zoom, the number of each massif (P41.1.7.4.2, aperçu `10-massifs`), where neither
     // the boxes and the banner of the top, nor the buttons, nor the bar cover it; again when the camera stops.
     val riskNumbers = followsBulletin && mapping.requestedTileZoom(state.camera.zoom) < RiskLayer.PIXEL_ZOOM

@@ -25,7 +25,10 @@ dessiné avec trois variantes, sans code (question 10). La 0.4.1207, à la deman
 version d'essai », sans attendre les réponses aux questions 5 à 11, dont l'état actuel est gardé), avance sept
 branches : les photos, la couverture, le relief, « Sans réseau » et la pente aux commits nommés, ou plus loin quand
 leur rapport dit « Code prêt » (pas plus loin pour le relief et « Sans réseau »), la mise à jour et le baromètre à
-leur dernier « Code prêt » ; « Position reçue » y ferme aussi « Guide » (§ 3.17).
+leur dernier « Code prêt » ; « Position reçue » y ferme aussi « Guide » (§ 3.17). La 0.4.1208 répond aux cinq
+remarques de la session maître sur l'essai de la 0.4.1207 : la carte d'un écran refait (autre thème, autre taille du
+texte) revient tout de suite à sa caméra, sans vue par défaut ni glissement, dans le code commun de la caméra ; le
+reste est décrit ou proposé, sans code (§ 3.18).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -802,6 +805,92 @@ vérifiée par `gh api …/actions/runs?head_sha=…`) :
   massifs (pente), position reçue (sans réseau), antennes (couverture), « Soleil et vue » (relief). Ils prennent la
   même garde ; rien ne change tant que le style est chargé.
 
+### 3.18 Après l'essai de la 0.4.1207 sur l'émulateur : cinq remarques (0.4.1208)
+
+Message de la session maître du 2026-12-15 : la 0.4.1207 (`9289ebaf`) est conforme sur tous les écrans essayés (mise
+à jour par-dessus la 0.4.1206, `smoke.sh`, carte détruite sans appel tardif, photos, couverture, relief, « Sans
+réseau », pente, « Rechercher au lancement », panneaux au-dessus de la barre, garde du style) et part sur le Drive.
+L'ANR de 17:06 (dessin en attente du GPU de l'hôte) est rangé côté émulateur. Cinq remarques à trier : pour chacune,
+si elle existe dans la 0.4.292 et de quel code elle vient. « Corrige seulement ce qui est commun (carte, caméra,
+crédits) et qui ramène l'écran à ce qu'il doit être ; tout changement visible nouveau me revient d'abord pour un
+aperçu. »
+
+| Remarque | Dans la 0.4.292 | Code | Suite |
+|---|---|---|---|
+| 1. La vue par défaut 1 à 2 s pendant une recréation | Oui pour les boîtes et l'échelle (même code) ; pas de pastille « Légende » | Commun : la caméra de la carte (`map/MapController.kt`) ; la pastille (légende, § 3.9) lit la même caméra | **Corrigé** (0.4.1208) |
+| 2. Le « 3 » d'un massif 14 dp plus haut après le passage en sombre | Le glissement du centre après une recréation, oui (Dessin, Mesure) ; les chiffres des massifs (pente) et le centre décalé pour « Soleil et vue » (relief), non | Commun (caméra) ; pente pour ce qui reste | Recréation : **corrigé** (0.4.1208) ; ouverture d'un outil : pente (§ 5, point 17) |
+| 3. « Réseau affiché » ouvert pendant un changement de thème : carte vide ≈ 5 s, crédits à moitié sous le panneau | Non | Panneau : couverture ; sa place au-dessus de la barre et les crédits au-dessus de lui : version d'essai (0.4.1205) ; plafond des crédits : couverture (0.4.1207) | Pas reproduit, rien de corrigé ; à vérifier (ci-dessous) |
+| 4. Pastilles turquoise à 3,85:1 en thème clair | Oui (même code) | Commun : `ValuePill` (`ui/ValueWindow.kt`, P23), couleur d'accent du thème | Déjà posée par la pente (« Pente 34 ») ; changement visible : rien de codé |
+| 5. « xml.sax.feature_external_dtd » noté 5 fois | Oui (même code) | Commun : `core/xml/SafeSax.kt` (revue P36) | Du bruit ; proposition ci-dessous ; rien de codé (ni carte, ni caméra, ni crédits) |
+
+**Remarque 1.** La caméra que lisent les boîtes (`MapController.liveCamera`) partait de `CameraState()`, la vue par
+défaut de l'application (46,5 ; 2,5 ; zoom 5, soit 1:10 657 802 sur cet écran), et ne prenait la caméra gardée qu'au
+chargement du style de la nouvelle carte (`attach`, puis `setStyle`, puis `moveTo(initial)`), 1 à 2 s après la
+recréation. Pendant ce temps, la position, l'échelle, la boussole et la déclinaison montraient la vue par défaut, et la
+légende, calculée au zoom de cette caméra (`liveTileZoom`, `DataLegend.sections`), voyait les calques de données
+dessinés au zoom 5 : d'où la pastille « Légende ». Même code dans la 0.4.292, sans la pastille. Corrigé : le contrôleur
+naît avec la caméra que garde le modèle de vue (`initialCamera = vm.state.value.camera` ; il la garde pendant une
+recréation et la relit du disque au lancement), et `attach` la reprend. Dès la première image, tout ce qui lit la
+caméra montre la vraie, ce qui suit le centre aussi (le point d'un outil placé au centre ne passe plus par la vue par
+défaut). La carte elle-même reste vide jusqu'au chargement de son style, comme dans la 0.4.292. Test :
+`MapCameraRecreateTest`.
+
+**Remarque 2.** Oui, la caméra était rendue autrement, pendant 300 ms. Le panneau d'un outil ouvert décale le centre
+de la carte au milieu de la place que laissent les boîtes et le panneau (`setCentreInsets`, marge de la caméra) : dans
+la 0.4.292 pour Dessin et Mesure, et pour « Soleil et vue » depuis la branche du relief (`3726201a`). Après une
+recréation, la nouvelle carte s'ouvrait sur la caméra gardée sans cette marge, puis la recevait une fois prête, par un
+glissement de 300 ms (`animateCamera(paddingTo)`), lancé dans la même image que le placement des chiffres des massifs
+(`MassifLabels.place` : le point du massif le plus loin de son bord, dans la partie libre de l'écran). Les chiffres
+étaient donc placés pour la carte d'avant le glissement, et pas replacés à sa fin : la cible de la caméra ne change
+pas, donc ni `state.camera` ni aucune autre de leurs clés. Ils restent décalés de la moitié de l'écart entre la place
+prise en bas et celle prise en haut (14 dp plus haut : 28 dp de plus en bas qu'en haut). Corrigé : la marge demandée
+avant que la carte soit prête est gardée (`centreInsets`) et donnée à la caméra d'un coup, au chargement du style,
+avant la caméra gardée ; l'effet qui la demande n'attend plus `isReady`. La carte revient exactement où elle était,
+sans glisser, et les chiffres sont placés pour elle. Dans la 0.4.292, la carte glissait de même après une recréation,
+Dessin ou Mesure ouvert ; elle ne glisse plus. Reste à la pente (§ 5, point 17) : le même décalage quand on ouvre ou
+ferme le panneau d'un outil, la carte au zoom des chiffres.
+
+**Remarque 3.** Pas reproduit (pas d'émulateur dans la session cloud). Ce que dit le code :
+
+- rien de ce que fait le panneau à une recréation ne travaille sur le fil principal : les faits du réseau
+  (`networkFacts`) et l'estimation de l'ARCEP passent par `Dispatchers.IO`, et la zone est relue quand la carte est
+  prête. La carte reste vide jusqu'au chargement de son style (remarque 1 : 1 à 2 s), plus longtemps seulement si le
+  fil principal ou le dessin est retenu ;
+- les crédits suivent le panneau avec une image de retard (sa hauteur passe par `onSizeChanged`, puis
+  `mapPanelLift`). À une recréation, le panneau se mesure plusieurs fois dans les premières images : sa hauteur la plus
+  grande dépend de la barre et des boîtes, mesurées dans les mêmes images, et ses lignes arrivent avec les faits lus.
+  Quand les images se dessinent, ce retard ne se voit pas ; une image figée le garde à l'écran : les crédits à moitié
+  sous le bord du panneau aussi longtemps que rien ne se dessine.
+
+Le plus probable : le même gel que l'ANR de 17:06 (le dessin en attente du GPU de l'hôte ; 5 s est aussi le délai de
+l'ANR des gestes), la carte et l'écran arrêtés sur la même image. Pour trancher : le logcat de ce moment
+(« Skipped … frames », « Davey! », `dumpsys gfxinfo`), ou le même changement de thème plusieurs fois, panneau fermé
+puis ouvert. Rien de corrigé : placer les crédits dans la même mise en page que le panneau supprimerait l'image de
+retard, mais ce serait changer la disposition du bas de la carte, inutile si le gel vient de l'émulateur. S'il vient
+de l'application (fil principal retenu 5 s), la pile du fil principal à ce moment le dira ; la version d'essai le
+corrigera si c'est de la réunion.
+
+**Remarque 4.** `ValuePill` (`ui/ValueWindow.kt`, P23) écrit son texte, son crayon et son bord dans la couleur
+d'accent du thème (`MaterialTheme.toolMap.accent` : turquoise `#14918C` en clair, `#5CC9C2` en sombre) ; même code dans
+la 0.4.292. Elle sert dans « Conditions d'affichage » (zoom, bande, pente, orientation, zone, saison, neige), dans les
+réglages de couleur d'un calque (« 100 % », `AdjustSliders.kt`) et dans le partage (`ShareScreen.kt`). La pente l'a
+relevé et dessiné : question « Pente 34 » (`docs/previews/p41-pente-zone/questions.md`, image
+`rendus/65-pastilles-contraste.png`) : A, telle quelle ; B, texte et crayon `#0B5B57` (7,9:1), bord turquoise
+(recommandée par la pente) ; C, tout en `#0B5B57`. Changement visible : rien de codé ; la réponse de l'utilisateur à
+« Pente 34 » vaudra pour toute l'application.
+
+**Remarque 5.** Oui, du bruit. `SafeSax.parse` (`core/xml/SafeSax.kt`) demande à l'analyseur trois fonctions de
+sécurité ; la troisième, `http://apache.org/xml/features/nonvalidating/load-external-dtd`, n'existe que dans Xerces,
+l'analyseur de la JVM des tests. Celui d'Android refuse toute fonction hors de `http://xml.org/sax/features/`
+(`SAXNotRecognizedException`) : à chaque lecture (bulletins d'avalanche de la pente, GPX, KML, capacités d'un serveur de
+cartes), un problème prévu « xml.sax.feature_external_dtd ». Sur Android, cette fonction ne protège de rien : Expat ne
+charge jamais de DTD externe, et la lecture a trois autres gardes (le DOCTYPE vidé ou refusé avant la lecture,
+`NoDoctype` dans l'analyseur, un résolveur d'entités qui rend une source vide). Proposition, pour la branche qui tient
+ce code (la 0.4.292 l'a déjà) : 1. ne demander cette fonction qu'à l'analyseur qui la connaît (Xerces) : rien ne
+change sur la JVM, le bruit s'éteint sur le téléphone (recommandée) ; 2. la retirer, les trois autres gardes suffisent ;
+3. laisser tel quel. Rien de codé ici (ni carte, ni caméra, ni crédits) ; la version d'essai peut le prendre sur
+demande.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -1054,6 +1143,18 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
 16. **Couverture** (`claude/epic-cannon-mlnbm6`), pour information : la ligne repliable « Données » d'« Enregistrer une
     zone » (zones de quiétude, et depuis `498d3374` le réseau mobile) est décrite dans `docs/specs/calques-donnees.md`
     (§ 6), mais pas dans `docs/specs/ui-index.md` (ligne T5), l'index des écrans à tenir à jour.
+17. **Pente** (`claude/modest-albattani-z1ltvt`), chiffres des massifs (P41.1.7.4.2), vu en lisant le code, pas
+    essayé : ils sont placés quand une de leurs clés change, pour la caméra de ce moment. Quand on ouvre ou ferme le
+    panneau d'un outil (Dessin, Mesure ; dans la version d'essai aussi « Soleil et vue »), la carte au zoom des
+    chiffres, le centre de la carte glisse en 300 ms (`setCentreInsets`) : les chiffres sont placés quand les mesures
+    du panneau changent (la colonne des boutons de droite, une de leurs clés, monte avec lui), au début du glissement,
+    et pas replacés à sa fin, la cible de la caméra ne changeant pas (`state.camera` inchangé). Ils restent décalés de
+    la moitié de l'écart entre la place prise en bas et celle prise en haut. Une façon de faire : les replacer à chaque
+    arrêt de la caméra (un compteur des `onCameraIdle` du contrôleur parmi leurs clés), pas seulement quand
+    `state.camera` change. La version d'essai a corrigé le même décalage après une recréation, dans le code commun de
+    la caméra (§ 3.18, remarque 2). Vu aussi : leur partie libre s'arrête en haut de la barre ou d'un panneau de la
+    carte (`chromeTop`), pas en haut du panneau d'un outil : avec Dessin, Mesure ou « Soleil et vue » ouvert, un
+    chiffre peut se placer sous le panneau.
 
 ## 6. Vérifications
 
@@ -1319,6 +1420,20 @@ Version 0.4.1207 sur GitHub :
   publiée (« No release APK in android-0.4.1207 (publish: skipped) »).
 - Rien de ce contrôle n'ouvre « Guide », « Enregistrer une zone » ni les photos d'un waypoint : leur essai à l'écran
   revient à `branch-check.sh` (session maître).
+
+Version 0.4.1208 (remarques de l'essai de la 0.4.1207, § 3.18), en local :
+
+- `./gradlew spotlessApply` seul (rien à reprendre) ; tests ciblés : `MapCameraRecreateTest` (3, nouveau : la caméra
+  gardée avant que la carte soit prête, reprise par `attach`, la marge d'un panneau d'outil gardée pour elle),
+  `MapViewTeardownTest` (2), `PhotoDirectionRecreateTest` (1), `SketchToolTest` (9) : verts ;
+- `./gradlew check --continue` : **vert** en 6 min 36 s : `:core` 1910 (4 sautés), `:app` 1162 (339 sautés),
+  `:data` 564 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16, `RiskParityTest` 3 et
+  `TerrainParityTest` 5 (moteur natif inchangé), `SilentFailureTest` 2 ; aucun échec ; lint vert ;
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 7 min 24 s (« version 0.4.1207 →
+  0.4.1208 ») ; mêmes nombres de tests, aucun échec ; APK `ToolMap-debug-0.4.1208.apk` ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
+- Pas d'émulateur dans la session cloud : la recréation (thème, taille du texte) avec « Soleil et vue » ouvert, les
+  chiffres des massifs et « Réseau affiché » reviennent à l'essai de la session maître.
 
 Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte × 1,3 avec un panneau de la carte ouvert
 (« © OSM · IGN » et « − » sur les pastilles du haut dans la 0.4.1206 ; « − » seul dans la 0.4.1207, où la couverture

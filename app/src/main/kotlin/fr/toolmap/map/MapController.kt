@@ -96,6 +96,12 @@ class MapController(
     private val appContext: Context,
     /** The red night (P41.16): black background where no tile is drawn, tracks as a light line on a dark border. */
     private val redNight: Boolean = false,
+    /**
+     * The camera the map opens on, [liveCamera] until the style is loaded: a screen made anew (another theme, another
+     * text size) showed the boxes, the scale and the « Légende » pill of the default view 1 to 2 s (essai du
+     * 2026-12-15).
+     */
+    initialCamera: CameraState = CameraState(),
 ) {
     private var map: MapLibreMap? = null
     private var style: Style? = null
@@ -183,7 +189,15 @@ class MapController(
         private set
 
     /** Camera as it is right now (updated continuously while the user moves the map). */
-    var liveCamera by mutableStateOf(CameraState())
+    var liveCamera by mutableStateOf(initialCamera)
+        private set
+
+    /**
+     * The room a tool panel leaves at the top and at the bottom of the map ([setCentreInsets]), in px. Asked before the
+     * style is loaded, it is given to the camera at once when it is, with the camera the map opens on.
+     */
+    @VisibleForTesting
+    internal var centreInsets = 0 to 0
         private set
 
     var locationMode by mutableStateOf(LocationMode.FREE)
@@ -229,6 +243,7 @@ class MapController(
         mapView.addOnDidFinishRenderingFrameListener { _, _, _ -> if (ghosts.isNotEmpty()) ghostFrameSeen = true }
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
         detached = false
+        liveCamera = initial
         mapView.getMapAsync { m ->
             // A view destroyed before its map was ready: nothing to do with that map.
             if (detached) return@getMapAsync
@@ -245,6 +260,13 @@ class MapController(
             m.setStyle(Style.Builder().fromJson(StyleApplier.BASE_STYLE)) { loaded ->
                 if (detached) return@setStyle
                 style = loaded
+                // The room of an open tool panel first, at once: the map comes back where it was instead of sliding
+                // there once ready, and what is placed when it is ready (the numbers of the massifs) is placed for that
+                // camera (essai du 2026-12-15: a number 14 dp off after a change of theme).
+                val (top, bottom) = centreInsets
+                if (top != 0 || bottom != 0) {
+                    m.moveCamera(CameraUpdateFactory.paddingTo(0.0, top.toDouble(), 0.0, bottom.toDouble()))
+                }
                 moveTo(initial)
                 m.addOnCameraMoveListener {
                     liveCamera = readCamera(m)
@@ -962,12 +984,15 @@ class MapController(
     /**
      * Puts the centre of the map (camera target, centre point) in the middle of what a tool panel leaves visible:
      * [top] px under the top of the map, [bottom] px above its bottom (`docs/previews/p19-reticule.html`). The point
-     * under the centre stays under it: the map slides with it. Both 0 bring it back to the middle of the screen.
+     * under the centre stays under it: the map slides with it. Both 0 bring it back to the middle of the screen. Before
+     * the style is loaded, kept for the camera the map opens on ([attach]).
      */
     fun setCentreInsets(
         top: Int,
         bottom: Int,
     ) {
+        centreInsets = top to bottom
+        if (!isReady) return
         val m = map ?: return
         val padding = m.cameraPosition.padding
         if (padding != null && padding[1] == top.toDouble() && padding[3] == bottom.toDouble()) return
