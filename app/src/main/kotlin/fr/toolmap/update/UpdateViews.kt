@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -205,8 +206,16 @@ fun UpdatesDialog(
                             .toggleable(ui.checkOnLaunch, role = Role.Switch, onValueChange = onCheckOnLaunch),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.updates_on_launch), modifier = Modifier.weight(1f))
-                    Switch(checked = ui.checkOnLaunch, onCheckedChange = null)
+                    // 12 dp between the text and the switch, as in the validated aperçu (`.swrow`, gap 12 px).
+                    Text(
+                        stringResource(R.string.updates_on_launch),
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    )
+                    Switch(
+                        checked = ui.checkOnLaunch,
+                        onCheckedChange = null,
+                        modifier = Modifier.testTag(UPDATES_ON_LAUNCH_SWITCH_TAG),
+                    )
                 }
             }
         },
@@ -633,3 +642,5 @@ private fun fileSize(
 
 /** The amber of the warnings (« Installation refusée »), as in the previews. */
 private val WARNING = Color(0xFFB26A00)
+
+internal const val UPDATES_ON_LAUNCH_SWITCH_TAG = "updates-on-launch-switch"

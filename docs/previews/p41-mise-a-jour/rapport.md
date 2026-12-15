@@ -1670,3 +1670,29 @@ l'application.
 `./gradlew check assembleDebug` vert (0.4.1112).
 
 Code prêt pour l'essai : P41.18.11 (thème sombre : rien à corriger ; test de rendu `UpdateRenderTest`), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12
+
+## 2026-12-15 — « Rechercher au lancement » : 12 dp avant l'interrupteur
+
+**Retour de la session principale** (essai de 28e7b066, 0.4.1112, en clair, en sombre et à × 1,3) : conforme, aucun
+plantage. À × 1,3, le texte « Rechercher au lancement » arrivait à 5 dp de son interrupteur (16 dp dans les autres
+réglages).
+
+**L'aperçu validé montre l'écart** : sa ligne `.swrow` met 12 px entre le texte et l'interrupteur (`gap: 12px`). Le code
+n'en mettait aucun. **Corrigé** : 12 dp à droite du texte, comme l'aperçu ; rien ne change à la taille de police
+normale, où le texte est loin de l'interrupteur.
+
+**Comment c'est vérifié.** `UpdatesDialogTest` (5 tests) : à × 1,3, au moins 12 dp entre le texte et l'interrupteur ;
+le test échoue sans le correctif (0 dp mesuré dans Robolectric) et passe avec.
+`./gradlew check assembleDebug` vert (0.4.1113).
+Run « CI » 49425957468 (9f652a1) vert, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
+
+## 2026-12-15 (suite) — Essai de 9f652a1 : P41.18.7 conforme
+
+**Retour de la session principale** (essai de 9f652a1, 0.4.1113, émulateur du poste) : P41.18.7 conforme, rien à
+corriger. « Rechercher au lancement » garde 12 dp avant son interrupteur, comme l'aperçu validé ; à × 1,3 le texte passe
+sur deux lignes sans rien couper ; à × 1,0 rien d'autre n'a bougé. Les 16 dp de sa demande étaient une erreur de sa
+part : rien n'est changé. Pas encore essayé : une vraie mise à jour téléchargée puis installée.
+
+Code prêt pour l'essai : P41.18.7 (9f652a1), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
