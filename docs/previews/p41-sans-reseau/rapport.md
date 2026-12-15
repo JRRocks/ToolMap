@@ -1504,3 +1504,65 @@ CI verte : run 49499401900 (contrôle sur émulateur compris).
 La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, carte placée sur la position reçue en « Suivi » (dd4a05f)
+
+## 33. Code, 2026-12-15 : zoom dans une bande étroite, feuille et sa trace, tuiles égales
+
+Essai de `dd4a05f` (0.4.824) par la session maître : deux défauts, trois remarques. Corrigé en `bcab17a` (0.4.826),
+trace de diagnostic en `270d65b` (0.4.827).
+
+**1. Premier lien, carte « Ouvrir par défaut », « Suivi » : la carte restait à l'échelle du monde.** Cause trouvée : la
+bande libre au-dessus de la carte (82 à 109 dp) est plus petite que la marge de cadrage (48 dp en haut et en bas).
+MapLibre n'avait plus de place pour la boîte et rendait le zoom minimal, d'où l'échelle du monde. Le repère était bien
+au milieu de la bande. Le zoom se calcule maintenant dans `:core` (`MapShift.fitZoom`), dans une bande dont la marge
+se réduit au quart de sa hauteur (`MapShift.band`). Une bande de moins de 64 dp (la carte sur la boîte du centre, à
+360 dp × 1,3) laisse les boîtes de côté et cadre entre le haut de la carte et la carte « Ouvrir par défaut ». Si la place
+manque encore, elle garde 64 dp au-dessus de la feuille. Tests : `MapShiftTest` (boîte de 500 m dans 100 dp : zoom
+de rue ; bandes étroite, couverte, presque pleine).
+
+**2. Feuille revenue 90 dp plus bas après une recréation (une fois sur deux) : cause non trouvée.** Non reproduite sous
+Robolectric avec la police du système et le rendu natif : contenu qui grandit avant, pendant et après l'ouverture,
+état sauvé puis rendu. Le correctif est donc une garde, pas la réponse.
+
+- **Ce que la garde protège** : la feuille « Position reçue » (avec ou sans la carte « Ouvrir par défaut ») et la liste.
+  Quand la hauteur de son contenu change (la ligne « 1,57 km · cap » qui arrive avec la position après l'ouverture,
+  l'une des deux causes possibles) ou quand les marges système de la fenêtre changent (marges arrivées après la
+  première mise en page, l'autre cause possible), la feuille est renvoyée à sa pleine hauteur. Elle ne l'est pas
+  pendant qu'on la tire vers le bas pour la fermer. Si la cause est ailleurs (rien ne change après la pose), la garde ne
+  fait rien, et la trace le montrera.
+- **La trace** : `adb logcat -s ToolMapSheet`, rien à l'écran. Chaque ligne : `#n` (ordre), `t=` (ms depuis le
+  démarrage du téléphone), puis l'événement :
+  - `screen.create recreated=true|false` : l'activité est (re)faite ;
+  - `theme.applied dark=true|false` : le thème avec lequel l'écran se dessine ;
+  - `map.ready` : la carte peut être cadrée ;
+  - `sheet.content h=` et `sheet.window h=` : hauteurs en px du contenu de la feuille et de sa fenêtre, à chaque
+    changement ;
+  - `sheet.settled state= offset= expected= window= content= handle=` : la feuille s'est arrêtée. `offset` est le haut
+    de la feuille dans sa fenêtre ; `expected` le haut à pleine hauteur (fenêtre − contenu − poignée de 48 dp). Les deux
+    sont égaux quand c'est juste ; `offset` plus grand (de l'ordre de 237 px à 2,625 px/dp) quand la feuille est trop
+    basse ;
+  - `sheet.reexpand reason=content:<h>,insets:<haut>/<bas> state=` : la garde renvoie la feuille à pleine hauteur, et
+    pourquoi.
+- **Lecture** : une feuille trop basse se voit par un dernier `sheet.settled` avec `offset > expected`. Les lignes
+  `sheet.content`, `sheet.window` et `sheet.reexpand` juste avant disent si le contenu ou la fenêtre ont changé après la
+  pose. Leur ordre face à `theme.applied` et `map.ready` situe le moment. Dans les tests, la trace donne
+  `offset=365 expected=365`.
+
+**3. Tuiles de hauteurs différentes** : elles prennent la hauteur de la plus haute, comme sur `n12-5.png`. `ActionTiles`
+et `ActionTile` reçoivent un `modifier` facultatif ; les autres écrans ne changent pas. Test reproduisant tes chiffres :
+162 contre 140 px à 360 dp × 1,0 sans la correction, égales avec.
+
+**4. « Positionnement » à 360 dp × 1,3 (« Bou… », « Expl… »)** : cette branche ne touche pas ce panneau. C'est déjà
+ainsi dans le code de `main` ; je n'y touche pas.
+
+**5. La carte « Ouvrir par défaut » ne revient pas après une recréation** : voulu. Elle est notée « proposée » dès
+qu'elle paraît, une seule fois (question 24 B).
+
+Pour la session qui tient le mode « Opération » : `OperationScreensTest` (« the rhythm of the positions… », ligne 250,
+attente en temps réel) a échoué une fois pendant un `./gradlew check` complet ici, puis est passé seul et au lancement
+suivant. Ce test n'est pas touché par cette branche ; il dépend du temps réel sous charge.
+
+CI verte : run 49549671335 (`270d65b`, contrôle sur émulateur compris).
+
+La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, zoom dans une bande étroite, tuiles égales, trace de la feuille (270d65b)
