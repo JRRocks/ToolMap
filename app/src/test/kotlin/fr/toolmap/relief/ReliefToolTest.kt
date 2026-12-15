@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -315,6 +316,53 @@ class ReliefToolTest {
         assertEquals(l.layoutInput.text.length, l.getLineEnd(0), "Hours cut: ${l.layoutInput.text}")
         assertTrue(l.getLineRight(0) <= l.size.width + 0.5f, "Hours cut: ${l.layoutInput.text}")
         night = false
+        fontScale = 1f
+    }
+
+    /**
+     * The day row (essai du 2026-12-15): the date keeps a visible margin from the discs of its arrows, « Maintenant »
+     * stays clear of the touch area of « › » (4 dp beyond its disc), and the date reads whole, on one line or as the
+     * day of the week then the day with its month. At 360 dp with the text 1,3 times larger, the longest months do not
+     * fit: that waits for the user's choice (rapport § 43).
+     */
+    @Test
+    fun keepsTheDateClearOfItsArrows() = checkTheDayRow(listOf(1f))
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
+    fun keepsTheDateClearOfItsArrowsAt411() = checkTheDayRow(listOf(1f, 1.3f))
+
+    private fun checkTheDayRow(scales: List<Float>) {
+        openAtChamonix()
+        vm.closeSheet()
+        val dp = rule.density.density
+        for (scale in scales) {
+            for (date in listOf(LocalDate.of(2026, 9, 30), LocalDate.of(2026, 12, 15))) {
+                vm.shiftDay(java.time.temporal.ChronoUnit.DAYS.between(vm.ui.value.date, date))
+                fontScale = scale
+                show()
+                val previous = rule.onNodeWithContentDescription("Jour précédent").fetchSemanticsNode().boundsInRoot
+                val next = rule.onNodeWithContentDescription("Jour suivant").fetchSemanticsNode().boundsInRoot
+                val now = rule.onNodeWithText("Maintenant").fetchSemanticsNode().boundsInRoot
+                val node = rule.onNodeWithTag("relief-date", useUnmergedTree = true).fetchSemanticsNode()
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+                val l = layouts.single()
+                val text = l.layoutInput.text.text
+                val left = node.boundsInRoot.left
+                val ink = (0 until l.lineCount).map { left + l.getLineLeft(it) to left + l.getLineRight(it) }
+                ink.forEach { (a, b) ->
+                    assertTrue(
+                        a >= previous.right + 4 * dp - 0.5f,
+                        "$scale $text: ${a / dp} by ‹ ${previous.right / dp}",
+                    )
+                    assertTrue(b <= next.left - 4 * dp + 0.5f, "$scale $text: ${b / dp} by › ${next.left / dp}")
+                }
+                assertTrue(now.left >= next.right + 4 * dp - 0.5f, "$scale « Maintenant » in the touch area of ›")
+                val lines = (0 until l.lineCount).map { text.substring(l.getLineStart(it), l.getLineEnd(it)).trim() }
+                assertTrue(lines == listOf(text) || (lines.size == 2 && ' ' !in lines[1]), "$scale $text: $lines")
+            }
+        }
         fontScale = 1f
     }
 

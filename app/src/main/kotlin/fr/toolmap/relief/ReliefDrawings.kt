@@ -139,6 +139,7 @@ internal fun TimeSlider(
             val xOf = { m: Int -> inset + w * m / DAY_MINUTES }
             val small = TextStyle(fontSize = 13.sp, color = onSurface)
             val labelY = trackTop + trackH + 18.dp.toPx()
+            val markBoxes = mutableListOf<ClosedFloatingPointRange<Float>>()
             for (m in marks) {
                 val x = xOf(m)
                 drawLine(
@@ -150,11 +151,13 @@ internal fun TimeSlider(
                     ),
                     1.5.dp.toPx(),
                 )
-                centred(measurer, hhmm(m), small, x, labelY)
+                centred(measurer, hhmm(m), small, x, labelY)?.let(markBoxes::add)
             }
             val grey = TextStyle(fontSize = 13.sp, color = muted)
-            centred(measurer, "00:00", grey, inset + 14.dp.toPx(), labelY, avoid = marks.map(xOf))
-            centred(measurer, "24:00", grey, inset + w - 14.dp.toPx(), labelY, avoid = marks.map(xOf))
+            // The ends of the day give way to the label of a mark that they would touch, at any text size
+            // (« 19:1524:00 » at 360 dp, ×1,3, essai du 2026-12-15).
+            centred(measurer, "00:00", grey, inset + 14.dp.toPx(), labelY, avoid = markBoxes)
+            centred(measurer, "24:00", grey, inset + w - 14.dp.toPx(), labelY, avoid = markBoxes)
             val x = xOf(minute)
             val r = 13.dp.toPx()
             drawCircle(Color.White, r + 2.dp.toPx(), Offset(x, trackTop + trackH / 2))
@@ -180,13 +183,16 @@ private fun DrawScope.centred(
     style: TextStyle,
     x: Float,
     top: Float,
-    avoid: List<Float> = emptyList(),
-) {
+    avoid: List<ClosedFloatingPointRange<Float>> = emptyList(),
+): ClosedFloatingPointRange<Float>? {
     val layout = measurer.measure(text, style)
     val left = (x - layout.size.width / 2).coerceIn(0f, size.width - layout.size.width)
-    // The ends of the day give way to a mark that would touch them.
-    if (avoid.any { it > left - 8.dp.toPx() && it < left + layout.size.width + 8.dp.toPx() }) return
+    val right = left + layout.size.width
+    // Gives way to a label that it would touch, with a gap of 8 dp.
+    val gap = 8.dp.toPx()
+    if (avoid.any { it.start < right + gap && it.endInclusive > left - gap }) return null
     drawText(layout, topLeft = Offset(left, top - layout.size.height / 2))
+    return left..right
 }
 
 private fun hhmm(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)

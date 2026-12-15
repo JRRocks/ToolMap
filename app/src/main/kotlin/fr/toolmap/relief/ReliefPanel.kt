@@ -262,7 +262,8 @@ private fun SunTab(
             ui.date.format(pattern("EEEE d\u00A0MMMM")),
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
+            // A visible margin from the arrows' discs (essai du 2026-12-15).
+            modifier = Modifier.weight(1f).padding(horizontal = DATE_ARROW_GAP).testTag("relief-date"),
             maxLines = 2,
         )
         IconButton(
@@ -272,8 +273,9 @@ private fun SunTab(
         ) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.relief_next_day))
         }
+        // Clear of the arrow's touch area, which reaches 4 dp beyond its 40 dp disc (essai du 2026-12-15).
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = vm::now, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        OutlinedButton(onClick = vm::now, contentPadding = PaddingValues(horizontal = 8.dp)) {
             Text(stringResource(R.string.relief_now), maxLines = 1)
         }
     }
@@ -907,6 +909,9 @@ private val BUTTON_TEXT = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Me
 
 /** The room kept between a label and the rounded end of the tab selector. */
 private val SEGMENT_END_PAD = 8.dp
+
+/** Between the date and the discs of its arrows. */
+private val DATE_ARROW_GAP = 4.dp
 
 /** Between the ✓ and its label. */
 private val SEGMENT_ICON_GAP = 6.dp

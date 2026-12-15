@@ -1874,3 +1874,135 @@ Vérification :
     arrondi ;
   - la ligne des heures de la fiche, entière sur sa ligne.
 - Rendus : `img/code-15-segments-heures.png` (à gauche, l'onglet Ligne de vue ; à droite, la fiche).
+
+CI : run 49500263831 (commit d5ed5ea), verte, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.4.5, P41.5.2 (d5ed5ea)
+
+## 42. Essai de d5ed5ea : la date entière à 360 dp ×1,3 ; titre de la fiche et heure dorée cachée (2026-12-15)
+
+**1. La date entre les flèches se lit en entier, toujours sur deux lignes : le jour de la semaine, puis le jour et son
+mois.** Mesures à 360 dp ×1,3 :
+- la boîte de la date faisait 107,7 dp dans le test (103,7 dp sur l'émulateur) ;
+- « 15 décembre » demande 117 dp, « 30 septembre » (le mois le plus long) 123,7 dp, « 28 novembre » 116 dp.
+
+La place est reprise sans rien changer de ce que montrent les aperçus validés : même texte, même taille, même
+disposition.
+- L'écart de 8 dp entre « › » et « Maintenant » est retiré : la marge de toucher de la flèche les sépare déjà.
+- La marge intérieure de « Maintenant » passe de 12 à 8 dp.
+- La date peut aussi s'étendre sur les marges de toucher des deux flèches, 4 dp de chaque côté. Les flèches ont
+  une zone de toucher de 48 dp autour de leur rond de 40 dp, et rien n'y est dessiné. La zone de toucher des
+  flèches ne change pas.
+- La boîte gagne ainsi 24 dp : 131,7 dp dans le test, ≈ 127,7 dp sur l'émulateur, assez pour « 30 septembre ».
+
+Test : `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` vérifie que « mercredi » et « 30 septembre », puis
+« mardi » et « 15 décembre », sont chacun entiers sur leur ligne. Rendu : `img/code-16-date.png`.
+
+**2. Titre de la fiche « Soleil ici · mar. 15… » à 360 dp ×1,3.**
+- Les aperçus validés ne montrent pas ce titre à ×1,3 : l'aperçu 9 est au texte normal, et le titre y est entier.
+- À ×1,3, le titre tient sur une ligne et se termine par « … », comme les autres titres de panneau de l'application.
+- Rien n'est changé. Question pour l'utilisateur, avec les autres titres coupés au texte ×1,3 : faut-il laisser le
+  titre passer sur deux lignes à ce réglage ?
+
+**3. « Heure dorée » : l'heure cachée par le relief est en gris pâle, contraste 3,28:1 en clair.**
+- Cette couleur vient de l'aperçu 9 validé : le texte « 07:40–08:51 caché » y est en `#8A989E` sur blanc,
+  ≈ 2,9:1, encore plus pâle.
+- Le code a repris ce gris : `onSurfaceVariant` à 70 %, 3,28:1, à peine plus foncé.
+- Le pâle dit « caché par le relief », par opposition aux heures en gras où le soleil arrive.
+- Rien n'est changé. Pour 4,5:1, il faudrait `onSurfaceVariant` sans transparence (≈ 6:1). La différence avec les
+  heures au soleil tiendrait alors au gras et au mot « caché ». C'est à montrer à l'utilisateur.
+
+CI : run 49545287591 (commit c6a0640), verte, contrôle sur émulateur compris.
+
+Question pour l'utilisateur : au texte agrandi ×1,3, le titre de la fiche « Soleil ici · mar. 15 déc. » se termine par « … » : faut-il le laisser passer sur deux lignes ? Et l'heure dorée cachée par le relief, en gris pâle (3,28:1, comme l'aperçu 9) : la garder pâle, ou la foncer (≈ 6:1), la différence tenant alors au gras et au mot « caché » ?
+
+Code prêt pour l'essai : P41.4.5 (c6a0640)
+
+## 43. Essai de c6a0640 : la date ne recouvre plus les flèches ; à 360 dp ×1,3, choix à faire (2026-12-15)
+
+**Erreur du § 42, corrigée.** Le § 42 disait que la date s'étendait sur les marges de toucher des flèches, sans rien y
+dessiner. C'était faux : les flèches sont mises en page à 40 dp, et leur zone de toucher de 48 dp déborde de 4 dp
+autour, sans prendre de place. D'où les deux défauts de l'essai :
+- la date était dessinée sur les ronds (à 411 dp ×1,3 et à 360 dp ×1,0) ;
+- « Maintenant », collé au rond de « › », recouvrait la marge de toucher de la flèche : un toucher juste à droite de
+  « › » ramenait à aujourd'hui.
+
+Le § 42 disait aussi « toujours sur deux lignes ». Ce n'est pas vrai : la date tient sur une ligne quand elle a la place
+(à 1,0), et passe sur deux lignes sinon.
+
+**Corrigé :**
+- La date garde 4 dp au moins entre son texte et les ronds des flèches, quel que soit le mois.
+- L'écart de 8 dp entre « › » et « Maintenant » revient : la zone de toucher de « › » est de nouveau libre.
+- « Maintenant » garde sa marge intérieure de 8 dp (12 avant le § 42).
+- Test `ReliefToolTest.keepsTheDateClearOfItsArrows` (360 dp ×1,0 ; 411 dp ×1,0 et ×1,3 ; 30 septembre et
+  15 décembre) :
+  - le texte reste à 4 dp au moins de chaque rond ;
+  - « Maintenant » reste à 4 dp au moins du rond de « › » ;
+  - la date est sur une ligne, ou le jour de la semaine puis le jour et son mois.
+
+**Ce qui reste, à 360 dp ×1,3 seulement.** Avec ces marges, la boîte de la date fait 107,7 dp (≈ 104 dp sur
+l'émulateur). Les dates les plus longues demandent :
+
+| Date | Largeur demandée |
+|---|---|
+| « 30 septembre » | 123,6 dp |
+| « 15 décembre » | 117 dp |
+| « 28 novembre » | 116,6 dp |
+| « 31 octobre » | ≈ 96 dp, tient |
+
+Septembre, novembre et décembre se coupent donc encore (« 30 septemb »). Aucune place ne reste à reprendre sans changer
+ce qu'on voit au-delà des aperçus validés. Aperçus rendus par le code, à 360 dp ×1,3, le 30 septembre :
+`img/48-date-360-clair.jpg` et `img/49-date-360-sombre.jpg`. Le premier écran est l'état actuel, rogné.
+
+- **A, recommandée : le mois abrégé, seulement quand il ne tient pas** : « mercredi / 30 sept. ».
+  - Mêmes abréviations que la ligne sous le titre du panneau (« mer. 30 sept. 2026 »).
+  - Rien d'autre ne bouge. Les autres réglages gardent le mois en entier.
+- **B : « Maintenant » passe sous la rangée, à droite, seulement quand la date ne tient pas.**
+  - La date tient alors sur une ligne.
+  - Le panneau grandit d'une ligne (≈ 48 dp) et cache un peu plus la carte.
+- **C : « Maintenant » devient un bouton rond à icône (↻), seulement quand la date ne tient pas.**
+  - Le mot n'est plus écrit ; il reste lu par TalkBack.
+  - L'icône se comprend moins bien que le mot.
+
+**Autre défaut vu sur ces rendus** (pas dans l'essai) : à 360 dp ×1,3, sous le curseur de l'heure, l'heure du coucher
+touche « 24:00 » (« 19:1524:00 » le 30 septembre). Je le corrige dès que la date est réglée, sans changer l'aperçu :
+la marque du coucher cède la place, et « 24:00 » reste seul quand ils se touchent.
+
+Question pour l'utilisateur : à 360 dp avec le texte agrandi ×1,3, « mercredi 30 septembre » ne tient pas entre les flèches de la date : A le mois abrégé quand il ne tient pas, « 30 sept. » (recommandée), B « Maintenant » passe sous la rangée, ou C « Maintenant » devient un bouton à icône ?
+
+## 44. Aperçus « Soleil 21 » et « Soleil 22 » ; l'heure du coucher et « 24:00 » sous le curseur (2026-12-15)
+
+Rendus par le code de l'application, à 360 dp ×1,3, en clair et en sombre. Le point est le centre de Chamonix, pas
+une position réelle. Les variantes proposées ont été rendues par une modification temporaire, retirée ensuite : aucun
+code de l'application ne change avant la réponse de l'utilisateur.
+
+**Soleil 21 · Titre de la fiche « Soleil ici » au texte ×1,3** (`img/50-titre-fiche.jpg`) :
+- **Recommandée : le titre entier sur deux lignes**, la date insécable, « Soleil ici · / mar. 8 déc. ».
+  - La date est ce que le titre apprend : sans elle, on ne sait pas de quel jour parle la fiche.
+  - La bande du titre grandit d'une ligne, seulement quand le titre ne tient pas.
+  - Le même réglage pourrait servir aux autres titres coupés au texte ×1,3.
+- Aujourd'hui : une ligne, « Soleil ici · mar. 8 d… ».
+
+**Soleil 22 · Heure dorée cachée par le relief** (`img/51-heure-doree.jpg`, contrastes mesurés sur les rendus) :
+
+| Variante | Clair | Sombre |
+|---|---|---|
+| **Recommandée : le gris foncé**, `onSurfaceVariant` sans transparence | 6,45:1 | 8,15:1 |
+| Aujourd'hui : le gris pâle de l'aperçu 9, `onSurfaceVariant` à 70 % | 3,28:1 | 4,73:1 |
+
+- Avec le gris foncé, la différence avec les heures au soleil tient au gras et au mot « caché ». Elle reste nette sur
+  les rendus.
+- L'utilisateur a déjà trouvé un texte de ce panneau « totalement illisible » (§ 36) ; ce gris passe 4,5:1 dans les
+  deux thèmes.
+
+**L'heure du coucher et « 24:00 » sous le curseur** (rapport § 43) : corrigé, sans changer l'aperçu 8.
+- « 00:00 » et « 24:00 » cédaient déjà la place à une marque proche (lever, midi, coucher). Mais seule la position de
+  la marque comptait, pas la largeur de son heure écrite : au texte ×1,3, « 19:15 » touchait « 24:00 ».
+- Maintenant, c'est la boîte de l'heure de la marque qui compte, avec 8 dp d'écart. Le 30 septembre à 360 dp ×1,3,
+  « 24:00 » disparaît et « 19:15 » reste seul, comme à ×1,0.
+- Le § 43 disait l'inverse (« la marque du coucher cède la place ») : c'est « 24:00 » qui cède, comme l'aperçu 8.
+
+CI : run 49569145570 (commit fab1a79, qui contient aussi 38ea3df, § 43), verte, contrôle sur émulateur compris. Ses
+artefacts ont déjà été remplacés par le run d'une autre branche : la CI ne garde que le dernier APK de debug du dépôt.
+
+Code prêt pour l'essai : P41.4.5, la date sans recouvrir les flèches et « › » libre (§ 43), « 24:00 » sous le curseur (§ 44) (fab1a79)

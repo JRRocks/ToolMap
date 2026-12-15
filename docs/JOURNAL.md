@@ -701,6 +701,59 @@
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
 
+## 2026-12-15 — Session code-p41-relief (20) — [P41.4.5] Sous le curseur, « 24:00 » cède la place à l'heure du coucher ; aperçus 50 et 51
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre au curseur de l'heure l'aperçu 8 au texte ×1,3 ; aperçus « Soleil 21 » et « Soleil 22 » demandés par la session maître.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Curseur : « 00:00 » et « 24:00 » cèdent la place à la boîte de l'heure d'une marque, plus seulement à sa position.
+  - Aperçus 50 (titre de la fiche) et 51 (heure dorée cachée), rendus par une modification temporaire du code, retirée ensuite.
+  - Rapport § 44.
+- **Aperçus** : 50 et 51, en attente de la réponse de l'utilisateur (questions « Soleil 21 » et « Soleil 22 », posées par la session maître).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - Rendu du curseur le 30 septembre à 360 dp ×1,3 : « 19:15 » seul.
+  - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49569145570 (commit fab1a79, avec 38ea3df dont le run a été annulé par ce push) : verte, contrôle sur émulateur compris. Ses artefacts ont été remplacés par le run d'une autre branche (49568049241) : la CI ne garde que le dernier APK de debug du dépôt.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : les réponses « Soleil 20 » à « Soleil 22 » ; l'essai sur l'émulateur.
+
+## 2026-12-15 — Session code-p41-relief (19) — [P41.4.5] La date ne recouvre plus les flèches, « › » de nouveau libre
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les deux défauts de l'essai de c6a0640 : la date dessinée sur les ronds des flèches, et « Maintenant » sur la zone de toucher de « › ».
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Le débordement de la date sur les marges de toucher (§ 42) est retiré. Ces marges ne prennent pas de place : les flèches sont mises en page à 40 dp.
+  - La date garde 4 dp entre son texte et les ronds ; l'écart de 8 dp avant « Maintenant » revient.
+  - À 360 dp ×1,3, trois variantes rendues par le code pour les mois longs (aperçus 48 et 49), avec la question au rapport § 43.
+  - Vu sur ces rendus : sous le curseur, l'heure du coucher touche « 24:00 » ; correction prévue au § 43.
+- **Aperçus** : 48 et 49, en attente de la réponse de l'utilisateur.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheDateClearOfItsArrows` et `…At411`, nouveaux ; ils remplacent `keepsTheDateWholeAt360WithLargeText`.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la date se coupe encore à 360 dp ×1,3 pour septembre, novembre et décembre, en attendant le choix de l'utilisateur.
+- **Prochaine étape recommandée** : la variante choisie ; les marques sous le curseur ; l'essai sur l'émulateur.
+
+## 2026-12-15 — Session code-p41-relief (18) — [P41.4.5] La date entière à 360 dp avec le texte agrandi
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger le défaut de l'essai de d5ed5ea sur l'émulateur : la date entre les flèches rognée à 360 dp ×1,3.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Rangée du jour : sans écart avant « Maintenant », dont la marge intérieure passe à 8 dp. La date s'étend sur les marges de toucher des flèches.
+  - Rapport § 42 : la date ; le titre de la fiche et le gris de l'heure cachée, qui viennent de l'aperçu 9 et ne sont pas changés.
+- **Aperçus** : correction d'un écart à l'aperçu 8 validé, sans nouvel aperçu ; rendu `docs/previews/p41-relief/img/code-16-date.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` (nouveau).
+  - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49545287591 (commit c6a0640) : verte, contrôle sur émulateur compris.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; les réponses de l'utilisateur (rapport § 40 et § 42).
+
 ## 2026-12-15 — Session code-p41-relief (17) — [P41.4.5] Segments de même hauteur, ✓ dégagé, heures de la fiche entières
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger les trois défauts de l'essai de ffb676ba sur l'émulateur, à 360 dp ou à ×1,3.
@@ -717,6 +770,7 @@
 - **Tests / vérifications** :
   - `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` (nouveau).
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49500263831 (commit d5ed5ea) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : l'essai sur l'émulateur ; la réponse de l'utilisateur sur la lecture de l'heure (rapport § 40).
 
