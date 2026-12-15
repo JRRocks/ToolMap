@@ -20,6 +20,32 @@
 
 ---
 
+## 2026-12-15 — P41, suite 39 : version d'essai 0.4.1207 conforme sur l'émulateur et mise sur le Drive, 9e page complétée, essai 16 lancé (Claude, session maître sur le poste)
+
+**Objectif** : essayer sur l'émulateur la version d'essai 0.4.1207 (les neuf fonctions réunies) avant de la donner pour le téléphone ; compléter la 9e page de choix ; enchaîner l'essai des corrections de « Sans réseau » et du relief.
+
+**Essai 15** (version d'essai 0.4.1207, commit 9289ebaf, CI verte ; émulateur du poste sans fenêtre, sous-agent ; feuilles relues par la session maître) :
+- mise à jour par-dessus la 0.4.1206 sans désinstaller : waypoint et calques gardés, bandeau « ToolMap 0.4.1207 installée · Voir ce qui a changé », « Nouveautés » à jour ; 0 UNEXPECTED, 0 FATAL, 0 ANR ;
+- `smoke.sh` vert, moteur natif aux commandes ; recette de la carte détruite : 0 ligne « after the MapView was destroyed » ;
+- conformes : photos (feuilles à pleine hauteur dans 30 cas sur 30, puce « ± 5 m » 5 fois sur 5), couverture, relief, « Sans réseau », pente (bulletin d'essai fabriqué sur l'appareil, réseau coupé), « Rechercher au lancement », panneaux au-dessus de la barre des quatre menus (20 cas sur 20), garde du style ;
+- un ANR à 17:06 : le fil de rendu attendait le GPU de l'hôte (`eglSwapBuffers` puis `qemu_pipe_read`), pendant que composer3, surfaceflinger, le lanceur et systemui tournaient à ~100 % en noyau (systemui en ANR, puis arrêté). Même signature que les deux ANR précédents de cet émulateur (14 décembre, 15 décembre au matin) : rangé côté émulateur ; non revu ensuite malgré de nombreuses recréations. L'envoi de rapport (ProblemUpload) programmé ensuite n'est pas parti : réseau coupé, application désinstallée hors ligne ;
+- non essayé : antennes (aucun fichier de l'ANFR sur l'émulateur), bulletin réel de Météo-France (pas de clé), boutons qui téléchargent, vrai téléphone.
+
+**Livré pour le téléphone** : `ToolMap-debug-0.4.1207.apk` (APK de debug de la CI) copié dans le dossier Drive « APK debug », empreinte SHA-256 identique à l'original ; il s'installe par-dessus la 0.4.1206, données gardées.
+
+**Remarques envoyées à la session « P41 · Version d'essai pour le téléphone »**, à trier (déjà dans la 0.4.292 ou non, code d'origine ; tout changement visible nouveau repasse par un aperçu) : vue par défaut affichée 1 à 2 s pendant une recréation (8 rafales sur 18) ; case « 3 » d'un massif 14 dp plus haut par rapport à l'épingle après le passage en sombre ; carte vide ~5 s et crédits à moitié sous la feuille « Réseau mobile » après un changement de thème ; pastilles turquoise à 3,85:1 en thème clair ; problème prévu « xml.sax.feature_external_dtd » noté 5 fois.
+
+**9e page de choix complétée** (même adresse, coches gardées, 31 questions) : Couches 33 (titres entiers), Soleil 20 à 22 (date au petit écran, titre de « Soleil ici », gris de l'heure dorée cachée par le relief), Waypoints 25 à 28 (« Aller vers ce point » avec ToolMap ou une autre application).
+
+**Mise à jour, test instable réparé** (76cd661, CI verte) : `OperationScreensTest`. Cause lue dans le code du test : les deux horloges avançaient ensemble par pas de 100 ms, et l'anti-rebond de 1,2 s dépendait de la vitesse de la machine ; le test attend maintenant un état, puis avance l'horloge principale de 1,3 s par pas ; 20 passages sur 20 sous charge ; l'échec d'origine n'a pas été reproduit. Accepté.
+
+**Relief, corrections prêtes** (fab1a79, 0.4.631, CI verte) : date à 4 dp au moins des flèches, 8 dp rendus entre « › » et « Maintenant », « 24:00 » qui cède à l'heure du coucher. Son APK de debug a été supprimé par le nettoyage d'une autre exécution avant d'être récupéré (la CI ne garde que l'artefact de debug le plus récent, toutes branches confondues, et deux exécutions ont fini à 12 s d'écart) : exécution relancée pour le refaire (`gh run rerun 49569145570`).
+
+**En cours** : essai 16 sur l'émulateur. Partie A : « Sans réseau » 270d65b (0.4.827 : cadrage du premier lien, feuille « Position reçue » à pleine hauteur, tuiles d'action de même hauteur). Partie B : relief fab1a79, si son APK est là à la fin de la partie A.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai 16 et renvoyer les défauts aux sessions ; relayer les réponses de la 9e page quand l'utilisateur les donne ; refaire la version d'essai avec les corrections conformes.
 ## 2026-12-15 — P41, suite 38 : demande de l'utilisateur, « Aller vers ce point » avec ToolMap ou une autre application (Claude, session maître sur le poste)
 
 **Objectif** : recevoir une demande nouvelle de l'utilisateur et la confier, aperçus d'abord.
