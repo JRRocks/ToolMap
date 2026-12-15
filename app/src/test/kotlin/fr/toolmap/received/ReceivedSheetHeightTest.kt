@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import fr.toolmap.core.geo.PositionExtractor
@@ -32,6 +33,9 @@ import kotlin.test.assertTrue
 class ReceivedSheetHeightTest {
     @get:Rule
     val rule = createComposeRule()
+
+    /** What the sheet says it covers, for the map. */
+    private var sheetPx = 0
 
     private fun show(
         text: String,
@@ -65,6 +69,7 @@ class ReceivedSheetHeightTest {
                         onSearch = {},
                         onDismiss = {},
                         banner = if (banner) ({ OpenByDefaultCard({}, {}) }) else null,
+                        onSheetHeight = { sheetPx = it },
                     )
                 }
             }
@@ -85,6 +90,35 @@ class ReceivedSheetHeightTest {
         val save = rule.onNodeWithText("Enregistrer comme waypoint").fetchSemanticsNode().size.height
         val copy = rule.onNodeWithText("Copier les coordonnées").fetchSemanticsNode().size.height
         assertEquals(save, copy)
+    }
+
+    @Test
+    fun `the icons of the two tiles are on one line when only one name takes two lines`() {
+        show("Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h", banner = false, fontScale = 1f)
+        // The names start under their icons: the same top means the icons are on one line.
+        val save = rule.onNodeWithText("Enregistrer comme waypoint", useUnmergedTree = true).fetchSemanticsNode()
+        val copy = rule.onNodeWithText("Copier les coordonnées", useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(save.positionOnScreen.y, copy.positionOnScreen.y)
+    }
+
+    @Test
+    fun `the sheet tells the map its whole height, the drag handle once`() {
+        val screen = ApplicationProvider.getApplicationContext<Application>().resources.displayMetrics.heightPixels
+        // Without the card, the sheet draws its handle (48 dp) above the content: what it covers starts at the handle.
+        show("Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h", banner = false)
+        val handle = rule.onNodeWithContentDescription("Drag handle", substring = true).fetchSemanticsNode()
+        assertEquals(screen - sheetPx, handle.positionOnScreen.y.toInt())
+    }
+
+    @Test
+    fun `the sheet under its card tells the map the card and the sheet, no handle more`() {
+        val screen = ApplicationProvider.getApplicationContext<Application>().resources.displayMetrics.heightPixels
+        show("https://jrrocks.github.io/ToolMap/p#45.0921,6.0703,1824,5,1796736720", banner = true)
+        val title = rule.onNodeWithText("Ouvrir ces liens directement dans ToolMap").fetchSemanticsNode()
+        val top = screen - sheetPx
+        // The card starts where the sheet says: its title a padding under it, not 48 dp more.
+        val gap = title.positionOnScreen.y - top
+        assertTrue(gap in 0f..(24 * 2f), "title at ${title.positionOnScreen.y}, sheet from $top")
     }
 
     private fun grows(steps: Int) {

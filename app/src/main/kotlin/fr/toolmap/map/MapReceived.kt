@@ -14,10 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
@@ -141,8 +139,6 @@ internal fun ReceivedMarkers(
         if (!controller.isReady) return@LaunchedEffect
         controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()))
     }
-    // The drag handle of the sheet (48 dp) is above what the sheet measures.
-    val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
     // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
     LaunchedEffect(
         controller.isReady,
@@ -162,7 +158,7 @@ internal fun ReceivedMarkers(
                 p.lat + POINT_HALF_SPAN,
                 p.lon + POINT_HALF_SPAN,
                 top = top,
-                bottom = text.sheetPx + handle,
+                bottom = text.sheetPx,
             )
         } else {
             controller.fitBoundsBetween(
@@ -171,7 +167,7 @@ internal fun ReceivedMarkers(
                 positions.maxOf { it.lat },
                 positions.maxOf { it.lon },
                 top = top,
-                bottom = text.sheetPx + handle,
+                bottom = text.sheetPx,
             )
         }
     }
@@ -179,7 +175,6 @@ internal fun ReceivedMarkers(
 
 /** Half the side of the box framed around one position, in degrees (≈ 250 m): about zoom 15, as before. */
 private const val POINT_HALF_SPAN = 0.0025
-private val SHEET_HANDLE = 48.dp
 
 /** The sheet, the list or « Aucune position » of a received text, and what their buttons do on the map (P41.10.5). */
 @Composable

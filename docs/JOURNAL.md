@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 19) — [P41.10.3] Feuille « Position reçue » : causes trouvées par la trace
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `270d65b` (0.4.827) avec la trace : (1) avec la carte « Ouvrir par défaut », le point cadré 48 dp trop haut ; (2) après une recréation, la feuille à pleine hauteur 2 fois sur 36 seulement (cachée 11 fois, plus basse 23 fois) ; (3) 1 premier lien sur 11 sans feuille visible ; remarque : icônes des deux tuiles décalées quand un seul nom tient sur deux lignes.
+- **Copies** : suite de l'entrée précédente (0.4.827 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) la carte ajoutait la poignée de 48 dp à la hauteur de toute feuille, alors que la feuille sous la carte « Ouvrir par défaut » la dessine dans ce qu'elle mesure : chaque feuille donne maintenant elle-même sa hauteur entière, poignée comprise une fois. (2) et (3) même cause, lue dans la trace : le contenu de la feuille grandit pendant son ouverture (709 puis 883 px) ; la garde de 0.4.826 lançait `expand()` dans un `LaunchedEffect` lié à la hauteur, annulé par la hauteur suivante, ce qui arrêtait l'animation à mi-chemin (feuille basse) ou avant son départ (cachée, `offset=2400`), le `show()` de la feuille ayant déjà cédé la place ; avant la garde, l'animation d'ouverture finissait à l'ancienne hauteur (les 90 dp). La garde lance maintenant `expand()` dans la portée de la composition (pas d'annulation), agit aussi quand la feuille s'arrête plus bas que sa pleine hauteur, et laisse une feuille que l'utilisateur ferme. Remarque : les deux tuiles alignent icône et nom en haut (`ActionTile(alignTop)`), les icônes sur une ligne.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReceivedSheetHeightTest` : hauteur donnée à la carte (poignée comptée une fois, carte sans poignée en plus), icônes des tuiles sur une ligne, feuille posée avec `offset` = `expected` dans la trace ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : la croissance du contenu en deux temps pendant l'ouverture ne se reproduit pas sous Robolectric : à revoir sur l'émulateur avec la trace (gardée).
+- **Prochaine étape recommandée** : scénario de recréation sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 18) — [P41.10.3] Trace de diagnostic de la feuille « Position reçue »
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : la feuille revenue 90 dp plus bas après une recréation de l'écran (une fois sur deux) n'est pas reproduite dans les tests : la session maître demande de quoi la voir sur l'émulateur, sans rien changer à l'écran.

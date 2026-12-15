@@ -24,7 +24,7 @@ data class ReceivedText(
     val selected: Int? = if (found.positions.size == 1) 0 else null,
     /** Grows with each text, so that the map moves to every new one, even the same text again. */
     val serial: Long,
-    /** Pixels of the screen under the open sheet (with its card), so that the map frames the markers above it. */
+    /** Pixels of the screen under the open sheet (its card and drag handle included): the map frames the markers above. */
     val sheetPx: Int = 0,
 )
 

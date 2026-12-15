@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -86,6 +87,7 @@ import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -177,34 +179,41 @@ private fun InPlaceSheet(
 }
 
 /**
- * The state of a sheet open at its full height that stays so: when its content grows after it opened (the distance once
- * the position is known again, the screen made again) or the insets of the window come late, it goes back to its full
- * height instead of staying where it opened, its last row under the screen (seen once in two after a change of theme).
- * A sheet being dragged away is left alone. [height] is the height of its content, in pixels.
+ * The state of a sheet open at its full height that stays so. Its content grows just after it opens (the altitude, the
+ * distance « 1,57 km · cap » once the position is known, the screen made again): the opening animation of
+ * [ModalBottomSheet] then ends at the old height, the sheet lower by what was added (90 dp seen after a change of
+ * theme). So each new height or new insets of the window send it to its full height again, and so does a sheet that
+ * stops lower than its full height. The call runs in the scope of the composition: a later height does not cancel it
+ * half-way (which left the sheet low or hidden, the trace of 0.4.827). A sheet the user closes is left alone.
+ * [height] is the height of the content in pixels, [windowHeight] that of the window of the sheet, [handlePx] the drag
+ * handle the sheet draws above the content (0 when the content draws its own).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun fullSheetState(
     height: Int,
     windowHeight: Int,
-    /** The drag handle that the sheet draws above the measured content (none when the content draws its own). */
-    handle: Boolean = true,
+    handlePx: Int,
 ): SheetState {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing
     val top = insets.getTop(density)
     val bottom = insets.getBottom(density)
-    LaunchedEffect(height, top, bottom) {
-        if (height > 0 && state.targetValue == SheetValue.Expanded) {
-            SheetTrace.log("sheet.reexpand", "reason=content:$height,insets:$top/$bottom state=${state.currentValue}")
-            state.expand()
+    val closing = { state.currentValue == SheetValue.Expanded && state.targetValue == SheetValue.Hidden }
+    val reexpand = { reason: String ->
+        if (!closing()) {
+            SheetTrace.log("sheet.reexpand", "reason=$reason state=${state.currentValue}")
+            scope.launch { state.expand() }
         }
+    }
+    LaunchedEffect(height, windowHeight, top, bottom) {
+        if (height > 0 && windowHeight > 0) reexpand("content:$height,window:$windowHeight,insets:$top/$bottom")
     }
     // The trace (SheetTrace): the sizes as they change, and each time the sheet stops moving, where it is in its window.
     LaunchedEffect(height) { if (height > 0) SheetTrace.log("sheet.content", "h=$height") }
     LaunchedEffect(windowHeight) { if (windowHeight > 0) SheetTrace.log("sheet.window", "h=$windowHeight") }
-    val handlePx = if (handle) with(density) { SHEET_HANDLE.roundToPx() } else 0
     val windowNow by rememberUpdatedState(windowHeight)
     val heightNow by rememberUpdatedState(height)
     LaunchedEffect(state) {
@@ -213,11 +222,16 @@ private fun fullSheetState(
             .collect { (_, value) ->
                 val offset =
                     catchExpected("received.sheet.offset", IllegalStateException::class) { state.requireOffset() }
+                        .getOrNull()
+                        ?.toInt()
+                val expected = windowNow - heightNow - handlePx
                 SheetTrace.log(
                     "sheet.settled",
-                    "state=$value offset=${offset.getOrNull()?.toInt()} expected=${windowNow - heightNow - handlePx} " +
-                        "window=$windowNow content=$heightNow handle=$handlePx",
+                    "state=$value offset=$offset expected=$expected window=$windowNow content=$heightNow handle=$handlePx",
                 )
+                // Stopped lower than its full height while open: up again.
+                val low = offset != null && heightNow > 0 && windowNow > 0 && offset > expected + SETTLE_SLACK_PX
+                if (value == SheetValue.Expanded && low) reexpand("settled-low:${offset!! - expected}")
             }
     }
     return state
@@ -236,23 +250,27 @@ private fun SheetWithBanner(
     content: @Composable () -> Unit,
 ) {
     if (LocalSheetsInPlace.current) {
-        InPlaceSheet(banner) { Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() } }
+        val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
+        InPlaceSheet(banner) { Column(Modifier.onSizeChanged { onSheetHeight(it.height + handle) }) { content() } }
         return
     }
     var height by remember { mutableIntStateOf(0) }
     var windowHeight by remember { mutableIntStateOf(0) }
+    // The sheet without its card draws its drag handle above the content; the one with the card draws it inside.
+    val handlePx = if (banner == null) with(LocalDensity.current) { SHEET_HANDLE.roundToPx() } else 0
     val measured =
         Modifier
             .onSizeChanged {
                 height = it.height
-                onSheetHeight(it.height)
+                // The whole height of the sheet, its handle included: the map frames the positions above it.
+                onSheetHeight(it.height + handlePx)
             }.onGloballyPositioned { windowHeight = it.findRootCoordinates().size.height }
     if (banner == null) {
         // At its full height from the start: half open, a short screen or a large font cuts the row « Enregistrer
         // comme waypoint · Copier les coordonnées » (as on `n12-5.png`, the sheet shows it whole).
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            sheetState = fullSheetState(height, windowHeight),
+            sheetState = fullSheetState(height, windowHeight, handlePx),
             scrimColor = Color.Transparent,
         ) {
             Column(measured) { content() }
@@ -263,7 +281,7 @@ private fun SheetWithBanner(
     // whose window is transparent, so that no gap shows the map under it.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = fullSheetState(height, windowHeight, handle = false),
+        sheetState = fullSheetState(height, windowHeight, handlePx),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         shape = RectangleShape,
@@ -370,12 +388,13 @@ private fun ReceivedPositionSheet(
             PrimaryAction(SettingsIcons.NearMe, stringResource(R.string.tracks_go_to), tonal = false) {
                 onGoTo(NavTarget(position.lat, position.lon, position.label))
             }
-            // Both tiles as high as the higher one, as on `n12-5.png`, when one name goes on two lines.
+            // Both tiles as high as the higher one, their icons on one line, as on `n12-5.png`, when one name takes two lines.
             ActionTiles(Modifier.height(IntrinsicSize.Min)) {
                 ActionTile(
                     RouteIcons.AddLocationAlt,
                     stringResource(R.string.received_save),
                     modifier = Modifier.fillMaxHeight(),
+                    alignTop = true,
                 ) {
                     onSave(WaypointPrefillFromText(position.lat, position.lon, position.label, text, altitude))
                 }
@@ -383,6 +402,7 @@ private fun ReceivedPositionSheet(
                     MenuIcons.Copy,
                     stringResource(R.string.position_box_copy),
                     modifier = Modifier.fillMaxHeight(),
+                    alignTop = true,
                 ) {
                     onCopy(position)
                 }
@@ -496,6 +516,7 @@ private fun ReceivedListSheet(
     // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
     var listHeight by remember { mutableIntStateOf(0) }
     var listWindow by remember { mutableIntStateOf(0) }
+    val listHandle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
     val sheet: @Composable (@Composable () -> Unit) -> Unit =
         if (LocalSheetsInPlace.current) {
             { InPlaceSheet(null, it) }
@@ -503,7 +524,7 @@ private fun ReceivedListSheet(
             {
                 ModalBottomSheet(
                     onDismissRequest = onDismiss,
-                    sheetState = fullSheetState(listHeight, listWindow),
+                    sheetState = fullSheetState(listHeight, listWindow, listHandle),
                     scrimColor = Color.Transparent,
                 ) { it() }
             }
@@ -514,7 +535,7 @@ private fun ReceivedListSheet(
                 .fillMaxWidth()
                 .onSizeChanged {
                     listHeight = it.height
-                    onSheetHeight(it.height)
+                    onSheetHeight(it.height + listHandle)
                 }.onGloballyPositioned { listWindow = it.findRootCoordinates().size.height }
                 .navigationBarsPadding()
                 .padding(bottom = 12.dp),
@@ -643,6 +664,9 @@ private fun String.unbroken(): String = replace(' ', '\u00A0')
 
 /** The drag handle of [ModalBottomSheet], above its content. */
 private val SHEET_HANDLE = 48.dp
+
+/** A sheet stopped this much lower than its full height is put back (rounding of the offset). */
+private const val SETTLE_SLACK_PX = 2
 
 /** The text on one line, for a subtitle or a quote. */
 private fun oneLine(text: String): String = text.trim().replace(Regex("""\s+"""), " ")

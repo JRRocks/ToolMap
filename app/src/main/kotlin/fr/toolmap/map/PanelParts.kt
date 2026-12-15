@@ -284,6 +284,8 @@ internal fun RowScope.ActionTile(
     /** The colour of [icon] when it differs from the text's (the red sign of « Éviter cette zone »). */
     iconTint: Color? = null,
     modifier: Modifier = Modifier,
+    /** In a row of tiles made as high as each other: icon and name from the top, the icons of the row on one line. */
+    alignTop: Boolean = false,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -313,7 +315,7 @@ internal fun RowScope.ActionTile(
         Column(
             Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = if (alignTop) Arrangement.Top else Arrangement.Center,
         ) {
             Icon(icon, contentDescription = null, tint = iconTint ?: LocalContentColor.current)
             Spacer(Modifier.height(5.dp))
