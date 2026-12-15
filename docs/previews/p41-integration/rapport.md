@@ -93,18 +93,18 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 739 (artefact `toolmap-debug-apk` n° 16921413378,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49621345772/artifacts/16921413378`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1209.apk`), identifiant `fr.toolmap`, numéro de build 401209, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 743 (artefact `toolmap-debug-apk` n° 16931092506,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49640553551/artifacts/16931092506`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1210.apk`), identifiant `fr.toolmap`, numéro de build 401210, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1207, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
-  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706 et 729, 0.4.1200, 0.4.1201,
-  0.4.1203 à 0.4.1207, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle ; le run 737 de la
-  0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
+  0.4.1209, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729 et 739, 0.4.1200, 0.4.1201,
+  0.4.1203 à 0.4.1207 et 0.4.1209, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle ; le
+  run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 739 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 743 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -1053,11 +1053,11 @@ mot (quatre icônes nouvelles à dessiner, des boutons plus hauts, et le mot doi
 même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9) ; C n'y est pas encore
 mesuré.
 
-Réponse de l'utilisateur (2026-12-15) : « a, deux rangées si besoin ». Les mots décrivent A (le choix 2 ci-dessus :
-deux rangées de deux dès que les quatre mots ne tiennent pas sur une), alors que le message de la session maître dit
-que toutes les réponses suivent la recommandation (C, le choix 1), sauf la 8. Je code A, comme le disent les mots de
-l'utilisateur ; C (marges de 4 dp, deux rangées dès × 1,4) ne demande qu'un changement d'une ligne si c'était C
-(précision demandée en fin de rapport).
+Réponse de l'utilisateur (2026-12-15) : « a, deux rangées si besoin ». « a » est le premier choix de la liste, C
+(recommandé), qui passe lui aussi à deux rangées de deux quand les quatre mots ne tiennent plus sur une (dès × 1,4) ;
+la session maître le range avec les choix recommandés (« Toutes suivent ta recommandation, sauf la 8 »). C est codé
+dans la version d'essai suivante (0.4.1211). (La 0.4.1210 demandait une précision, A ou C : elle n'avait pas lieu
+d'être, les lettres des réponses suivent l'ordre des choix de la liste.)
 
 **Question 8 : l'en-tête de « Traces et waypoints » quand le texte est plus grand** (§ 3.13 ; bande commune des
 écrans, déjà dans la 0.4.292 publique). À l'échelle de police 1,3 de votre téléphone, les nombres sous le titre se
@@ -1570,10 +1570,19 @@ Version 0.4.1210 (relief et pente avancés, § 3.19), en local :
 - Pas d'émulateur dans la session cloud : la date de « Soleil et vue » et les chiffres des massifs avec le panneau d'un
   outil reviennent à l'essai de la session maître.
 
-Question pour l'utilisateur : « Version d'essai 7 », précision. Votre réponse « a, deux rangées si besoin » décrit A,
-alors que la session maître la range avec les choix recommandés (C). 1. A, comme vos mots : la rangée de quatre tant
-que les quatre mots y tiennent, sinon deux rangées de deux (à × 1,3, le panneau grandit d'une rangée) : c'est ce que
-je code ; 2. C : une rangée, marges de 4 dp, deux rangées seulement dès × 1,4 (`img/la-carte-suit-130-clair.png`,
-§ 3.15).
+Version 0.4.1210 sur GitHub :
 
-Code prêt pour l'essai : version 0.4.1209, commit c40633cf, run « CI » n° 739 vert (contrôle sur émulateur compris).
+- Commit `aaaa616b` (0.4.1210) poussé sur `claude/determined-bell-eysbyw` ; run « CI » n° 743 (49640553551) **vert** :
+  style, lint, tests, APK de debug et de release signés « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur
+  (API 34, `tools/emulator/smoke.sh`) de l'APK de release puis de debug : démarrés devant, sans plantage ni ANR, moteur
+  natif aux commandes (`abi=4`, x86_64) ; textes à l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue
+  dans ToolMap »), écrans du partage, feuilles « Position reçue » (lien `geo:`, page d'une position, de nouveau, partage
+  de texte), « 3 positions dans ce texte » et « Aucune position dans ce texte » ; moteur mesuré contre le code Kotlin
+  (gain de 1,8 à 50 selon l'étape ; l'ombre du relief et la vue d'ici à 1,0 et 0,9, comme avant) ; marques de
+  « Soleil et vue » sur la carte ; « OK: 101 screens of the « Opération » mode » ; « OK: 17 screens of the barometer
+  taken in barometer/, the alert checked (0 warnings) ». Aucune release publiée (« No release APK in android-0.4.1210
+  (publish: skipped) »). Artefacts : `toolmap-debug-apk` n° 16931092506, `emulator-check` n° 16931149016.
+- Ce contrôle n'ouvre pas « Soleil et vue » à 360 dp et ne place pas les chiffres des massifs avec le panneau d'un
+  outil : ces deux points reviennent à l'essai de la session maître.
+
+Code prêt pour l'essai : version 0.4.1210, commit aaaa616b, run « CI » n° 743 vert (contrôle sur émulateur compris).
