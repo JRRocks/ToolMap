@@ -118,6 +118,11 @@ class MapsRootActions(
     val onFavoriteRenamed: (previous: Workspace, name: String) -> Unit = { _, _ -> },
     /** The part of the map on screen: what « Calculer ici » computes (P41.12.6). */
     val visibleArea: () -> LonLatBox? = { null },
+    /**
+     * Whether the map is ready, read while composing: [visibleArea] is read again when it becomes so (a screen made
+     * anew after a change of theme, P41.12.6). A function, since the actions are remembered once by the map screen.
+     */
+    val mapReady: () -> Boolean = { true },
 )
 
 /**
@@ -263,6 +268,7 @@ fun MapsRootPanel(
                         ?.takeIf { layers[sheet].sourceId == BulletinTargets.IGN_SLOPES }
                         ?.let { change -> { on: Boolean -> change(layers[sheet].id, on) } },
                 visibleArea = actions.visibleArea,
+                mapReady = actions.mapReady(),
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -471,6 +477,7 @@ private fun LayerSheetContent(
     minSlopeLine: MinSlopeLine?,
     onBulletinOpacity: ((Boolean) -> Unit)?,
     visibleArea: () -> LonLatBox?,
+    mapReady: Boolean,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -518,7 +525,7 @@ private fun LayerSheetContent(
                     null
                 }
             },
-        notice = if (dataSet == DataSet.NETWORK) computeNotice(layer, vm, visibleArea) else null,
+        notice = if (dataSet == DataSet.NETWORK) computeNotice(layer, vm, visibleArea, mapReady) else null,
     )
     if (typing) AdjustDialog(Adjust.OPACITY, layer, vm) { typing = false }
     if (details) {
@@ -954,6 +961,7 @@ private fun computeNotice(
     layer: LayerConfig,
     vm: MapViewModel,
     visibleArea: () -> LonLatBox?,
+    mapReady: Boolean,
 ): (@Composable () -> Unit)? {
     val camera = vm.state.collectAsStateWithLifecycle().value.camera
     val work by vm.networkWork.state.collectAsStateWithLifecycle()
@@ -964,7 +972,7 @@ private fun computeNotice(
     val mode = NetworkParams.mode(DataParams.parse(layer.dataParams))
     val shown = facts.shownHere(mode)
     if (mode == NetworkParams.Mode.ARCEP || (shown != NetworkFacts.Shown.NOTHING && work.running == null)) return null
-    val area = remember(camera) { visibleArea() } ?: return null
+    val area = remember(camera, mapReady) { visibleArea() } ?: return null
     return {
         ComputeHereNotice(
             bytes = vm.networkWork.reliefEstimate(area).second,

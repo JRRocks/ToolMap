@@ -16,10 +16,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.time.LocalDate
@@ -44,6 +49,7 @@ class NetworkWork
         private val client: OkHttpClient,
         private val store: TileStore,
         private val offline: OfflineMode,
+        private val device: DeviceNetwork,
     ) {
         /** A work under way: [done] steps out of [total] (0 while it starts). */
         data class Running(
@@ -64,8 +70,13 @@ class NetworkWork
         private val mutable = MutableStateFlow(State())
         val state: StateFlow<State> = mutable.asStateFlow()
 
-        /** Offline, nothing can be fetched: « Calculer ici » and « Télécharger » are greyed (spec § 3.5). */
-        val offlineMode: StateFlow<Boolean> = offline.enabled
+        /**
+         * Offline, nothing can be fetched: « Calculer ici » and « Télécharger » are greyed (spec § 3.5), in the offline
+         * mode of ToolMap and when the phone has no network.
+         */
+        val offlineMode: StateFlow<Boolean> =
+            combine(offline.enabled, device.online) { mode, online -> mode || !online }
+                .stateIn(scope, SharingStarted.Eagerly, offline.isOffline() || !device.online.value)
 
         /** The elevations a computation of [box] fetches: tiles and bytes (spec § 4.4). */
         fun reliefEstimate(box: LonLatBox): Pair<Int, Long> {
@@ -75,6 +86,9 @@ class NetworkWork
 
         /** What « Télécharger » would add for [box]: ARCEP tiles and bytes. Blocking. */
         fun arcepEstimate(box: LonLatBox): Pair<Int, Long> = arcep.estimate(box)
+
+        /** The date of the ARCEP maps on the phone, `null` before their index is downloaded. */
+        fun arcepDate(): LocalDate? = arcep.index()?.date
 
         /** Computes the levels of [box] (the screen) in the background. */
         fun computeHere(box: LonLatBox) =
@@ -102,27 +116,36 @@ class NetworkWork
                 added > 0
             }
 
+        private val oneAtATime = Mutex()
+
+        /** Runs [work] once the work under way, if any, is done: a saved zone waits for « Calculer ici ». */
         private fun start(
             kind: Kind,
             work: () -> Boolean,
         ) {
-            synchronized(this) {
-                if (mutable.value.running != null) return
-                mutable.update { it.copy(running = Running(kind)) }
-            }
+            // Shown at once: the button greys before the work starts.
+            mutable.update { if (it.running == null) it.copy(running = Running(kind)) else it }
             scope.launch {
-                val changed =
-                    try {
-                        work()
-                    } catch (e: IOException) {
-                        // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5).
-                        Problems.expected("donnees.reseau.demande", e, "kind" to kind.name)
-                        true
-                    }
-                if (changed) tiles.forget()
-                mutable.update {
-                    State(running = null, generation = if (changed) it.generation + 1 else it.generation)
+                oneAtATime.withLock { execute(kind, work) }
+            }
+        }
+
+        private fun execute(
+            kind: Kind,
+            work: () -> Boolean,
+        ) {
+            mutable.update { it.copy(running = Running(kind)) }
+            val changed =
+                try {
+                    work()
+                } catch (e: IOException) {
+                    // Offline meanwhile, server or storage: what was done is kept, the card stays (spec § 3.5).
+                    Problems.expected("donnees.reseau.demande", e, "kind" to kind.name)
+                    true
                 }
+            if (changed) tiles.forget()
+            mutable.update {
+                State(running = null, generation = if (changed) it.generation + 1 else it.generation)
             }
         }
     }

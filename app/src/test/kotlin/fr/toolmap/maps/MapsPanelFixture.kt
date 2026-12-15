@@ -31,6 +31,7 @@ import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tiles.TileStore
 import fr.toolmap.data.workspaces.WorkspaceStore
+import fr.toolmap.datalayers.DeviceNetwork
 import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.map.MapViewModel
@@ -83,6 +84,9 @@ class MapsPanelFixture(
     val store = MbTilesStore(File(root, "tiles"), repository)
     private val offline = OfflineMode()
 
+    /** Whether the phone has a network (P41.12.6). */
+    val deviceOnline = kotlinx.coroutines.flow.MutableStateFlow(true)
+
     /** The settings both view models read: the tests of the bulletins set a key there (P41.1.8.5). */
     val settings = SettingsStore(File(root, "settings.json"))
 
@@ -103,6 +107,7 @@ class MapsPanelFixture(
             jobStore = jobs,
             quietZones = offlineQuietZones(File(root, "datasets-maps")),
             purges = TilePurgeScheduler { error("no WorkManager in this test") },
+            networkWork = offlineNetworkWork(File(root, "datasets-maps"), store, offline),
         )
 
     val vm =
@@ -118,7 +123,7 @@ class MapsPanelFixture(
             antennas = offlineAntennas(File(root, "datasets")),
             networkLevels = NetworkLevelStore(File(root, "datasets")),
             arcep = offlineArcep(File(root, "datasets")),
-            networkWork = offlineNetworkWork(File(root, "datasets"), store, offline),
+            networkWork = offlineNetworkWork(File(root, "datasets"), store, offline, DeviceNetwork(deviceOnline)),
         ).apply {
             for (layer in state.value.stack.topToBottom()) removeLayer(layer.id)
             if (builtin) {
@@ -153,6 +158,7 @@ fun offlineNetworkWork(
     dir: File,
     store: TileStore,
     offline: OfflineMode,
+    device: DeviceNetwork = DeviceNetwork(kotlinx.coroutines.flow.MutableStateFlow(true)),
 ): NetworkWork {
     val levels = NetworkLevelStore(dir)
     val arcep = offlineArcep(dir)
@@ -165,6 +171,7 @@ fun offlineNetworkWork(
         client = OkHttpClient(),
         store = store,
         offline = offline,
+        device = device,
     )
 }
 

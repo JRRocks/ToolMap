@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -146,6 +147,37 @@ class MapChromeLayoutTest {
         assertDisjoint(credits, bar)
         assertEquals(640f - 56f, bar.top)
         assertEquals(360f, zoom.right)
+    }
+
+    @Test
+    fun `the credits lifted by a tall panel are not laid over the boxes of the top left`() {
+        // « Légende » open with a large text (essai du 2026-12-14): the panel lifts the credits up to the pill.
+        val ceiling = with(androidx.compose.ui.unit.Density(1f)) { 200.dp.roundToPx() }
+        var shown = false
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(1f),
+            ) {
+                Box(Modifier.size(360.dp, 640.dp)) {
+                    MapBottomChrome(
+                        attribution = {
+                            Box(
+                                Modifier
+                                    .size(300.dp, 30.dp)
+                                    .testTag("credits")
+                                    .onGloballyPositioned { shown = true },
+                            )
+                        },
+                        bar = { Box(Modifier.size(250.dp, 56.dp).testTag("bar")) },
+                        end = { Box(Modifier.size(48.dp, 104.dp)) },
+                        lift = 400.dp,
+                        ceiling = ceiling,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertTrue(!shown, "credits placed over the boxes")
     }
 
     @Test

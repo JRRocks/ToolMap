@@ -2037,3 +2037,109 @@ Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », po
 
 Question pour l'utilisateur : pendant « Calculer ici », garder la barre d'avancement sous le texte de l'encart
 (`img/code-04-calcul-en-cours.png`, recommandé) ou ne rien montrer d'autre que le bouton grisé ?
+
+### 21.21 — 2026-12-15 : corrections de l'essai de `14702d6a` (0.4.534)
+
+Essai de la session maître sur l'émulateur, en clair, en sombre et à 130 %. Corrigé, chacun avec un test :
+- **Réseau coupé** : « Calculer ici » et « Télécharger » se grisent aussi quand le téléphone n'a ni Wi-Fi ni données
+  mobiles, pas seulement en mode hors ligne de ToolMap (spec § 3.5). Ils redeviennent actifs quand le réseau revient.
+  Test : `NetworkNoticeTest`.
+- **Nombre et unité séparés en fin de ligne** : espace insécable dans « 30 km », « ≈ 5,3 Mo », « 1 tuile, ≈ 40 Ko »
+  et dans le poids de la ligne « Données » d'« Enregistrer une zone » (« 9 Ko »). Tests : `NetworkNoticeTest`,
+  `SaveAreaDataTest`.
+- **Attribution sur la pastille « Légende »** : l'aperçu validé 15 ne la montre pas là. Quand un grand panneau la
+  pousse jusqu'aux boîtes du haut, elle n'est plus dessinée ; ailleurs, elle reste à sa place. Test :
+  `MapChromeLayoutTest`. Les panneaux restent sous la barre, comme demandé (la version d'essai les place déjà
+  au-dessus) ; une fois les deux branches réunies, l'attribution ne devrait plus monter si haut.
+- **Après un changement de thème** : l'aire de l'écran se relit dès que la carte est prête. L'encart « Pas de carte
+  de l'ARCEP ici » et celui de « Calculer ici » reviennent sans qu'on bouge la carte.
+
+**Données introuvables** : la spec et les aperçus validés ne disent pas ce que voit l'utilisateur quand le fichier
+des antennes ou les tuiles de l'ARCEP manquent (pas encore publiés, serveur injoignable). Aujourd'hui, l'échec est
+noté au journal, mais rien ne change à l'écran et le bouton reste actif. Rien n'est codé ; voici l'état actuel et
+trois variantes, en clair (`img/echec-variantes-clair.png`) et en sombre à 130 %
+(`img/echec-variantes-sombre-130.png`) :
+- **A** · une ligne dans l'encart (« Le fichier des antennes n'a pas pu être téléchargé. Réessayez plus tard. ») et
+  le bouton devient « Réessayer » ;
+- **B** · un message en bas de l'écran, l'encart inchangé ;
+- **C** · l'encart dit pourquoi, sans bouton.
+
+Recommandation : **A**. L'utilisateur voit la cause là où il a touché, et peut réessayer quand le réseau ou les données
+reviennent. B disparaît au bout de quelques secondes ; C empêche de réessayer. Même forme pour « Télécharger » des
+cartes de l'ARCEP (« Les cartes de l'ARCEP n'ont pas pu être téléchargées. »).
+
+Code prêt pour l'essai : corrections de l'essai de `14702d6a` (réseau coupé, insécables, attribution, changement de
+thème)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`)
+
+### 21.22 — 2026-12-15 : « Calculer ici » après un changement de thème (essai de `159c1258`)
+
+L'essai de la session maître a montré que la correction 4 ne tenait pas pour la fiche du calque : l'encart « Réseau
+pas encore calculé ici » disparaissait au changement de thème et ne revenait qu'en rouvrant la fiche. Le panneau
+« Réseau affiché » en mode Carte ARCEP était bon.
+
+**Cause** : l'écran de la carte garde les actions de « Cartes et calques » d'une composition à l'autre. L'état « carte
+prête » qu'elles portaient restait celui de la recréation de l'écran, quand la carte n'est pas encore prête. Il est
+maintenant lu par une fonction pendant la composition : l'encart revient dès que la carte est prête, sans fermer la
+fiche.
+
+**Comment c'est vérifié** : `NetworkNoticeTest` reproduit la recréation (actions gardées, carte pas prête : pas
+d'encart ; carte prête : l'encart et « Calculer ici » reviennent). `./gradlew check assembleDebug` vert.
+
+Code prêt pour l'essai : « Calculer ici » après un changement de thème (correction 4 de l'essai de `14702d6a`)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
+
+### 21.23 — 2026-12-15 : remarques de l'essai de `1846eb74`
+
+L'essai de la session maître est conforme, sans défaut. Réponses à ses deux remarques (aucun changement de code) :
+
+1. **Titres coupés par « … » à la police 1,3.** Les aperçus validés sont tous à la police 1,0, et les titres y
+   tiennent sur une ligne : « Zones de quiétude de la faune » (`img/08-fiche-calque-quietude.png`), « Tétras-lyre · Rif
+   Nel » (`img/08-fiche-zone.png`). Aucun aperçu ne montre un titre sur deux lignes, donc ce n'est pas un écart :
+   rien n'est changé. Le titre d'une fiche de calque est l'en-tête commun à toutes les fiches de « Cartes et calques »
+   (une ligne, « … » au bout), comme pour toute carte au nom long. Le nom d'une zone a déjà deux lignes au plus avant
+   le « … » : une réserve naturelle au nom très long les dépasse à la police 1,3. À montrer à l'utilisateur ; une
+   autre règle (plus de lignes, ou le nom entier) passerait par un aperçu.
+2. **« Antennes sur la carte » allumé en Auto, éteint en Carte ARCEP.** C'est voulu, mais ce n'est pas un réglage par
+   mode : il n'y a qu'un réglage. En mode Carte ARCEP, les antennes ne sont pas dessinées et l'interrupteur se montre
+   éteint et grisé, comme dans l'aperçu validé `img/04-reseau-affiche-arcep.png` (« Les antennes se cachent dans ce
+   mode », spec § 4.7). Revenu en Auto ou en Calculé, il reprend l'état choisi par l'utilisateur.
+
+Code prêt pour l'essai : « Calculer ici » et « Télécharger » avec leurs corrections (`1846eb74`, essai conforme)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
+
+### 21.24 — 2026-12-15 : le réseau mobile dans « Enregistrer une zone » (`498d3374`)
+
+**Ce qui marche** (spec § 6, aperçu validé `img/10-enregistrer-zone-A.png`) : « Données » offre le calque « Réseau
+mobile » de la pile, coché d'office, dans le mode de son calque.
+- **Auto ou Calculé** : « Réseau mobile · calculé », « 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le
+  calcul · 3 Ko gardés » (altitudes de la zone et des 30 km autour ; niveaux gardés : les cases de la zone au zoom 12,
+  10 couches, spec § 4.4).
+- **Carte ARCEP** : « Réseau mobile · carte ARCEP », « 1 tuile à télécharger · 40 Ko · ARCEP du 30/06/2026 ». Tant que
+  l'index de l'ARCEP n'est pas sur le téléphone, la date n'est pas connue et la ligne s'arrête au poids.
+- **Total** : ces tuiles et ce poids comptent dans le total en tête du panneau ; décocher la ligne les retire.
+- **À l'enregistrement** : le réseau de la zone se calcule (ou ses cartes de l'ARCEP se téléchargent) en arrière-plan
+  de l'application, après un « Calculer ici » en cours s'il y en a un. Les altitudes ne sont pas gardées.
+
+**Comment c'est vérifié** : `CoverageScanTest` (≈ 3 Ko de niveaux pour le cadre de l'aperçu 10), `SaveAreaDataTest`
+(lignes calculée et ARCEP, total, décocher) ; capture `img/code-10-enregistrer-zone-donnees.png`, à comparer à l'aperçu
+10. CI 49528407776 verte, émulateur : release et debug lancés, sans plantage ni ANR, moteur natif aux commandes.
+
+**Ce qui reste** : l'étape « Calcul du réseau mobile » des Téléchargements (le calcul d'une zone ne se voit pour
+l'instant que sur la fiche du calque), les niveaux supprimés avec la zone, la ligne « Données ouvertes » du
+Stockage, « Mettre à jour » et l'âge des données.
+
+Code prêt pour l'essai : réseau mobile dans « Données » d'« Enregistrer une zone » (`498d3374`)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)

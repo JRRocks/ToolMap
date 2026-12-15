@@ -467,15 +467,25 @@ private fun Weight(
 ) {
     val resources = LocalResources.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // The elevations of the network and the ARCEP tiles count in the total (spec § 6).
+    val (dataTiles, dataBytes) = ui.dataFetch
     val estimate = ui.estimate.takeUnless { ui.estimating }
+    val total =
+        (estimate as? ZoneEstimate.Ready)?.let {
+            Total(
+                it.tiles + dataTiles,
+                it.missing + dataTiles,
+                it.bytes + dataBytes,
+                it.stored,
+            )
+        }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            val ready = estimate as? ZoneEstimate.Ready
             val big =
                 when {
-                    ready == null -> null
-                    ready.missing == 0L -> null
-                    else -> formatBytes(ready.bytes)
+                    total == null -> null
+                    total.missing == 0L -> null
+                    else -> formatBytes(total.bytes)
                 }
             Box(Modifier.weight(1f)) {
                 if (big != null) {
@@ -518,7 +528,7 @@ private fun Weight(
                 }
             }
         }
-        (estimate as? ZoneEstimate.Ready)?.let { ready ->
+        total?.let { ready ->
             Text(
                 when {
                     ready.missing == 0L -> {
@@ -540,6 +550,14 @@ private fun Weight(
         }
     }
 }
+
+/** The figures of the total: the maps, and the elevations and ARCEP tiles of the data (spec § 6). */
+private data class Total(
+    val tiles: Long,
+    val missing: Long,
+    val bytes: Long,
+    val stored: Long,
+)
 
 /** The total when there is no weight to show: computing, already saved, nothing, too large, a server's limit. */
 @Composable

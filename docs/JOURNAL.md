@@ -419,6 +419,65 @@
 - **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 32).
 - **Problèmes / dette technique** : aucun nouveau.
 - **Prochaine étape recommandée** : la session maître repasse ces écrans en thème sombre sur l'émulateur.
+
+## 2026-12-15 — Session 135 (codage `p41-couches`, suite) — [P41.12.6] Le réseau mobile dans « Enregistrer une zone »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `6ae31bad`. Commit de cette entrée.
+- **Objectif** : la ligne « Réseau mobile » de « Données » dans « Enregistrer une zone » (spec § 6, aperçu
+  10-enregistrer-zone-A) ; essai de `1846eb74` conforme (rapport § 21.23).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : « Données » offre aussi le calque « Réseau mobile », coché d'office, dans le mode de son calque :
+  « Réseau mobile · calculé » (« 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le calcul · 3 Ko
+  gardés ») ou « Réseau mobile · carte ARCEP » (« 1 tuile à télécharger · 40 Ko · ARCEP du 30/06/2026 »). Ces tuiles
+  comptent dans le total en tête du panneau. À l'enregistrement de la zone, le réseau se calcule (ou les cartes de
+  l'ARCEP se téléchargent) en arrière-plan, après le calcul déjà en cours s'il y en a un.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `CoverageScanTest` (≈ 3 Ko de niveaux pour le cadre de l'aperçu 10), `SaveAreaDataTest`
+  (lignes calculée et ARCEP, total) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'étape « Calcul du réseau mobile » des Téléchargements n'est pas encore là : le
+  calcul d'une zone ne se voit que sur la fiche du calque.
+- **Prochaine étape recommandée** : P41.12.6, étape « Calcul du réseau mobile » des Téléchargements.
+
+## 2026-12-15 — Session 134 (codage `p41-couches`, suite) — [P41.12.6] « Calculer ici » revient après un changement de thème
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `159c1258`. Commit de cette entrée.
+- **Objectif** : essai de `159c1258` par la session maître : la correction 4 ne tenait pas pour la fiche du calque.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : l'écran de la carte garde ses actions de « Cartes et calques » d'une composition à l'autre : l'état
+  « carte prête » qu'elles portaient restait celui de la recréation (pas prête). Il est maintenant lu par une fonction
+  pendant la composition. L'encart « Réseau pas encore calculé ici » de la fiche revient donc dès que la carte est
+  prête, sans fermer la fiche.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkNoticeTest` (actions gardées, carte pas prête puis prête : l'encart revient) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur l'échec des données ; P41.12.6, ligne « Données »
+  d'« Enregistrer une zone ».
+
+## 2026-12-15 — Session 133 (codage `p41-couches`, suite) — [P41.12.6] Corrections de l'essai de `14702d6a`
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `14702d6a`. Commit de cette entrée.
+- **Objectif** : défauts relevés par la session maître sur l'émulateur (0.4.534, 2026-12-14).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - « Calculer ici » et « Télécharger » se grisent aussi quand le téléphone n'a pas de réseau, pas seulement en mode
+    hors ligne de ToolMap (`DeviceNetwork`, réseau par défaut d'Android) ;
+  - espace insécable entre un nombre et son unité dans les poids et distances de mes écrans (« 30 km », « ≈ 5,3 Mo »,
+    « 1 tuile », « 9 Ko » de la ligne « Données ») : ils ne se séparent plus en fin de ligne ;
+  - l'attribution ne se pose plus sur les boîtes du haut ni sur la pastille « Légende » : quand un grand panneau la
+    pousse jusque-là, elle n'est pas dessinée (`MapBottomChrome`, paramètre `ceiling`) ;
+  - après un changement de thème, l'aire de l'écran se relit quand la carte est prête : l'encart « Pas de carte de
+    l'ARCEP ici » et « Calculer ici » reviennent sans bouger la carte ;
+  - données introuvables (fichier des antennes, tuiles de l'ARCEP) : la spec ne couvre pas ce cas. Rien n'est codé ;
+    l'état actuel et trois variantes sont dessinés pour la prochaine page de choix (`img/echec-variantes-*.png`).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkNoticeTest` (sans réseau du téléphone, insécables), `MapChromeLayoutTest`
+  (attribution sous le plafond), `SaveAreaDataTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug`
+  vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur l'échec des données ; P41.12.6, ligne « Données »
+  d'« Enregistrer une zone ».
+
 ## 2026-12-14 — Session 132 (codage `p41-couches`, suite) — [P41.12.6] Rendus en français : « ≈ 5,3 Mo »
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `5d008f9e`. Commit de cette entrée.
 - **Objectif** : remarque de la session maître du 2026-12-14 : le rendu `code-04-calcul-en-cours` disait « ≈ 5.3 Mo ».

@@ -234,6 +234,11 @@ fun MapBottomChrome(
     gap: Dp = CHROME_GAP,
     /** The room taken above the bar by the panel of a tool (P29.10): the attribution and the end column go above it. */
     lift: Dp = 0.dp,
+    /**
+     * The bottom of the boxes of the top left (« Légende » pill included), in px from the top of this chrome: the
+     * credits are not laid over them when a tall panel lifts them that high (essai du 2026-12-14).
+     */
+    ceiling: Int = 0,
 ) {
     Layout(
         contents = listOf({ Box { attribution() } }, { Box { bar() } }, { Box { end() } }),
@@ -257,7 +262,8 @@ fun MapBottomChrome(
             b.place(0, barTop)
             // Beside the bar (a wide screen), the end column is not under the tool panel: it stays down.
             e.place(width - e.width, if (stacked) barTop - g - e.height - l else height - e.height)
-            a.place(0, barTop - aboveBar - a.height - l)
+            val attributionTop = barTop - aboveBar - a.height - l
+            if (attributionTop >= ceiling) a.place(0, attributionTop)
         }
     }
 }

@@ -1829,6 +1829,7 @@ fun MapScreen(
                 onHelp = { onOpenAbout(HelpSection.MAPS) },
                 onShareFavorites = onShareFavorites,
                 visibleArea = { controller.visibleArea()?.toBox() },
+                mapReady = { controller.isReady },
                 onFavoriteDeleted = { favorite ->
                     scope.launch {
                         val answer =
@@ -2376,6 +2377,7 @@ fun MapScreen(
                 MapBottomChrome(
                     modifier = Modifier.padding(bottom = bottomClearance),
                     lift = toolLift + mapPanelLift,
+                    ceiling = topChromeBottom - rootTop,
                     attribution = { if (!framing) AttributionText(attribution) },
                     bar = {
                         when {
@@ -4247,7 +4249,8 @@ private fun BoxScope.DataSettingsLayer(
         val params = DataParams.parse(layer.dataParams)
         // « Pas de carte de l'ARCEP ici » and its weight, in the ARCEP mode only (aperçu 04-reseau-affiche-arcep).
         val arcepMode = NetworkParams.mode(params) == NetworkParams.Mode.ARCEP
-        val area = remember(camera) { controller.visibleArea()?.toBox() }
+        // Read again when the map is ready: after a change of theme the screen is made anew, the camera unchanged.
+        val area = remember(camera, controller.isReady) { controller.visibleArea()?.toBox() }
         val estimate by produceState<Pair<Int, Long>?>(null, area, arcepMode, work.generation) {
             value =
                 area?.takeIf { arcepMode }?.let {

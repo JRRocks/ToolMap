@@ -96,4 +96,12 @@ class CoverageScanTest {
         val bytes = tiles * CoverageScan.RELIEF_TILE_BYTES
         assertTrue(bytes in 4_240_000L..6_360_000L, "bytes: $bytes")
     }
+
+    @Test
+    fun levelsKeptForTheFrameOfAperçu10() {
+        // 37 × 41 cells, ten layers at the step of 2 dB: ≈ 3 Ko (spec § 4.4).
+        val box = fr.toolmap.core.datalayer.LonLatBox(6.8632, 45.9190, 6.8756, 45.9284)
+        val bytes = CoverageScan.levelBytes(box)
+        assertTrue(bytes in 2_500L..3_500L, "bytes: $bytes")
+    }
 }

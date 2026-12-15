@@ -108,6 +108,7 @@ class MapsViewModelTest {
                 jobStore = ZoneJobStore(File(root, "jobs")),
                 quietZones = offlineQuietZones(File(root, "datasets")),
                 purges = TilePurgeScheduler { error("no WorkManager in this test") },
+                networkWork = offlineNetworkWork(File(root, "datasets"), store, offline),
             )
     }
 

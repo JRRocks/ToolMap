@@ -7,6 +7,7 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefMath
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
@@ -103,6 +104,20 @@ object CoverageScan {
 
     /** The bytes of a Terrarium tile of the mountains, on average (spec § 4.4: 37 tiles, 5,3 Mo). */
     const val RELIEF_TILE_BYTES = 143_000L
+
+    /** The bytes of a full computed tile, per layer, compressed at the step of 2 dB (spec § 4.4: 13 Ko). */
+    const val LEVEL_TILE_BYTES = 13_000L
+
+    /**
+     * The bytes of levels a computation of [box] keeps: its cells at zoom 12, the ten layers (spec § 4.4: ≈ 3 Ko for
+     * the 37 × 41 cells of the frame of aperçu 10).
+     */
+    fun levelBytes(box: LonLatBox): Long {
+        val w = ReliefMath.pixelX(box.east, ZOOM) - ReliefMath.pixelX(box.west, ZOOM)
+        val h = ReliefMath.pixelY(box.south, ZOOM) - ReliefMath.pixelY(box.north, ZOOM)
+        val cells = (ceil(w) * ceil(h)).coerceAtLeast(1.0)
+        return (cells * CoverageLayers.COUNT * LEVEL_TILE_BYTES / (SIZE * SIZE)).toLong()
+    }
 
     fun encode(gapDb: Double): Byte {
         val u = (gapDb + GOOD + OFFSET) / STEP_DB
