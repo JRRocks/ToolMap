@@ -253,9 +253,12 @@ internal fun StateIcon(
 
 /** A row of [ActionTile]s, which share its width. */
 @Composable
-internal fun ActionTiles(content: @Composable RowScope.() -> Unit) {
+internal fun ActionTiles(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp),
+        modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
@@ -280,6 +283,7 @@ internal fun RowScope.ActionTile(
     danger: Boolean = false,
     /** The colour of [icon] when it differs from the text's (the red sign of « Éviter cette zone »). */
     iconTint: Color? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -300,7 +304,7 @@ internal fun RowScope.ActionTile(
                 else -> MaterialTheme.toolMap.onTile
             },
         modifier =
-            Modifier
+            modifier
                 .weight(weight)
                 .heightIn(min = minHeight)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)

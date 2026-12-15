@@ -4,14 +4,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -28,11 +32,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -44,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -162,6 +171,26 @@ private fun InPlaceSheet(
 }
 
 /**
+ * The state of a sheet open at its full height that stays so: when its content grows after it opened (the distance once
+ * the position is known again, the screen made again) or the insets of the window come late, it goes back to its full
+ * height instead of staying where it opened, its last row under the screen (seen once in two after a change of theme).
+ * A sheet being dragged away is left alone. [height] is the height of its content, in pixels.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun fullSheetState(height: Int): SheetState {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val density = LocalDensity.current
+    val insets = WindowInsets.safeDrawing
+    val top = insets.getTop(density)
+    val bottom = insets.getBottom(density)
+    LaunchedEffect(height, top, bottom) {
+        if (height > 0 && state.targetValue == SheetValue.Expanded) state.expand()
+    }
+    return state
+}
+
+/**
  * The sheet, with [banner] over it when there is one (« Ouvrir par défaut », `img/q-ouvrir-defaut-b.png`): the sheet's
  * window then shows a card above the sheet itself, out of the scrim, and both go together.
  */
@@ -177,15 +206,21 @@ private fun SheetWithBanner(
         InPlaceSheet(banner) { Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() } }
         return
     }
+    var height by remember { mutableIntStateOf(0) }
+    val measured =
+        Modifier.onSizeChanged {
+            height = it.height
+            onSheetHeight(it.height)
+        }
     if (banner == null) {
         // At its full height from the start: half open, a short screen or a large font cuts the row « Enregistrer
         // comme waypoint · Copier les coordonnées » (as on `n12-5.png`, the sheet shows it whole).
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = fullSheetState(height),
             scrimColor = Color.Transparent,
         ) {
-            Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() }
+            Column(measured) { content() }
         }
         return
     }
@@ -193,7 +228,7 @@ private fun SheetWithBanner(
     // whose window is transparent, so that no gap shows the map under it.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = fullSheetState(height),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         shape = RectangleShape,
@@ -201,7 +236,7 @@ private fun SheetWithBanner(
         scrimColor = Color.Transparent,
         contentWindowInsets = { WindowInsets(0) },
     ) {
-        Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) {
+        Column(measured) {
             Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) { banner() }
             Surface(
                 shape = BottomSheetDefaults.ExpandedShape,
@@ -300,11 +335,22 @@ private fun ReceivedPositionSheet(
             PrimaryAction(SettingsIcons.NearMe, stringResource(R.string.tracks_go_to), tonal = false) {
                 onGoTo(NavTarget(position.lat, position.lon, position.label))
             }
-            ActionTiles {
-                ActionTile(RouteIcons.AddLocationAlt, stringResource(R.string.received_save)) {
+            // Both tiles as high as the higher one, as on `n12-5.png`, when one name goes on two lines.
+            ActionTiles(Modifier.height(IntrinsicSize.Min)) {
+                ActionTile(
+                    RouteIcons.AddLocationAlt,
+                    stringResource(R.string.received_save),
+                    modifier = Modifier.fillMaxHeight(),
+                ) {
                     onSave(WaypointPrefillFromText(position.lat, position.lon, position.label, text, altitude))
                 }
-                ActionTile(MenuIcons.Copy, stringResource(R.string.position_box_copy)) { onCopy(position) }
+                ActionTile(
+                    MenuIcons.Copy,
+                    stringResource(R.string.position_box_copy),
+                    modifier = Modifier.fillMaxHeight(),
+                ) {
+                    onCopy(position)
+                }
             }
         }
     }
@@ -413,6 +459,7 @@ private fun ReceivedListSheet(
     val positions = received.found.positions
     // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold. The map is
     // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
+    var listHeight by remember { mutableIntStateOf(0) }
     val sheet: @Composable (@Composable () -> Unit) -> Unit =
         if (LocalSheetsInPlace.current) {
             { InPlaceSheet(null, it) }
@@ -420,7 +467,7 @@ private fun ReceivedListSheet(
             {
                 ModalBottomSheet(
                     onDismissRequest = onDismiss,
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = fullSheetState(listHeight),
                     scrimColor = Color.Transparent,
                 ) { it() }
             }
@@ -429,7 +476,10 @@ private fun ReceivedListSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .onSizeChanged { onSheetHeight(it.height) }
+                .onSizeChanged {
+                    listHeight = it.height
+                    onSheetHeight(it.height)
+                }
                 .navigationBarsPadding()
                 .padding(bottom = 12.dp),
         ) {

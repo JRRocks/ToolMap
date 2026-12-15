@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 17) — [P41.10.3] Position reçue : zoom dans une bande étroite, feuille à pleine hauteur, tuiles égales
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `dd4a05f` (0.4.824) : (1) au premier lien, avec la carte « Ouvrir par défaut » et « Suivi », la carte reste à l'échelle du monde sur quatre réglages sur cinq ; (2) après une recréation de l'écran, une fois sur deux, la feuille revient 90 dp plus bas, sa dernière rangée hors de l'écran ; (3) les deux tuiles de la rangée d'actions n'ont pas la même hauteur quand un seul nom passe sur deux lignes.
+- **Copies** : suite de l'entrée précédente (0.4.824 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) cause : la bande libre au-dessus de la carte « Ouvrir par défaut » (82 à 109 dp) est plus petite que la marge de cadrage (48 dp de chaque côté) : MapLibre n'avait plus de place et rendait le zoom minimal. Le zoom se calcule maintenant dans `:core` (`MapShift.fitZoom`), dans une bande dont la marge se réduit au quart de sa hauteur (`MapShift.band`) ; une bande de moins de 64 dp (la carte sur les boîtes) laisse les boîtes de côté, puis garde 64 dp au-dessus de la feuille. (2) cause non reproduite sous Robolectric (contenu qui grandit avant, pendant ou après l'ouverture, recréation) ; les deux causes possibles sur le téléphone, liées au moment : la ligne « 1,57 km · cap » qui arrive avec la position après l'ouverture, ou les marges de la fenêtre qui arrivent après sa première mise en page. La feuille revient à sa pleine hauteur quand la hauteur de son contenu ou les marges de la fenêtre changent (pas pendant qu'on la tire vers le bas). (3) les deux tuiles prennent la hauteur de la plus haute (`ActionTiles` et `ActionTile` reçoivent un `modifier` facultatif, les autres écrans ne changent pas), comme sur `n12-5.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapShiftTest` (zoom d'une boîte de 500 m dans 100 dp, bandes étroite et couverte) ; `ReceivedSheetHeightTest` en rendu natif, police du système : tuiles égales à 360 dp × 1,0 (162 contre 140 px sans la correction), feuille qui grandit avant, pendant et après l'ouverture ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : (2) à revérifier sur l'émulateur (recréation de l'écran, feuille ouverte). Le panneau « Positionnement » n'est pas touché par cette branche (« Bou… », « Expl… » à 360 dp × 1,3 : déjà ainsi avant).
+- **Prochaine étape recommandée** : essai sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 16) — [P41.10.3] Position reçue : la carte se place dessus, même en « Suivi »
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `6929956` (0.4.823) conforme sur un émulateur démarré à froid ; vu une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée à l'échelle du monde (1:12 324 449). La spécification (§ 2.3) veut la carte « centrée sur le point ».

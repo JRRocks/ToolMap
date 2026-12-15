@@ -113,6 +113,9 @@ class MapController(
 
     /** The mode to come back to after the user moved the map, and whether the auto relock is waiting for it. */
     private var followMode = LocationMode.FOLLOW
+
+    /** The view of the map, for its size (framing in a band of it). */
+    private var mapView: MapView? = null
     private var relockArmed = false
     private var movedByUser = false
     private val relockHandler = Handler(Looper.getMainLooper())
@@ -179,6 +182,7 @@ class MapController(
         initial: CameraState,
     ) {
         // The previous drawing of a re-banded layer goes once the map has drawn its new state completely.
+        this.mapView = mapView
         mapView.addOnDidFinishRenderingFrameListener { _, _, _ -> if (ghosts.isNotEmpty()) ghostFrameSeen = true }
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
         mapView.getMapAsync { m ->
@@ -546,25 +550,29 @@ class MapController(
         bottom: Int,
     ) {
         val m = map ?: return
-        val density = appContext.resources.displayMetrics.density
-        val pad = (FIT_PADDING_DP * density).toInt()
-        val bounds = LatLngBounds.Builder().include(LatLng(south, west)).include(LatLng(north, east)).build()
+        val view = mapView ?: return
+        if (view.width <= 0 || view.height <= 0) return
+        val density = appContext.resources.displayMetrics.density.toDouble()
+        // The band left between the boxes and the sheet, its padding shrunk when it is narrow (the card « Ouvrir par
+        // défaut » over the sheet leaves about 100 dp): the box keeps a street zoom there, never the whole world.
+        val band = MapShift.band(view.height / density, top / density, bottom / density, FIT_PADDING_DP.toDouble())
         val zoom =
-            m.getCameraForLatLngBounds(bounds, intArrayOf(pad, top + pad, pad, bottom + pad))?.zoom ?: return
-        if (locationOn && locationMode != LocationMode.FREE) {
-            followMode = locationMode
-            relockHandler.removeCallbacks(relock)
-            relockArmed = false
-            m.locationComponent.cameraMode = CameraMode.NONE
-            locationMode = LocationMode.FREE
-        }
+            MapShift.fitZoom(
+                south,
+                west,
+                north,
+                east,
+                view.width / density - 2 * FIT_PADDING_DP,
+                view.height / density - band.topDp - band.bottomDp - 2 * band.padDp,
+                m.maxZoomLevel,
+            )
         val bearing = m.cameraPosition.bearing
         val target =
             MapShift.down(
                 (south + north) / 2,
                 (west + east) / 2,
                 zoom,
-                (bottom - top) / 2.0 / density,
+                (band.bottomDp - band.topDp) / 2.0,
                 bearing,
             )
         m.animateCamera(

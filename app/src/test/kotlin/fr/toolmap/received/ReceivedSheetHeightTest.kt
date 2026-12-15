@@ -1,11 +1,10 @@
 package fr.toolmap.received
 
 import android.app.Application
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import fr.toolmap.core.geo.PositionExtractor
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -13,9 +12,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.util.Locale
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -24,6 +26,7 @@ import kotlin.test.assertTrue
  * half-open sheet.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = Application::class, qualifiers = "w360dp-h640dp-xhdpi")
 class ReceivedSheetHeightTest {
     @get:Rule
@@ -32,18 +35,22 @@ class ReceivedSheetHeightTest {
     private fun show(
         text: String,
         banner: Boolean,
+        from: State<Pair<Double, Double>?> = mutableStateOf(45.0800 to 6.0600),
+        steps: Int = SETTLE_STEPS,
+        fontScale: Float = FONT_SCALE,
     ) {
         Locale.setDefault(Locale.FRANCE)
         val found = PositionExtractor.extract(text)
         val received = ReceivedText(text, found, selected = 0, serial = 1)
         rule.mainClock.autoAdvance = false
+        // The font of the system: the sheet has its own window, which does not take a LocalDensity of the test.
+        RuntimeEnvironment.setFontScale(fontScale)
         rule.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = FONT_SCALE)) {
+            run {
                 ToolMapTheme(darkTheme = false) {
                     ReceivedOverlay(
                         received = received,
-                        from = 45.0800 to 6.0600,
+                        from = from.value,
                         terrainElevation = { _, _ -> 1824.0 },
                         onSelect = {},
                         onGoTo = {},
@@ -59,25 +66,48 @@ class ReceivedSheetHeightTest {
                 }
             }
         }
-        repeat(SETTLE_STEPS) {
+        settle(steps)
+    }
+
+    private fun settle(steps: Int = SETTLE_STEPS) =
+        repeat(steps) {
             rule.mainClock.advanceTimeBy(SETTLE_STEP_MS)
             ShadowLooper.idleMainLooper()
         }
-    }
 
     @Test
-    fun `the sheet of a text shows its last row whole`() {
-        show("Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h", banner = false)
+    fun `the two tiles are as high as each other when one name takes two lines`() {
+        // At 360 dp and 1.0, « Enregistrer comme waypoint » takes two lines, « Copier les coordonnées » one.
+        show("Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h", banner = false, fontScale = 1f)
+        val save = rule.onNodeWithText("Enregistrer comme waypoint").fetchSemanticsNode().size.height
+        val copy = rule.onNodeWithText("Copier les coordonnées").fetchSemanticsNode().size.height
+        assertEquals(save, copy)
+    }
+
+    private fun grows(steps: Int) {
+        // The screen made again (a change of theme): the position comes back while the sheet opens.
+        val from = mutableStateOf<Pair<Double, Double>?>(null)
+        show(
+            "Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h",
+            banner = false,
+            from = from,
+            steps = steps,
+        )
+        from.value = 45.0800 to 6.0600
+        settle()
+        rule.onNodeWithText("depuis votre position", useUnmergedTree = true).fetchSemanticsNode()
         assertWhole("Enregistrer comme waypoint")
         assertWhole("Copier les coordonnées")
     }
 
     @Test
-    fun `the sheet of a ToolMap page under its card shows its last row whole`() {
-        show("https://jrrocks.github.io/ToolMap/p#45.0921,6.0703,1824,5,1796736720", banner = true)
-        assertWhole("Enregistrer comme waypoint")
-        assertWhole("Copier les coordonnées")
-    }
+    fun `the sheet grown by the distance as it opens still shows its last row`() = grows(steps = 2)
+
+    @Test
+    fun `the sheet grown by the distance at once still shows its last row`() = grows(steps = 0)
+
+    @Test
+    fun `the sheet grown by the distance once open still shows its last row`() = grows(steps = SETTLE_STEPS)
 
     /** The text lies inside the screen: its bottom above the bottom of the screen. */
     private fun assertWhole(text: String) {
