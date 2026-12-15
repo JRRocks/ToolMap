@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (15) — [P41.5.2] Unités insécables, onglet « Ligne de vue » dans sa marge
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les trois écarts de l'essai du 2026-12-15 au texte ×1,3 (une unité seule à la ligne, onglet rogné, « Échanger A et B »).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Une espace insécable entre chaque nombre et son unité, dans tous les textes de l'outil (`nb()`).
+  - 8 dp de marge entre les libellés du sélecteur d'onglets et ses bouts arrondis.
+  - « Échanger A et B » : « A et B » en insécables (`strings.xml`).
+- **Aperçus** : corrections d'écarts aux aperçus validés 11 et 14 ; rendus : `docs/previews/p41-relief/img/code-14-insecables.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*Relief*' -Ptoolmap.renders=<dossier>` : rendus en sombre ×1,3 sans unité seule à la ligne.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; le raccord du calque « Ombre du soleil » (rapport § 37).
+
 ## 2026-12-14 — Session code-p41-relief (14) — [P41.5.2] Garde des fonds clairs écrits en dur, copiée de la session de l'interface
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : copier `LightBackgroundsTest` de la session de l'interface (b47f676), même chemin et même contenu, et le faire passer.

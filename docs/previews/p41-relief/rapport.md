@@ -1736,3 +1736,23 @@ De jour, ces fonds clairs restent ceux des aperçus validés. Le texte posé des
 plan, aucun plantage ni ANR, moteur natif aux commandes).
 
 Code prêt pour l'essai : P41.5.2 (garde des fonds clairs, `LightBackgroundsTest` vert), avec P41.4.5 et P41.4.4 de Soleil 12 à 16 (9100012a)
+
+## 39. Essai du 2026-12-15 : unités coupées, onglet rogné (2026-12-15)
+
+Essai de la session maître sur l'émulateur (9100012a, dans la version d'essai 0.4.1206) : les points 6 à 9 sont
+conformes. Il restait trois écarts de mise en page au texte ×1,3, tous corrigés :
+
+1. **Une unité seule à la ligne** (« …de vue de 21 » / « m. », « œil à 1,7 » / « m », « (2785 » / « m) »). Tous les
+   nombres des textes de l'outil (altitudes, distances, rayons, durées, « 66 % ») gardent maintenant leur unité par
+   une espace insécable (`nb()` autour de `Formats` et de `TrackFormat.duration`, `metres()`).
+2. **« ✓ Ligne de vue » rogné par le contour du sélecteur.** Le premier et le dernier libellé gardent 8 dp de marge
+   du côté arrondi, à 1,3 comme à 1,0. Au texte agrandi, le libellé passe sur deux lignes plutôt que d'être coupé.
+3. **« Échanger A et B »** : « A et B » est en insécables, la coupure tombe après « Échanger ».
+
+Les graduations du graphique (2,95:1) ne changent pas, comme convenu.
+
+Rendus (`img/code-14-insecables.png`), de gauche à droite :
+- Ligne de vue en sombre ×1,3 ;
+- son bas, défilé jusqu'aux boutons ;
+- Ligne de vue en clair à la taille normale ;
+- Vue en sombre ×1,3.

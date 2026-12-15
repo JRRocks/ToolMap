@@ -263,7 +263,7 @@ class ReliefToolTest {
         night = true
         fontScale = 1.3f
         rule.waitForIdle()
-        rule.onNodeWithText("Échanger A et B").performScrollTo()
+        rule.onNodeWithText("Échanger A\u00A0et\u00A0B").performScrollTo()
         rule.waitForIdle()
         save(out, "relief-line-sombre-1.3-bas")
         night = false
