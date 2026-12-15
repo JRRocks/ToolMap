@@ -1941,4 +1941,73 @@ Corrigé dans 211bd89 (0.4.924, CI 49485643994 verte).
    point 1 : la carte recréée démarrait pendant que l'ancienne recevait encore la caméra du « Suivi ». À revoir après
    la recette du point 1 sur l'émulateur, et à comparer avec 0.4.292 comme prévu.
 
-Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (5a6d9fa, CI 49429528640 verte), l'essai de 5a6d9fa aussi (211bd89, CI 49485643994 verte).
+### « Aller vers ce point » avec une autre application (2026-12-15, demande de l'utilisateur par la session maître)
+
+Demande, mot pour mot : « Depuis le menu d'un waypoint, en sous choix de "Aller vers ce point" permet de choisir entre la
+fonction Brouteur sur Toolmap ou une autre application (Google map, Waze, . . . .) Comme avec l'option "Ouvrir avec" ».
+Aperçus seulement : aucun code avant le « oui » de l'utilisateur.
+
+**Comment les aperçus sont faits.** Ce sont des rendus des vrais écrans de l'application (Robolectric, 411 dp, 2 px par
+dp) : la fiche du waypoint, sa feuille de départ, les boutons, menus et textes du thème. Pour les variantes, un code
+d'essai a été posé le temps des rendus, puis retiré : rien n'est poussé. Waypoint inventé (« Refuge du Pré ») ; la
+position de départ est celle des autres rendus de ce dossier, aucune position réelle. La carte est un fond uni. Les
+applications du menu (Google Maps, OsmAnd, Waze) sont écrites, sans leur logo ; sur le téléphone, la liste est celle
+des applications installées qui savent ouvrir une position (`pointApps`, le code de « Ouvrir avec »).
+
+**Barre des quatre menus.** La fiche et la feuille de départ couvrent aujourd'hui la barre, comme toute feuille qui
+s'ouvre par-dessus la carte : rien ne passe dessous, et aucune variante n'y change rien. Les menus proposés s'ouvrent
+au-dessus du bouton, dans la fiche.
+
+Images (`img/`) ; chacune existe en `-jour`, `-nuit`, `-jour-13` et `-nuit-13` (texte × 1,3) :
+
+- actuel : `17-aller-actuel-*.png` (la fiche) et `17-aller-actuel-depart-*.png` (la feuille de départ, ouverte par
+  « Aller vers ce point ») ;
+- **A (recommandée)**, bouton partagé : `17-aller-A-*.png`. « Aller vers ce point » reste le bouton de ToolMap : un
+  toucher ouvre la feuille de départ, comme aujourd'hui. À sa droite, une petite flèche ▾ ouvre « Aller vers ce point
+  avec » : ToolMap (par les chemins avec BRouter, ou à vol d'oiseau), puis les applications installées, puis « Autre
+  application… » (la liste du téléphone, comme « Ouvrir avec »). Le choix vaut pour cette fois.
+- **B**, dans la feuille de départ : `17-aller-B-*.png`. La fiche ne change pas. Sous « Partir », une ligne « Ouvrir
+  dans une autre application » envoie le point comme « Ouvrir avec » (l'application retenue dans les réglages, sinon la
+  liste du téléphone). Il faut deux touchers au lieu d'un, et BRouter calcule un chemin qui ne servira pas.
+- **C**, menu au toucher : `17-aller-C-*.png`. Un toucher sur « Aller vers ce point » ouvre le même menu qu'en A, avec
+  « Toujours ce choix » en bas. Coché, le bouton va droit à ce choix et le dit (« Aller vers ce point · Waze »,
+  `17-aller-C-toujours.png`) ; un appui long rouvre le menu, et le réglage le défait. Sans « Toujours », ToolMap demande
+  un toucher de plus qu'aujourd'hui.
+
+Cas particuliers :
+
+| | A (recommandée) | B | C |
+|---|---|---|---|
+| Une application est retenue dans « Ouvrir les positions avec » | Elle passe en tête du menu, « Retenue dans les réglages » (`17-aller-A-retenue.png`) ; le bouton reste celui de ToolMap | La ligne devient « Ouvrir dans Waze » (`17-aller-B-retenue.png`) | Elle passe en tête du menu ; « Toujours » retient le choix d'« Aller vers », à part (question 27) |
+| Aucune application installée | Pas de flèche : le bouton est celui d'aujourd'hui (`17-aller-A-aucune.png`) | Pas de ligne | Pas de menu : le toucher ouvre la feuille de départ |
+| Sans réseau | Une ligne en haut du menu : « Sans réseau : une autre application ne vous guide que si elle a ses cartes hors ligne. » ; ToolMap guide toujours, BRouter et les cartes étant sur le téléphone (`17-aller-A-sans-reseau.png`) | La même phrase sous la ligne (`17-aller-B-sans-reseau.png`) | La même ligne dans le menu (`17-aller-C-sans-reseau.png`) |
+
+**Le lien envoyé.** Aujourd'hui « Ouvrir avec » donne à Waze son lien de guidage, et aux autres le point (`geo:`), que
+Google Maps montre comme une épingle : il faut encore toucher « Itinéraire ». Pour « Aller vers », le même code
+(`openPoint` et `PointLinks`, aucun second code) donnerait le lien de guidage aux applications qui en ont un, Google Maps
+compris ; les autres recevraient le point. Question 26.
+
+**Les autres « Aller vers ».** « Y aller » de « Nouveau waypoint », « Aller vers » d'un résultat de recherche, du centre
+de la carte et d'un favori, « Aller vers ce membre » d'un membre du groupe, « Aller vers » de la fiche « Position
+reçue ». Recommandation : le même bouton partout où il y a un bouton plein « Aller vers » (fiche, résultat de
+recherche, favori, membre), avec le même menu et le même code. « Y aller » de « Nouveau waypoint » reste tel quel : sa
+ligne de boutons est déjà juste à × 1,3 (question Waypoints 24), et la fiche du waypoint créé a le bouton. Le centre de
+la carte a déjà « Ouvrir avec » dans son menu rapide : rien à ajouter. **Fiche « Position reçue »** (session « Sans
+réseau », je n'y touche pas) : il lui faudrait le même bouton partagé, qui envoie la position reçue ; un membre qui
+bouge serait envoyé tel qu'il était au moment du toucher, l'autre application ne le suit pas. Question 28.
+
+**Questions** (la recommandée en premier) :
+
+- **Waypoints 25**, la façon de choisir : a) **A, bouton partagé** : ToolMap d'un toucher comme aujourd'hui, la
+  flèche ▾ pour une autre application ; b) B, une ligne « Ouvrir dans une autre application » dans la feuille de
+  départ ; c) C, un menu à chaque toucher, avec « Toujours ce choix ».
+- **Waypoints 26**, ce que reçoit l'autre application : a) **le guidage quand elle en a un** (Waze comme aujourd'hui,
+  Google Maps à pied), le point sinon ; b) le point seulement, comme « Ouvrir avec ».
+- **Waypoints 27**, retenir une application pour « Aller vers » : a) **non** : le menu à chaque fois, l'application
+  retenue de « Ouvrir avec » en tête ; b) oui, un réglage « Aller vers un point avec » à part (Réglages ▸ Carte), qui
+  vaut pour la flèche ▾ ou « Toujours » ; c) oui, le même réglage que « Ouvrir les positions avec ».
+- **Waypoints 28**, les autres « Aller vers » : a) **le même choix sur les boutons pleins** (fiche du waypoint, résultat
+  de recherche, favori, membre du groupe, « Position reçue » par la session « Sans réseau »), pas sur « Y aller » ni
+  sur le centre ; b) la fiche du waypoint seulement ; c) partout, « Y aller » compris.
+
+Question pour l'utilisateur : Waypoints 24 (boutons de « Nouveau waypoint » quand la police est grande, `img/16-actions-13-*.png` : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre), puis Waypoints 25 à 28 sur « Aller vers ce point » avec une autre application (`img/17-aller-*.png`) : 25 la façon de choisir, a) bouton partagé (recommandée), b) ligne dans la feuille de départ, c) menu à chaque toucher ; 26 le guidage quand l'application en a un (recommandée) ou le point ; 27 pas d'application retenue pour « Aller vers » (recommandée), un réglage à part, ou celui de « Ouvrir avec » ; 28 le même choix sur les boutons pleins « Aller vers » (recommandée), sur la fiche seulement, ou partout. Le code est à jour : 211bd89, essai conforme.
