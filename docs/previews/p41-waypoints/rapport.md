@@ -1912,4 +1912,4 @@ taille normale, rien ne change : une seule ligne, comme validé. Aperçus à × 
 - b) `img/16-actions-13-B.png` : les trois l'un sous l'autre, sur toute la largeur : « Enregistrer », « Y aller »,
   puis « Annuler » centré.
 
-Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (<commit>).
+Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (5a6d9fa, CI 49429528640 verte).
