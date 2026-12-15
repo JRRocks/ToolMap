@@ -20,6 +20,65 @@
 
 ---
 
+## 2026-12-15 — P41, suite 42 : essai 17, version d'essai 0.4.1209 sur le Drive, 10e page de choix, 0.4.1211 en préparation (Claude, session maître sur le poste)
+
+**Objectif** : essayer la version d'essai 0.4.1209 sur l'émulateur et la donner à l'utilisateur ; lui poser les questions nées du codage de la 9e page ; préparer la version d'essai suivante.
+
+**Essai 17, 0.4.1209 (`c40633cf`, run 739), émulateur sans fenêtre** :
+- **Conforme** :
+  - la mise à jour par-dessus 0.4.1207 garde les données, avec le bandeau « ToolMap 0.4.1209 installée » ;
+  - `smoke.sh` vert ;
+  - la vue par défaut n'apparaît plus pendant une recréation (0 fois sur 18 ; 8 sur 18 en 0.4.1207, témoin refait sur le même émulateur) ;
+  - aucune ligne « feature_external_dtd », et le bulletin d'essai est lu ;
+  - les panneaux sont au-dessus de la barre, la feuille photo à pleine hauteur ;
+  - aucun plantage, aucun ANR, aucun UNEXPECTED, aucune tâche ProblemUpload.
+- **Défauts** :
+  - D1 : la case « 3 » d'un massif bouge encore par rapport à l'épingle après un changement de thème puis de police (7,3 dp au premier cycle ; 14 dp en 0.4.1207 ; 2 dp attendus) ;
+  - D2, ancien, déjà dans la 0.4.1207 : après chaque recréation, les crédits « © OSM · ANFR » s'affichent à moitié sous la feuille « Réseau mobile » (15 fois sur 15), puis s'effacent avant 15 s.
+- **Remarques** :
+  - R1 : juste après une recréation, le contenu de la carte se dessine jusqu'à 100 dp de sa place pendant 0,35 s au plus (aussi en 0.4.1207) ;
+  - R2 : l'échelle d'arrivée d'un lien reçu varie beaucoup pour le même lien. Cela vient de « Sans réseau » `dd4a05fe` et est vérifié dans l'essai 18 ;
+  - R3 : deux autres réglages XML écrivent encore des lignes « prévues ». Décision de debug de la session maître : les traiter comme `feature_external_dtd`.
+- **Transmis à la version d'essai** : D1 (mesure refaite sur la 0.4.1211, où la pente replace les chiffres à chaque arrêt de la caméra), D2, R1, R3.
+- **Mémoire du poste** : pic à 92,1 %, jamais 30 s au-dessus de 90 %.
+
+**Livré** : la 0.4.1209 n'a aucune régression sur la 0.4.1207, et ses deux défauts sont petits. `ToolMap-debug-0.4.1209.apk` (APK de debug, 51 405 621 octets) est copié dans le dossier Drive « APK debug », empreinte SHA-256 identique à l'APK de la CI (`be465391…f211`) ; le lien est donné à l'utilisateur. Il s'installe par-dessus la 0.4.1207, données gardées.
+
+**10e page de choix** (même adresse que les précédentes), 7 questions :
+- Waypoints V3 : la variante d de l'utilisateur dessinée (« Ouvrir avec » à la place de « Modifier », « Modifier » en tête du menu ⋮) ;
+- Waypoints 29 à 33 : la tuile avec une application retenue, sans application, le centre de la carte, Google Maps à pied ou en voiture, « Ouvrir avec » d'un membre ou d'une recherche ;
+- Soleil 23 : ▶ et le bouton rond « Maintenant » côte à côte coupent « 30 septembre » à 360 dp × 1,3.
+
+**Réponses de la 9e page codées par les sessions** (CI verte, rapport « Code prêt pour l'essai ») :
+- couverture `9fd6aac2` ;
+- relief `393729ad` ;
+- demi-tour `ab89af89` ;
+- photos des waypoints `0d51147` (Waypoints 24 b) ;
+- pente :
+  - `3b73d34` et `50e823a` ;
+  - puis `019f5fad`. La ligne grise « … Une pente sans couleur n'est pas sûre. » y est entière sur trois lignes au texte × 1,3. C'est une décision de la session maître : retour à l'aperçu validé, sans question pour l'utilisateur ;
+- « Sans réseau » `e6ac4b6` : les trois défauts de l'essai 16, et le turquoise plus foncé en thème clair.
+  - L'artefact de sa CI avait été effacé par le nettoyage d'une autre branche. Run 49640820557 relancé ; APK récupéré.
+  - La session a aussi foncé le lien de l'exemple de l'alerte par SMS, non nommé dans la question : à vérifier et à dire à l'utilisateur.
+
+**Versions d'essai** :
+- **0.4.1210** (`aaaa616b`, run 743 vert) : relief `fab1a79a` et pente `4ba90699`. Pas essayée seule : la 0.4.1211 la remplace.
+- **0.4.1211**, demandée à la session de la version d'essai :
+  - ses réponses Version d'essai 7 à 10 ;
+  - les cinq branches ci-dessus, sauf « Sans réseau », gardé à `dd4a05fe` jusqu'à l'essai 18 ;
+  - pour Pente 35 B, la pastille « Légende » doit se montrer quand le bandeau du risque est rangé, même si le risque est le seul calque de données ; sa place en haut à droite reste en aperçu.
+
+**Essai 18** : lancé sur « Sans réseau » `e6ac4b6` (0.4.829) :
+- les trois défauts de l'essai 16 ;
+- l'échelle d'arrivée (R2) ;
+- les tuiles ;
+- le turquoise en clair et en sombre.
+
+**Outils** : l'outil Bash de la session refuse désormais toute commande (préparation de l'environnement trop longue) ; les scripts passent par PowerShell et `bash.exe` de Git.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai 18 ; s'il est conforme, faire reprendre `e6ac4b6` dans la 0.4.1212 ; essayer la 0.4.1211 dès qu'elle est prête (D1 mesuré de nouveau, D2, les réponses de la 9e page de chaque session) et la mettre sur le Drive si elle est conforme ; transmettre les réponses de la 10e page.
 ## 2026-12-15 — P41, suite 41 : réponses de l'utilisateur à la 9e page, transmises aux sept sessions (Claude, session maître sur le poste)
 
 **Objectif** : transmettre mot pour mot les 31 réponses de la 9e page de choix et lancer leurs suites.
