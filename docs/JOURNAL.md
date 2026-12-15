@@ -33,6 +33,7 @@
 - **Tests / vérifications** :
   - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest.rendersTheSunTabAt411*' -Ptoolmap.renders=<dossier>` : l'onglet Soleil à 411 dp.
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49473992906 (commit 4b19486) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : coder la variante choisie ; le raccord du calque « Ombre du soleil » (rapport § 37).
 
