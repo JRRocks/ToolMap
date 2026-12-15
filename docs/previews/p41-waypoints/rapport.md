@@ -1912,4 +1912,33 @@ taille normale, rien ne change : une seule ligne, comme validé. Aperçus à × 
 - b) `img/16-actions-13-B.png` : les trois l'un sous l'autre, sur toute la largeur : « Enregistrer », « Y aller »,
   puis « Annuler » centré.
 
-Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (5a6d9fa, CI 49429528640 verte).
+### Essai de 5a6d9fa : carte détruite, « Partager », précision de la puce (2026-12-15, demande de la session maître)
+
+Corrigé dans 211bd89 (0.4.924, CI 49485643994 verte).
+
+1. **Carte détruite appelée sans fin** : la cause exacte n'a pas pu être reproduite ici (pas d'émulateur dans le
+   conteneur). Ce que le code montre : les appels viennent du composant de position de MapLibre (rayon de précision à
+   chaque position reçue, puis la caméra en « Suivi » : `jumpTo`, `getCameraValues`, `cancelTransitions`), que rien
+   n'éteignait quand la vue était détruite ; le contrôleur gardait aussi la carte détruite. Désormais, juste avant la
+   destruction de la vue, `MapController.detach()` éteint le composant de position, oublie la carte et son style, et
+   ignore un rappel de MapLibre arrivé après ; la vue recréée rattache le contrôleur comme avant. Rien de visible ne
+   change. Test : `MapViewTeardownTest` (le contrôleur est détaché avant que la vue soit détruite, une seule fois ;
+   détaché, il ne donne plus ni position ni zone visible). La recette (densité 480 puis 420) est à refaire sur
+   l'émulateur : 0 ligne attendue.
+2. **« Partager » à moitié ouvert** : les feuilles « Partager », « Partager le waypoint », « Ajouter une photo » et
+   « Nouvelle bibliothèque » s'ouvrent maintenant en entier, comme les autres feuilles de l'application (points, aller
+   au départ, teinte, opérations). Le contenu et sa disposition ne changent pas : c'est la feuille des aperçus, ouverte
+   jusqu'en haut quand elle est plus haute que la moitié de l'écran. Test : `LargeFontTest` (320 dp, × 1,3 : la
+   dernière ligne finit au moins 48 dp au-dessus du bas ; il échoue sans la correction, la ligne finissait au bord de
+   l'écran).
+3. **Précision de la puce** : la puce lisait la dernière position du composant de position de MapLibre, qui peut être
+   une position du réseau (± 75, ± 100 m) et qui vieillit pendant que la carte est couverte par la bibliothèque (au-delà
+   de 2 min, la puce passe à « Centre de la carte »). Elle lit maintenant la dernière position reçue par l'application,
+   celle dont la puce « ± » de la carte affiche la précision (`AltitudeService.lastFix`) ; celle du composant de
+   MapLibre ne sert plus que de repli. Les photos prises sans position dans le fichier lisent la même. Test :
+   `AltitudeServiceTest`.
+4. **Carte noire puis la France entière après un changement de police** : non reproduit ici. C'est probablement lié au
+   point 1 : la carte recréée démarrait pendant que l'ancienne recevait encore la caméra du « Suivi ». À revoir après
+   la recette du point 1 sur l'émulateur, et à comparer avec 0.4.292 comme prévu.
+
+Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (5a6d9fa, CI 49429528640 verte), l'essai de 5a6d9fa aussi (211bd89, CI 49485643994 verte).
