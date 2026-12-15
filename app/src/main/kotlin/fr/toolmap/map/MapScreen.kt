@@ -1561,7 +1561,7 @@ fun MapScreen(
                 onHelp = { onOpenAbout(HelpSection.MAPS) },
                 onShareFavorites = onShareFavorites,
                 visibleArea = { controller.visibleArea()?.toBox() },
-                mapReady = controller.isReady,
+                mapReady = { controller.isReady },
                 onFavoriteDeleted = { favorite ->
                     scope.launch {
                         val answer =

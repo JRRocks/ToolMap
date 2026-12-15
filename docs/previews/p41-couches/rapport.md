@@ -2074,3 +2074,23 @@ thème)
 Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
 que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
 dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`)
+
+### 21.22 — 2026-12-15 : « Calculer ici » après un changement de thème (essai de `159c1258`)
+
+L'essai de la session maître a montré que la correction 4 ne tenait pas pour la fiche du calque : l'encart « Réseau
+pas encore calculé ici » disparaissait au changement de thème et ne revenait qu'en rouvrant la fiche. Le panneau
+« Réseau affiché » en mode Carte ARCEP était bon.
+
+**Cause** : l'écran de la carte garde les actions de « Cartes et calques » d'une composition à l'autre. L'état « carte
+prête » qu'elles portaient restait celui de la recréation de l'écran, quand la carte n'est pas encore prête. Il est
+maintenant lu par une fonction pendant la composition : l'encart revient dès que la carte est prête, sans fermer la
+fiche.
+
+**Comment c'est vérifié** : `NetworkNoticeTest` reproduit la recréation (actions gardées, carte pas prête : pas
+d'encart ; carte prête : l'encart et « Calculer ici » reviennent). `./gradlew check assembleDebug` vert.
+
+Code prêt pour l'essai : « Calculer ici » après un changement de thème (correction 4 de l'essai de `14702d6a`)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)

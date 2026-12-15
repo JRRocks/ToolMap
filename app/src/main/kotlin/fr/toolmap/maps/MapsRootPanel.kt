@@ -116,8 +116,11 @@ class MapsRootActions(
     val onFavoriteRenamed: (previous: Workspace, name: String) -> Unit = { _, _ -> },
     /** The part of the map on screen: what « Calculer ici » computes (P41.12.6). */
     val visibleArea: () -> LonLatBox? = { null },
-    /** The map is ready: [visibleArea] is read again when it becomes so (a screen made anew, P41.12.6). */
-    val mapReady: Boolean = true,
+    /**
+     * Whether the map is ready, read while composing: [visibleArea] is read again when it becomes so (a screen made
+     * anew after a change of theme, P41.12.6). A function, since the actions are remembered once by the map screen.
+     */
+    val mapReady: () -> Boolean = { true },
 )
 
 /*
@@ -235,7 +238,7 @@ fun MapsRootPanel(
                 currentZoom = currentZoom,
                 fade = fade,
                 visibleArea = actions.visibleArea,
-                mapReady = actions.mapReady,
+                mapReady = actions.mapReady(),
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()

@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-15 — Session 134 (codage `p41-couches`, suite) — [P41.12.6] « Calculer ici » revient après un changement de thème
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `159c1258`. Commit de cette entrée.
+- **Objectif** : essai de `159c1258` par la session maître : la correction 4 ne tenait pas pour la fiche du calque.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : l'écran de la carte garde ses actions de « Cartes et calques » d'une composition à l'autre : l'état
+  « carte prête » qu'elles portaient restait celui de la recréation (pas prête). Il est maintenant lu par une fonction
+  pendant la composition. L'encart « Réseau pas encore calculé ici » de la fiche revient donc dès que la carte est
+  prête, sans fermer la fiche.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkNoticeTest` (actions gardées, carte pas prête puis prête : l'encart revient) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur l'échec des données ; P41.12.6, ligne « Données »
+  d'« Enregistrer une zone ».
+
 ## 2026-12-15 — Session 133 (codage `p41-couches`, suite) — [P41.12.6] Corrections de l'essai de `14702d6a`
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `14702d6a`. Commit de cette entrée.
 - **Objectif** : défauts relevés par la session maître sur l'émulateur (0.4.534, 2026-12-14).

@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsEnabled
@@ -94,6 +97,43 @@ class NetworkNoticeTest {
         // Without the file of the antennas (the test reaches no service), the computation stops and says so.
         rule.onNodeWithText("Calculer ici").assertIsEnabled().performClick()
         rule.waitUntil(TIMEOUT) { fixture.vm.networkWork.state.value.let { it.running == null && it.generation == 1L } }
+        rule.onNodeWithText("Calculer ici").assertIsEnabled()
+    }
+
+    @Test
+    fun `the screen made anew, the card comes back once the map is ready`() {
+        // After a change of theme the map screen is made anew: its actions are remembered once, the map not ready yet,
+        // so the area is unknown until it is (essai de 159c1258).
+        fixture.vm.addLayer(DataSet.NETWORK.sourceId)
+        var ready by mutableStateOf(false)
+        rule.setContent {
+            ToolMapTheme(darkTheme = false) {
+                val state by fixture.vm.state.collectAsState()
+                val actions =
+                    remember {
+                        MapsRootActions(
+                            {},
+                            {},
+                            {},
+                            {},
+                            visibleArea = { screen.takeIf { ready } },
+                            mapReady = { ready },
+                        )
+                    }
+                MapsRootPanel(
+                    state = state,
+                    maps = fixture.maps,
+                    vm = fixture.vm,
+                    actions = actions,
+                    currentZoom = 16.0,
+                    maxHeight = 860.dp,
+                )
+            }
+        }
+        rule.onNodeWithText("Réseau mobile").performClick()
+        rule.onNodeWithText("Réseau pas encore calculé ici").assertDoesNotExist()
+        ready = true
+        rule.onNodeWithText("Réseau pas encore calculé ici").assertExists()
         rule.onNodeWithText("Calculer ici").assertIsEnabled()
     }
 
