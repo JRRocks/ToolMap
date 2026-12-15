@@ -30,7 +30,13 @@ remarques de la session maître sur l'essai de la 0.4.1207 : la carte d'un écra
 texte) revient tout de suite à sa caméra, sans vue par défaut ni glissement, dans le code commun de la caméra ; le
 reste est décrit ou proposé, sans code (§ 3.18). La 0.4.1209 prend, sur décision de la session maître, le choix 1 de
 la remarque 5 : la fonction de sécurité propre à Xerces n'est plus demandée qu'à Xerces, ce qui éteint le bruit du
-journal sur le téléphone (§ 3.18).
+journal sur le téléphone (§ 3.18). La 0.4.1210, à la demande de la session maître, avance le relief (`fab1a79a` : la
+date de « Soleil et vue » sans recouvrir les flèches, « › » libre avant « Maintenant », « 24:00 » qui cède la place à
+l'heure du coucher) et la pente (`4ba90699` : les chiffres des massifs replacés après le glissement du centre et
+arrêtés en haut du panneau d'un outil, le point 17 du § 5) ; « Sans réseau » reste à `dd4a05fe` (§ 3.19). Pendant
+sa préparation sont arrivées les réponses de l'utilisateur aux questions 5 à 11 (§ 4) : les 7, 8, 9 et 10 changent des
+écrans, elles seront codées dans la version d'essai suivante, avec une capture à côté de chaque aperçu validé ; la
+pastille « Légende » en haut à droite (réponse « Pente 35 ») sera d'abord dessinée, sans code.
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -905,6 +911,50 @@ interrogée sur celle de Xerces : la lecture se fait, rien n'est noté ; avec el
 toujours vidé avant la lecture, et une déclaration d'entité toujours refusée. Code commun de la 0.4.292 : la branche
 qui réunira P41 pour la version publique le prendra d'ici.
 
+### 3.19 Relief et pente avancés, « Sans réseau » gardé à `dd4a05fe` (0.4.1210)
+
+Demande de la session maître du 2026-12-15 : « Pour la prochaine version d'essai (0.4.1210), reprends le relief et la
+pente, mais pas encore « Sans réseau ». » Le relief `fab1a79` (0.4.631), « conforme à l'essai sur l'émulateur.
+Reprends-le. Il apporte la date sans recouvrir les flèches, « › » libre avant « Maintenant », et « 24:00 » qui laisse
+la place à l'heure du coucher. » La pente `3fcdf6a` (0.4.446) : « elle y corrige ton point 17 […]. Reprends-le dès que
+son rapport le dit prêt, dans la même version si possible. » « Sans réseau » `270d65b` : « ne le reprends pas, il a
+trois défauts à l'essai. […] La version d'essai garde dd4a05fe en attendant. »
+
+**Commits réunis** (dans cet ordre, par-dessus `281c318a`, la 0.4.1209 et ses documents ; la CI verte de chaque commit
+vérifiée par `gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Dans la 0.4.1209 | Réuni dans la 0.4.1210 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| relief (`loving-wright`) | `d5ed5ea5` | `75c8ae6b` : `c6a06403` (la date entière à 360 dp au texte × 1,3), `38ea3dfe` (la date ne recouvre plus les flèches, « › » de nouveau libre), `fab1a79a` (sous le curseur, « 24:00 » cède la place à l'heure du coucher), et les rapports `de516a09`, `1543d9c9` et `75c8ae6b` (« Code prêt pour l'essai : P41.4.5, […] (fab1a79) ») | 727, 736 (le run 732 de `38ea3dfe` a été annulé par le push de `fab1a79a`, qui le contient) | `73e21de8` | `version.properties`, journal |
+| pente (`modest-albattani`) | `8ecb2bad` | `4ba90699` : `3fcdf6ac` (chiffres des massifs replacés après le glissement du centre, et au-dessus du panneau d'un outil) et `4ba90699` (test instable des favoris corrigé à sa cause) ; rapport § 68 : « Code prêt pour l'essai : […] chiffres des massifs avec le panneau d'un outil » | 740 (le run 738 de `3fcdf6ac` était rouge sur ce test instable) | `2f5a6263` | `MapScreen`, `MapsRootPanel` (imports), `version.properties`, journal |
+| sans réseau (`sleepy-edison`) | `dd4a05fe` | inchangé : `270d65b` pas repris | 722 | — | — |
+| mise à jour, baromètre, photos, couverture, interface, sortie | `a9d29530`, `d52e49f6`, `b94e4d3f`, `ed278ea4`, `f33c6bd5`, `61ea85b8` | inchangés | — | — | — |
+
+- **Relief.** Son code ne touche que `ReliefPanel` et `ReliefDrawings` (tests `ReliefToolTest`, dont
+  `keepsTheDateClearOfItsArrows` et `keepsTheDateClearOfItsArrowsAt411`) : aucun conflit de code. Ses questions restent
+  les siennes, rien n'en est codé ici : « Soleil 21 » (titre de la fiche « Soleil ici » au texte × 1,3), « Soleil 22 »
+  (heure dorée cachée par le relief, en gris pâle) et la date des mois les plus longs à 360 dp au texte × 1,3 (A, B ou
+  C, rapport du relief, § 43).
+- **Pente, réunie avec la version d'essai.** Le placement des chiffres des massifs avait deux limites du bas, une par
+  côté : `chromeTop` dans la version d'essai (le haut de la barre, ou d'un panneau de la carte posé dessus, 0.4.1205),
+  le haut du panneau d'un outil dans la pente. Les deux sont gardées : la partie libre s'arrête à la plus haute des
+  deux (`riskNumbersBottom`, appelée avec `chromeTop`), et les clés du placement comptent `chromeTop`, `toolShown`,
+  `toolPanelTop` et le compteur des arrêts de la caméra. Ce compteur monte dans `onCameraIdle`, posé dans le
+  `key(mapView)` du mode nuit rouge (interface : la carte refaite quand ce mode change), absent de la branche de la
+  pente.
+- **Pente et 0.4.1208.** Les deux corrections se complètent : la 0.4.1208 rend tout de suite la marge du panneau d'un
+  outil à une carte refaite (thème, taille du texte), la pente replace les chiffres à la fin de chaque glissement
+  du centre (ouvrir ou fermer Dessin, Mesure ou « Soleil et vue »).
+- **« Soleil et vue ».** Le rapport de la pente (§ 67) demande que son panneau, qui n'existe que dans la version
+  d'essai, donne aux chiffres la même limite que Dessin et Mesure. C'est déjà le cas : il est posé avec le même
+  `toolModifier` (donc `toolPanelTop`), et `reliefUi.active` compte dans `toolShown` et dans le glissement du centre.
+  Rien à ajouter.
+- **« Sans réseau ».** `270d65b` n'est pas repris. Les trois défauts vus par la session maître à l'essai (point reçu
+  cadré 48 dp trop haut avec la carte « Ouvrir par défaut » ; feuille cachée ou plus basse après une recréation ; une
+  fois, aucune feuille au premier lien) reviennent à sa session. La version d'essai garde `dd4a05fe` (0.4.1207).
+- **Défauts de la seule réunion** : aucun cette fois ; les tests venus des deux branches passent sur la réunion
+  (§ 6).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -969,6 +1019,9 @@ la page n'en montre que quatre par date, et les cinq dernières dates (règle va
 3. Plus de quatre lignes par date (règle du § 3.5 de la spec de la mise à jour et `WhatsNewFileTest` à changer) :
    toutes les lignes des sessions sur la page.
 
+Réponse de l'utilisateur (2026-12-15, 9e page de choix de la session maître) : « a, ces quatre lignes ». La version
+d'essai le fait déjà.
+
 **Question 6 : les feuilles qui couvrent tout l'écran** (§ 3.12). La fiche d'un point touché, celles d'une position
 reçue, d'une antenne ou d'une zone de quiétude, les feuilles de la sortie, « Ajouter une photo »… s'ouvrent en feuille
 d'Android : elles couvrent la barre tant qu'elles sont ouvertes, sans la faire bouger, et se ferment d'un geste vers le
@@ -976,6 +1029,8 @@ bas ou par Retour.
 1. (recommandé, dans la version d'essai) Les laisser ainsi : rien ne passe sous la barre, la feuille passe devant tout
    le temps d'un choix.
 2. Les poser elles aussi au-dessus de la barre, comme les panneaux : aperçus à faire d'abord, feuille par feuille.
+
+Réponse de l'utilisateur (2026-12-15) : « a, laisser ainsi ». La version d'essai le fait déjà.
 
 **Question 7 : « La carte suit » quand le texte est plus grand** (panneau « Positionnement », déjà dans la 0.4.292
 publique, § 3.12). À l'échelle de police 1,3 de votre téléphone, « Boussole » et « Explorer » se coupent
@@ -998,6 +1053,12 @@ mot (quatre icônes nouvelles à dessiner, des boutons plus hauts, et le mot doi
 même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9) ; C n'y est pas encore
 mesuré.
 
+Réponse de l'utilisateur (2026-12-15) : « a, deux rangées si besoin ». Les mots décrivent A (le choix 2 ci-dessus :
+deux rangées de deux dès que les quatre mots ne tiennent pas sur une), alors que le message de la session maître dit
+que toutes les réponses suivent la recommandation (C, le choix 1), sauf la 8. Je code A, comme le disent les mots de
+l'utilisateur ; C (marges de 4 dp, deux rangées dès × 1,4) ne demande qu'un changement d'une ligne si c'était C
+(précision demandée en fin de rapport).
+
 **Question 8 : l'en-tête de « Traces et waypoints » quand le texte est plus grand** (§ 3.13 ; bande commune des
 écrans, déjà dans la 0.4.292 publique). À l'échelle de police 1,3 de votre téléphone, les nombres sous le titre se
 coupent par « … », même « 3 traces · 1 itinéraire · 5 waypoints » de l'aperçu validé (« … 5 waypoin… ») :
@@ -1014,6 +1075,9 @@ coupent par « … », même « 3 traces · 1 itinéraire · 5 waypoints » de l
 vaut que pour cet en-tête : les autres sous-titres d'écran (« Cartes disponibles », « Partage », détail d'une trace,
 bulletin complet…) gardent leur « … », sauf si vous l'étendez à eux. Au texte × 2, le titre lui-même se coupe
 (« Traces et way… »), aujourd'hui comme avec chacune des trois.
+
+Réponse de l'utilisateur (2026-12-15) : « b, texte plus petit » (B : une seule ligne, le texte des nombres rapetisse
+juste ce qu'il faut pour tenir).
 
 **Question 9 : réduire les panneaux sans les fermer** (§ 3.13 ; votre réponse Soleil 16 a, « tous les panneaux »).
 Le chevron ⌄ à côté du × replie le panneau sur sa bande, qui dit l'état utile ; ⌃, ou un toucher sur la bande, le
@@ -1035,6 +1099,8 @@ carte (tableau du § 3.13) :
 
 Après la réponse : fusion de la branche du relief pour sa pièce réutilisable (aucune seconde pièce), puis le geste dans
 la mise en page commune ; une capture de l'émulateur à côté de ces aperçus.
+
+Réponse de l'utilisateur (2026-12-15) : « a, les douze ».
 
 **Question 10 : un petit écran au texte × 1,3, un panneau de la carte ouvert** (§ 3.16 ; remarque de la session
 maître après l'essai de la 0.4.1206 : « la carte n'a plus que la hauteur des pastilles du haut », « © OSM · IGN » sur
@@ -1059,6 +1125,8 @@ Depuis la 0.4.1207, la couverture efface les crédits quand ils monteraient sur 
 du 2026-12-14, § 3.17) : « © OSM · IGN » ne passe plus sur la pastille de l'échelle ; « − » peut encore y passer. Les
 trois variantes ne changent pas.
 
+Réponse de l'utilisateur (2026-12-15) : « a, à côté des pastilles ».
+
 **Question 11 : la position après une mise à jour ou un redémarrage** (§ 3.16, remarque 1 ; numéro et choix posés par
 la session maître sur la page de choix, le 2026-12-15). Aujourd'hui, comme dans la 0.4.292 publique, la position en
 temps réel repart éteinte quand l'application repart à neuf : après une mise à jour, un arrêt forcé ou un redémarrage
@@ -1068,6 +1136,8 @@ du téléphone.
 
 Avec B, le GPS se rallume au démarrage sans geste, seulement si la position était allumée à l'arrêt et que
 l'autorisation de localisation est toujours donnée.
+
+Réponse de l'utilisateur (2026-12-15) : « a, comme aujourd'hui ». La version d'essai le fait déjà.
 
 ## 5. À transmettre aux sessions
 
@@ -1169,6 +1239,9 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     la caméra (§ 3.18, remarque 2). Vu aussi : leur partie libre s'arrête en haut de la barre ou d'un panneau de la
     carte (`chromeTop`), pas en haut du panneau d'un outil : avec Dessin, Mesure ou « Soleil et vue » ouvert, un
     chiffre peut se placer sous le panneau.
+    **Corrigé par la pente** (`3fcdf6ac`, rapport de la pente § 67), réuni dans la 0.4.1210 (§ 3.19) : les chiffres
+    sont replacés à chaque arrêt de la caméra, fin du glissement comprise, et leur partie libre s'arrête en haut du
+    panneau d'un outil, « Soleil et vue » compris. Reste l'essai sur l'émulateur.
 18. **Session maître**, pour la branche qui réunira P41 pour la version publique : deux corrections du code commun
     (celui de la 0.4.292) n'existent que dans la version d'essai, à prendre d'ici : la caméra d'un écran refait
     (`13431b02` : `MapController`, `initialCamera`, `centreInsets` ; `MapScreen` ; `MapCameraRecreateTest`) et la
@@ -1481,13 +1554,26 @@ Versions 0.4.1208 et 0.4.1209 sur GitHub :
 - Rien de ce contrôle ne change de thème ni de taille du texte : les remarques 1 à 3 du § 3.18 reviennent à l'essai de
   la session maître.
 
-Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte × 1,3 avec un panneau de la carte ouvert
-(« © OSM · IGN » et « − » sur les pastilles du haut dans la 0.4.1206 ; « − » seul dans la 0.4.1207, où la couverture
-efface les crédits) : 1. A, le panneau s'arrête sous les pastilles et les crédits, + et
-− à côté des pastilles quand elles leur laissent la place, sinon dessous (recommandée) ; 2. B, de même, mais + et −
-s'effacent quand ils n'ont pas la place à côté ; 3. C, + et − toujours sous les pastilles, panneau plus court. Images
-`img/petit-ecran-*.png` (§ 3.16, question 10). « Version d'essai 11 », la position après une mise à jour ou un
-redémarrage : A, comme aujourd'hui, elle repart éteinte ; B, elle se rallume dans le même mode si elle était allumée à
-l'arrêt (§ 3.16, question 11). Les questions 7 à 9 attendent aussi leur réponse.
+Version 0.4.1210 (relief et pente avancés, § 3.19), en local :
+
+- fusion du relief (`73e21de8`), puis de la pente (`2f5a6263`), chaque commit fusionné et sa CI verte vérifiés avant
+  (`gh api …/actions/runs?head_sha=…`, tableau du § 3.19) ;
+- `./gradlew spotlessApply` seul (les imports de `MapsRootPanel` remis dans l'ordre) ; tests ciblés :
+  `RiskNumbersBottomTest` (4, de la pente), `MapCameraRecreateTest` (3), `MapsRootPanelTest` (20), `ReliefToolTest`
+  (10, dont 2 rendus d'aperçus sautés), `MapViewTeardownTest` (2) : verts ;
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 8 min (« version 0.4.1209 →
+  0.4.1210 ») : `:core` 1913 (4 sautés), `:app` 1168 (339 sautés ; 6 de plus : `RiskNumbersBottomTest` 4 et les deux
+  tests de la date de `ReliefToolTest`), `:data` 564 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16, `RiskParityTest` 3 et `TerrainParityTest` 5 (moteur natif inchangé) ; aucun échec ; lint
+  vert ; APK `ToolMap-debug-0.4.1210.apk` ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
+- Pas d'émulateur dans la session cloud : la date de « Soleil et vue » et les chiffres des massifs avec le panneau d'un
+  outil reviennent à l'essai de la session maître.
+
+Question pour l'utilisateur : « Version d'essai 7 », précision. Votre réponse « a, deux rangées si besoin » décrit A,
+alors que la session maître la range avec les choix recommandés (C). 1. A, comme vos mots : la rangée de quatre tant
+que les quatre mots y tiennent, sinon deux rangées de deux (à × 1,3, le panneau grandit d'une rangée) : c'est ce que
+je code ; 2. C : une rangée, marges de 4 dp, deux rangées seulement dès × 1,4 (`img/la-carte-suit-130-clair.png`,
+§ 3.15).
 
 Code prêt pour l'essai : version 0.4.1209, commit c40633cf, run « CI » n° 739 vert (contrôle sur émulateur compris).
