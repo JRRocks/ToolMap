@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-15 — P41, suite 37 : la date du relief entière à 360 dp, deux défauts nés de sa correction ; version d'essai 0.4.1207 prête, essai lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai 14, transmettre ses résultats, lancer l'essai de la nouvelle version d'essai.
+
+**Essai sur l'émulateur, run 14** (sous-agent, `ToolMap_Essai` démarré à froid, sans fenêtre, mémoire au plus 80,2 %) — relief `c6a0640` (0.4.629, correction de la date rognée) :
+- Conforme : à 360 dp × 1,3, clair et sombre, « mardi / 15 décembre » entier sur deux lignes (boîte de 127,7 dp, contre 103,7 dp) ; 76 touchers de ‹ jusqu'au 30 septembre, un jour chacun ; « 28 novembre » et « 30 septembre » entiers ; « Maintenant » répond ; segments, ✓, fiche « Soleil ici », boutons et bande ⌄ inchangés.
+- Deux défauts renvoyés, nés de la correction : à 411 dp × 1,3, la date passe sur une ligne et son encre entre dans les ronds des flèches (173,3 dp pour 171,0 dp de place) ; « Maintenant » touche le rond de › (0 px, contre 8 dp avant), et un toucher juste à droite de › ramène la date à aujourd'hui au lieu d'avancer d'un jour. Remarque renvoyée : à 360 dp × 1,0 la date passe aussi sur une ligne, et « 30 septembre » passe à 1,7 dp d'un rond à 360 dp × 1,3.
+- 0 plantage, 0 ANR, 0 UNEXPECTED, 0 `ProblemUpload` ; application désinstallée, réglages rétablis, émulateur arrêté, `adb devices` vide.
+
+**Corrections reçues** :
+- « Sans réseau » `270d65b` (0.4.827, rapport § 33) : cadrage du premier lien dans une bande étroite (cause trouvée : la bande libre était plus petite que la marge de cadrage) ; garde et trace de diagnostic (`adb logcat -s ToolMapSheet`) pour la feuille revenue plus bas, cause non trouvée ; boutons de la rangée à la même hauteur. « Boussole » et « Explorer » coupés dans « Positionnement » à 360 dp × 1,3 : déjà ainsi dans le code de `main`, à montrer à l'utilisateur. Essai sur l'émulateur à venir.
+- Mise à jour : réparation du test instable `OperationScreensTest` (« the rhythm of the positions… », attente en temps réel), demandée par la session maître ; en cours.
+
+**Version d'essai 0.4.1207** (intégration `9289ebaf`, run « CI » n° 729 vert, rapport § 3.17) : photos `211bd890`, couverture jusqu'à `498d3374`, relief `d5ed5ea5`, « Sans réseau » `dd4a05fe`, pente jusqu'à `8ecb2bad`, mise à jour `a9d29530`, baromètre `d52e49f6` ; deux défauts de la seule réunion corrigés (`9eae61c4`). Essai sur l'émulateur lancé (run 15) : mise à jour par-dessus la 0.4.1206 avec les données gardées, `smoke.sh`, carte détruite, écrans changés en clair, sombre et × 1,3. Elle ne va sur le Drive « APK debug » que si l'essai est conforme.
+
+**En attente de l'utilisateur** : réponses de la 9e page (23 questions) ; publication des données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 15 ; si la 0.4.1207 est conforme, la copier sur le Drive « APK debug » et en donner le lien ; puis essayer « Sans réseau » `270d65b` (au moins dix recréations, trace lue) et la prochaine correction du relief.
 ## 2026-12-15 — P41, suite 36 : relief et « Sans réseau » essayés, trois défauts renvoyés, nouvelle version d'essai demandée (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai 13, transmettre ses résultats, demander une nouvelle version d'essai pour le téléphone.
