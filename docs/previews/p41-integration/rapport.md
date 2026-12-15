@@ -93,18 +93,18 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 743 (artefact `toolmap-debug-apk` n° 16931092506,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49640553551/artifacts/16931092506`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1210.apk`), identifiant `fr.toolmap`, numéro de build 401210, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 754 (artefact `toolmap-debug-apk` n° 16940505357,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49660456701/artifacts/16940505357`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1211.apk`), identifiant `fr.toolmap`, numéro de build 401211, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1209, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
-  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729 et 739, 0.4.1200, 0.4.1201,
-  0.4.1203 à 0.4.1207 et 0.4.1209, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle ; le
-  run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
+  0.4.1210, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729, 739 et 743, 0.4.1200,
+  0.4.1201, 0.4.1203 à 0.4.1207, 0.4.1209 et 0.4.1210, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu
+  de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 743 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 754 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -1006,7 +1006,8 @@ panneau est ouvert. Il arrive avec le bandeau du risque sur un écran de 360 dp 
   le ✕ et ses réglages (`riskBannerHiddenAt`, `slopesBannerHiddenAt`, `BannerHiding` de `:core`), la pastille de
   valeur de la réponse 34 b (`ValuePill`, couleur `accentText` #0B5B57 en thème clair), leurs tests. La ligne grise
   de la source sur trois lignes au texte × 1,3 (question de la pente, que la session maître dit reprise par elle)
-  n'est pas encore dans sa branche.
+  est arrivée dans sa branche à 22:03 UTC (`019f5fad`, « Avertissement du bandeau entier au texte agrandi », que
+  son rapport dit prêt ; son run 753 était en cours), après cette réunion : pour la prochaine version d'essai.
 - **Couverture.** `PanelParts` : le titre sur deux lignes de Couches 33 a (`titleLines`, seulement dans la bande des
   fiches de « Cartes et calques ») à côté du pli et du ✕ de la réponse 9. Ses tests (`ChoicesCouchesTest`,
   `NetworkNoticeTest`) passent sur la réunion.
@@ -1033,6 +1034,10 @@ entre la pente et la couverture ; aperçu validé : `docs/previews/p41-pente-zon
 - la règle 19 a ne change pas : le bandeau ne se montre jamais en même temps que la pastille ; avec un autre calque
   de données à l'écran, la pastille reste et la légende garde la section du risque ;
 - sa place ne change pas : sous les autres boîtes, à gauche (la place en haut à droite : questions 12 et 13, § 4) ;
+- aperçu et code côte à côte : `img/comparaison-bandeau-range-legende.jpg` (l'aperçu 66-B, marqué « Approché :
+  carte », et le rendu Robolectric des boîtes et de la pastille de la version d'essai, 411 dp, clair, texte × 1) :
+  même place, sous les trois boîtes, même icône, même mot ; la carte de fond et la taille des boîtes de l'aperçu,
+  une maquette sur une capture, diffèrent ;
 - `BannerLegendTest` (7 tests) : bandeau montré, pas de pastille ; rangé au niveau 3, pastille ; niveau 4 au lieu
   de 3, plus de pastille (le bandeau ressort) ; IGN Pentes et son propre choix ; la couche la plus haute décide ;
   massif gris ou inconnu ; légende sans section, ou avec la couverture seule.
@@ -1054,9 +1059,9 @@ la pente. Chaque image : clair et sombre, texte × 1 et × 1,3, 411 et 360 dp, a
 Ce que montrent les rendus :
 - **Proposé** : la pastille passe au coin en haut à droite, à la hauteur de la première boîte, à 12 dp du bord ; la
   colonne des boîtes ne garde que les boîtes : à gauche, la carte gagne 40 dp au texte × 1 et 44 dp au texte × 1,3
-  (la pastille et l'écart sous elle). Elle tient à côté des boîtes à 411 et 360 dp, au texte × 1 et × 1,3, avec la position en degrés décimaux
-  (boîtes de 175,5 dp au texte × 1, 200 dp au texte × 1,3 ; pastille de 114 dp), et en degrés, minutes, secondes au
-  texte × 1 (212,5 dp) ;
+  (la pastille et l'écart sous elle). Elle tient à côté des boîtes sur 411 et 360 dp, au texte × 1 et × 1,3, avec
+  la position en degrés décimaux (boîtes de 175,5 dp au texte × 1, 200 dp au texte × 1,3 ; pastille de 114 dp), et
+  en degrés, minutes, secondes au texte × 1 (212,5 dp) ;
 - **avec un enregistrement** : la pastille d'enregistrement garde son coin, la pastille « Légende » se met dessous,
   alignée à droite ; sur 360 dp au texte × 1,3, la colonne du coin passe tout entière sous les boîtes, à droite,
   comme aujourd'hui la pastille d'enregistrement seule ;
@@ -1295,15 +1300,20 @@ que fait la version d'essai aujourd'hui. Images : colonnes « bandeau du risque 
 
 **Question 15 : les titres des bandes coupés par ⌄ sur un écran étroit au texte × 1,3.** Le ⌄ de la réponse 9 prend
 48 dp dans la bande. Sur 411 dp, aucun titre ne se coupe, au texte × 1 comme × 1,3. Sur 360 dp au texte × 1,3, trois
-titres perdent leur fin, panneau ouvert : « Conditions d'afficha… », « Enregistrer une z… », « Direction de la ph… ».
-Sur 320 dp au texte × 1,3, sept : aussi « Zone du ca… », « Imprimer à l'éc… », « Effacer une z… », et, réduits,
-« Enregistrer une zo… » et « Direction de la ph… ». Votre réponse Couches 33 a garde les titres de ces panneaux sur
-une ligne (ils étaient assez courts avant le ⌄). Image, aujourd'hui (ouvert et réduit, 360 et 320 dp) :
-`img/titres-coupes-actuel-130.jpg`.
+titres perdent leur fin, panneau ouvert : « Conditions d'afficha… », « Enregistrer une z… », « Direction de la ph… »
+(réduit, « Conditions d'afficha… » seul). Sur 320 dp au texte × 1,3, six : aussi « Zone du ca… », « Imprimer à
+l'éc… » et « Effacer une z… » (réduits, cinq). Votre réponse Couches 33 a garde les titres de ces panneaux sur
+une ligne (ils étaient assez courts avant le ⌄). Images, les bandes des douze panneaux, ouvertes et réduites, sur
+360 et 320 dp au texte × 1,3 (rendus du code, le titre seul changé pour 1 et 2) : aujourd'hui
+`img/titres-coupes-actuel-130.jpg`, 1 `img/titres-coupes-1-rapetisse-130.jpg`, 2
+`img/titres-coupes-2-deux-lignes-130.jpg`.
 1. (recommandé) Le titre rapetisse juste ce qu'il faut pour tenir sur sa ligne, comme les nombres de « Traces et
-   waypoints » (votre réponse 8 b) ; jamais plus grand que la taille choisie dans Android.
-2. Deux lignes au plus, comme le titre des fiches de « Cartes et calques » (Couches 33 a) : la bande grandit d'une
-   ligne seulement quand il le faut.
+   waypoints » (votre réponse 8 b) ; jamais plus grand que la taille choisie dans Android, et un titre qui tient ne
+   change pas. Sur 360 dp, les trois titres gardent de 91 à 98 % de leur taille ; sur 320 dp, de 71 à 88 %
+   (« Enregistrer une zone » et « Direction de la photo », panneau ouvert, à 71 %). Les bandes gardent leur hauteur.
+2. Deux lignes au plus, comme le titre des fiches de « Cartes et calques » (Couches 33 a) : le titre garde sa taille,
+   la bande grandit seulement quand il le faut, de 10 dp sans sous-titre à 30 dp avec : trois bandes sur 360 dp, six
+   sur 320 dp (panneau ouvert), autant de carte en moins au-dessus du panneau.
 3. Garder le « … ».
 
 ## 5. À transmettre aux sessions
@@ -1768,4 +1778,43 @@ Version 0.4.1210 sur GitHub :
 - Ce contrôle n'ouvre pas « Soleil et vue » à 360 dp et ne place pas les chiffres des massifs avec le panneau d'un
   outil : ces deux points reviennent à l'essai de la session maître.
 
-Code prêt pour l'essai : version 0.4.1210, commit aaaa616b, run « CI » n° 743 vert (contrôle sur émulateur compris).
+Version 0.4.1211 (réponses 7 à 10, cinq branches réunies, pastille « Légende » d'un bandeau rangé, § 3.20), en local :
+
+- réponses 7 C, 8 B, 9 a et 10 A codées (`bfb8a649`) : `FollowChoicesLayoutTest` (3), `TopBarSubtitleTest` (2),
+  `PanelFoldTest` (7), `MapPanelRoomTest` (6), nouveaux, et `MapChromeLayoutTest` (13) : verts ; rendus du
+  code (`-Ptoolmap.renders`) comparés aux aperçus validés, au pixel (tableau du § 3.20) ;
+- fusions de la pente (`169b8b75`), de la couverture (`72108572`), du relief (`e23a346e`), de la sortie (`f57eb2cb`)
+  et des photos (`ac78c7c2`), chaque commit fusionné et sa CI verte vérifiés avant (`gh api …/actions/runs?head_sha=…`,
+  tableau du § 3.20) ;
+- `./gradlew spotlessApply` seul après la pente, puis après les quatre autres (rien à changer) ; tests ciblés :
+  `BannerHideTest` (7, 1 sauté), `BannerLegendTest` (7, nouveau), `RiskBannerTest` (20, 4 sautés), `SlopesBannerTest`
+  (9, 1 sauté), `LegendPanelTest` (12), `EndsRowTest` (7), `ChoicesCouchesTest` (9), `NetworkNoticeTest` (8),
+  `ReliefToolTest` (13, 4 rendus d'aperçus sautés), `LargeFontTest` (5), et de `:core` `BannerHidingTest` (4),
+  `HorizonBandTest` (3) : verts ;
+- `./gradlew check assembleDebug` : **vert** en 10 min 27 s (« version 0.4.1210 → 0.4.1211 ») : `:core` 1917
+  (4 sautés), `:app` 1220 (342 sautés), `:data` 564 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1211.apk` ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- aperçu de « Légende » en haut à droite : rendus Robolectric du code de la version d'essai, la pastille déplacée dans
+  le rendu seulement (fichier de test temporaire, retiré avant le build) ; treize images (§ 3.20). Les bandes des
+  douze panneaux à 360 et 320 dp au texte × 1,3 : même façon (question 15).
+- Pas d'émulateur dans la session cloud : les réponses 7 à 10 à côté des aperçus, le ✕ du bandeau du risque et la
+  pastille « Légende » reviennent à l'essai de la session maître.
+
+Version 0.4.1211 sur GitHub :
+
+- Commit `5fbdacb1` (0.4.1211) poussé sur `claude/determined-bell-eysbyw` ; run « CI » n° 754 (49660456701) **vert** :
+  style, lint, tests, APK de debug et de release signés « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur
+  (API 34, `tools/emulator/smoke.sh`) de l'APK de release puis de debug : démarrés devant, sans plantage ni ANR, moteur
+  natif aux commandes (`abi=4`, x86_64) ; textes à l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue
+  dans ToolMap »), écrans du partage, feuilles « Position reçue » (lien `geo:`, page d'une position, de nouveau, partage
+  de texte), « 3 positions dans ce texte » et « Aucune position dans ce texte » ; moteur mesuré contre le code Kotlin
+  (gain de 1,3 à 34 selon l'étape ; l'ombre du relief et la vue d'ici à 0,8 et 1,0, comme avant) ; marques de
+  « Soleil et vue » sur la carte (épingle, œil, ligne de A à B) ; « OK: 101 screens of the « Opération » mode » ;
+  « OK: 17 screens of the barometer taken in barometer/, the alert checked (0 warnings) ». Aucune release publiée
+  (« No release APK in android-0.4.1211 (publish: skipped) »). Artefacts : `toolmap-debug-apk` n° 16940505357,
+  `emulator-check` n° 16939452383.
+- Ce contrôle n'ouvre ni les panneaux réduits (réponse 9), ni « La carte suit » au texte × 1,3, ni le ✕ du bandeau du
+  risque et la pastille « Légende » : ces points reviennent à l'essai de la session maître.
+
+Code prêt pour l'essai : version 0.4.1211, commit 5fbdacb1, run « CI » n° 754 vert (contrôle sur émulateur compris).
