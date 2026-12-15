@@ -1459,3 +1459,26 @@ Question pour l'utilisateur : en thème clair, garder le turquoise de l'aperçu 
 numérotées et le lien du SMS, ou prendre le turquoise plus foncé (B, #107A76, 5,16:1) ? (`img/q-contraste-turquoise.png`)
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, panneau « Position reçue » à pleine hauteur (3789b1d)
+
+## 31. Code, 2026-12-15 : panneaux fermés à l'arrivée d'une position, carte « Ouvrir par défaut » une seule fois
+
+Essai de `3789b1d` (0.4.822) par la session maître : la rangée d'actions de « Position reçue » est entière à 360 dp et
+×1,3 (clair, sombre, avec ou sans la carte, position allumée ou éteinte), et l'écran suit `n12-5` à 411 dp et 1,0.
+
+1. **Carte « Ouvrir par défaut » revenue au second lien** (`smoke.sh`, émulateur surchargé). Réponse à la question :
+   fermer « Position reçue » par Retour ne change rien, la carte est notée « proposée » au moment où elle s'affiche
+   (`OpenByDefault.offer`), quelle que soit la façon de fermer le panneau. Mais cette note s'écrivait en différé
+   (`apply`) : un processus tué juste après (système bloqué, ANR, chien de garde) la perdait, et la carte revenait au
+   lien suivant. Elle s'écrit maintenant tout de suite (`commit`). Les 2 installations sur 11 sans carte au premier
+   lien ne s'expliquent pas par ce code (la carte n'est refusée que si elle a déjà été proposée, ou si le lien est déjà
+   celui de ToolMap dans « Ouvrir par défaut ») : à revoir sur l'émulateur neuf.
+2. **Lien reçu avec « Positionnement » ouvert** : la spécification ne le disait pas ; les aperçus validés (`n12-5.png`,
+   `a4-3a.png`) montrent le panneau sur la carte seule. Une position reçue ferme maintenant le menu principal,
+   « Positionnement », « Traces et waypoints », « Croquis » et le menu du point central, comme la carte le fait déjà
+   derrière un écran plein. Pas de test automatique (écran de la carte) : à voir sur l'émulateur.
+
+CI verte : run 49483873024 (contrôle sur émulateur compris).
+
+La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, panneaux fermés à l'arrivée d'une position (6929956)
