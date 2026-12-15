@@ -1482,3 +1482,25 @@ CI verte : run 49483873024 (contrôle sur émulateur compris).
 La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, panneaux fermés à l'arrivée d'une position (6929956)
+
+## 32. Code, 2026-12-15 : la carte se place sur la position reçue, même en « Suivi »
+
+Essai de `6929956` (0.4.823) par la session maître, émulateur démarré à froid : conforme (carte « Ouvrir par défaut » au
+premier lien sur 4 installations neuves sur 4, jamais au second ; « Positionnement » fermé par un lien geo: comme par
+un lien de page ; aucun plantage, ANR ni problème signalé).
+
+Remarque vue une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée
+à l'échelle du monde. La spécification (§ 2.3) veut la carte « centrée sur le point ». Cause : en « Suivi », la caméra
+suit la position. Au premier lancement, le suivi s'allume après le cadrage de la position reçue et l'annule ; sans
+position encore, la carte reste où elle était. Ensuite, chaque nouvelle position ramènerait la carte sur l'utilisateur.
+
+**Corrigé** : le cadrage d'une position reçue arrête le suivi, comme un glissé de la carte mais sans le retour
+automatique ; le bouton de position le relance. Le cadrage se refait quand la position s'allume après lui. Ce qui se
+voit : le bouton de position passe à l'état « libre », celui qu'il prend déjà après un glissé. Pas de test automatique
+(MapLibre ne tourne pas sous Robolectric) : à voir sur l'émulateur, installation neuve, « Suivi » allumé.
+
+CI verte : run 49499401900 (contrôle sur émulateur compris).
+
+La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, carte placée sur la position reçue en « Suivi » (dd4a05f)
