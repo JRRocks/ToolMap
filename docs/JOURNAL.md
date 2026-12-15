@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (16) — [P41.4.5] Aperçus : faire défiler le temps dans l'onglet Soleil
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : aperçus de la demande « Permet de faire défilé le temps. Les minutes s'écoule en seconde » (aucun code de l'interface avant l'accord).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - L'état actuel à 411 dp rendu par le code (`ReliefToolTest.rendersTheSunTabAt411`, clair, sombre, sombre ×1,3).
+  - Trois variantes en maquettes : A ▶ dans la rangée du jour (recommandée), B avec un choix de vitesse, C dans la bulle de l'heure. Leur comportement (départ, coucher, ce qui arrête) et leur coût : rapport § 40 ; images `docs/previews/p41-relief/img/45-lecture-clair.jpg`, `46-lecture-sombre.jpg`, `47-lecture-sombre-13.jpg`.
+- **Aperçus** : en attente de la réponse de l'utilisateur (rapport § 40, dernière ligne « Question pour l'utilisateur »).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest.rendersTheSunTabAt411*' -Ptoolmap.renders=<dossier>` : l'onglet Soleil à 411 dp.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : coder la variante choisie ; le raccord du calque « Ombre du soleil » (rapport § 37).
+
 ## 2026-12-15 — Session code-p41-relief (15) — [P41.5.2] Unités insécables, onglet « Ligne de vue » dans sa marge
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : les trois écarts de l'essai du 2026-12-15 au texte ×1,3 (une unité seule à la ligne, onglet rogné, « Échanger A et B »).

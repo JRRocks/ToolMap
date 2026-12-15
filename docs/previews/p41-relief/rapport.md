@@ -1761,3 +1761,82 @@ Rendus (`img/code-14-insecables.png`), de gauche à droite :
 plan, aucun plantage ni ANR, moteur natif aux commandes).
 
 Code prêt pour l'essai : P41.5.2 (unités insécables, onglet « Ligne de vue » dans sa marge, « Échanger A et B ») (ffb676ba)
+
+## 40. Faire défiler le temps dans l'onglet Soleil : état actuel et variantes (2026-12-15)
+
+Demande de l'utilisateur, relayée par la session maître. Ses mots, avec une capture de l'onglet Soleil de la version
+d'essai 0.4.1206 (thème sombre, texte agrandi) : « Permet de faire défilé le temps. Les minutes s'écoule en seconde ».
+Lecture de la session maître, reprise ici : l'heure avance toute seule, **une minute de la journée par seconde**, et
+l'ombre du relief suit. C'est l'idée « Lecture automatique de l'ombre au fil de la journée » du § 10. Aperçus
+seulement : aucun code avant son accord.
+
+**Images** (411 dp, la largeur de l'émulateur d'essai). Le premier écran de chaque image est l'application telle
+qu'elle est, rendue par le code (`ReliefToolTest.rendersTheSunTabAt411`) ; les autres sont des maquettes :
+
+| Image | Thème |
+|---|---|
+| `img/45-lecture-clair.jpg` | clair |
+| `img/46-lecture-sombre.jpg` | sombre |
+| `img/47-lecture-sombre-13.jpg` | sombre, texte ×1,3 |
+
+Le point est le centre de Chamonix, pas une position réelle.
+
+**Variantes :**
+
+- **A, recommandée : un bouton ▶ dans la rangée du jour**, entre « › » et « Maintenant ».
+  - En lecture, il devient ‖ (pause), sur la couleur d'accent.
+  - La bulle de l'heure et le curseur avancent. Panneau réduit en bande, la bande dit « Soleil · 12:24 » et garde un
+    bouton ‖ pour arrêter sans rouvrir.
+  - Rien d'autre ne change de place. Au texte ×1,3, la date passe sur deux lignes, comme aujourd'hui.
+- **B : le même bouton, et un choix de vitesse** sous le curseur : 1 min/s (au départ, les mots de l'utilisateur),
+  2 min/s, 5 min/s.
+  - Pas plus vite : au-delà de 5 min/s, l'ombre devrait se recalculer plusieurs fois par seconde (voir le coût).
+  - Une ligne de plus dans le panneau.
+- **C : le bouton dans la bulle de l'heure** : « ▶ 10:30 ».
+  - La rangée du jour ne change pas, mais le bouton est petit (24 dp) et se voit moins.
+  - La lecture tourne en boucle sur la journée de soleil, du lever au coucher, jusqu'à la pause.
+
+**Comportement :**
+
+| Question | A et B | C |
+|---|---|---|
+| D'où part la lecture | De l'heure du curseur ; du lever si le soleil est couché à cette heure | Pareil |
+| Au coucher | Arrêt, le curseur reste au coucher ; ▶ repart du lever | Retour au lever, en boucle |
+| À 24:00 (jour polaire, sans coucher) | Arrêt à 24:00 | Retour à 00:00 |
+| Toucher le curseur | Pause ; le doigt reprend la main | Pareil |
+| Toucher la carte | Pause ; la fiche du point s'ouvre, comme aujourd'hui | Pareil |
+| Jour précédent ou suivant, « Maintenant » | Pause, puis le nouveau jour ou maintenant | Pareil |
+| Autre onglet, ✕ | Pause ; l'onglet Vue ou Ligne de vue n'a pas d'heure | Pareil |
+| Panneau réduit en bande | La lecture continue : c'est là qu'on voit le mieux la carte | Pareil |
+| Écran éteint, application en arrière-plan | Pause, sans reprise seule au retour | Pareil |
+
+**Durée à 1 min/s** (minutes de la journée par seconde) :
+
+| Ce qu'on regarde | Durée réelle | Durée de la lecture |
+|---|---|---|
+| 8 décembre, au centre de Chamonix, du lever au coucher sans relief (08:01 à 16:48) | 8 h 47 | 8 min 47 s |
+| Le soleil direct au point ce jour-là (aperçu 9) | 4 h 01 | ≈ 4 min |
+| Fin juin, au même endroit | ≈ 15 h 30 | ≈ 15 min 30 s |
+| Toute la journée, de 00:00 à 24:00 | 24 h | 24 min |
+
+À 5 min/s (B), la journée de décembre dure 1 min 45 s.
+
+**Ombre et coût.** Je recommande de garder **le pas de 5 minutes** de l'ombre (§ 6.2), sans recalcul chaque minute :
+
+- **Ce qu'on voit** : la bulle avance chaque seconde ; à 1 min/s, l'ombre change toutes les 5 secondes.
+- **Coût d'un écran d'ombre** (mesures de P41.4.3, § 10) : 2,6 à 8,1 ms par tuile pour le moteur natif sur la machine
+  de mesure. Un écran compte 12 à 20 tuiles : 50 à 160 ms, et sans doute 1,5 à 3 fois plus sur un téléphone moyen,
+  soit ≈ 75 à 480 ms.
+- **Au pas de 5 minutes, à 1 min/s** : un écran toutes les 5 s, soit ≈ 2 à 10 % d'un cœur pendant la lecture.
+- **Recalcul chaque minute** : un écran par seconde, soit ≈ 8 à 50 % d'un cœur. Sur un téléphone lent, une ombre ne
+  serait pas finie que la suivante serait demandée ; la carte clignoterait sans rien montrer de plus. Les ombres de
+  5 minutes en 5 minutes se suivent déjà de près.
+- **B à 5 min/s** : un écran par seconde, la limite.
+- **Batterie** : la lecture tient un cœur un peu occupé et l'écran allumé. Ce n'est pas plus que de faire glisser le
+  curseur à la main, et elle s'arrête d'elle-même au coucher (A, B) ou avec l'écran.
+- **Mémoire** : chaque pas déjà vu reste en mémoire (48 champs). Une deuxième lecture du même jour, sur la même vue,
+  coûte presque rien.
+- **À mesurer à l'essai** : la lecture elle-même sur l'émulateur (`tools/perf`), si l'utilisateur choisit une
+  variante.
+
+Question pour l'utilisateur : pour faire défiler le temps dans l'onglet Soleil (une minute de la journée par seconde, l'ombre suit) : A un bouton ▶ dans la rangée du jour, arrêt au coucher (recommandée), B le même avec un choix de vitesse (1, 2 ou 5 min/s), ou C le bouton dans la bulle de l'heure, en boucle sur la journée de soleil ? Et l'ombre : au pas de 5 minutes, qui change toutes les 5 secondes (recommandé), ou chaque minute, plus coûteux ?

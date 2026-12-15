@@ -270,6 +270,16 @@ class ReliefToolTest {
         fontScale = 1f
     }
 
+    /** The Sun tab at the width of the test phone (411 dp), for the previews of the playback (2026-12-15). */
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
+    fun rendersTheSunTabAt411() {
+        val out = folder()
+        openAtChamonix()
+        vm.closeSheet()
+        render(out, "relief-sun-411")
+    }
+
     private var content = false
 
     /** Light, then dark, then dark with the text 1.3 times larger (essai du 2026-12-14 on a phone in dark theme). */
