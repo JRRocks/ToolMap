@@ -889,6 +889,17 @@ validée le 2026-12-12, sa note 9 : « a, oui, c’est bon »). Les couleurs son
 à 78 % ou 30 % sur le fond (§ 5.6), et sous les couches qui le recouvrent dans la pile, celles du relief au départ
 (§ 5.13).
 
+**Ranger le bandeau** (question 35 de cette session, réponse de l'utilisateur le 2026-12-15 : « b, dans la pastille
+« Légende » » ; aperçus `66-B-*`). Un ✕ (24 dp, couleur du texte du bandeau) au bout de la ligne des niveaux range le
+bandeau dans la pastille « Légende ». Le choix est gardé (`AvalancheSettings.riskBannerHiddenAt`,
+`slopesBannerHiddenAt`, `BannerHiding` de `:core`) : il vaut au prochain lancement, au changement de massif et à
+l'arrivée d'un nouveau bulletin. Le bandeau se rouvre seul, une fois, quand le plus haut niveau du massif du centre
+dépasse celui du moment où il a été rangé. Le bandeau d'IGN Pentes selon le bulletin a son propre ✕ et son propre
+choix. Les bandeaux gris (sans bulletin valable) n'ont pas de ✕ : ils restent à l'écran. Codé le 2026-12-15. La
+pastille montre la légende d'un bandeau rangé même quand la couche de risque est la seule couche de données à l'écran.
+L'utilisateur la veut en haut à droite (même réponse : « mettre legend en haut à droite pour libérer de l'espace au
+centre de l'écran ») : à montrer en aperçu avec la session des couches avant le code.
+
 **Couche « Risque d'avalanche »**, échelle B (Q3, réponse b), dans l'ordre des niveaux, de 1 à 5 : de gauche à droite
 comme dans le bandeau, de haut en bas dans une liste. Les noms sont ceux de l'échelle européenne, comme dans le
 bulletin :

@@ -15,10 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,12 +31,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.BannerHiding
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.avalanche.RiskSummary
@@ -42,6 +48,7 @@ import fr.toolmap.core.terrain.RiskStyle
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.maps.aspectShort
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.toolMap
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -59,6 +66,8 @@ fun RiskBanner(
     minSlope: Int,
     onBulletin: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The ✕ at the end of the line of the levels (answer « Pente 35 », b): the banner goes into « Légende ». */
+    onHide: (() -> Unit)? = null,
 ) {
     BannerShell(
         container = MaterialTheme.colorScheme.secondaryContainer,
@@ -67,7 +76,7 @@ fun RiskBanner(
         onAction = onBulletin,
         modifier = modifier,
     ) {
-        LevelCases(summary.levels, Modifier.padding(top = 5.dp, bottom = 4.dp))
+        CasesWithHide(onHide) { LevelCases(summary.levels, Modifier.padding(top = 5.dp, bottom = 4.dp)) }
         BannerLine(levelsLine(summary))
         SourceLine(sourceLine(summary, minSlope))
     }
@@ -88,6 +97,10 @@ fun BulletinBanner(
     onRetry: (massif: Int) -> Unit,
     modifier: Modifier = Modifier,
     onSettings: () -> Unit = {},
+    /** The banners put away by their ✕, and what the ✕ and the level that rises do (answer « Pente 35 », b). */
+    hidden: BannersHidden = BannersHidden(),
+    onHide: (slopes: Boolean, level: Int?) -> Unit = { _, _ -> },
+    onShow: (slopes: Boolean) -> Unit = {},
 ) {
     val summary = centre?.summary
     // The last layer of the stack is drawn on top.
@@ -101,7 +114,9 @@ fun BulletinBanner(
         val missing = centre?.missing
         when {
             summary != null -> {
-                RiskBanner(summary, minSlope, { onBulletin(summary.massif) }, modifier)
+                SummaryBanner(summary, hidden.risk, slopes = false, onHide, onShow) { hide ->
+                    RiskBanner(summary, minSlope, { onBulletin(summary.massif) }, modifier, hide)
+                }
             }
 
             // P41.1.7.4.4: the newest bulletin kept has expired; its slopes are grey.
@@ -115,8 +130,30 @@ fun BulletinBanner(
             }
         }
     } else if (summary != null) {
-        SlopesBanner(summary, (top.opacity * PERCENT).roundToInt(), { onBulletin(summary.massif) }, modifier)
+        SummaryBanner(summary, hidden.slopes, slopes = true, onHide, onShow) { hide ->
+            SlopesBanner(summary, (top.opacity * PERCENT).roundToInt(), { onBulletin(summary.massif) }, modifier, hide)
+        }
     }
+}
+
+/**
+ * A banner with the levels of a bulletin, unless its ✕ put it away ([hiddenAt], [BannerHiding]); a level at the centre
+ * above that of the ✕ shows it again, once. The grey banners, without a level, have no ✕ and are always shown.
+ */
+@Composable
+private fun SummaryBanner(
+    summary: RiskSummary,
+    hiddenAt: Int,
+    slopes: Boolean,
+    onHide: (slopes: Boolean, level: Int?) -> Unit,
+    onShow: (slopes: Boolean) -> Unit,
+    banner: @Composable (onHide: () -> Unit) -> Unit,
+) {
+    val level = summary.levels.maxOrNull()
+    if (BannerHiding.reopens(hiddenAt, level)) {
+        LaunchedEffect(slopes, hiddenAt, level) { onShow(slopes) }
+    }
+    if (!BannerHiding.hidden(hiddenAt, level)) banner { onHide(slopes, level) }
 }
 
 /**
@@ -131,6 +168,8 @@ fun SlopesBanner(
     opacity: Int,
     onBulletin: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The same ✕ as on the banner of the risk layer, with a choice of its own. */
+    onHide: (() -> Unit)? = null,
 ) {
     BannerShell(
         container = MaterialTheme.colorScheme.secondaryContainer,
@@ -139,7 +178,7 @@ fun SlopesBanner(
         onAction = onBulletin,
         modifier = modifier,
     ) {
-        SlopeCases(Modifier.padding(top = 5.dp, bottom = 4.dp))
+        CasesWithHide(onHide) { SlopeCases(Modifier.padding(top = 5.dp, bottom = 4.dp)) }
         BannerLine(slopesLine(summary, opacity))
         SourceLine(
             stringResource(
@@ -360,6 +399,37 @@ private fun BannerShell(
     }
 }
 
+/**
+ * The cases of a banner, with the ✕ that puts it away at the end of their line (aperçu `66-B-ouvert-clair`): 24 dp,
+ * centred on the cases, 10 dp from the edge of the banner; its touch area reaches 48 dp without moving the lines.
+ */
+@Composable
+private fun CasesWithHide(
+    onHide: (() -> Unit)?,
+    cases: @Composable () -> Unit,
+) {
+    if (onHide == null) {
+        cases()
+        return
+    }
+    val description = stringResource(R.string.risk_banner_hide)
+    Box(Modifier.fillMaxWidth()) {
+        cases()
+        Icon(
+            Icons.Filled.Close,
+            contentDescription = null,
+            tint = MaterialTheme.toolMap.onInfo,
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = HIDE_OFFSET)
+                    .size(24.dp)
+                    .clickable(role = Role.Button, onClickLabel = description, onClick = onHide)
+                    .semantics { contentDescription = description },
+        )
+    }
+}
+
 /** The second line of a banner: what the map shows. */
 @Composable
 private fun BannerLine(text: String) {
@@ -518,6 +588,9 @@ private fun faded(color: Color): Color =
     )
 
 private val ACTION_ROOM = 80.dp
+
+/** The ✕ 10 dp from the edge of the banner, whose text stops 14 dp from it (aperçu `66-B-ouvert-clair`). */
+private val HIDE_OFFSET = 4.dp
 private val INK = Color(0xFF122027)
 
 /** Line height of a digit in its case, from its size. */

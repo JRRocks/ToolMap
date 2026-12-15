@@ -3125,3 +3125,71 @@ pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du b
 recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
 `rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
 32 à 36.
+
+## 69. Code, 2026-12-15 : réponses « Pente 32 » à « Pente 36 » (neuvième page de choix)
+
+Réponses de l'utilisateur, mot pour mot, transmises par la session principale (questions.md, « Vos réponses du
+2026-12-15 ») : « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun » ; « Pente 33.
+« Saison du calque » sur un écran étroit : a, ainsi » ; « Pente 34. couleur de la pastille de valeur en thème clair : b,
+texte et crayon foncés » ; « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend
+en haut à droite pour libérer de l'espace au centre de l'écran » ; « Pente 36. titre du bandeau à votre taille de
+texte : a, sur deux lignes ».
+
+**32 B, commit 3b73d34 (0.4.448, [P41.1.3]).** Sous les barres d'altitude et de pente, les trois repères restent sur une
+ligne tant qu'ils tiennent. Sinon « centre 1854 m » (ou « centre 35° ») passe sur une deuxième ligne, centré sous le
+trait brun de la barre, sans sortir du panneau ; « 0 m » et « 4800 m et + » restent entiers sur la première, poussés
+vers le bord seulement s'ils se touchent (`EndsRow`, mise en page sur mesure). Aperçu et code côte à côte :
+`rendus/67-code-reperes-etroits.png` (360 et 320 dp, texte × 1,3 et × 2, les quatre colonnes de l'aperçu B). Les
+positions et les coupures sont les mêmes ; la pastille « toutes » du code a déjà la couleur de la réponse 34.
+`EndsRowTest` vérifie au texte mesuré : une ligne à 411 dp × 1 ; centre sous le trait (± 2 dp) à 411 dp × 1,3,
+360 dp × 1 et × 1,3, 320 dp × 1,3 ; bornes entières et séparées à × 2.
+
+**34 B, même commit.** Pastille de valeur (`ValuePill`, commune à toute l'application) : texte et crayon en #0B5B57 en
+thème clair (couleur `accentText` du thème, 7,9:1 sur blanc), contour turquoise #14918C ; en thème sombre, rien ne
+change (#5CC9C2). Aperçu et code : `rendus/67-code-pastille-clair.png`. Seule différence : l'orientation du rendu du
+code est « NW à E » (le rendu existant de `MapsPanelRenderTest`), « NW à N » dans l'aperçu.
+
+**35 B, commit « [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35) », qui suit 3b73d34.**
+- Un ✕ de 24 dp, couleur du texte du bandeau, au bout de la ligne des niveaux, du bandeau du risque et de celui d'IGN
+  Pentes selon le bulletin. Description pour TalkBack : « Ranger le bandeau dans la légende ».
+- Le choix est gardé dans les réglages de l'avalanche (`riskBannerHiddenAt`, `slopesBannerHiddenAt`) avec le plus haut
+  niveau du moment (`BannerHiding` de `:core`). Il vaut au prochain lancement, sur un autre massif et pour un nouveau
+  bulletin. Quand le plus haut niveau du massif du centre le dépasse, le bandeau se rouvre seul, une fois (le choix
+  revient à « montré »). Chaque bandeau a son propre choix.
+- Les bandeaux gris (bulletin expiré, sans clé, hors saison, jamais reçu) n'ont pas de ✕ et restent à l'écran, comme
+  dans les aperçus `66-*`, qui n'en montraient pas.
+- Aperçu et code : `rendus/67-code-bandeau-clair.png` et `rendus/67-code-bandeau-sombre-13.png` (le ✕, sa place, sa
+  couleur, le titre sur deux lignes à × 1,3).
+- `BannerHidingTest` (4 tests de `:core`) et `BannerHideTest` (5 tests Robolectric) vérifient : le ✕ range le bandeau
+  au niveau 3 ; il reste rangé sur un autre massif ou un autre bulletin au même niveau ; il se rouvre quand le niveau
+  monte ; IGN Pentes a son propre choix ; un bandeau gris n'a pas de ✕.
+
+**Écart : la pastille « Légende » n'est pas dans cette branche.** Elle vient de la session des couches. Ici, le bandeau
+rangé ne revient que quand le niveau monte. À la réunion des branches, la pastille doit se montrer pour un bandeau
+rangé, même quand la couche de risque est la seule couche de données à l'écran. Elle lit `bannersHidden` du modèle de
+vue de l'avalanche et peut rouvrir le bandeau par `showBanner`. Sa place en haut à droite (« mettre legend en haut à
+droite ») passe d'abord par un aperçu, avec la session d'essai, comme l'a demandé la session principale : rien n'est
+codé ici.
+
+**Autre écart, au texte × 1,3 :** la ligne grise de la source (« Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus.
+Une pente sans couleur n'est pas sûre. ») tient sur trois lignes dans l'aperçu `66-B-ouvert-sombre-13`. Dans le code,
+elle est coupée à deux lignes (« … n'est pas s… »), comme le veut la spécification (bandeau codé en P41.1.7.4.3 :
+« lignes sur deux lignes au plus »). **Faut-il laisser cette ligne sur trois lignes au texte agrandi, pour que l'avertissement se lise en entier ?
+Je le recommande. Rien n'est changé sans votre réponse.**
+
+**33 A et 36 A** : rien à coder. La fenêtre « Saison du calque » prend la largeur que choisit Android ; le titre sur
+deux lignes est codé depuis 3de1532.
+
+Mise à jour des documents :
+- questions.md : la ligne « Réponse » sous les questions 32 à 36, et la section « Vos réponses du 2026-12-15 » ;
+- écrans `66-*` : étiquettes « Retenu » et « Non retenu » (B de 35, A de 36) ;
+- spécification : § 5.12, « Ranger le bandeau ».
+
+Vérifications : `./gradlew :core:test`, puis les tests ci-dessus et `RiskBannerTest`, `SlopesBannerTest`,
+`LevelCaseTest`, verts ; `./gradlew check assembleDebug` vert pour chaque commit ; `preview_screens.py check` : seulement
+des « no image » d'images de `rendus/` (les nouvelles `67-code-*` comprises), comme avant.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 » (commit 3b73d34
+pour 32 et 34, le commit « [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35) » pour 35), retours
+de l'essai de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1205, thème sombre et texte à 1,3, chiffres des massifs
+avec le panneau d'un outil.

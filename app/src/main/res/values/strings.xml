@@ -1876,6 +1876,7 @@
   <string name="settings_avalanche_other_value">Suisse, Italie, Autriche… : dans une 2e étape</string>
   <!-- Banner of the risk layer under the three pills (P41.1.7.4.3, aperçu 05-B-couleurs) -->
   <string name="risk_banner_title">Risque d\'avalanche · %1$s</string>
+  <string name="risk_banner_hide">Ranger le bandeau dans la légende</string>
   <string name="risk_banner_action">Bulletin</string>
   <string name="risk_banner_altitude">%1$d au-dessus de %2$s, %3$d en dessous</string>
   <string name="risk_banner_one">Niveau %1$d partout</string>

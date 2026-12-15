@@ -507,6 +507,7 @@ fun MapScreen(
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
     val darkening = appSettings.maps.darkening
     val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
+    val bannersHidden by avalanche.bannersHidden.collectAsStateWithLifecycle()
     val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
     // The seasons of the layers (P41.2.4) are read on the date of the phone: a new day can turn a layer on or off.
     val today = LocalToday.current
@@ -1927,7 +1928,8 @@ fun MapScreen(
                                 onDismissBanner = alerts::dismissBanner,
                             )
                             // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
-                            // session of the layers (§ 5.12), not in this branch yet.
+                            // session of the layers (§ 5.12), not in this branch yet, and put there by its ✕ (answer
+                            // « Pente 35 », b): that pill shows itself for a banner put away ([bannersHidden]).
                             BulletinBanner(
                                 stack = state.stack,
                                 centre = riskCentre,
@@ -1935,6 +1937,9 @@ fun MapScreen(
                                 onBulletin = { avalanche.openBulletin(it) },
                                 onRetry = avalanche::retry,
                                 onSettings = onOpenAvalancheSettings,
+                                hidden = bannersHidden,
+                                onHide = avalanche::hideBanner,
+                                onShow = avalanche::showBanner,
                             )
                         }
                     }

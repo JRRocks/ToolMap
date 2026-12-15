@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 3b73d34.
+- **Objectif** : coder la réponse de l'utilisateur du 2026-12-15, « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Un ✕ au bout de la ligne des niveaux du bandeau du risque et de celui d'IGN Pentes selon le bulletin range le bandeau. Le choix est gardé (prochain lancement, autre massif, nouveau bulletin). Le bandeau se rouvre seul quand le niveau monte. Chaque bandeau a son propre choix. Les bandeaux gris n'ont pas de ✕ (aperçus `66-B-*`, validés le 2026-12-15).
+  - Réponses « Pente 32 » à « Pente 36 » consignées dans questions.md ; étiquettes des écrans `66-*` ; spécification § 5.12 ; captures du code à côté des aperçus validés (`rendus/67-code-*`) ; rapport § 69.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `BannerHidingTest` (`:core`) et `BannerHideTest` (Robolectric), avec `RiskBannerTest`, `SlopesBannerTest` et `LevelCaseTest`, verts ;
+  - `./gradlew check assembleDebug` vert ;
+  - `preview_screens.py check` : seulement des « no image » de `rendus/`, comme avant.
+- **Problèmes / dette technique** :
+  - La pastille « Légende » vient de la session des couches. Elle doit se montrer pour un bandeau rangé, même avec la seule couche de risque : à la réunion des branches.
+  - Sa place en haut à droite passera d'abord par un aperçu, avec la session d'essai.
+  - Au texte × 1,3, la ligne de la source est coupée à deux lignes : question non bloquante, rapport § 69.
+- **Prochaine étape recommandée** : essai de la version d'essai par la session principale ; aperçu de la pastille « Légende » en haut à droite.
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.3] Repères sous les barres et pastille de valeur (réponses Pente 32 et 34)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : coder les réponses de l'utilisateur du 2026-12-15, « Pente 32. « centre » sous les barres quand la place manque : b, sous le repère brun » et « Pente 34. couleur de la pastille de valeur en thème clair : b, texte et crayon foncés ».

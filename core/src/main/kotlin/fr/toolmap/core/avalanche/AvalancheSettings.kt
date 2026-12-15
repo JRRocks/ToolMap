@@ -26,6 +26,10 @@ data class AvalancheSettings(
     val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
     /** « Afficher » of the window of the first activation was touched (P41.1.7.5.5): it is not shown again. */
     val introSeen: Boolean = false,
+    /** The banner of the risk layer put away by its ✕: the level of then ([BannerHiding], answer « Pente 35 », b). */
+    val riskBannerHiddenAt: Int = BannerHiding.SHOWN,
+    /** The same for the banner of IGN Pentes « selon le bulletin », a choice of its own. */
+    val slopesBannerHiddenAt: Int = BannerHiding.SHOWN,
 ) {
     /** [minSlope] within 25° to 35°: a value from an older or edited file never leaves the range. */
     val slope: Int get() = minSlope.coerceIn(RiskLayer.MIN_SLOPES)
@@ -41,7 +45,8 @@ data class AvalancheSettings(
     /** Never the key itself: these settings may end up in a log through the data class of the settings. */
     override fun toString(): String =
         "AvalancheSettings(enabled=$enabled, apiKey=${if (hasKey) "<clé>" else "<aucune>"}, keyCheck=$keyCheck, " +
-            "dailyDownload=$dailyDownload, keepDays=$keepDays, minSlope=$minSlope, introSeen=$introSeen)"
+            "dailyDownload=$dailyDownload, keepDays=$keepDays, minSlope=$minSlope, introSeen=$introSeen, " +
+            "riskBannerHiddenAt=$riskBannerHiddenAt, slopesBannerHiddenAt=$slopesBannerHiddenAt)"
 
     companion object {
         const val KEEP_DAYS = 7
