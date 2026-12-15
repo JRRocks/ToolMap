@@ -82,17 +82,17 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 706 (artefact `toolmap-debug-apk` n° 16826352530,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49419351304/artifacts/16826352530`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1206.apk`), identifiant `fr.toolmap`, numéro de build 401206, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 729 (artefact `toolmap-debug-apk` n° 16886618009,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49548995514/artifacts/16886618009`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1207.apk`), identifiant `fr.toolmap`, numéro de build 401207, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1205, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
-  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674 et 684, 0.4.1200, 0.4.1201, 0.4.1203, 0.4.1204
-  et 0.4.1205, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle, § 6.)
+  0.4.1206, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684 et 706, 0.4.1200, 0.4.1201, 0.4.1203 à
+  0.4.1206, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 706 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 729 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -1303,12 +1303,30 @@ Version 0.4.1207 (sept branches avancées, § 3.17), en local :
   (« version 0.4.1206 → 0.4.1207 ») ; mêmes nombres de tests, aucun échec ; APK `ToolMap-debug-0.4.1207.apk` ;
 - `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
 
-Code prêt pour l'essai : version 0.4.1206, commit b7c6dcf3, run « CI » n° 706 vert (contrôle sur émulateur compris).
+Version 0.4.1207 sur GitHub :
+
+- Commit `9289ebaf` (0.4.1207), avec les fusions et les corrections du § 3.17 (`951939c3` à `9eae61c4`), poussé sur
+  `claude/determined-bell-eysbyw` ; run « CI » n° 729 (49548995514) **vert** : style, lint, tests, APK de debug et de
+  release signés « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur (API 34, `tools/emulator/smoke.sh`) de l'APK
+  de release puis de debug : démarrés devant, sans plantage ni ANR, moteur natif aux commandes (`abi=4`, x86_64) ;
+  textes à l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue dans ToolMap »), point central, écrans du
+  partage, feuille « Position reçue » ouverte par un lien `geo:`, par la page d'une position (avec la carte « Ouvrir ces
+  liens directement dans ToolMap » par-dessus, puis sans elle la seconde fois), par un partage de texte et par
+  « 3 positions dans ce texte », chaque fois avec « Aller vers ce point », « Enregistrer comme waypoint » et « Copier
+  les coordonnées » ; moteur mesuré contre le code Kotlin (gain de 1,8 à 47 selon l'étape ; l'ombre du relief et la
+  vue d'ici sans gain, à 1,0, comme avant) ; marques de « Soleil et vue » sur la carte ; « OK: 101 screens of the « Opération »
+  mode » ; « OK: 17 screens of the barometer taken in barometer/, the alert checked (0 warnings) ». Aucune release
+  publiée (« No release APK in android-0.4.1207 (publish: skipped) »).
+- Rien de ce contrôle n'ouvre « Guide », « Enregistrer une zone » ni les photos d'un waypoint : leur essai à l'écran
+  revient à `branch-check.sh` (session maître).
 
 Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte × 1,3 avec un panneau de la carte ouvert
-(« © OSM · IGN » et « − » sur les pastilles du haut) : 1. A, le panneau s'arrête sous les pastilles et les crédits, + et
+(« © OSM · IGN » et « − » sur les pastilles du haut dans la 0.4.1206 ; « − » seul dans la 0.4.1207, où la couverture
+efface les crédits) : 1. A, le panneau s'arrête sous les pastilles et les crédits, + et
 − à côté des pastilles quand elles leur laissent la place, sinon dessous (recommandée) ; 2. B, de même, mais + et −
 s'effacent quand ils n'ont pas la place à côté ; 3. C, + et − toujours sous les pastilles, panneau plus court. Images
 `img/petit-ecran-*.png` (§ 3.16, question 10). « Version d'essai 11 », la position après une mise à jour ou un
 redémarrage : A, comme aujourd'hui, elle repart éteinte ; B, elle se rallume dans le même mode si elle était allumée à
 l'arrêt (§ 3.16, question 11). Les questions 7 à 9 attendent aussi leur réponse.
+
+Code prêt pour l'essai : version 0.4.1207, commit 9289ebaf, run « CI » n° 729 vert (contrôle sur émulateur compris).
