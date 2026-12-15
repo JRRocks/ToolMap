@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (19) — [P41.4.5] La date ne recouvre plus les flèches, « › » de nouveau libre
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les deux défauts de l'essai de c6a0640 : la date dessinée sur les ronds des flèches, et « Maintenant » sur la zone de toucher de « › ».
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Le débordement de la date sur les marges de toucher (§ 42) est retiré. Ces marges ne prennent pas de place : les flèches sont mises en page à 40 dp.
+  - La date garde 4 dp entre son texte et les ronds ; l'écart de 8 dp avant « Maintenant » revient.
+  - À 360 dp ×1,3, trois variantes rendues par le code pour les mois longs (aperçus 48 et 49), avec la question au rapport § 43.
+  - Vu sur ces rendus : sous le curseur, l'heure du coucher touche « 24:00 » ; correction prévue au § 43.
+- **Aperçus** : 48 et 49, en attente de la réponse de l'utilisateur.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheDateClearOfItsArrows` et `…At411`, nouveaux ; ils remplacent `keepsTheDateWholeAt360WithLargeText`.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la date se coupe encore à 360 dp ×1,3 pour septembre, novembre et décembre, en attendant le choix de l'utilisateur.
+- **Prochaine étape recommandée** : la variante choisie ; les marques sous le curseur ; l'essai sur l'émulateur.
+
 ## 2026-12-15 — Session code-p41-relief (18) — [P41.4.5] La date entière à 360 dp avec le texte agrandi
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger le défaut de l'essai de d5ed5ea sur l'émulateur : la date entre les flèches rognée à 360 dp ×1,3.

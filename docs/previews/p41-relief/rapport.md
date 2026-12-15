@@ -1917,3 +1917,55 @@ CI : run 49545287591 (commit c6a0640), verte, contrôle sur émulateur compris.
 Question pour l'utilisateur : au texte agrandi ×1,3, le titre de la fiche « Soleil ici · mar. 15 déc. » se termine par « … » : faut-il le laisser passer sur deux lignes ? Et l'heure dorée cachée par le relief, en gris pâle (3,28:1, comme l'aperçu 9) : la garder pâle, ou la foncer (≈ 6:1), la différence tenant alors au gras et au mot « caché » ?
 
 Code prêt pour l'essai : P41.4.5 (c6a0640)
+
+## 43. Essai de c6a0640 : la date ne recouvre plus les flèches ; à 360 dp ×1,3, choix à faire (2026-12-15)
+
+**Erreur du § 42, corrigée.** Le § 42 disait que la date s'étendait sur les marges de toucher des flèches, sans rien y
+dessiner. C'était faux : les flèches sont mises en page à 40 dp, et leur zone de toucher de 48 dp déborde de 4 dp
+autour, sans prendre de place. D'où les deux défauts de l'essai :
+- la date était dessinée sur les ronds (à 411 dp ×1,3 et à 360 dp ×1,0) ;
+- « Maintenant », collé au rond de « › », recouvrait la marge de toucher de la flèche : un toucher juste à droite de
+  « › » ramenait à aujourd'hui.
+
+Le § 42 disait aussi « toujours sur deux lignes ». Ce n'est pas vrai : la date tient sur une ligne quand elle a la place
+(à 1,0), et passe sur deux lignes sinon.
+
+**Corrigé :**
+- La date garde 4 dp au moins entre son texte et les ronds des flèches, quel que soit le mois.
+- L'écart de 8 dp entre « › » et « Maintenant » revient : la zone de toucher de « › » est de nouveau libre.
+- « Maintenant » garde sa marge intérieure de 8 dp (12 avant le § 42).
+- Test `ReliefToolTest.keepsTheDateClearOfItsArrows` (360 dp ×1,0 ; 411 dp ×1,0 et ×1,3 ; 30 septembre et
+  15 décembre) :
+  - le texte reste à 4 dp au moins de chaque rond ;
+  - « Maintenant » reste à 4 dp au moins du rond de « › » ;
+  - la date est sur une ligne, ou le jour de la semaine puis le jour et son mois.
+
+**Ce qui reste, à 360 dp ×1,3 seulement.** Avec ces marges, la boîte de la date fait 107,7 dp (≈ 104 dp sur
+l'émulateur). Les dates les plus longues demandent :
+
+| Date | Largeur demandée |
+|---|---|
+| « 30 septembre » | 123,6 dp |
+| « 15 décembre » | 117 dp |
+| « 28 novembre » | 116,6 dp |
+| « 31 octobre » | ≈ 96 dp, tient |
+
+Septembre, novembre et décembre se coupent donc encore (« 30 septemb »). Aucune place ne reste à reprendre sans changer
+ce qu'on voit au-delà des aperçus validés. Aperçus rendus par le code, à 360 dp ×1,3, le 30 septembre :
+`img/48-date-360-clair.jpg` et `img/49-date-360-sombre.jpg`. Le premier écran est l'état actuel, rogné.
+
+- **A, recommandée : le mois abrégé, seulement quand il ne tient pas** : « mercredi / 30 sept. ».
+  - Mêmes abréviations que la ligne sous le titre du panneau (« mer. 30 sept. 2026 »).
+  - Rien d'autre ne bouge. Les autres réglages gardent le mois en entier.
+- **B : « Maintenant » passe sous la rangée, à droite, seulement quand la date ne tient pas.**
+  - La date tient alors sur une ligne.
+  - Le panneau grandit d'une ligne (≈ 48 dp) et cache un peu plus la carte.
+- **C : « Maintenant » devient un bouton rond à icône (↻), seulement quand la date ne tient pas.**
+  - Le mot n'est plus écrit ; il reste lu par TalkBack.
+  - L'icône se comprend moins bien que le mot.
+
+**Autre défaut vu sur ces rendus** (pas dans l'essai) : à 360 dp ×1,3, sous le curseur de l'heure, l'heure du coucher
+touche « 24:00 » (« 19:1524:00 » le 30 septembre). Je le corrige dès que la date est réglée, sans changer l'aperçu :
+la marque du coucher cède la place, et « 24:00 » reste seul quand ils se touchent.
+
+Question pour l'utilisateur : à 360 dp avec le texte agrandi ×1,3, « mercredi 30 septembre » ne tient pas entre les flèches de la date : A le mois abrégé quand il ne tient pas, « 30 sept. » (recommandée), B « Maintenant » passe sous la rangée, ou C « Maintenant » devient un bouton à icône ?
