@@ -18,7 +18,10 @@ qui réduit les panneaux sans les fermer (question 9). Les réponses de l'utilis
 neuf branches (la pente, pas encore annoncée prête, reste à `fd589a10`), branche dans la pile le calque « Ombre du
 soleil » que le relief a préparé, et range le groupe « Données ouvertes » comme les aperçus validés (§ 3.14).
 Après elle, « Boussole » et « Explorer » de « La carte suit », coupés au texte × 1,3, sont dessinés en clair et en
-sombre, avec trois variantes, sans code (§ 3.15, question 7).
+sombre, avec trois variantes, sans code (§ 3.15, question 7). Après elle aussi, deux remarques de la session maître sur
+l'essai de la 0.4.1206 (§ 3.16) : la position en temps réel éteinte après une mise à jour, déjà ainsi dans la 0.4.292
+(rien à corriger) ; sur un petit écran au texte × 1,3, un panneau de la carte qui monte jusqu'aux pastilles du haut,
+dessiné avec trois variantes, sans code (question 10).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -635,10 +638,107 @@ variantes qui les montrent en entier, en clair et en sombre 1,3, pour la prochai
 - Rien de codé : les variantes passaient par un essai provisoire de `PositionMenu.kt` et un test provisoire, retirés
   ensuite (`PositionMenu.kt` identique à celui de la branche, vérifié par `cmp`).
 
+### 3.16 Après l'essai de la 0.4.1206 sur l'émulateur : deux remarques (sans code)
+
+Message de la session maître du 2026-12-15 : la 0.4.1206 passe l'essai sur l'émulateur (mise à jour depuis la
+0.4.1205 sans aucun geste, décalage mesuré de 0 m, waypoint gardé, `smoke.sh` vert, panneaux au-dessus de la barre en
+clair, en sombre et au texte × 1,3, « Ombre du soleil », ordre de « Données ouvertes ») et part sur le Drive pour le
+téléphone. Deux remarques.
+
+**Remarque 1 : après la mise à jour, la position en temps réel repasse à « Désactivée »** (le mode Suivi n'est pas
+gardé). « Regarde si la 0.4.292 fait de même. Si c'est nouveau, corrige-le. »
+
+- Pas nouveau : la 0.4.292 publique fait de même, par le même code. Rien de corrigé.
+- La position allumée et la façon dont la carte la suit ne sont gardées que dans l'état sauvegardé de l'écran
+  (`keptLocation`, `rememberSaveable`, `map/MapScreen.kt`, P29.5) : elles passent une activité recréée (le thème sombre
+  du système au coucher du soleil, le téléphone tourné), pas un nouveau départ de l'application. Une mise à jour arrête
+  l'application et la relance à neuf : la position repart éteinte, comme après un arrêt forcé, un balayage dans les
+  applications récentes ou un redémarrage du téléphone. Rien ne l'écrit sur le disque, et aucun réglage ne l'allume au
+  démarrage.
+- Vérifié : le bloc est le même, ligne pour ligne, dans `origin/main` (0.4.292) et dans la 0.4.1206 (`diff` vide) ; les
+  appels qui allument la position sont les mêmes (bouton de la barre et son appui long, « Position en temps réel »,
+  « La carte suit », retour de l'état sauvegardé), plus un seul dans la version d'essai : « Activer la position » de
+  « Partager ma position » (P41.9.3), sur un geste de l'utilisateur.
+- Garder la position allumée d'un lancement à l'autre, ou après une mise à jour seulement, serait une fonction
+  nouvelle (le GPS rallumé sans geste au démarrage) : à l'utilisateur de dire s'il la veut.
+
+**Remarque 2 : petit écran, texte × 1,3, un panneau de la carte ouvert.** « Sur un écran de 320 dp, texte à 1,3, quand
+un panneau est ouvert, la carte n'a plus que la hauteur des pastilles du haut. L'attribution « © OSM · IGN » se dessine
+alors sur la pastille de l'échelle, et le bouton « − » la recouvre. […] Dis-moi comment c'est dans la 0.4.1206 et ce
+que tu proposes ; un changement visible passe par un aperçu. »
+
+Dans la 0.4.1206 :
+
+- Les cinq panneaux de la carte (« Légende », « Conditions d'affichage », « Zone du calque », « Réseau affiché »,
+  « Zones affichées ») s'ouvrent au-dessus de la barre (§ 3.12) et prennent au plus la hauteur des menus de la barre
+  (`menuMaxHeight` : la hauteur de l'écran, moins la barre, moins 96 dp). Leur haut peut donc monter, quelle que soit
+  la hauteur de l'écran, à 72 dp du haut de l'écran moins la barre de gestes : au niveau des pastilles. Les crédits et
+  la colonne + / − de droite montent au-dessus du panneau (règle de P29.10), où que cela les mène : sur les pastilles,
+  ou hors de l'écran.
+- Rendus par le code de l'application (Robolectric, 2 px par dp, texte × 1,3, barre d'état et barre de gestes de
+  24 dp chacune, laissées vides ; position en degrés décimaux, sans pastille du GPS), colonne « Actuel (0.4.1206) » des
+  images `img/petit-ecran-*.png` :
+  - 320 × 711 dp, « Légende » (476 dp) : elle couvre le bas de l'échelle et « Légende » ; « © OSM · IGN » sur
+    l'échelle ; + et − à côté de la position ;
+  - 320 × 711 dp, « Conditions d'affichage », et 320 × 568 dp, les deux panneaux : à leur hauteur la plus grande
+    (539 et 396 dp), ils couvrent les pastilles jusqu'à la position ; à 568 dp, « + » sort de l'écran, « − » touche le
+    haut, les crédits sont sur la position ;
+  - 411 × 914 dp : « Légende » (338 dp), « Zone du calque » (440), « Réseau affiché » (518) et « Zones affichées »
+    (519) laissent pastilles, crédits et + / − à leur place ; « Conditions d'affichage » (604 dp) pousse
+    « © OSM · IGN » contre le bas de « Légende ». Au texte × 1, rien ne se recouvre sur cet écran.
+- Aussi visible dans ces rendus, sans lien avec la hauteur : à 320 dp, les trois repères sous la barre d'altitude de
+  « Conditions d'affichage » se serrent en une colonne de lettres (§ 5, point 10, pente : trois variantes dessinées,
+  question « Pente 32 »).
+
+Proposition (question 10), sans code : pour les cinq panneaux de la carte, une même règle : le panneau ne monte jamais
+au-dessus des pastilles du haut et d'une ligne pour les crédits ; il défile à l'intérieur, comme aujourd'hui à sa
+hauteur la plus grande. La ligne des crédits reste comptée quand ils s'effacent (4 s après chaque changement de
+carte) : le panneau ne bouge pas quand ils reparaissent. Pour + et −, trois variantes :
+
+- A (recommandée) : + et − restent à droite, à côté des pastilles, quand celles-ci leur laissent la largeur (à 320 dp,
+  position en degrés décimaux : les pastilles vont jusqu'à 241 dp, les boutons commencent à 264 dp) ; sinon le
+  panneau s'arrête plus bas, pour qu'ils tiennent sous les pastilles ;
+- B : comme A ; quand les pastilles ne leur laissent pas la largeur, + et − s'effacent tant que le panneau est ouvert
+  (le pincement zoome toujours), et le panneau garde sa hauteur ;
+- C : + et − toujours sous les pastilles : plus de carte entre les pastilles et le panneau, un panneau plus court.
+
+Hauteur des panneaux (dp), mesurée sur les rendus (texte × 1,3) :
+
+| Écran | Panneau | Actuel | A | B | C |
+|---|---|---|---|---|---|
+| 320 × 711 | « Légende » | 476, sur les pastilles | 388 | 388 | 313 |
+| 320 × 711 | « Conditions d'affichage » | 539, sur les pastilles | 388 | 388 | 313 |
+| 320 × 568 | les deux | 396, sur les pastilles | 245 | 245 | 170 |
+| 320 × 711, degrés, minutes, secondes | les deux | 476 et 539 | 313 | 388, sans + ni − | 313 |
+| 320 × 568, degrés, minutes, secondes | les deux | 396 | 170 | 245, sans + ni − | 170 |
+| 411 × 914 | « Conditions d'affichage » | 604 | 591 | 591 | 516 |
+| 411 × 914 | « Réseau affiché », « Zones affichées » | 518, 519 | les mêmes | les mêmes | 516 |
+| 411 × 914 | « Légende », « Zone du calque » | 338, 440 | les mêmes | les mêmes | les mêmes |
+
+- Images, l'état actuel à gauche : `img/petit-ecran-320x711-legende-clair.png`,
+  `img/petit-ecran-320x568-conditions-sombre.png`, `img/petit-ecran-320x568-dms-legende-clair.png` (position en
+  degrés, minutes, secondes : la pastille de la position est plus large, A et B y diffèrent) et
+  `img/petit-ecran-411x914-conditions-sombre.png`.
+- Sur 411 × 914 au texte × 1,3, A et B ne changent que « Conditions d'affichage » (13 dp de moins, les crédits sous
+  « Légende ») : les quatre autres panneaux sont identiques au pixel près à l'état actuel, en clair et en sombre ; C
+  change aussi « Réseau affiché » et « Zones affichées » (2 dp de moins, qui défilent). Au texte × 1, A et B ne
+  changent rien aux cinq panneaux (identiques au pixel près, en clair et en sombre) ; C raccourcit « Conditions
+  d'affichage » de 14 dp.
+- Hors de la question : les menus de la barre (« Menu », « Cartes », « Traces », « Position ») couvrent la carte de
+  leur voile et ne soulèvent rien : inchangés. Les panneaux des outils (« Mesure », le dessin d'une trace ou d'un
+  itinéraire, « Soleil et vue », la dernière étape d'« Imprimer à l'échelle ») ont leur propre limite (la hauteur de
+  l'écran, moins la barre, moins 140 dp) et soulèvent crédits et + / − de la même façon : sur un petit écran, un
+  panneau d'outil haut ferait de même. La même règle leur irait ; pas dessinés, à dire avec la réponse. Avec les menus
+  pour gaucher, + et − sont au milieu du bord gauche : un panneau haut les couvre, aujourd'hui comme avec A, B ou C.
+- Après la réponse : la limite se calcule dans `MapScreen` à partir du bas des pastilles (`topChromeBottom`, déjà
+  mesuré) et de la hauteur d'une ligne de crédits ; pour A et B, de la largeur de ce qui est en haut à la hauteur des
+  boutons (pastilles, bandeaux de la cible, du suivi ou du partage, pastille de l'enregistrement) ; puis une capture
+  de l'émulateur à côté de ces aperçus.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
-questions 7 à 9 changent un écran qui existe déjà : rien n'en est codé avant la réponse, la version d'essai garde
+questions 7 à 10 changent un écran qui existe déjà : rien n'en est codé avant la réponse, la version d'essai garde
 l'écran d'aujourd'hui.
 
 **Question 1 : l'en-tête du groupe « Données ouvertes » dans « Cartes disponibles ».** Les calques de données
@@ -765,6 +865,25 @@ carte (tableau du § 3.13) :
 
 Après la réponse : fusion de la branche du relief pour sa pièce réutilisable (aucune seconde pièce), puis le geste dans
 la mise en page commune ; une capture de l'émulateur à côté de ces aperçus.
+
+**Question 10 : un petit écran au texte × 1,3, un panneau de la carte ouvert** (§ 3.16 ; remarque de la session
+maître après l'essai de la 0.4.1206 : « la carte n'a plus que la hauteur des pastilles du haut », « © OSM · IGN » sur
+la pastille de l'échelle, « − » par-dessus). Images, l'état actuel à gauche :
+`img/petit-ecran-320x711-legende-clair.png`, `img/petit-ecran-320x568-conditions-sombre.png`,
+`img/petit-ecran-320x568-dms-legende-clair.png` (position en degrés, minutes, secondes : pastille plus large) et
+`img/petit-ecran-411x914-conditions-sombre.png`. Pour les cinq panneaux de la carte, une même règle : le panneau ne
+monte jamais au-dessus des pastilles du haut et d'une ligne pour les crédits ; il défile à l'intérieur.
+1. (recommandé) A : + et − restent à droite, à côté des pastilles, quand elles leur laissent la largeur ; sinon le
+   panneau s'arrête plus bas, pour qu'ils tiennent sous les pastilles. Rien ne se recouvre, et le panneau garde le
+   plus de hauteur possible. Sur un téléphone de 411 × 914 dp au texte × 1,3, seul « Conditions d'affichage » change
+   (13 dp de moins) ; au texte × 1, rien.
+2. B : comme A ; mais quand les pastilles ne leur laissent pas la largeur, + et − s'effacent tant que le panneau est
+   ouvert (le pincement zoome toujours), et le panneau garde sa hauteur.
+3. C : + et − toujours sous les pastilles : plus de carte au-dessus du panneau, un panneau plus court (75 dp de moins
+   que A sur un écran de 320 dp ; 88 dp de moins pour « Conditions d'affichage » sur 411 × 914).
+
+La même règle irait aux panneaux des outils (« Mesure », dessin, « Soleil et vue », dernière étape d'« Imprimer à
+l'échelle »), qui soulèvent crédits et + / − de la même façon : à dire avec la réponse.
 
 ## 5. À transmettre aux sessions
 
@@ -1068,9 +1187,25 @@ puis ce texte ; `[skip ci]`, sans run) :
 - comparaisons au pixel : à × 1, A, B et C identiques au panneau actuel, en clair et en sombre ; à × 2, C identique à
   A ; images sans métadonnées.
 
+Après la 0.4.1206, documents seuls (§ 3.16 ; `[skip ci]`, sans run) :
+
+- remarque 1 : `git show origin/main:app/src/main/kotlin/fr/toolmap/map/MapScreen.kt` contre la 0.4.1206 : le bloc
+  de `keptLocation` identique (`diff` vide) ; appels de `applyLocationMode` comparés (`git grep`) : un seul de plus,
+  « Activer la position » de « Partager ma position » (P41.9.3), sur un geste ;
+- remarque 2 : rendus par un test provisoire (Robolectric, `:app:testDebugUnitTest` avec `-Ptoolmap.renders=…`,
+  2 px par dp) de la carte avec un panneau ouvert : 320 × 711, 320 × 568 et 411 × 914 dp, texte × 1,3 (et × 1 sur
+  411 × 914), en clair et en sombre, position en degrés décimaux et en degrés, minutes, secondes. La barre, les
+  pastilles, les crédits, + et − et les panneaux sont ceux de l'application, placés par `MapTopChrome`,
+  `MapBottomChrome` et `aboveBarPanel` ; la barre d'état et la barre de gestes sont simulées (24 dp) ; l'état actuel
+  avec la limite de la 0.4.1206 (`menuMaxHeight`), A, B et C avec la leur. Comparaisons au pixel avec l'état actuel
+  sur 411 × 914 : au texte × 1, A et B identiques pour les cinq panneaux, en clair et en sombre ; au texte × 1,3,
+  identiques sauf « Conditions d'affichage ». Test retiré ensuite (`git status` sans code changé) ; images sans
+  métadonnées.
+
 Code prêt pour l'essai : version 0.4.1206, commit b7c6dcf3, run « CI » n° 706 vert (contrôle sur émulateur compris).
 
-Question pour l'utilisateur : « Version d'essai 7 », « La carte suit » au texte × 1,3 (« Boussole » et « Explorer »
-coupés) : 1. C, une rangée aux marges réduites (recommandée) ; 2. A, deux rangées quand les mots ne tiennent pas ; 3. B,
-texte réduit à 12 sp. Images `img/la-carte-suit-130-clair.png` et `img/la-carte-suit-130-sombre.png` (§ 3.15,
-question 7). Les questions 8 et 9 attendent aussi leur réponse.
+Question pour l'utilisateur : « Version d'essai 10 », un petit écran au texte × 1,3 avec un panneau de la carte ouvert
+(« © OSM · IGN » et « − » sur les pastilles du haut) : 1. A, le panneau s'arrête sous les pastilles et les crédits, + et
+− à côté des pastilles quand elles leur laissent la place, sinon dessous (recommandée) ; 2. B, de même, mais + et −
+s'effacent quand ils n'ont pas la place à côté ; 3. C, + et − toujours sous les pastilles, panneau plus court. Images
+`img/petit-ecran-*.png` (§ 3.16, question 10). Les questions 7 à 9 attendent aussi leur réponse.
