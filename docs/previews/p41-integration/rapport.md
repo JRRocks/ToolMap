@@ -17,6 +17,8 @@ qui réduit les panneaux sans les fermer (question 9). Les réponses de l'utilis
 § 4 : la version d'essai les suivait déjà. La 0.4.1206 réunit le dernier commit « Code prêt » vert de huit des
 neuf branches (la pente, pas encore annoncée prête, reste à `fd589a10`), branche dans la pile le calque « Ombre du
 soleil » que le relief a préparé, et range le groupe « Données ouvertes » comme les aperçus validés (§ 3.14).
+Après elle, « Boussole » et « Explorer » de « La carte suit », coupés au texte × 1,3, sont dessinés en clair et en
+sombre, avec trois variantes, sans code (§ 3.15, question 7).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -610,6 +612,29 @@ calque « Ombre du soleil » à faire ici (son rapport, § 37, point 1), et la c
 - Les deux textes de l'autre choix de la question 1 (`am_group_data_credit`, `am_group_open_data`), inutilisés,
   sont retirés (`04eb42b3`), comme annoncé.
 
+### 3.15 « La carte suit » au texte × 1,3, en clair et en sombre (après la 0.4.1206, sans code)
+
+Demande de la session maître du 2026-12-14, après l'essai de la 0.4.1205 sur l'émulateur : à 1,3, les libellés
+« Boussole » et « Explorer » de « Positionnement » sont coupés ; « Dessine l'état actuel à 1,3 et deux ou trois
+variantes qui les montrent en entier, en clair et en sombre 1,3, pour la prochaine page de choix. » C'est la question 7
+(§ 3.12), dessinée jusque-là en sombre seulement, avec deux variantes.
+
+- État actuel (0.4.1206, le même que la 0.4.1205 et la 0.4.292 publique) : une rangée de quatre boutons
+  (`SingleChoiceSegmentedButtonRow` de Material 3, `map/PositionMenu.kt`), marges intérieures de 12 dp de chaque côté
+  (celles de Material par défaut) ; à × 1,3, « Bouss… » et « Explor… ».
+- Trois variantes, rendues par le code de l'application (Robolectric, téléphone de 411 dp, 2 px par dp), l'état actuel
+  à gauche : `img/la-carte-suit-130-clair.png` (thème clair) et `img/la-carte-suit-130-sombre.png` (thème sombre) :
+  - A : deux rangées de deux (Libre · Suivi, Boussole · Explorer) quand les quatre mots ne tiennent pas sur une ;
+  - B : une rangée, le texte des quatre boutons réduit juste assez pour le plus long (12 sp à × 1,3) ;
+  - C (recommandée) : une rangée, marges intérieures de 4 dp au lieu de 12, texte à la taille choisie. À × 1,3,
+    « Boussole » prend 156 px des 167 que son bouton lui laisse et tient entier ; dès × 1,4, il ne tient plus :
+    deux rangées de deux, comme A.
+- À × 1 (l'émulateur, les aperçus validés), A, B et C sont identiques au pixel près au panneau actuel, en clair comme
+  en sombre ; à × 2 (`img/la-carte-suit-200-sombre.png`), C est identique à A. À × 1,3, le panneau garde sa hauteur
+  avec B et C ; avec A, il grandit d'une rangée (48 dp).
+- Rien de codé : les variantes passaient par un essai provisoire de `PositionMenu.kt` et un test provisoire, retirés
+  ensuite (`PositionMenu.kt` identique à celui de la branche, vérifié par `cmp`).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -684,19 +709,24 @@ bas ou par Retour.
 
 **Question 7 : « La carte suit » quand le texte est plus grand** (panneau « Positionnement », déjà dans la 0.4.292
 publique, § 3.12). À l'échelle de police 1,3 de votre téléphone, « Boussole » et « Explorer » se coupent
-(« Bouss… », « Explor… ») : `img/la-carte-suit-130-sombre.png` ; au plus grand texte d'Android (× 2) :
-`img/la-carte-suit-200-sombre.png`. À l'échelle 1 (l'émulateur, les aperçus), aucune des deux variantes ne change
-rien.
-1. (recommandé) A : la rangée de quatre tant que les quatre mots y tiennent ; sinon deux rangées de deux (Libre ·
+(« Bouss… », « Explor… ») : `img/la-carte-suit-130-clair.png` (thème clair) et `img/la-carte-suit-130-sombre.png`
+(thème sombre), l'état actuel et les trois variantes ; au plus grand texte d'Android (× 2) :
+`img/la-carte-suit-200-sombre.png` (C y est identique à A au pixel près). À l'échelle 1 (l'émulateur, les aperçus),
+aucune des trois variantes ne change rien : rendus identiques au pixel près au panneau actuel, en clair et en sombre.
+1. (recommandé) C : une seule rangée ; les marges intérieures des quatre boutons passent de 12 à 4 dp, les mots
+   gardent la taille de texte que vous avez choisie. À × 1,3, les quatre mots tiennent entiers sur la rangée de
+   toujours, et le panneau garde sa hauteur. Au-delà (dès × 1,4), deux rangées de deux, comme A.
+2. A : la rangée de quatre tant que les quatre mots y tiennent ; sinon deux rangées de deux (Libre ·
    Suivi, Boussole · Explorer), les mots entiers à la taille de texte que vous avez choisie. Le panneau grandit d'une
    rangée (48 dp à × 1,3) seulement quand il le faut, et les mots tiennent jusqu'à × 2.
-2. B : une seule rangée ; le texte de ces quatre boutons rapetisse juste ce qu'il faut pour que le plus long tienne,
+3. B : une seule rangée ; le texte de ces quatre boutons rapetisse juste ce qu'il faut pour que le plus long tienne,
    le même pour les quatre : à × 1,3, 12 sp au lieu de 14 (un cran plus petit que le reste du panneau) ; à × 2, deux
    fois plus petit que le reste.
 
 Écartées : les mots sur deux lignes (un mot seul ne se coupe qu'en son milieu, « Bous-sole ») ; une icône au-dessus du
 mot (quatre icônes nouvelles à dessiner, des boutons plus hauts, et le mot doit tenir quand même dans la largeur). La
-même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9).
+même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9) ; C n'y est pas encore
+mesuré.
 
 **Question 8 : l'en-tête de « Traces et waypoints » quand le texte est plus grand** (§ 3.13 ; bande commune des
 écrans, déjà dans la 0.4.292 publique). À l'échelle de police 1,3 de votre téléphone, les nombres sous le titre se
@@ -1028,4 +1058,19 @@ Version 0.4.1206 sur GitHub :
   leur essai à l'écran (ligne de l'ombre dans « Données ouvertes », calque allumé dans la pile, de jour et de nuit)
   revient à `branch-check.sh`.
 
+Après la 0.4.1206, documents seuls (§ 3.15 ; images dans `0bfdf991`, poussées pendant le run 706, qui a continué,
+puis ce texte ; `[skip ci]`, sans run) :
+
+- rendus par un test provisoire (Robolectric, `:app:testDebugUnitTest` avec `-Ptoolmap.renders=…`, 411 × 914 dp,
+  2 px par dp) de « Positionnement » aux textes × 1, × 1,3, × 1,4 et × 2, en clair et en sombre : l'état actuel et les
+  variantes A, B et C ; test et essai de `PositionMenu.kt` retirés ensuite (`cmp` identique, `git status` sans code
+  changé) ;
+- comparaisons au pixel : à × 1, A, B et C identiques au panneau actuel, en clair et en sombre ; à × 2, C identique à
+  A ; images sans métadonnées.
+
 Code prêt pour l'essai : version 0.4.1206, commit b7c6dcf3, run « CI » n° 706 vert (contrôle sur émulateur compris).
+
+Question pour l'utilisateur : « Version d'essai 7 », « La carte suit » au texte × 1,3 (« Boussole » et « Explorer »
+coupés) : 1. C, une rangée aux marges réduites (recommandée) ; 2. A, deux rangées quand les mots ne tiennent pas ; 3. B,
+texte réduit à 12 sp. Images `img/la-carte-suit-130-clair.png` et `img/la-carte-suit-130-sombre.png` (§ 3.15,
+question 7). Les questions 8 et 9 attendent aussi leur réponse.
