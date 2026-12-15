@@ -1570,7 +1570,7 @@ Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, zo
 ## 34. Code, 2026-12-15 : causes trouvées par la trace, turquoise plus foncé (B)
 
 Essai de `270d65b` (0.4.827) avec la trace par la session maître ; corrigé dans `1d9524a` (0.4.828), puis la réponse B
-codée dans `@COMMIT@`.
+codée dans `e6ac4b6`.
 
 **1. Point cadré 48 dp trop haut avec la carte « Ouvrir par défaut »** : cause, la carte ajoutait la poignée de 48 dp à
 la hauteur de toute feuille, alors que la feuille sous la carte « Ouvrir par défaut » la dessine dans ce qu'elle mesure.
@@ -1602,6 +1602,6 @@ rendus de l'application en thème clair (`LightTurquoiseRenderTest` : liste, « 
 #107A76 est relevé au pixel sur la pastille, le lien et le marqueur. La carte elle-même ne se rend pas sous Robolectric :
 le marqueur est l'image que la carte reçoit.
 
-CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+CI verte : run 49640820557 (`e6ac4b6`, contrôle sur émulateur compris).
 
-Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (@COMMIT@)
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (e6ac4b6)
