@@ -20,6 +20,30 @@
 
 ---
 
+## 2026-12-15 — P41, suite 32 : la 0.4.1206 conforme et sur le Drive, 16 questions sur la 9e page, essai de quatre branches lancé (Claude, session maître sur le poste)
+
+**Objectif** : lire l'essai de la 0.4.1206 et de la pente (run 9), mettre la 0.4.1206 sur le Drive, transmettre les défauts, compléter la 9e page de choix, lancer l'essai suivant.
+
+**Essai sur l'émulateur, run 9** (sous-agent, `ToolMap_Essai` sans fenêtre, mémoire au plus 78,3 %) :
+- Version d'essai 0.4.1206 (`b7c6dcf3`, run « CI » 706 vert) : conforme. Mise à jour depuis la 0.4.1205 sans aucun geste : décalage mesuré 0 m (les ≈ 450 m du run 6 venaient des gestes), waypoint gardé, « Nouveautés » ; `smoke.sh` vert, moteur natif aux commandes et mesuré ; les cinq panneaux et « Soleil et vue » au-dessus de la barre en clair, en sombre et en sombre × 1,3 ; « Ombre du soleil » ; ordre de « Données ouvertes ». Les défauts connus des branches sont encore là (couverture, photos, sans réseau), aucun nouveau. Remarque transmise à l'intégration : après la mise à jour, la position en temps réel repasse à « Désactivée ».
+- Sortie (dans la 0.4.1206) : conforme.
+- Relief (dans la 0.4.1206) : conforme, sauf trois écarts de mise en page à × 1,3, transmis : unité seule à la ligne (« 21 » / « m. »), « e » de « ✓ Ligne de vue » rogné par le contour, « Échanger A et » / « B ».
+- Pente `4253aa9f` (0.4.444) : `smoke.sh` rouge sur l'émulateur du poste, un ANR pendant la scène « Opération » tour3-05-createur-A (rendu de l'émulateur bloqué à la création de la surface de la fenêtre, aucune ligne de ToolMap dans les piles), non reproduit en cinq essais ; le contrôle sur émulateur de la CI (run 49410762138) est vert. Champs « Du » et « Au » conformes ; repères et marges sur un écran de 320 dp : attendent Pente 32 et 33 ; sombre × 1,3 lisible. Remarque transmise à la pente et à l'intégration : sur 320 dp × 1,3, panneau ouvert, l'attribution recouvre la pastille de l'échelle.
+- Après cet ANR, l'application a tenté une fois d'elle-même d'envoyer son rapport au serveur de coordination (`ProblemUpload`) ; le sous-agent a coupé le réseau puis désinstallé l'application avant le nouvel essai ; aucun ticket créé. Les essais suivants surveillent cette tâche.
+- Rapport : dossier de travail de la session maître (hors dépôt).
+
+**Drive** : `ToolMap-debug-0.4.1206.apk` copié dans « APK debug » (empreinte identique, `e935e346…`), arrivée vérifiée par le connecteur Google Drive.
+
+**9e page de choix** : 6 questions ajoutées (16 en tout), même adresse : Couches 32 (données introuvables), Pente 32 à 34 (repères quand la place manque, « Saison du calque » sur un écran de 320 dp, couleur de la pastille de valeur en thème clair), Waypoints 24 (boutons de « Nouveau waypoint » à × 1,3), Sans réseau 26 (turquoise en thème clair).
+
+**Essai sur l'émulateur, run 10** (lancé) : couverture `159c1258` (0.4.535), mise à jour `9f652a1` (0.4.1113), photos `5a6d9fa2` (0.4.923), sans réseau `3789b1d` (0.4.822), tous à CI verte.
+
+**En attente de l'utilisateur** : publier les données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public (artefacts gardés jusqu'aux 20 et 21 décembre) ; réponses de la 9e page.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 10 et transmettre les défauts ; transmettre les réponses de la 9e page ; essayer la version d'essai suivante quand l'intégration l'annonce.
+
 ## 2026-12-15 — P41, suite 31 : six branches en thème sombre sur l'émulateur, essai de la 0.4.1206 lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai des six branches en thème sombre et à × 1,3 (run 7), transmettre les défauts, lancer l'essai de la version d'essai 0.4.1206.
