@@ -233,7 +233,7 @@ change de jour : l'horizon ne dépend pas de la date, seule la course du soleil 
 orange quand il éclaire le point, en pointillé quand une crête le cache (chaque portion, au soleil ou cachée, d'un seul
 tracé, pour que le pointillé coure le long de la course au lieu de repartir à chaque pas de calcul), une marque toutes
 les deux heures (blanche cachée, orange au soleil) ; une ligne de hauteur tous les 10° ; sous la bande, les directions
-de 45° en 45° (NE, E, SE, S, SO, O, NO) qui y tombent à plus de 4° des bords. Elle couvre au moins de 95° à 265° et
+de 45° en 45° (NE, E, SE, S, SW, W, NW : les lettres de l'application, Soleil 19 a, 2026-12-15) qui y tombent à plus de 4° des bords. Elle couvre au moins de 95° à 265° et
 s'élargit à la course du jour, du lever au coucher plus 10° de chaque côté (44° à 316° le 21 juin au centre de Chamonix,
 de E à O sous la bande) : la largeur à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief et
 le soleil : au moins 30°, et 4° au-dessus du plus haut de l'horizon dans la bande comme de la hauteur du soleil à midi
@@ -330,6 +330,17 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
   glissement, l'ombre précédente reste, comme l'anti-clignotement `BandSwap` de P20). Le soleil bouge de 1,25° en
   azimut par pas de 5 minutes : deux positions voisines ne partagent pas leurs tuiles.
 - Sous l'horizon (nuit), la carte entière est grisée avec « Soleil couché » dans le panneau ; aucun calcul.
+- **Faire défiler le temps** (Soleil 17 a et 18 a, 2026-12-15 ; aperçus 45 à 47, rapport § 40) : un bouton ▶
+  (disque de 44 dp sur la couleur d'accent) dans la rangée du jour, entre « › » et le bouton rond « Maintenant »
+  (icône ↻, Soleil 20 c, sur tous les écrans). L'heure avance d'une minute de la journée par seconde ; la bulle et le
+  curseur suivent à la minute, l'ombre à son pas de 5 minutes (une fois toutes les 5 s).
+  - Départ : l'heure du curseur, ou le lever si le soleil est couché à cette heure. Arrêt au coucher, le curseur y
+    reste ; ▶ repart du lever. Un jour sans coucher va jusqu'à 23:59 ; une nuit polaire laisse ▶ grisé.
+  - Pause (‖, ou l'un de ces gestes) : toucher le curseur, toucher la carte, un autre onglet, ✕. Le jour précédent ou
+    suivant et « Maintenant » arrêtent aussi la lecture et reprennent leur heure. Écran éteint ou application en
+    arrière-plan : pause, sans reprise seule.
+  - Panneau réduit à sa bande : la lecture continue ; la bande dit « Soleil · 12:24 » et garde un bouton ‖.
+- Les lettres des directions (azimut du soleil, bande d'horizon) sont celles de l'application : SW, W, NW (Soleil 19 a).
 
 ### 6.3 Coût
 

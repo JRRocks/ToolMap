@@ -2006,3 +2006,62 @@ CI : run 49569145570 (commit fab1a79, qui contient aussi 38ea3df, § 43), verte,
 artefacts ont déjà été remplacés par le run d'une autre branche : la CI ne garde que le dernier APK de debug du dépôt.
 
 Code prêt pour l'essai : P41.4.5, la date sans recouvrir les flèches et « › » libre (§ 43), « 24:00 » sous le curseur (§ 44) (fab1a79)
+
+## 45. Réponses Soleil 17 à 22 codées : lecture de l'heure, « Maintenant » en icône, lettres, heure dorée (2026-12-15)
+
+Réponses de l'utilisateur (9e page, 15/12/2026), relayées par la session maître : 17 a, 18 a, 19 a, 20 c « icone même
+pour les grands écran », 21 b, 22 a.
+
+**Codé, fidèle aux aperçus validés :**
+- **Soleil 17 a et 18 a, faire défiler le temps** (aperçus 45 à 47, variante A ; spécification § 6.2) :
+  - un disque ▶ de 44 dp, sur la couleur d'accent, dans la rangée du jour, entre « › » et « Maintenant » ; ‖ pendant
+    la lecture ;
+  - une minute de la journée par seconde ; la bulle et le curseur suivent à la minute, l'ombre à son pas de
+    5 minutes ;
+  - départ de l'heure du curseur, ou du lever si le soleil est couché ; arrêt au coucher, où le curseur reste ; ▶ y
+    repart du lever ; un jour sans coucher va jusqu'à 23:59 ; une nuit polaire grise ▶ ;
+  - pause : ‖, le curseur, la carte, un autre onglet, ✕. Le jour précédent ou suivant et « Maintenant » arrêtent
+    aussi la lecture. Écran éteint ou application en arrière-plan : pause, sans reprise seule ;
+  - panneau réduit : la lecture continue, la bande dit « Soleil · 12:24 » et garde un bouton ‖.
+- **Soleil 19 a** : les lettres de l'application, SW, W, NW, dans l'azimut du soleil et la bande d'horizon de la fiche.
+- **Soleil 20 c** : « Maintenant » devient un bouton rond à icône ↻ (lu « Maintenant » par TalkBack), sur tous les
+  écrans.
+- **Soleil 21 b** : le titre de la fiche reste sur une ligne ; rien à changer.
+- **Soleil 22 a** : l'heure dorée cachée par le relief en gris foncé (`onSurfaceVariant` sans transparence ; 6,45:1 en
+  clair, 8,15:1 en sombre).
+
+**Comparaison avec les aperçus validés :**
+- `img/code-17-lecture-411.jpg` : 411 dp ×1,0, en clair et en sombre. L'aperçu A et l'application en lecture, puis
+  l'aperçu A réduit et l'application réduite.
+- `img/code-18-lecture-360.jpg` : 360 dp ×1,3, en clair et en sombre, le 30 septembre. L'aperçu C (Soleil 20)
+  validé, puis l'application arrêtée et en lecture.
+
+**Écart à 360 dp ×1,3 seulement.**
+- ▶ (aperçus 45 à 47) et le bouton rond (aperçus 48 et 49) n'avaient jamais été dessinés ensemble. Côte à côte, la
+  boîte de la date ne fait plus que 120 dp ; sur l'émulateur, ≈ 4 dp de moins.
+- « 30 septembre » demande 123,7 dp et se coupe en « 30 septembr » (`code-18`). « 15 décembre » (117 dp) tient de
+  justesse, « 28 novembre » (116,6 dp) aussi.
+- Ailleurs, la date tient avec de la marge : 171 dp à 411 dp, ×1,0 et ×1,3.
+- Tests : `keepsTheDateClearOfItsArrows` vérifie à 360 dp ×1,0, et à ×1,3 pour décembre seulement ;
+  `…At411` vérifie tout.
+
+Aperçus rendus par le code, à 360 dp ×1,3, le 30 septembre : `img/52-rangee-360-clair.jpg` et
+`img/53-rangee-360-sombre.jpg`. Le premier écran est l'état actuel, rogné.
+- **A, recommandée : la rangée resserrée, sur tous les écrans.**
+  - ▶ passe à 40 dp, comme les flèches et le bouton rond.
+  - Les écarts entre les boutons passent de 8 à 6 dp : les zones de toucher se touchent sans se recouvrir.
+  - La rangée s'écarte des bords de 8 dp au lieu de 12.
+  - La date gagne 16 dp (136 dp dans le test, ≈ 132 sur l'émulateur) : « 30 septembre » tient.
+  - À l'œil, presque rien ne change par rapport aux aperçus 45 à 49.
+- **B : le mois abrégé, seulement quand il ne tient pas** (« 30 sept. »). C'était la recommandation de Soleil 20, que
+  l'utilisateur n'a pas retenue pour « Maintenant ».
+- **C : ▶ dans la bande du titre**, à côté de ⌄. La rangée du jour reste celle de l'aperçu C validé. Le titre et la
+  ligne sous le titre perdent ≈ 48 dp.
+
+Tests de la lecture : `ReliefToolTest.playsTheDayAMinuteEachSecond`. Il vérifie :
+- la minute par seconde, et l'ombre qui ne change qu'au pas de 5 minutes ;
+- la bande réduite qui continue, ‖ ;
+- l'arrêt au coucher, puis le départ au lever ;
+- le curseur, la carte, l'onglet et le jour qui mettent en pause.
+
+Question pour l'utilisateur : Soleil 23. à 360 dp avec le texte ×1,3, « 30 septembre » ne tient plus à côté de ▶ et du bouton rond « Maintenant » : A resserrer la rangée sur tous les écrans, ▶ à 40 dp, écarts de 6 dp (recommandée), B le mois abrégé quand il ne tient pas, « 30 sept. », ou C ▶ dans la bande du titre ?

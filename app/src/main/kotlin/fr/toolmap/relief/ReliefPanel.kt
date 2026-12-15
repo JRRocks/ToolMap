@@ -25,11 +25,14 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -51,6 +54,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import fr.toolmap.R
 import fr.toolmap.core.relief.AltitudeSource
 import fr.toolmap.core.relief.Viewshed
@@ -95,6 +100,8 @@ fun ReliefPanel(
     val fmt = LocalFormats.current
     val sheet = ui.sheet
     BackHandler(enabled = backEnabled) { if (sheet != null) vm.closeSheet() else vm.close() }
+    // Screen off or the application in the background: the playback stops, and does not start again by itself.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.pause() }
     if (sheet != null && ui.tab == ReliefTab.SUN) {
         SunSheetPanel(ui, sheet, vm, maxHeight, modifier)
         return
@@ -155,7 +162,31 @@ fun ReliefPanel(
         subtitle = subtitle,
         maxHeight = maxHeight,
         modifier = modifier,
-        fold = PanelFold(ui.folded, vm::fold, title = foldedTitle),
+        fold =
+            PanelFold(
+                ui.folded,
+                vm::fold,
+                title = foldedTitle,
+                // While the time runs, ‖ stays in the reduced band (aperçus 45 to 47, variant A).
+                extra =
+                    if (ui.playing) {
+                        {
+                            IconButton(
+                                onClick = vm::togglePlay,
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        containerColor = Color.White.copy(alpha = 0.15f),
+                                        contentColor = Color.White,
+                                    ),
+                                modifier = Modifier.size(40.dp).testTag("relief-band-pause"),
+                            ) {
+                                Icon(MenuIcons.Pause, contentDescription = stringResource(R.string.relief_pause))
+                            }
+                        }
+                    } else {
+                        null
+                    },
+            ),
         // With the chevron, at a large text size the date goes to a second line rather than losing its year.
         subtitleLines = 2,
         leading = { Icon(MenuIcons.SunMountain, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
@@ -230,6 +261,30 @@ fun ReliefPanel(
     }
 }
 
+/** The accent disc of 44 dp of the playback: ▶, or ‖ while the time runs (aperçus 45 to 47, variant A). */
+@Composable
+private fun PlayButton(
+    playing: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors =
+            IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.toolMap.accent,
+                contentColor = MaterialTheme.toolMap.onAccent,
+            ),
+        modifier = Modifier.size(44.dp).testTag("relief-play"),
+    ) {
+        Icon(
+            if (playing) MenuIcons.Pause else Icons.Filled.PlayArrow,
+            contentDescription = stringResource(if (playing) R.string.relief_pause else R.string.relief_play),
+        )
+    }
+}
+
 /** The altitude the eye stands on: the waypoint's or the position's when above the relief, else the relief. */
 private fun eyeBase(ui: ReliefUi): Double? {
     val known = ui.origin.knownAltitudeM
@@ -275,8 +330,13 @@ private fun SunTab(
         }
         // Clear of the arrow's touch area, which reaches 4 dp beyond its 40 dp disc (essai du 2026-12-15).
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = vm::now, contentPadding = PaddingValues(horizontal = 8.dp)) {
-            Text(stringResource(R.string.relief_now), maxLines = 1)
+        // ▶ makes the time run, ‖ stops it (aperçus 45 to 47, variant A, chosen on 2026-12-15).
+        PlayButton(ui.playing, enabled = ui.day?.polar != SunDay.Polar.NIGHT, onClick = vm::togglePlay)
+        Spacer(Modifier.width(8.dp))
+        // « Maintenant » as a round button with an icon, on every screen (aperçus 48 and 49, variant C, chosen on
+        // 2026-12-15).
+        OutlinedIconButton(onClick = vm::now, modifier = Modifier.testTag("relief-now")) {
+            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.relief_now))
         }
     }
     TimeSlider(
@@ -524,7 +584,8 @@ private fun SpanText(span: SheetSpan) {
             "${hm(span.startMs)}–${hm(span.endMs)} ${stringResource(R.string.relief_hidden)}",
             style = SHEET_TEXT,
             maxLines = 1,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            // The grey without transparency, 6,45:1 by day and 8,15:1 by night (aperçu 51, chosen on 2026-12-15).
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
         Text(
@@ -948,7 +1009,8 @@ internal fun nb(text: String): String = text.replace(' ', '\u00A0')
 internal fun metres(m: Double): String = String.format(Locale.getDefault(), "%.1f\u00A0m", m)
 
 private val COMPASS16 =
-    listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO")
+    // The letters of the application (Soleil 19 a, chosen on 2026-12-15), as `Navigation`: SW, W, NW.
+    listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
 
 /** The direction of the sun in 16 points (« SSE »). */
 internal fun compass16(azimuthDeg: Double): String {

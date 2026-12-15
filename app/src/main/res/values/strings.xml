@@ -2547,6 +2547,8 @@
   <string name="relief_previous_day">Jour précédent</string>
   <string name="relief_next_day">Jour suivant</string>
   <string name="relief_now">Maintenant</string>
+  <string name="relief_play">Faire défiler le temps</string>
+  <string name="relief_pause">Arrêter le défilement</string>
   <string name="relief_sun_figures">Soleil à %1$s de hauteur, azimut %2$s</string>
   <string name="relief_sun_down">Soleil couché</string>
   <string name="relief_legend_shadow">Ombre du relief</string>

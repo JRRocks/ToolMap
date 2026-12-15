@@ -62,7 +62,7 @@ class HorizonBandTest {
         val b = band(LocalDate.of(2026, 12, 8), horizon(22.0))
         assertTrue(b.fromAzimuthDeg <= 95.0 && b.toAzimuthDeg >= 265.0)
         assertTrue(b.topDeg >= 30.0)
-        assertEquals(listOf("SE", "S", "SO"), b.directions.map { it.text })
+        assertEquals(listOf("SE", "S", "SW"), b.directions.map { it.text })
         // The ridge hides the morning: a hidden piece first, then a lit one.
         assertTrue(!b.strokes.first().lit)
         assertTrue(b.strokes.any { it.lit })
@@ -75,7 +75,7 @@ class HorizonBandTest {
         // Sunrise in the north-east, sunset in the north-west, 10° more on each side.
         assertTrue(b.fromAzimuthDeg < 60.0 && b.toAzimuthDeg > 300.0)
         assertTrue(b.topDeg > 67.0)
-        assertTrue(b.directions.map { it.text }.containsAll(listOf("E", "S", "O")))
+        assertTrue(b.directions.map { it.text }.containsAll(listOf("E", "S", "W")))
     }
 
     @Test

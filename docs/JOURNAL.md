@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (21) — [P41.4.5] Faire défiler le temps, « Maintenant » en icône, lettres de l'application
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder les réponses de l'utilisateur Soleil 17 à 22 (9e page, 15/12/2026).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - La lecture de l'heure : ▶ / ‖, une minute par seconde, l'ombre au pas de 5 minutes, arrêt au coucher, pauses (`ReliefViewModel.togglePlay`, `playStep`, `pause`) ; ‖ dans la bande réduite.
+  - « Maintenant » en bouton rond à icône. Les lettres SW, W, NW (azimut et bande d'horizon). L'heure dorée cachée en gris foncé.
+  - Spécification § 6.2 ; rapport § 45.
+- **Aperçus** : codé d'après les aperçus 45 à 47 (variante A) et 48 et 49 (variante C), validés le 2026-12-15 ; comparaisons `code-17-lecture-411.jpg` et `code-18-lecture-360.jpg`. Nouveaux aperçus 52 et 53 (question Soleil 23).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.playsTheDayAMinuteEachSecond`, `rendersThePlaybackAt411`, `rendersThePlaybackAt360` (nouveaux).
+  - `keepsTheDateClearOfItsArrows` : ▶ et le bouton rond, hors des zones de toucher.
+  - `HorizonBandTest` : lettres SW, W.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : à 360 dp ×1,3, « 30 septembre » se coupe à côté de ▶ et du bouton rond (question Soleil 23, rapport § 45).
+- **Prochaine étape recommandée** : la réponse Soleil 23 ; l'essai sur l'émulateur.
+
 ## 2026-12-15 — Session code-p41-relief (20) — [P41.4.5] Sous le curseur, « 24:00 » cède la place à l'heure du coucher ; aperçus 50 et 51
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : rendre au curseur de l'heure l'aperçu 8 au texte ×1,3 ; aperçus « Soleil 21 » et « Soleil 22 » demandés par la session maître.
