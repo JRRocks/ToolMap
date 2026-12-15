@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-15 — P41, suite 38 : demande de l'utilisateur, « Aller vers ce point » avec ToolMap ou une autre application (Claude, session maître sur le poste)
+
+**Objectif** : recevoir une demande nouvelle de l'utilisateur et la confier, aperçus d'abord.
+
+**Demande de l'utilisateur, mot pour mot** (2026-12-15, avec une capture de la fiche d'un waypoint sur son téléphone, thème sombre, grand texte ; capture gardée hors du dépôt, elle montre sa position réelle) : « Depuis le menu d'un waypoint, en sous choix de "Aller vers ce point" permet de choisir entre la fonction Brouteur sur Toolmap ou une autre application (Google map, Waze, . . . .) Comme avec l'option "Ouvrir avec" ».
+
+**Lecture** : aujourd'hui, « Aller vers ce point » d'un waypoint ouvre la feuille de départ de BRouter (`docs/specs/routing.md` § 8 bis) ; « Ouvrir avec » n'existe que dans le menu rapide du point central (`docs/specs/ui-index.md` G13, P14.8, ADR-044 ; application retenue dans Réglages ▸ Carte ▸ « Ouvrir les positions avec », lien de guidage pour Waze). La demande : depuis « Aller vers ce point », choisir entre le guidage de ToolMap (BRouter) et une autre application de navigation, en reprenant le code d'« Ouvrir avec ».
+
+**Confiée** à la session « P41 · Code : photos des waypoints, bibliothèque » (elle tient la fiche du waypoint) : aperçus en images d'abord (état actuel, deux ou trois variantes, recommandation en premier, clair et sombre, texte normal et × 1,3, aucun panneau sous la barre des quatre menus), cas sans application, avec une application retenue et sans réseau ; question de l'étendre aux autres « Aller vers » (fiche « Position reçue » de la session « Sans réseau », recherche, centre de la carte, favori, membre du groupe) ; questions numérotées à partir de « Waypoints 25 ». Aucun code avant le « oui » de l'utilisateur.
+
+**En cours** : essai sur l'émulateur de la version d'essai 0.4.1207 (run 15).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : montrer les aperçus de « Aller vers ce point » à l'utilisateur sur la prochaine page de choix, avec les titres coupés au texte × 1,3, l'heure dorée du relief et « Positionnement » au petit écran.
 ## 2026-12-15 — P41, suite 37 : la date du relief entière à 360 dp, deux défauts nés de sa correction ; version d'essai 0.4.1207 prête, essai lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai 14, transmettre ses résultats, lancer l'essai de la nouvelle version d'essai.
