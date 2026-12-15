@@ -2116,3 +2116,30 @@ Code prêt pour l'essai : « Calculer ici » et « Télécharger » avec leurs c
 Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
 que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
 dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
+
+### 21.24 — 2026-12-15 : le réseau mobile dans « Enregistrer une zone » (`498d3374`)
+
+**Ce qui marche** (spec § 6, aperçu validé `img/10-enregistrer-zone-A.png`) : « Données » offre le calque « Réseau
+mobile » de la pile, coché d'office, dans le mode de son calque.
+- **Auto ou Calculé** : « Réseau mobile · calculé », « 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le
+  calcul · 3 Ko gardés » (altitudes de la zone et des 30 km autour ; niveaux gardés : les cases de la zone au zoom 12,
+  10 couches, spec § 4.4).
+- **Carte ARCEP** : « Réseau mobile · carte ARCEP », « 1 tuile à télécharger · 40 Ko · ARCEP du 30/06/2026 ». Tant que
+  l'index de l'ARCEP n'est pas sur le téléphone, la date n'est pas connue et la ligne s'arrête au poids.
+- **Total** : ces tuiles et ce poids comptent dans le total en tête du panneau ; décocher la ligne les retire.
+- **À l'enregistrement** : le réseau de la zone se calcule (ou ses cartes de l'ARCEP se téléchargent) en arrière-plan
+  de l'application, après un « Calculer ici » en cours s'il y en a un. Les altitudes ne sont pas gardées.
+
+**Comment c'est vérifié** : `CoverageScanTest` (≈ 3 Ko de niveaux pour le cadre de l'aperçu 10), `SaveAreaDataTest`
+(lignes calculée et ARCEP, total, décocher) ; capture `img/code-10-enregistrer-zone-donnees.png`, à comparer à l'aperçu
+10. CI 49528407776 verte, émulateur : release et debug lancés, sans plantage ni ANR, moteur natif aux commandes.
+
+**Ce qui reste** : l'étape « Calcul du réseau mobile » des Téléchargements (le calcul d'une zone ne se voit pour
+l'instant que sur la fiche du calque), les niveaux supprimés avec la zone, la ligne « Données ouvertes » du
+Stockage, « Mettre à jour » et l'âge des données.
+
+Code prêt pour l'essai : réseau mobile dans « Données » d'« Enregistrer une zone » (`498d3374`)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`, § 21.21)
