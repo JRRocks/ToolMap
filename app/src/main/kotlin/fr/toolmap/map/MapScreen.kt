@@ -1967,10 +1967,16 @@ fun MapScreen(
     val mapPanelShown =
         (conditionsLayer != null || dataLayer != null || legendShown) && !barPanelOpen && bulletinSheet == null &&
             !framing && !zoneMode && directionPhoto == null
-    val mapPanelHeight =
+    val mapPanelKind =
         when {
-            conditionsLayer != null -> conditionsPanelHeight
-            dataLayer != null -> dataPanelHeight
+            conditionsLayer != null -> MAP_PANEL_CONDITIONS
+            dataLayer != null -> MAP_PANEL_DATA
+            else -> MAP_PANEL_LEGEND
+        }
+    val mapPanelHeight =
+        when (mapPanelKind) {
+            MAP_PANEL_CONDITIONS -> conditionsPanelHeight
+            MAP_PANEL_DATA -> dataPanelHeight
             else -> legendPanelHeight
         }
     val mapPanelLift = if (mapPanelShown) with(density) { mapPanelHeight.toDp() } + 12.dp else 0.dp
@@ -2062,8 +2068,20 @@ fun MapScreen(
     val centreShifted =
         toolShown && (drawUi.active || measureUi.active || reliefUi.active) && toolPanelTop > 0 &&
             rootSize.height - centreTop - centreBottom >= with(density) { CENTRE_MIN_ROOM.roundToPx() }
-    val insetTop = if (centreShifted) centreTop else 0
-    val insetBottom = if (centreShifted) centreBottom else 0
+    // Until the panel of a tool that moves the centre is measured, two images after a screen is made anew (another
+    // theme, another text size), the room it had before stands for it: the new map, often ready before that, opens with
+    // it instead of sliding there in 300 ms, up to 100 dp with « Soleil et vue » (essai du 2026-12-15, R1).
+    val keptInsets = rememberSaveable { intArrayOf(0, 0) }
+    val roomMeasured =
+        !(toolShown && (drawUi.active || measureUi.active || reliefUi.active)) ||
+            (toolPanelTop > 0 && rootSize.height > 0)
+    val (insetTop, insetBottom) = centreInsets(roomMeasured, centreShifted, centreTop, centreBottom, keptInsets)
+    SideEffect {
+        if (roomMeasured) {
+            keptInsets[0] = insetTop
+            keptInsets[1] = insetBottom
+        }
+    }
     // Asked before the map is ready too: a screen made anew comes back with that room at once (essai du 2026-12-15).
     LaunchedEffect(insetTop, insetBottom, controller.isReady) { controller.setCentreInsets(insetTop, insetBottom) }
     // Below the risk layer's pixel zoom, the number of each massif (P41.1.7.4.2, aperçu `10-massifs`), where neither
@@ -2479,7 +2497,21 @@ fun MapScreen(
                 }
                 MapBottomChrome(
                     modifier = Modifier.padding(bottom = bottomClearance),
-                    lift = toolLift + mapPanelLift,
+                    // The heights of the panels read where the credits are placed, as measured in the same pass: the
+                    // credits stand above a panel from the image it opens or changes in (essai du 2026-12-15, D2).
+                    lift = {
+                        with(density) {
+                            val tool = if (toolShown) toolPanelHeight.toDp() + 12.dp else 0.dp
+                            val panel =
+                                when {
+                                    !mapPanelShown -> null
+                                    mapPanelKind == MAP_PANEL_CONDITIONS -> conditionsPanelHeight
+                                    mapPanelKind == MAP_PANEL_DATA -> dataPanelHeight
+                                    else -> legendPanelHeight
+                                }
+                            tool + if (panel != null) panel.toDp() + 12.dp else 0.dp
+                        }
+                    },
                     // From the top of this chrome, which starts where the top chrome starts (the same padded box):
                     // the line of credits kept under the pills by mapPanelMaxHeight stays shown (question 10, A).
                     ceiling = topChromeBottom - topChromeTop,
@@ -4082,6 +4114,32 @@ private fun LayoutCoordinates.rightIfShown(): Int =
 
 /** The least height of a panel of the map above the bar (that of the panels of the bar, [menuMaxHeight]). */
 private val MAP_PANEL_MIN_HEIGHT = 160.dp
+
+/**
+ * Which panel of the map is open, the one whose height lifts the credits: « Conditions d'affichage », that of a data
+ * layer, « Légende ».
+ */
+private const val MAP_PANEL_CONDITIONS = 0
+private const val MAP_PANEL_DATA = 1
+private const val MAP_PANEL_LEGEND = 2
+
+/**
+ * The room of the centre given to the camera, [top] and [bottom] px of the map: that of the panel of a tool which moves
+ * the centre ([shifted]: measured, and leaving the map room enough), else none. Until that panel is measured ([measured]
+ * false: two images after a screen is made anew), the room [kept] from before it (essai du 2026-12-15, R1).
+ */
+internal fun centreInsets(
+    measured: Boolean,
+    shifted: Boolean,
+    top: Int,
+    bottom: Int,
+    kept: IntArray,
+): Pair<Int, Int> =
+    when {
+        !measured -> kept[0] to kept[1]
+        shifted -> top to bottom
+        else -> 0 to 0
+    }
 
 /** Below this much map between the top boxes and a tool panel, the centre point stays in the middle of the screen. */
 private val CENTRE_MIN_ROOM = 96.dp

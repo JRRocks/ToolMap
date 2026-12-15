@@ -8,6 +8,7 @@ import fr.toolmap.core.source.ClearColor
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.core.xml.SafeSax
 import fr.toolmap.core.xml.XmlNesting
 import org.w3c.dom.DOMException
 import org.w3c.dom.Element
@@ -100,18 +101,23 @@ object AqxParser {
         return Reader().read(root)
     }
 
-    private fun newDocumentBuilderFactory(): DocumentBuilderFactory {
+    internal fun newDocumentBuilderFactory(): DocumentBuilderFactory {
         val factory = DocumentBuilderFactory.newInstance()
         factory.isNamespaceAware = false
         factory.isExpandEntityReferences = false
         factory.isCoalescing = true // CDATA and text are merged
         factory.isIgnoringComments = true
-        // Not every parser knows these features (Android's does not): DOCTYPEs and entities are refused above anyway.
-        catchExpected("aqx.parse.feature_general_entities", ParserConfigurationException::class) {
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
-        }
-        catchExpected("aqx.parse.feature_parameter_entities", ParserConfigurationException::class) {
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        // Asked of Xerces only (the parser of the JVM, that of the tests): Android's DOM builder knows no feature but
+        // namespaces and validation, and asking it logged two expected problems at each read (essai du 2026-12-15,
+        // « aqx.parse.feature_general_entities » and « …_parameter_entities », 24 reads each). Whatever the parser,
+        // DOCTYPEs and entities are refused above, before the read, and references are not expanded.
+        if (SafeSax.isXerces(factory)) {
+            catchExpected("aqx.parse.feature_general_entities", ParserConfigurationException::class) {
+                factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+            }
+            catchExpected("aqx.parse.feature_parameter_entities", ParserConfigurationException::class) {
+                factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+            }
         }
         return factory
     }

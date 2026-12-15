@@ -36,7 +36,14 @@ l'heure du coucher) et la pente (`4ba90699` : les chiffres des massifs replacés
 arrêtés en haut du panneau d'un outil, le point 17 du § 5) ; « Sans réseau » reste à `dd4a05fe` (§ 3.19). Pendant
 sa préparation sont arrivées les réponses de l'utilisateur aux questions 5 à 11 (§ 4) : les 7, 8, 9 et 10 changent des
 écrans, elles seront codées dans la version d'essai suivante, avec une capture à côté de chaque aperçu validé ; la
-pastille « Légende » en haut à droite (réponse « Pente 35 ») sera d'abord dessinée, sans code.
+pastille « Légende » en haut à droite (réponse « Pente 35 ») sera d'abord dessinée, sans code. La 0.4.1211 code les
+réponses 7 à 10, réunit la pente, la couverture, le relief, la sortie et les photos à leur dernier commit vert, et
+montre la pastille « Légende » quand le bandeau du risque est rangé ; la pastille en haut à droite est dessinée, sans
+code (§ 3.20). La 0.4.1212 répond à l'essai de la 0.4.1209 par la session maître (§ 3.21) :
+- les crédits sont au-dessus de la feuille ouverte dès la première image ;
+- la carte d'un écran refait ne glisse plus ;
+- le lecteur AQX n'écrit plus de lignes répétées dans le journal ;
+- le « 3 » d'un massif qui bougeait est couvert par la pente.
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -1071,6 +1078,104 @@ Ce que montrent les rendus :
 
 Les questions 12 à 15 (§ 4) en viennent ; la 15 vient de la réponse 9 sur les écrans étroits.
 
+### 3.21 Après l'essai de la 0.4.1209 sur l'émulateur : D1, D2, R1, R3 (0.4.1212)
+
+Message de la session maître du 2026-12-15 (essai 17 : `c40633cf`, run 739). La 0.4.1209 est conforme et part sur le
+Drive :
+- mise à jour par-dessus la 0.4.1207, données gardées ;
+- `smoke.sh` vert ;
+- la vue par défaut n'apparaît plus pendant une recréation (0 fois sur 18) ;
+- plus aucune ligne « feature_external_dtd » ;
+- panneaux au-dessus de la barre ;
+- ni plantage, ni ANR, ni problème « UNEXPECTED ».
+
+La session maître relève quatre points :
+
+| Point | Vu par la session maître | Code | Suite |
+|---|---|---|---|
+| D1 | Le « 3 » du Mont-Blanc bouge par rapport à l'épingle après le passage en sombre, puis après la police 1,0 → 1,3 → 1,0 : jusqu'à 7,3 dp (14 dp en 0.4.1207 ; 2 dp au plus attendus) | Chiffres des massifs : pente ; glissement du centre : version d'essai (R1) | Couvert par la pente (`3fcdf6ac`, dans les 0.4.1210 et 0.4.1211) ; plus de glissement après un changement de thème (R1) ; mesure à refaire |
+| D2 | Après chaque recréation, les crédits « © OSM · ANFR » à moitié sous le bas de la feuille « Réseau mobile » ouverte (15 fois sur 15) | Version d'essai : la 0.4.1205 pose les panneaux de la carte au-dessus de la barre et y monte les crédits (`e9bfd7e9`, § 3.12). Ce n'est pas le code de la couverture | **Corrigé** (0.4.1212) |
+| R1 | Juste après une recréation, le contenu de la carte se dessine jusqu'à 100 dp de sa place, puis y revient en 0,35 s au plus (5 fois sur 7 ; 3 fois sur 6 en 0.4.1207) | Version d'essai : la marge du centre (0.4.1208) attendait la place du panneau d'un outil | **Corrigé** (0.4.1212) |
+| R3 | Le lecteur AQX écrit 24 + 24 lignes « prévues » par essai pour deux réglages XML | Commun : code de la 0.4.292, `core/aqx/AqxParser.kt` | **Corrigé** (0.4.1212), comme `feature_external_dtd` (choix 1) |
+
+**D2, les crédits sous « Réseau mobile ».** Rien à transmettre à la couverture : le code vient de la version
+d'essai. La feuille est bien le panneau de la couverture, mais pas sa place ni celle des crédits. La 0.4.1205 a
+ajouté la hauteur du panneau de la carte (`mapPanelLift`) à celle du panneau d'un outil, qui montait déjà les
+crédits dans la 0.4.292. Le plafond des crédits de la couverture (0.4.1207) n'y est pour rien : il efface les
+crédits trop hauts, il ne les place pas.
+
+Cause : `MapBottomChrome` recevait la hauteur des panneaux en paramètre, lue à la composition. Cette hauteur arrive
+par `onSizeChanged` pendant la mesure, donc elle ne sert qu'à l'image suivante. Dans la première image d'un écran
+refait où la feuille est ouverte, ou dans l'image où elle s'ouvre, les crédits sont placés sans elle : 6 dp au-dessus
+de son bord bas, derrière elle. On ne les voit que dans son coin arrondi en bas à gauche (28 dp), d'où « à moitié
+cachés ». D'ordinaire, l'image suivante les remet en place avant qu'on le voie. Après une recréation, la mise en place
+de la nouvelle carte retient le fil principal, et cette image reste à l'écran.
+
+Correction : la hauteur des panneaux, celui d'un outil et celui de la carte, est lue là où les crédits sont placés
+(`lift` devient une fonction lue dans le bloc de placement de `MapBottomChrome`). Les panneaux sont mesurés avant ce
+placement, dans la même passe : les crédits sont au-dessus d'un panneau dès l'image où il s'ouvre ou change de
+hauteur. La colonne des boutons de droite (+, −, boussole), placée avec eux, suit de même. Rien d'autre ne change :
+mêmes places, une image plus tôt.
+
+Tests :
+- `CreditsAbovePanelTest` (2, nouveau ; Robolectric, horloge arrêtée, un panneau ouvert d'une image à l'autre) :
+  - hauteur lue au placement : les crédits sont au-dessus du panneau dès cette image ;
+  - hauteur lue à la composition (le témoin) : ils sont dans son bas, de 698 à 714 dp pour un panneau de 420 à
+    720 dp ;
+- `MapChromeLayoutTest` (13), `PanelsAboveBarRenderTest` (9), `PanelsAboveBarTest` (4), `MapPanelRoomTest` (6) :
+  inchangés et verts.
+
+**R1, le contenu de la carte décalé.** C'est bien une marge qui arrive trop tard : celle du panneau d'un outil qui
+décale le centre (Dessin, Mesure, « Soleil et vue »).
+
+Cause : ce panneau donne sa place par `onGloballyPositioned` (`toolPanelTop`), lue à la composition suivante, soit
+deux images après qu'un écran est refait. Jusque-là, la marge du centre demandée à la caméra (`setCentreInsets`, que
+la 0.4.1208 demande avant que la carte soit prête) valait 0. Parfois, le style de la nouvelle carte se charge avant
+ces deux images, quand le fil principal, retenu par la mise en place de la carte, les fait passer après. La carte
+s'ouvre alors centrée au milieu de l'écran, puis reçoit la marge et glisse en 300 ms (`CENTRE_SHIFT_MILLIS`). Avec
+« Soleil et vue », dont le panneau est haut, le glissement va jusqu'à 100 dp. Dans la 0.4.1207, la marge n'était
+demandée qu'une fois la carte prête : même glissement.
+
+Correction : la marge d'avant la recréation est gardée (`rememberSaveable`) et donnée à la caméra tant que le
+panneau n'est pas mesuré (fonction `centreInsets`). La carte s'ouvre avec elle, sans glisser :
+- après un changement de thème, le panneau a la même taille : plus rien ne glisse ;
+- après un changement de taille du texte, le panneau change de hauteur : seule la différence glisse, en 300 ms, comme
+  quand un panneau change de hauteur sans recréation.
+
+Tests : `CentreInsetsTest` (3, nouveau) et `MapCameraRecreateTest` (3).
+
+**D1, le « 3 » qui bouge.** Dans la 0.4.1209, les chiffres des massifs de la pente (P41.1.7.4.2) n'étaient placés que
+quand une de leurs clés changeait, pour la caméra de ce moment. Un glissement du centre (R1) ne change pas la cible de
+la caméra (`state.camera`). Placés pendant le glissement, les chiffres n'étaient donc pas replacés à sa fin. Le
+décalage mesuré (3,0 dp, puis 7,3 dp) dépend du moment du glissement où ils ont été placés.
+
+La pente l'a corrigé dans `3fcdf6ac` (point 17 du § 5), réuni dans la 0.4.1210 : les chiffres sont replacés à chaque
+arrêt de la caméra (`cameraIdles` parmi leurs clés), fin du glissement comprise. La 0.4.1212 retire en plus le
+glissement après un changement de thème (R1).
+
+Je ne vois pas d'autre cause. La place des chiffres se calcule dans la partie libre de l'écran, qui redevient la même
+après la police 1,0 → 1,3 → 1,0, et chaque arrêt de la caméra les replace. Rien d'autre n'est corrigé ; la mesure est
+à refaire sur la 0.4.1212.
+
+**R3, les lignes XML répétées.** `AqxParser` lit les sources de cartes AQX (code commun de la 0.4.292). Il demandait à
+la fabrique DOM deux fonctions de SAX, `external-general-entities` et `external-parameter-entities`. Celle d'Android
+ne connaît que `namespaces` et `validation`, et refuse les autres (`ParserConfigurationException`) : deux problèmes
+prévus à chaque lecture, « aqx.parse.feature_general_entities » et « aqx.parse.feature_parameter_entities ».
+
+Correction, comme pour `feature_external_dtd` (0.4.1209, choix 1) : ces deux fonctions ne sont plus demandées qu'à
+Xerces, l'analyseur de la JVM des tests (`SafeSax.isXerces` accepte maintenant une fabrique SAX ou DOM). Un refus de
+Xerces serait encore noté, au même lieu. Sur Android, la lecture garde ses gardes : le DOCTYPE et les entités
+refusés avant la lecture, et les références d'entités pas développées.
+
+Test `AqxParserFeaturesTest` (3, nouveau) :
+- sur la JVM, Xerces reçoit toujours les deux fonctions, à `false`, sans problème noté ;
+- une fabrique DOM qui ne connaît que les deux fonctions d'Android n'est interrogée sur rien d'autre : la lecture se
+  fait et rien n'est noté ;
+- un DOCTYPE et une entité restent refusés.
+
+Avec l'ancien `AqxParser`, ce test échoue sur exactement les deux lieux de l'essai. `SafeSaxTest` (3) et
+`AqxParserTest` (17) restent verts.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -1426,6 +1531,12 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     (celui de la 0.4.292) n'existent que dans la version d'essai, à prendre d'ici : la caméra d'un écran refait
     (`13431b02` : `MapController`, `initialCamera`, `centreInsets` ; `MapScreen` ; `MapCameraRecreateTest`) et la
     fonction de Xerces demandée à Xerces seul (0.4.1209 : `core/xml/SafeSax.kt`, `SafeSaxTest`), § 3.18.
+    La 0.4.1212 en ajoute trois (§ 3.21) :
+    - les deux fonctions de SAX du lecteur AQX demandées à Xerces seul (`core/aqx/AqxParser.kt`,
+      `AqxParserFeaturesTest`) ;
+    - la hauteur des panneaux lue là où les crédits sont placés (`MapChromeLayout.kt`, `MapScreen.kt`,
+      `CreditsAbovePanelTest`) : le panneau d'un outil avait déjà la même image de retard dans la 0.4.292 ;
+    - la marge du centre gardée pendant une recréation (`MapScreen.kt`, `CentreInsetsTest`).
 
 19. **Couverture** (`claude/epic-cannon-mlnbm6`, `159c1258`, pour information) : les crédits qui monteraient sur les
     boîtes du haut s'effacent (`MapBottomChrome`, paramètre `ceiling`). La limite y est donnée par
@@ -1816,5 +1927,32 @@ Version 0.4.1211 sur GitHub :
   `emulator-check` n° 16939452383.
 - Ce contrôle n'ouvre ni les panneaux réduits (réponse 9), ni « La carte suit » au texte × 1,3, ni le ✕ du bandeau du
   risque et la pastille « Légende » : ces points reviennent à l'essai de la session maître.
+
+Version 0.4.1212 (D2, R1 et R3 de l'essai de la 0.4.1209, § 3.21), en local :
+
+- tests ciblés, avant le build, tous verts :
+  - de `:core` : `AqxParserFeaturesTest` (3, nouveau), `SafeSaxTest` (3), `AqxParserTest` (17) ;
+  - nouveaux dans `:app` : `CreditsAbovePanelTest` (2), `CentreInsetsTest` (3) ;
+  - de `:app`, déjà là : `MapChromeLayoutTest` (13), `PanelsAboveBarRenderTest` (9), `PanelsAboveBarTest` (4),
+    `MapPanelRoomTest` (6), `MapCameraRecreateTest` (3), `RiskNumbersBottomTest` (4) ;
+- témoins :
+  - avec l'ancien `AqxParser`, `AqxParserFeaturesTest` échoue sur les deux lieux de l'essai
+    (« aqx.parse.feature_general_entities », « aqx.parse.feature_parameter_entities ») ;
+  - `CreditsAbovePanelTest` garde son témoin : la hauteur lue à la composition, où les crédits tombent dans le bas du
+    panneau ;
+- `./gradlew spotlessApply` seul : deux fichiers de test remis en forme ;
+- `./gradlew check assembleDebug` : **vert** en 10 min 16 s (« version 0.4.1211 → 0.4.1212 »), aucun échec, lint
+  vert, APK `ToolMap-debug-0.4.1212.apk` :
+
+  | Module | Tests | Sautés | Nouveaux |
+  |---|---|---|---|
+  | `:core` | 1920 | 4 | 3 |
+  | `:app` | 1225 | 342 | 5 |
+  | `:data` | 564 | 1 | 0 |
+  | `:p2p` | 35 | 3 | 0 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 | 0 |
+
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- pas d'émulateur dans la session cloud : D1, D2 et R1 reviennent à l'essai de la session maître.
 
 Code prêt pour l'essai : version 0.4.1211, commit 5fbdacb1, run « CI » n° 754 vert (contrôle sur émulateur compris).

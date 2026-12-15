@@ -20,6 +20,59 @@
 
 ---
 
+## 2026-12-15 — Version d'essai P41 (0.4.1212) — [P41] Après l'essai de la 0.4.1209 : crédits au-dessus de la feuille ouverte dès la première image, carte d'un écran refait sans glissement, lecteur AQX sans lignes répétées (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `14bb6a72` (0.4.1211 et ses documents) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : message de la session maître du 2026-12-15 après l'essai de la 0.4.1209 (`c40633cf`) sur l'émulateur (son essai 17) : la version est conforme et part sur le Drive (« Je la mets sur le Drive pour l'utilisateur. »). Vérifié par la session maître : mise à jour par-dessus la 0.4.1207, données gardées ; `smoke.sh` vert ; remarques 1 et 5 réglées ; panneaux au-dessus de la barre ; ni plantage, ni ANR, ni « UNEXPECTED ». Quatre points, mot pour mot au rapport, § 3.21 :
+  - D1 : « La case « 3 » du Mont-Blanc bouge quand même par rapport à l'épingle […] attendu : 2 dp au plus […] Si tu vois une cause que cela ne couvre pas, corrige-la. » ;
+  - D2 : « les crédits « © OSM · ANFR » apparaissent à moitié cachés sous le bas de la feuille « Réseau mobile » ouverte (15 fois sur 15) […] Ils doivent rester entièrement au-dessus de la feuille. Si ce code vient de la session de la couverture, dis-le dans ton rapport » ;
+  - R1 : « Cherche si une marge (panneau, barre, outil) arrive une image trop tard. » ;
+  - R3 : « Traite-les comme `feature_external_dtd` (ton option 1) : plus aucune ligne répétée dans le journal. »
+- **Copies** : aucune fusion ; les neuf branches restent aux commits de la 0.4.1211 (rapport, § 3.20). Relevé à 22:56 UTC :
+  - pente `019f5fad`, run 753 vert, arrivé après la réunion de la 0.4.1211 ;
+  - « Sans réseau » `bee9660e` (rapport) ; sa correction `e6ac4b6a` attend l'essai de la session maître ;
+  - mise à jour `b98ab49f` ;
+  - les six autres branches sont au commit réuni ou à son rapport.
+- **Réalisé** :
+  - D2 : le code vient de la version d'essai, pas de la couverture : la 0.4.1205 (`e9bfd7e9`) pose les panneaux de la carte au-dessus de la barre et y monte les crédits.
+    - Cause : la hauteur des panneaux, arrivée par `onSizeChanged`, était lue à la composition, donc une image trop tard. Dans la première image d'un écran refait, les crédits restaient 6 dp au-dessus du bas de la feuille, derrière elle, et la mise en place de la nouvelle carte gardait cette image à l'écran.
+    - Correction : `MapBottomChrome` lit maintenant `lift`, devenu une fonction, là où il place les crédits et la colonne des boutons de droite, dans la même passe que la mesure des panneaux.
+  - R1 : la place du panneau d'un outil qui décale le centre (`toolPanelTop`) arrive deux images après une recréation.
+    - Cause : quand le style de la nouvelle carte se chargeait avant ces deux images, la carte s'ouvrait centrée, puis glissait en 300 ms, jusqu'à 100 dp avec « Soleil et vue ».
+    - Correction : la marge d'avant la recréation est gardée (`rememberSaveable`) et donnée à la caméra tant que le panneau n'est pas mesuré (`centreInsets`).
+  - R3 : `AqxParser` ne demande plus qu'à Xerces les deux fonctions de SAX qu'Android refuse ; `SafeSax.isXerces` accepte maintenant une fabrique SAX ou DOM.
+  - D1 : couvert par la pente et par R1 ; aucune autre cause trouvée.
+    - Pente : `3fcdf6ac`, dans les 0.4.1210 et 0.4.1211, replace les chiffres à chaque arrêt de la caméra.
+    - R1 : plus de glissement après un changement de thème.
+  - Rapport : § 3.21, point 18 du § 5, introduction, § 2, § 6 et dernière ligne.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - tests ciblés, avant le build, tous verts :
+    - `AqxParserFeaturesTest` (3, nouveau), `SafeSaxTest` (3), `AqxParserTest` (17) ;
+    - `CreditsAbovePanelTest` (2, nouveau), `CentreInsetsTest` (3, nouveau) ;
+    - `MapChromeLayoutTest` (13), `PanelsAboveBarRenderTest` (9), `PanelsAboveBarTest` (4), `MapPanelRoomTest` (6), `MapCameraRecreateTest` (3), `RiskNumbersBottomTest` (4) ;
+  - témoin : avec l'ancien `AqxParser`, `AqxParserFeaturesTest` échoue sur les deux lieux de l'essai ;
+  - `./gradlew spotlessApply` seul : deux fichiers de test remis en forme ;
+  - `./gradlew check assembleDebug` : vert en 10 min 16 s (« version 0.4.1211 → 0.4.1212 »), aucun échec, lint vert, APK `ToolMap-debug-0.4.1212.apk` ; tests par module :
+
+    | Module | Tests | Sautés |
+    |---|---|---|
+    | `:core` | 1920 | 4 |
+    | `:app` | 1225 | 342 |
+    | `:data` | 564 | 1 |
+    | `:p2p` | 35 | 3 |
+    | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+  - `CI=true ./gradlew help` : vert ;
+  - CI : le run et le contrôle sur émulateur sont sur la dernière ligne du rapport.
+- **Problèmes / dette technique** : aucun nouveau. D1, D2 et R1 se vérifient sur l'émulateur, absent de la session cloud.
+- **Prochaine étape recommandée** : essai de la 0.4.1212 par la session maître :
+  - D1 mesuré de nouveau ;
+  - les crédits pendant une recréation, « Réseau mobile » ouvert ;
+  - la carte juste après une recréation, « Soleil et vue » ouvert ;
+  - le journal sans « aqx.parse.feature_… ».
+
+  Ensuite : les réponses aux questions 12 à 15, puis, à la prochaine « Refais la version d'essai », la pente `019f5fad` et « Sans réseau » `e6ac4b6a` quand la session maître le dira conforme.
+
 ## 2026-12-15 — Version d'essai P41 (0.4.1211) — [P41] Réponses 7 à 10 codées ; couverture, relief, demi-tour, photos et pente réunis ; la pastille « Légende » d'un bandeau rangé ; « Légende » en haut à droite dessinée, sans code (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `a0e6b188` (0.4.1210 et ses documents) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître du 2026-12-15. Les réponses de l'utilisateur à la 9e page (« Version d'essai 5 » à « 11 », mot pour mot au rapport, § 4) : « Code-les fidèlement à tes aperçus, puis montre une capture à côté de l'aperçu validé pour chaque écran changé. » « Pente 35. masquer le bandeau du risque : b, dans la pastille « Légende » — et mettre legend en haut à droite pour libérer de l'espace au centre de l'écran » : la place de la pastille d'abord en aperçu (questions à partir de « Version d'essai 12 »), « Rien de codé sur ce point avant le « oui » de l'utilisateur. » Puis « Contenu de la version d'essai 0.4.1211, pour que l'utilisateur ait vite une version à jour sur son téléphone » : les réponses 7 à 10, la couverture, le relief, le demi-tour, les photos et la pente ; « Sans réseau » gardé à `dd4a05fe` ; « la pastille « Légende » doit donc se montrer quand le bandeau est rangé, même si le risque est le seul calque de données à l'écran, et rouvrir sa section du risque. Même chose pour le bandeau d'IGN Pentes « selon le bulletin ». »

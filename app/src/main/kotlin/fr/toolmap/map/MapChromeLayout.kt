@@ -288,8 +288,14 @@ fun MapBottomChrome(
     end: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     gap: Dp = CHROME_GAP,
-    /** The room taken above the bar by the panel of a tool (P29.10): the attribution and the end column go above it. */
-    lift: Dp = 0.dp,
+    /**
+     * The room taken above the bar by the panel of a tool (P29.10) and by a panel of the map: the attribution and the
+     * end column go above it. Read where they are placed, not when the chrome is composed: the heights of the panels it
+     * reads, measured in the same pass, lift them in the image where the panels open or change, not one image later (a
+     * screen made anew, then held by the map being set up: the credits stayed half under the bottom of « Réseau
+     * affiché », essai du 2026-12-15).
+     */
+    lift: () -> Dp = { 0.dp },
     /**
      * The bottom of the boxes of the top left (« Légende » pill included), in px from the top of this chrome: the
      * credits are not laid over them when a tall panel lifts them that high (essai du 2026-12-14).
@@ -313,8 +319,8 @@ fun MapBottomChrome(
             )
         val barTop = height - b.height
         val aboveBar = if (b.height > 0 && a.height > 0) ATTRIBUTION_GAP.roundToPx() else 0
-        val l = lift.roundToPx()
         layout(width, height) {
+            val l = lift().roundToPx()
             b.place(0, barTop)
             // Beside the bar (a wide screen), the end column is not under the tool panel: it stays down.
             e.place(width - e.width, if (stacked) barTop - g - e.height - l else height - e.height)

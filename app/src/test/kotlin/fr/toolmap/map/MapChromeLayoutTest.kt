@@ -170,7 +170,7 @@ class MapChromeLayoutTest {
                         },
                         bar = { Box(Modifier.size(250.dp, 56.dp).testTag("bar")) },
                         end = { Box(Modifier.size(48.dp, 104.dp)) },
-                        lift = 400.dp,
+                        lift = { 400.dp },
                         ceiling = ceiling,
                     )
                 }

@@ -72,9 +72,12 @@ object SafeSax {
         return factory
     }
 
-    /** Whether [factory] is that of Xerces (the JDK's copy, or Apache's), the parser that knows [LOAD_EXTERNAL_DTD]. */
-    internal fun isXerces(factory: SAXParserFactory): Boolean =
-        factory.javaClass.name.contains("xerces", ignoreCase = true)
+    /**
+     * Whether [factory], a SAX or DOM factory, is that of Xerces (the JDK's copy, or Apache's): the parser that knows
+     * [LOAD_EXTERNAL_DTD], and whose DOM builder knows the features of SAX. Android's DOM builder knows only two
+     * features (namespaces, validation) and refuses the others (`AqxParser`).
+     */
+    internal fun isXerces(factory: Any): Boolean = factory.javaClass.name.contains("xerces", ignoreCase = true)
 
     fun parse(
         bytes: ByteArray,

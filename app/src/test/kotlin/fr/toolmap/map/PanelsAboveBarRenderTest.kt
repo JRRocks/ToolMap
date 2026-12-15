@@ -265,7 +265,7 @@ class PanelsAboveBarRenderTest {
                     },
                     end = {},
                     modifier = Modifier.padding(bottom = if (above) 0.dp else panelDp),
-                    lift = if (above) panelDp + 12.dp else 0.dp,
+                    lift = { if (above) panelDp + 12.dp else 0.dp },
                 )
             }
             val place =
