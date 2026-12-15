@@ -1601,3 +1601,20 @@ Demandés par la session maître pour la prochaine page de choix. Rien n'est cod
 - **A (codé dans 5c7b89f3)** : la ligne s'appelle « Arrivée (16:08) », titre déjà validé pour la fin d'une boucle ; l'heure est dite deux fois.
 
 Question pour l'utilisateur : Enregistrement 2, le texte du réglage « Réinitialiser les statistiques du segment » : A (recommandé : titre gardé, « Après une pause, … (pas après une coupure du GPS) »), B (titre « Remettre à zéro après une pause ») ou C (« À la reprise après une pause, … ») ? Demi-tour 26, la feuille « Heure de demi-tour » pendant le retour : B (recommandé : une ligne « Retour au départ ») ou A (une ligne « Arrivée (16:08) », comme codé) ?
+
+## 42. 2026-12-15 — Réponses de la 9e page codées (0.4.722, ab89af89)
+
+Réponses de l'utilisateur du 2026-12-15 : « Enregistrement 2 … : a, titre gardé » ; « Demi-tour 26 … : b, « Retour au départ » ».
+
+- **Enregistrement 2 A** : le titre « Réinitialiser les statistiques du segment » est gardé. Le texte devient « Après une pause, les statistiques « fait jusqu'ici » repartent de zéro (pas après une coupure du GPS). »
+  - Comparaison : `code/enr2-reglage-code.png`. À gauche l'aperçu validé, puis Réglages ▸ Enregistreur tel que codé, en clair et en sombre × 1,3.
+- **Demi-tour 26 B** : pendant le retour, la seule ligne de la frise s'appelle « Retour au départ » (chaîne `turn_chart_return`).
+  - Comparaison : `code/07r-retour-code.png`. À gauche l'aperçu validé, puis le rendu codé en clair et en sombre × 1,3.
+  - En clair, le rendu codé est identique au pixel près à l'aperçu B.
+- **Vérifications** :
+  - `./gradlew spotlessApply`, puis `./gradlew check assembleDebug` : vert en local (0.4.722).
+  - `CI=true ./gradlew help` : passé.
+  - CI 49639926463 verte, avec le contrôle sur émulateur : 2 fois « OK: ToolMap started ».
+- **Captures** : ce sont des rendus Robolectric de l'application. Une session cloud n'a pas d'émulateur ; l'essai sur l'émulateur revient à la session maître.
+
+Code prêt pour l'essai : Enregistrement 2 A et Demi-tour 26 B (ab89af89)
