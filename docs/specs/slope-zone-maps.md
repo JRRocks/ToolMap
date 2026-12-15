@@ -326,8 +326,11 @@ les pastilles (8 dp), sur toute la largeur de leurs marges, quand la couche de r
 du centre de la carte a un bulletin valable (`RiskBulletins.centre`, `RiskSummary`) ; recalculé quand la caméra
 s'arrête et quand les bulletins changent. Ses couleurs sont celles du thème (fond `secondaryContainer`, texte
 `onSurface`, ligne de la source `onSurfaceVariant`, action `primary`) : celles de l'aperçu en clair et en sombre.
-Tailles de l'aperçu (16,5 / 14,5 / 13,5 sp, espacement des lettres nul), lignes sur deux lignes au plus, coupées par
-« … ». Le nom du massif vient du bulletin, en minuscules avec majuscules et accents (« HAUTE-ARIEGE » → « Haute-Ariège »).
+Tailles de l'aperçu (16,5 / 14,5 / 13,5 sp, espacement des lettres nul), ligne des niveaux sur deux lignes au plus,
+coupée par « … ». La ligne grise de la source porte l'avertissement (« Une pente sans couleur n'est pas sûre. ») :
+elle n'est jamais coupée et prend les lignes qu'il faut (trois au texte × 1,3, aperçu `66-B-ouvert-sombre-13` ; demande
+de la session principale du 2026-12-15 : « Un avertissement ne se coupe pas »). Le nom du massif vient du bulletin, en minuscules avec
+majuscules et accents (« HAUTE-ARIEGE » → « Haute-Ariège »).
 Lignes des niveaux hors de l'exemple de l'aperçu (rapport § 42, réponse « Pente 25 » du 2026-12-14 : b) : « Niveau 2
 partout » (un seul niveau, suivi de « · surtout NW à E » quand le bulletin marque des versants), « 3 au nord, 2 au
 sud » (deux niveaux par moitié du compas ; « à l'est », « à l'ouest » pour un bulletin coupé est / ouest). Pente minimale :

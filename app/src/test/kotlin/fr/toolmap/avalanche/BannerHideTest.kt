@@ -12,12 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.BannerHiding
@@ -32,12 +34,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDateTime
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * The ✕ of the banners (answer « Pente 35 », b, 2026-12-15, aperçus `66-B-*`): it puts the banner away into the
@@ -146,6 +151,23 @@ class BannerHideTest {
         show(risk)
         rule.onNodeWithText("Bulletin du 7 déc. expiré").assertExists()
         rule.onNodeWithContentDescription("Ranger le bandeau dans la légende").assertDoesNotExist()
+    }
+
+    /** The warning of the source line is never cut, even at 1.3 times the text (aperçu `66-B-ouvert-sombre-13`). */
+    @Test
+    fun `at 1,3 times the text the warning is whole`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        show(risk, dark = true)
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule
+            .onNodeWithText("n'est pas sûre.", substring = true, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action
+            ?.invoke(layouts)
+        val layout = layouts.single()
+        assertFalse(layout.hasVisualOverflow, "warning cut: ${layout.lineCount} lines")
+        assertTrue(layout.lineCount >= 3, "${layout.lineCount} lines at ×1,3")
     }
 
     @Test

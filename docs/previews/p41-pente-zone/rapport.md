@@ -3193,3 +3193,24 @@ Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « P
 pour 32 et 34, le commit « [P41.1.7] Ranger le bandeau du risque dans la légende (réponse Pente 35) » pour 35), retours
 de l'essai de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1205, thème sombre et texte à 1,3, chiffres des massifs
 avec le panneau d'un outil.
+
+## 70. Code, 2026-12-15 : l'avertissement du bandeau n'est plus coupé (réponse de la session principale)
+
+Réponse de la session principale à la question non bloquante du § 69 : « suis l'aperçu validé, qui la montre entière sur
+trois lignes. Un avertissement ne se coupe pas. C'est un retour à l'aperçu validé : pas de question pour l'utilisateur.
+Mets la spécification à jour dans le même commit. »
+
+- La ligne grise de la source des bandeaux n'a plus de limite de lignes ni de « … » (`SourceLine` de `RiskBanner`).
+  Au texte × 1,3, « Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. »
+  tient sur trois lignes, comme l'aperçu `66-B-ouvert-sombre-13`. La ligne des niveaux garde ses deux lignes au plus.
+- Aperçu et code côte à côte, refait : `rendus/67-code-bandeau-sombre-13.png`.
+- Spécification mise à jour dans le même commit (bandeau codé en P41.1.7.4.3 : la ligne de la source n'est jamais
+  coupée).
+- Test : `BannerHideTest` « at 1,3 times the text the warning is whole ». Il vérifie que le texte ne déborde pas et
+  qu'il tient sur trois lignes au moins. Avec l'ancienne limite de deux lignes remise pour l'essai, il échoue ; sans
+  elle, il passe. `./gradlew check assembleDebug` vert.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 » (3b73d34 pour 32 et
+34, 50e823a pour 35, le commit « [P41.1.7] Avertissement du bandeau entier au texte agrandi » qui suit 50e823a pour la
+ligne de la source), retours de l'essai de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1205, thème sombre et texte
+à 1,3, chiffres des massifs avec le panneau d'un outil.
