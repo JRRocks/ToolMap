@@ -33,6 +33,7 @@
 - **Tests / vérifications** :
   - `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` (nouveau).
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49545287591 (commit c6a0640) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : l'essai sur l'émulateur ; les réponses de l'utilisateur (rapport § 40 et § 42).
 

@@ -1911,3 +1911,9 @@ Test : `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` vérifie que « merc
 - Le pâle dit « caché par le relief », par opposition aux heures en gras où le soleil arrive.
 - Rien n'est changé. Pour 4,5:1, il faudrait `onSurfaceVariant` sans transparence (≈ 6:1). La différence avec les
   heures au soleil tiendrait alors au gras et au mot « caché ». C'est à montrer à l'utilisateur.
+
+CI : run 49545287591 (commit c6a0640), verte, contrôle sur émulateur compris.
+
+Question pour l'utilisateur : au texte agrandi ×1,3, le titre de la fiche « Soleil ici · mar. 15 déc. » se termine par « … » : faut-il le laisser passer sur deux lignes ? Et l'heure dorée cachée par le relief, en gris pâle (3,28:1, comme l'aperçu 9) : la garder pâle, ou la foncer (≈ 6:1), la différence tenant alors au gras et au mot « caché » ?
+
+Code prêt pour l'essai : P41.4.5 (c6a0640)
