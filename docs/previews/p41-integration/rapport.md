@@ -880,7 +880,7 @@ monte jamais au-dessus des pastilles du haut et d'une ligne pour les crédits ; 
 2. B : comme A ; mais quand les pastilles ne leur laissent pas la largeur, + et − s'effacent tant que le panneau est
    ouvert (le pincement zoome toujours), et le panneau garde sa hauteur.
 3. C : + et − toujours sous les pastilles : plus de carte au-dessus du panneau, un panneau plus court (75 dp de moins
-   que A sur un écran de 320 dp ; 88 dp de moins pour « Conditions d'affichage » sur 411 × 914).
+   que A, sur un écran de 320 dp comme pour « Conditions d'affichage » sur 411 × 914, où il perd 88 dp en tout).
 
 La même règle irait aux panneaux des outils (« Mesure », dessin, « Soleil et vue », dernière étape d'« Imprimer à
 l'échelle »), qui soulèvent crédits et + / − de la même façon : à dire avec la réponse.
