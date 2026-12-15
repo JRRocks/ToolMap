@@ -21,7 +21,11 @@ Après elle, « Boussole » et « Explorer » de « La carte suit », coupés au
 sombre, avec trois variantes, sans code (§ 3.15, question 7). Après elle aussi, deux remarques de la session maître sur
 l'essai de la 0.4.1206 (§ 3.16) : la position en temps réel éteinte après une mise à jour, déjà ainsi dans la 0.4.292
 (rien à corriger) ; sur un petit écran au texte × 1,3, un panneau de la carte qui monte jusqu'aux pastilles du haut,
-dessiné avec trois variantes, sans code (question 10).
+dessiné avec trois variantes, sans code (question 10). La 0.4.1207, à la demande de la session maître (« Refais la
+version d'essai », sans attendre les réponses aux questions 5 à 11, dont l'état actuel est gardé), avance sept
+branches : les photos, la couverture, le relief, « Sans réseau » et la pente aux commits nommés, ou plus loin quand
+leur rapport dit « Code prêt » (pas plus loin pour le relief et « Sans réseau »), la mise à jour et le baromètre à
+leur dernier « Code prêt » ; « Position reçue » y ferme aussi « Guide » (§ 3.17).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -736,6 +740,68 @@ Hauteur des panneaux (dp), mesurée sur les rendus (texte × 1,3) :
   boutons (pastilles, bandeaux de la cible, du suivi ou du partage, pastille de l'enregistrement) ; puis une capture
   de l'émulateur à côté de ces aperçus.
 
+### 3.17 « Refais la version d'essai » : sept branches avancées (0.4.1207)
+
+Demande de la session maître du 2026-12-15 : « Refais la version d'essai pour le téléphone de l'utilisateur, sans
+attendre ses réponses aux questions « Version d'essai 5 à 11 » : garde l'état actuel pour ces points. Prends au moins :
+photos des waypoints 211bd89 (essai sur émulateur conforme) ; couverture 1846eb74 (conforme ; 6ae31bad n'ajoute que le
+rapport) ; relief d5ed5ea5 et « Sans réseau » dd4a05fe, pas plus loin pour ces deux-là […] ; la correction des
+chiffres de la pente 3de1532. Pour les autres branches, garde ce qui est dans 0.4.1206, ou prends leur dernier commit
+dont la CI est verte et dont le rapport dit « Code prêt ». »
+
+**Commits réunis** (dans cet ordre, par-dessus `e86be682`, la 0.4.1206 et ses documents ; la CI verte de chaque commit
+vérifiée par `gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Dans la 0.4.1206 | Réuni dans la 0.4.1207 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| mise à jour (`eager-fermi`) | `28e7b066` | `a9d29530` : `9f652a16` (« Rechercher au lancement » à 12 dp de l'interrupteur, au texte × 1,3 aussi) et son rapport | 707, 711, 717 | `951939c3` | `version.properties` |
+| baromètre (`laughing-babbage`) | `7357f44c` | `d52e49f6` : rapport seul (essai de `50dea634` conforme), code inchangé | 689 (code) ; `d52e49f6` sans run (`[skip ci]`) | `44480090` | aucun |
+| sans réseau (`sleepy-edison`) | `fae5349d` | `dd4a05fe`, pas plus loin : « Position reçue » ouverte en entier, menus et panneaux de la carte fermés derrière elle, carte « Ouvrir par défaut » notée tout de suite, carte placée sur la position même en « Suivi » | 722 | `73992425` | `version.properties`, journal |
+| photos (`brave-lamport`) | `e84da100` | `b94e4d3f` : `5a6d9fa2` (sous-titres et puce entiers au texte agrandi, cônes sans erreur quand l'écran est recréé) et `211bd890` (carte lâchée avant sa destruction, feuilles ouvertes en entier, position du récepteur de l'appli d'abord), et le rapport | 710, 720, 721 | `d62a01c3` | voir plus bas |
+| couverture (`epic-cannon`) | `14702d6a` | `ed278ea4` : `159c1258` et `1846eb74` (corrections de l'essai : réseau coupé, insécables, crédits, « Calculer ici » après un changement de thème), le rapport `6ae31bad`, puis `498d3374` (le réseau mobile dans « Données » d'« Enregistrer une zone ») et son rapport | 709, 719, 724, 725, 726 | `993fdb7e` | voir plus bas |
+| relief (`loving-wright`) | `9100012a` | `d5ed5ea5`, pas plus loin : `ffb676ba` (unités insécables, onglet « Ligne de vue » dans sa marge), aperçus 45 à 47, `d5ed5ea5` (segments de même hauteur, ✓ dégagé, heures de la fiche entières) | 713, 714, 723 | `f6cbd4c1` | `version.properties`, journal |
+| pente (`modest-albattani`) | `fd589a10` | `8ecb2bad` : `3de1532a` (chiffres des cases, titres des bandeaux, bornes des barres en thème sombre et au texte × 1,3), `d3fda030` (champs « Du » et « Au » de la saison à la taille de l'aperçu), `4253aa9f` (documents) et `8ecb2bad` (test des cases ; trois façons de masquer le bandeau du risque, dessinées, sans code de l'application) | 682, 698, 705, 715 | `8f3b3983` | `version.properties`, journal |
+| interface (`amazing-wright`) | `f33c6bd5` | inchangé | 702 | — | — |
+| sortie (`charming-albattani`) | `61ea85b8` (code `5c7b89f3`) | inchangé | 699 | — | — |
+
+- **Au-delà des commits nommés**, comme le permettent « au moins » et la règle des autres branches : la couverture va
+  jusqu'à `498d3374` (dernière ligne « Code prêt » de son rapport : « réseau mobile dans « Données » d'« Enregistrer
+  une zone » (`498d3374`) ») ; la pente jusqu'à `8ecb2bad` (« Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à
+  P41.2.4, … », ses questions « Pente 32 » à « 36 » ouvertes) : après `3de1532a`, seul `d3fda030` change
+  l'application ; la mise à jour jusqu'à `a9d29530` (« Code prêt pour l'essai : P41.18.7 (`9f652a1`) »). La session
+  maître n'a pas encore essayé `498d3374`, `d3fda030` ni `9f652a16` sur l'émulateur.
+- **Pas plus loin** : « Sans réseau » s'arrête à `dd4a05fe` (`04630a50`, venu après, n'est que son rapport) et le
+  relief à `d5ed5ea5` (`de516a09`, après, n'est que son rapport) : les défauts que la session maître leur a renvoyés
+  attendent leurs corrections, à la prochaine version d'essai.
+- **Conflits des photos** : la carte du mode nuit rouge (TextureView, un contrôleur par mode, interface) et le lâcher
+  de la carte avant sa destruction (photos) passent tous deux par
+  `rememberMapViewWithLifecycle(covered, textureMode = redMap, beforeDestroy = controller::detach)` : quand le mode
+  change, la vue et le contrôleur d'avant sont lâchés ensemble, avant la destruction de la vue. `AltitudeService` garde
+  le capteur du baromètre météo (baromètre) et la dernière position du récepteur de l'appli (photos).
+- **Conflits de la couverture** : ses crédits qui ne passent plus sur les pastilles (`ceiling` de `MapBottomChrome`,
+  essai du 2026-12-14) sont posés sur l'appel de la version d'essai, où le panneau de la carte soulève aussi les
+  crédits (`lift = toolLift + mapPanelLift`, 0.4.1205) ; le reste de ce passage de `MapScreen` est le nôtre (Git
+  avait aligné les deux côtés de travers), avec le code de la couverture autour (`mapReady`, zone relue quand la carte
+  est prête). `MapsViewModel` et ses tests prennent les deux paramètres : l'effacement d'une zone (photos, P41.15.2)
+  et le travail du réseau mobile (couverture).
+- **Petit écran (question 10)** : avec la couverture, les crédits ne montent plus sur les pastilles du haut, ils
+  s'effacent quand ils y monteraient ; + et − peuvent encore y monter. Les variantes A, B et C restent à choisir, rien
+  n'en est codé.
+- **Questions 5 à 11** : l'état actuel est gardé, comme demandé : « Nouveautés » à quatre lignes (aucune branche n'en a
+  ajouté depuis la 0.4.1206), rien de codé pour « La carte suit », l'en-tête de « Traces et waypoints », les panneaux
+  réduits, le petit écran ni la position après une mise à jour.
+
+**Défauts de la seule réunion, corrigés ici** (`9eae61c4`) :
+
+- « Sans réseau » ferme, derrière une position reçue, les menus et panneaux que ferme un plein écran (sa liste est
+  celle du `LaunchedEffect(covered)` de sa branche). Dans la version d'essai, un plein écran ferme aussi « Guide », la
+  page « Où est quoi » de « Plus » (interface, P41.17.5), ouverte à la place du menu : la position reçue la ferme de
+  même.
+- Les photos protègent chaque calque de la carte d'un style que MapLibre a vidé (`liveStyle` ; essai du 2026-12-14,
+  `PhotoDirectionRecreateTest`). Quatre calques venus d'autres branches lisaient encore le style nu : chiffres des
+  massifs (pente), position reçue (sans réseau), antennes (couverture), « Soleil et vue » (relief). Ils prennent la
+  même garde ; rien ne change tant que le style est chargé.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -886,6 +952,10 @@ monte jamais au-dessus des pastilles du haut et d'une ligne pour les crédits ; 
 La même règle irait aux panneaux des outils (« Mesure », dessin, « Soleil et vue », dernière étape d'« Imprimer à
 l'échelle »), qui soulèvent crédits et + / − de la même façon : à dire avec la réponse.
 
+Depuis la 0.4.1207, la couverture efface les crédits quand ils monteraient sur les pastilles (sa correction de l'essai
+du 2026-12-14, § 3.17) : « © OSM · IGN » ne passe plus sur la pastille de l'échelle ; « − » peut encore y passer. Les
+trois variantes ne changent pas.
+
 **Question 11 : la position après une mise à jour ou un redémarrage** (§ 3.16, remarque 1 ; numéro et choix posés par
 la session maître sur la page de choix, le 2026-12-15). Aujourd'hui, comme dans la 0.4.292 publique, la position en
 temps réel repart éteinte quand l'application repart à neuf : après une mise à jour, un arrêt forcé ou un redémarrage
@@ -940,7 +1010,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    prend sans doute le style du texte du dialogue (`bodyMedium`, 14 sp) au lieu de celui d'un champ (`bodyLarge`,
    16 sp). Non corrigé ici : défaut d'une seule branche. **0.4.1206** : la pente l'a corrigé dans `d3fda030` (run 698
    vert), mais elle n'est pas encore annoncée prête (dernière ligne de son rapport : questions « Pente 32 » à « 34 ») :
-   pas réuni, le défaut reste dans cette version.
+   pas réuni, le défaut reste dans cette version. **0.4.1207** : `d3fda030` réuni (§ 3.17), le champ a son style
+   (`bodyLarge`) : corrigé dans cette version.
 
 9. **Couverture** (`claude/epic-cannon-mlnbm6`), « Réseau affiché » : au texte × 1,3, le troisième bouton « Mode » se
    coupe en « Carte AR… » ; à × 1, « Carte ARCEP » tient (`img/police-130-defauts.png`). Déjà coupé à pleine largeur,
@@ -980,6 +1051,9 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     La branche qui réunira le travail P41 pour la version publique le prendra d'ici. Pour information aussi :
     l'image de la ligne passe par `ReliefTiles` et compte, hors ligne, une tuile manquante qui n'est pas celle de
     l'outil (§ 3.14, limite connue) ; un compte des tuiles manquantes propre à l'écran de l'outil l'éviterait.
+16. **Couverture** (`claude/epic-cannon-mlnbm6`), pour information : la ligne repliable « Données » d'« Enregistrer une
+    zone » (zones de quiétude, et depuis `498d3374` le réseau mobile) est décrite dans `docs/specs/calques-donnees.md`
+    (§ 6), mais pas dans `docs/specs/ui-index.md` (ligne T5), l'index des écrans à tenir à jour.
 
 ## 6. Vérifications
 
@@ -1212,6 +1286,22 @@ Après la 0.4.1206, documents seuls (§ 3.16 ; `[skip ci]`, sans run) :
   sur 411 × 914 : au texte × 1, A et B identiques pour les cinq panneaux, en clair et en sombre ; au texte × 1,3,
   identiques sauf « Conditions d'affichage ». Test retiré ensuite (`git status` sans code changé) ; images sans
   métadonnées.
+
+Version 0.4.1207 (sept branches avancées, § 3.17), en local :
+
+- une fusion par branche (`951939c3` à `8f3b3983`), chaque commit fusionné et sa CI verte vérifiés avant
+  (`gh api …/actions/runs?head_sha=…`, tableau du § 3.17) ; défauts de la réunion corrigés dans `9eae61c4` ;
+- `./gradlew spotlessApply` seul (rien à reprendre), puis `./gradlew check --continue` sur `9eae61c4` : **vert** en
+  11 min 30 s : `:core` 1910 (4 sautés), `:app` 1159 (339 sautés, dont les rendus d'aperçus sans
+  `-Ptoolmap.renders`), `:data` 564 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16,
+  `RiskParityTest` 3 et `TerrainParityTest` 5 (moteur natif inchangé depuis la 0.4.1205) ; aucun échec ; lint vert.
+  Les tests venus des branches passent sur la réunion : `MapChromeLayoutTest` (13, dont le plafond des crédits de la
+  couverture), `PhotoDirectionRecreateTest` (garde du style vidé), `MapViewTeardownTest` (2), `ReceivedSheetHeightTest`
+  (2), `LevelCaseTest` (4), `SaveAreaDataTest` (5), `NoticeFailureVariantsTest` (2), `UpdatesDialogTest` (5),
+  `LargeFontTest` (4), `MapsViewModelTest` (29), `AltitudeServiceTest` (20), `SilentFailureTest` ;
+- `./gradlew spotlessApply` seul (rien à reprendre), puis `./gradlew check assembleDebug` : **vert** en 7 min 14 s
+  (« version 0.4.1206 → 0.4.1207 ») ; mêmes nombres de tests, aucun échec ; APK `ToolMap-debug-0.4.1207.apk` ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`).
 
 Code prêt pour l'essai : version 0.4.1206, commit b7c6dcf3, run « CI » n° 706 vert (contrôle sur émulateur compris).
 
