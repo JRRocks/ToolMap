@@ -1756,3 +1756,8 @@ Rendus (`img/code-14-insecables.png`), de gauche à droite :
 - son bas, défilé jusqu'aux boutons ;
 - Ligne de vue en clair à la taille normale ;
 - Vue en sombre ×1,3.
+
+**CI** : run 49455572942 (ffb676ba) vert, contrôle sur émulateur compris (APK de release puis de debug : au premier
+plan, aucun plantage ni ANR, moteur natif aux commandes).
+
+Code prêt pour l'essai : P41.5.2 (unités insécables, onglet « Ligne de vue » dans sa marge, « Échanger A et B ») (ffb676ba)

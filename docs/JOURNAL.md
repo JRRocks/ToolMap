@@ -35,6 +35,7 @@
   - `./gradlew :app:testDebugUnitTest --tests '*Relief*' -Ptoolmap.renders=<dossier>` : rendus en sombre ×1,3 sans unité seule à la ligne.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49455572942, ffb676ba)** : vert, contrôle sur émulateur compris. Rapport § 39 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : l'essai sur l'émulateur ; le raccord du calque « Ombre du soleil » (rapport § 37).
 
 ## 2026-12-14 — Session code-p41-relief (14) — [P41.5.2] Garde des fonds clairs écrits en dur, copiée de la session de l'interface
