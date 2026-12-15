@@ -1969,3 +1969,35 @@ touche « 24:00 » (« 19:1524:00 » le 30 septembre). Je le corrige dès que la
 la marque du coucher cède la place, et « 24:00 » reste seul quand ils se touchent.
 
 Question pour l'utilisateur : à 360 dp avec le texte agrandi ×1,3, « mercredi 30 septembre » ne tient pas entre les flèches de la date : A le mois abrégé quand il ne tient pas, « 30 sept. » (recommandée), B « Maintenant » passe sous la rangée, ou C « Maintenant » devient un bouton à icône ?
+
+## 44. Aperçus « Soleil 21 » et « Soleil 22 » ; l'heure du coucher et « 24:00 » sous le curseur (2026-12-15)
+
+Rendus par le code de l'application, à 360 dp ×1,3, en clair et en sombre. Le point est le centre de Chamonix, pas
+une position réelle. Les variantes proposées ont été rendues par une modification temporaire, retirée ensuite : aucun
+code de l'application ne change avant la réponse de l'utilisateur.
+
+**Soleil 21 · Titre de la fiche « Soleil ici » au texte ×1,3** (`img/50-titre-fiche.jpg`) :
+- **Recommandée : le titre entier sur deux lignes**, la date insécable, « Soleil ici · / mar. 8 déc. ».
+  - La date est ce que le titre apprend : sans elle, on ne sait pas de quel jour parle la fiche.
+  - La bande du titre grandit d'une ligne, seulement quand le titre ne tient pas.
+  - Le même réglage pourrait servir aux autres titres coupés au texte ×1,3.
+- Aujourd'hui : une ligne, « Soleil ici · mar. 8 d… ».
+
+**Soleil 22 · Heure dorée cachée par le relief** (`img/51-heure-doree.jpg`, contrastes mesurés sur les rendus) :
+
+| Variante | Clair | Sombre |
+|---|---|---|
+| **Recommandée : le gris foncé**, `onSurfaceVariant` sans transparence | 6,45:1 | 8,15:1 |
+| Aujourd'hui : le gris pâle de l'aperçu 9, `onSurfaceVariant` à 70 % | 3,28:1 | 4,73:1 |
+
+- Avec le gris foncé, la différence avec les heures au soleil tient au gras et au mot « caché ». Elle reste nette sur
+  les rendus.
+- L'utilisateur a déjà trouvé un texte de ce panneau « totalement illisible » (§ 36) ; ce gris passe 4,5:1 dans les
+  deux thèmes.
+
+**L'heure du coucher et « 24:00 » sous le curseur** (rapport § 43) : corrigé, sans changer l'aperçu 8.
+- « 00:00 » et « 24:00 » cédaient déjà la place à une marque proche (lever, midi, coucher). Mais seule la position de
+  la marque comptait, pas la largeur de son heure écrite : au texte ×1,3, « 19:15 » touchait « 24:00 ».
+- Maintenant, c'est la boîte de l'heure de la marque qui compte, avec 8 dp d'écart. Le 30 septembre à 360 dp ×1,3,
+  « 24:00 » disparaît et « 19:15 » reste seul, comme à ×1,0.
+- Le § 43 disait l'inverse (« la marque du coucher cède la place ») : c'est « 24:00 » qui cède, comme l'aperçu 8.

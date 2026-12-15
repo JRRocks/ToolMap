@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (20) — [P41.4.5] Sous le curseur, « 24:00 » cède la place à l'heure du coucher ; aperçus 50 et 51
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre au curseur de l'heure l'aperçu 8 au texte ×1,3 ; aperçus « Soleil 21 » et « Soleil 22 » demandés par la session maître.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Curseur : « 00:00 » et « 24:00 » cèdent la place à la boîte de l'heure d'une marque, plus seulement à sa position.
+  - Aperçus 50 (titre de la fiche) et 51 (heure dorée cachée), rendus par une modification temporaire du code, retirée ensuite.
+  - Rapport § 44.
+- **Aperçus** : 50 et 51, en attente de la réponse de l'utilisateur (questions « Soleil 21 » et « Soleil 22 », posées par la session maître).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - Rendu du curseur le 30 septembre à 360 dp ×1,3 : « 19:15 » seul.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : les réponses « Soleil 20 » à « Soleil 22 » ; l'essai sur l'émulateur.
+
 ## 2026-12-15 — Session code-p41-relief (19) — [P41.4.5] La date ne recouvre plus les flèches, « › » de nouveau libre
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger les deux défauts de l'essai de c6a0640 : la date dessinée sur les ronds des flèches, et « Maintenant » sur la zone de toucher de « › ».
