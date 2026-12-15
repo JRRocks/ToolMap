@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -41,12 +44,14 @@ fun ComputeHereNotice(
     running: NetworkWork.Running?,
     onCompute: () -> Unit,
     modifier: Modifier = Modifier,
+    failure: NetworkWork.Failure? = null,
 ) {
     DataNotice(
         icon = DataLayerIcons.Antenna,
         title = stringResource(R.string.network_compute_title),
         text = stringResource(R.string.network_compute_text, weight(bytes)),
-        action = stringResource(R.string.network_compute_action),
+        failure = failure?.let { stringResource(failureText(it)) },
+        action = stringResource(if (failure != null) R.string.network_retry else R.string.network_compute_action),
         enabled = !offline && running == null,
         running = running?.takeIf { it.kind == NetworkWork.Kind.COMPUTE },
         onAction = onCompute,
@@ -66,18 +71,36 @@ fun ArcepDownloadNotice(
     running: NetworkWork.Running?,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
+    failure: NetworkWork.Failure? = null,
 ) {
     DataNotice(
         icon = MapsIcons.Download,
         title = stringResource(R.string.network_no_arcep),
         text = pluralStringResource(R.plurals.network_arcep_download_text, tiles, tiles, weight(bytes)),
-        action = stringResource(R.string.network_arcep_download_action),
+        failure = failure?.let { stringResource(failureText(it)) },
+        action =
+            stringResource(
+                if (failure !=
+                    null
+                ) {
+                    R.string.network_retry
+                } else {
+                    R.string.network_arcep_download_action
+                },
+            ),
         enabled = !offline && running == null,
         running = running?.takeIf { it.kind == NetworkWork.Kind.ARCEP },
         onAction = onDownload,
         modifier = modifier,
     )
 }
+
+/** What could not be fetched (choice Couches 32 a, `img/echec-variantes-clair.png`). */
+private fun failureText(failure: NetworkWork.Failure): Int =
+    when (failure) {
+        NetworkWork.Failure.ANTENNAS -> R.string.network_failure_antennas
+        NetworkWork.Failure.ARCEP -> R.string.network_failure_arcep
+    }
 
 /** « 5,3 Mo » with a non-breaking space: the number and its unit never part at the end of a line (essai du 2026-12-14). */
 internal fun weight(bytes: Long): String = formatBytes(bytes).replace(' ', '\u00A0')
@@ -88,6 +111,7 @@ private fun DataNotice(
     icon: ImageVector,
     title: String,
     text: String,
+    failure: String?,
     action: String,
     enabled: Boolean,
     running: NetworkWork.Running?,
@@ -105,6 +129,16 @@ private fun DataNotice(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(text, style = MaterialTheme.typography.bodyMedium)
+                if (failure != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(failure, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
                 if (running != null) {
                     if (running.total > 0) {
                         LinearProgressIndicator(

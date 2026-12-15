@@ -174,6 +174,7 @@ import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
 import fr.toolmap.datalayers.NetworkSettingsPanel
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
@@ -3163,6 +3164,7 @@ private fun BoxScope.DataSettingsLayer(
                             offline = offline,
                             running = work.running,
                             onDownload = { area?.let(vm.networkWork::downloadArcep) },
+                            failure = work.failure?.takeIf { it == NetworkWork.Failure.ARCEP },
                         )
                     }
                 },

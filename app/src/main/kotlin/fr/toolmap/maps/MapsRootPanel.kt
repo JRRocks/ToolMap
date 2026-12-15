@@ -79,6 +79,7 @@ import fr.toolmap.core.state.WorkState
 import fr.toolmap.datalayers.ComputeHereNotice
 import fr.toolmap.datalayers.DataLayerIcons
 import fr.toolmap.datalayers.NetworkFacts
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.datalayers.date
 import fr.toolmap.datalayers.networkSummary
 import fr.toolmap.datalayers.quietSummary
@@ -943,6 +944,7 @@ private fun computeNotice(
             offline = offline,
             running = work.running,
             onCompute = { vm.networkWork.computeHere(area) },
+            failure = work.failure?.takeIf { it == NetworkWork.Failure.ANTENNAS },
         )
     }
 }

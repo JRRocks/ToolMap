@@ -94,10 +94,15 @@ class NetworkNoticeTest {
             .assertExists()
         rule.onNodeWithText("Auto · pas encore calculé ici · ", substring = true).assertExists()
         render("code-04-fiche-reseau-calculer-ici")
-        // Without the file of the antennas (the test reaches no service), the computation stops and says so.
+        // Without the file of the antennas (the test reaches no service), the computation stops and the card says
+        // so, with « Réessayer » (choice Couches 32 a).
         rule.onNodeWithText("Calculer ici").assertIsEnabled().performClick()
         rule.waitUntil(TIMEOUT) { fixture.vm.networkWork.state.value.let { it.running == null && it.generation == 1L } }
-        rule.onNodeWithText("Calculer ici").assertIsEnabled()
+        kotlin.test.assertEquals(NetworkWork.Failure.ANTENNAS, fixture.vm.networkWork.state.value.failure)
+        rule
+            .onNodeWithText("Le fichier des antennes n'a pas pu être téléchargé. Réessayez plus tard.")
+            .assertExists()
+        rule.onNodeWithText("Réessayer").assertIsEnabled()
     }
 
     @Test

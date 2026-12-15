@@ -117,6 +117,8 @@ internal fun PanelBand(
     leading: (@Composable () -> Unit)? = null,
     /** Two lines for a subtitle that says two things (« Rando Multi-Zoom · 5 cartes », « 1 dessinée au zoom 14 »). */
     subtitleLines: Int = 1,
+    /** Two lines for a title made of a name (the sheet of a map or a layer, choice Couches 33 a). */
+    titleLines: Int = 1,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tm = MaterialTheme.toolMap
@@ -134,7 +136,7 @@ internal fun PanelBand(
                 title,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
                 color = tm.onShell,
-                maxLines = 1,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
