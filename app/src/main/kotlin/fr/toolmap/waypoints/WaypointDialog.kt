@@ -477,6 +477,9 @@ class WaypointOrigin(
     val start: Pair<Double, Double> get() = position ?: center
 }
 
+/** No-break space, between « ± », the number and its unit. */
+private const val NO_BREAK_SPACE = '\u00A0'
+
 /** « Votre position · ± 5 m ⇄ » or « Centre de la carte ⇄ »: touching it swaps one for the other. */
 @Composable
 private fun OriginChip(
@@ -492,10 +495,11 @@ private fun OriginChip(
             }
 
             origin.accuracyMeters != null -> {
+                // « ± 5 m » kept together when the label goes on two lines.
                 stringResource(
                     R.string.waypoint_origin_position,
-                    fmt.distance(origin.accuracyMeters),
-                )
+                    fmt.distance(origin.accuracyMeters).replace(' ', NO_BREAK_SPACE),
+                ).replace("± ", "±$NO_BREAK_SPACE")
             }
 
             else -> {
@@ -524,7 +528,13 @@ private fun OriginChip(
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = color)
+        // On two lines rather than losing ⇄ with a large font (essai du 2026-12-14).
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+            modifier = Modifier.weight(1f, fill = false),
+        )
         if (swappable) {
             Spacer(Modifier.width(8.dp))
             Icon(MenuIcons.SwapHoriz, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))

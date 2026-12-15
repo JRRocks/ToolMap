@@ -153,6 +153,12 @@ class AltitudeService(
     /** The weather barometer, while the sensor runs for it: it gets nothing when it would have no reading. */
     private fun weatherFeed(): WeatherFeed? = weather?.takeIf { sensorWanted(settings.value) }
 
+    /**
+     * The last position the app's own receiver gave (the one whose accuracy the map shows), or `null`: the place of a
+     * waypoint or a photo made now (P41.14, P41.15).
+     */
+    fun lastFix(): Fix? = synchronized(lock) { lastFix }
+
     /** The position with the altitude the settings ask for (`null` when there is none to give). */
     fun enrich(received: Fix): Fix {
         val fix = withGeoidHeight(received)

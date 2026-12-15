@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -233,7 +234,11 @@ internal fun WaypointShareSheet(
 ) {
     // Without a photo ToolMap reads, only in a group: « Fichier GPX » and « Envoyer au groupe » (§ 9).
     val photos = photoCount > 0
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Opened whole: with a large font on a small screen, half open put the last line under the gesture bar.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         SheetContent(
             title = stringResource(R.string.waypoint_share_title, name),
             subtitle =
@@ -289,7 +294,11 @@ internal fun WaypointExportSheet(
     onGpx: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Opened whole: with a large font on a small screen, half open put the last line under the gesture bar.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         SheetContent(
             title = stringResource(R.string.waypoint_export_title, name),
             subtitle = stringResource(R.string.waypoint_export_subtitle),
@@ -342,7 +351,8 @@ private fun SheetContent(
 
 /**
  * A row of these sheets: as the rows of the other sheets, with 8 dp on the right and a summary a little tighter, so
- * that « Pour une application de cartes, photos comprises · 10,8 Mo » stays on one line as in the preview.
+ * that « Pour une application de cartes, photos comprises · 10,8 Mo » stays on one line as in the preview; on two
+ * with a large font, never cut (essai du 2026-12-14).
  */
 @Composable
 private fun ShareRow(
@@ -367,8 +377,6 @@ private fun ShareRow(
                 summary,
                 style = MaterialTheme.typography.bodySmall.copy(letterSpacing = SUMMARY_SPACING),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

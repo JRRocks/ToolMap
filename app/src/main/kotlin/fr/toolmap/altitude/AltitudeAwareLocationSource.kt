@@ -67,6 +67,9 @@ class AltitudeController(
         }
     }
 
+    /** The last position of the app's own receiver, the one whose accuracy the map shows; `null` before any. */
+    fun lastFix(): Fix? = service.lastFix()
+
     /** `true` when the barometer now reads [altitudeMeters] here. */
     fun calibrate(altitudeMeters: Double): Boolean = service.calibrateManually(altitudeMeters)
 

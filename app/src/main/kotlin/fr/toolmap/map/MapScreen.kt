@@ -498,10 +498,19 @@ fun MapScreen(
     // position kept by the view model and by `keptLocation` below.
     val redMap = appSettings.maps.redNight
     val controller = remember(redMap) { MapController(context.applicationContext, redNight = redMap) }
+    // The app's own receiver first, the one whose accuracy the map shows: the marker's last fix may come from the
+    // network (± 75 m, ± 100 m) and ages while a full screen covers the map (essai du 2026-12-15).
     val lastFix =
-        remember(controller) {
+        remember(controller, altitude) {
             {
-                controller.lastFix()?.let {
+                altitude.lastFix()?.let {
+                    PhotoFix(
+                        it.lat,
+                        it.lon,
+                        it.accuracyMeters?.toFloat() ?: Float.MAX_VALUE,
+                        System.currentTimeMillis() - it.timeMillis,
+                    )
+                } ?: controller.lastFix()?.let {
                     PhotoFix(
                         it.latitude,
                         it.longitude,
@@ -568,7 +577,7 @@ fun MapScreen(
     // The zoom of the base map, the "/18" after the zoom shown in the top left corner.
     val baseMaxZoom =
         state.stack.baseLayer(vm::isBase)?.sourceId?.let { id -> sources.firstOrNull { it.id == id }?.maxZoom }
-    val mapView = rememberMapViewWithLifecycle(covered, textureMode = redMap)
+    val mapView = rememberMapViewWithLifecycle(covered, textureMode = redMap, beforeDestroy = controller::detach)
     // Timing of the return to the map after a full screen (debug and benchmark builds only).
     val perfLog = remember { arrayOfNulls<MapPerfLog>(1) }
     var wasCovered by remember { mutableStateOf(false) }

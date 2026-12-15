@@ -133,6 +133,19 @@ class AltitudeServiceTest {
         eleIsMsl = msl,
     )
 
+    /** « Nouveau waypoint » and the photos take the fix whose accuracy the map shows (essai du 2026-12-15). */
+    @Test
+    fun `the last fix is the last one enriched, in every mode`() {
+        for (mode in listOf(AltitudeMode.GPS, AltitudeMode.AUTO)) {
+            settings.value = AppSettings(altitude = mode)
+            val service = service().apply { attach() }
+            assertEquals(null, service.lastFix())
+            service.enrich(fix(ele = 812.0))
+            val last = service.enrich(fix(ele = 815.0))
+            assertEquals(last.ele, service.lastFix()?.ele, "mode $mode")
+        }
+    }
+
     @Test
     fun `in GPS mode the fix is left alone and the sensor stays off`() {
         settings.value = AppSettings(altitude = AltitudeMode.GPS)

@@ -258,7 +258,10 @@ private fun itemTimeLeft(seconds: Long?): String {
     }
 }
 
-/** A row of a block or a sheet: an icon, a title and a summary under it (also the sheet of a favourite, P25.5). */
+/**
+ * A row of a block or a sheet: an icon, a title and a summary under it (also the sheet of a favourite, P25.5); the
+ * summary on one line, or on as many as it needs when [summaryWraps] (a large font, P41.14).
+ */
 @Composable
 internal fun SheetRow(
     icon: ImageVector,
@@ -268,6 +271,7 @@ internal fun SheetRow(
     tint: Color? = null,
     textColor: Color? = null,
     chevron: Boolean = false,
+    summaryWraps: Boolean = false,
 ) {
     Row(
         Modifier
@@ -292,7 +296,7 @@ internal fun SheetRow(
                     summary,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = if (summaryWraps) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

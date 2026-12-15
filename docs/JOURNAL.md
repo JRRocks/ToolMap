@@ -312,6 +312,40 @@
 - **Problèmes / dette technique** : les fenêtres (AlertDialog) ne se rendent pas sous Robolectric : vérifiées par lecture du code (couleurs du thème).
 - **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur du poste ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
 
+## 2026-12-15 — Session 129 (suite) — [P41.14] Carte détruite plus appelée, feuilles ouvertes en entier, précision de la carte
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger l'essai de 5a6d9fa (0.4.923) : la carte détruite appelée sans fin après une recréation de l'écran, « Partager » à moitié ouvert sous la barre de gestes, la précision de « Nouveau waypoint » différente de celle de la carte.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Avant la destruction de la carte, `MapController.detach()` éteint le composant de position et oublie la carte et son style ; un rappel arrivé après est ignoré. MapLibre n'est plus appelé une fois la vue détruite (`getMetersPerPixelAtLatitude`, `jumpTo`…).
+  - « Partager », « Partager le waypoint », « Ajouter une photo » et « Nouvelle bibliothèque » s'ouvrent en entier, comme les autres feuilles de l'application.
+  - La puce de « Nouveau waypoint » et les photos lisent la dernière position reçue par l'application (celle de la puce « ± » de la carte, `AltitudeService.lastFix`), et non plus la dernière position du composant de MapLibre (une position du réseau, vieillie pendant que la carte est couverte).
+- **Aperçus validés** : sans objet (rien de visible ne change par rapport aux aperçus).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `MapViewTeardownTest` (le contrôleur est détaché avant la destruction de la vue), `LargeFontTest` (la dernière ligne de « Partager » au-dessus de la barre de gestes : échoue sans la correction), `AltitudeServiceTest` (dernière position) ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : pas d'émulateur dans le conteneur : la recette de la recréation (densité 480 puis 420) reste à refaire sur l'émulateur. La carte noire puis la France entière après un changement de police n'a pas été reproduite.
+- **Prochaine étape recommandée** : refaire la recette sur l'émulateur ; réponse à « Waypoints 24 », puis son code.
+
+---
+
+## 2026-12-15 — Session 129 (suite) — [P41.14] Grande police et thème changé : textes entiers, cônes sans erreur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : lire en entier les feuilles et la fenêtre des photos à une police de 1,3, et ne plus signaler d'erreur quand on change de thème avec « Direction de la photo » ouvert.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Ajouter une photo » et « Partager » : les sous-titres passent sur deux lignes au lieu d'être coupés (`SheetRow.summaryWraps`, `ShareRow`).
+  - « Nouveau waypoint » : la puce « Votre position · ± 5 m ⇄ » passe sur deux lignes et garde « ⇄ ».
+  - `MapController` n'appelle plus un style que MapLibre a vidé (écran recréé) : plus de `map.overlay.photos`.
+  - Rendus à × 1,3 refaits : la vérification précédente n'agrandissait pas les feuilles ni les fenêtres (`LargeFont`).
+  - « Enregi » dans « Nouveau waypoint » : non corrigé, question « Waypoints 24 » (deux variantes dessinées).
+- **Aperçus validés** : sans objet ; aperçus de la question : `docs/previews/p41-waypoints/img/16-actions-13-*.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LargeFontTest` et `PhotoDirectionRecreateTest` (chacun échoue sans sa correction) ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous Robolectric, une fenêtre avec un champ de texte ne se stabilise pas sur un écran de plus de 320 dp : la fenêtre est essayée sur 320 dp.
+- **Prochaine étape recommandée** : réponse à « Waypoints 24 », puis son code.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Bouton « Garder la direction » par le thème
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : faire passer les boutons pleins des photos par les boutons du thème, que le mode nuit rouge reconnaît.

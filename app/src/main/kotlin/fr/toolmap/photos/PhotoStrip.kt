@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -307,7 +308,11 @@ fun AddPhotoSheet(
     onDismiss: () -> Unit,
     onTake: (() -> Unit)? = null,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Opened whole: with a large font on a small screen, half open put the last line under the gesture bar.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(
                 stringResource(R.string.photo_add_title),
@@ -334,6 +339,7 @@ fun AddPhotoSheet(
                     title = stringResource(R.string.photo_take),
                     summary = stringResource(R.string.photo_take_detail),
                     onClick = onTake,
+                    summaryWraps = true,
                 )
             }
             SheetRow(
@@ -341,6 +347,7 @@ fun AddPhotoSheet(
                 title = stringResource(R.string.photo_pick),
                 summary = stringResource(R.string.photo_pick_detail),
                 onClick = onPick,
+                summaryWraps = true,
             )
         }
     }

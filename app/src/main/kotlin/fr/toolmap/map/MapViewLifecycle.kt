@@ -14,7 +14,7 @@ import org.maplibre.android.maps.MapView
 /**
  * A [MapView] whose lifecycle follows the current [androidx.lifecycle.LifecycleOwner], except that it is kept stopped
  * (no rendering, no location updates) while a full screen [covered] it: the map stays alive under that screen, so coming
- * back does not rebuild it (PF1).
+ * back does not rebuild it (PF1). [beforeDestroy] runs just before the view is destroyed, while it still works.
  *
  * [textureMode] draws the map in a TextureView instead of a SurfaceView: it is drawn with the other views and takes
  * the red filter of the window (P41.16, `docs/specs/red-night-mode.md` § 3.2). Another value is another view.
@@ -23,6 +23,7 @@ import org.maplibre.android.maps.MapView
 fun rememberMapViewWithLifecycle(
     covered: Boolean = false,
     textureMode: Boolean = false,
+    beforeDestroy: () -> Unit = {},
 ): MapView {
     val context = LocalContext.current
     val mapView =
@@ -36,6 +37,7 @@ fun rememberMapViewWithLifecycle(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phases = remember(mapView) { MapViewPhases(mapView) }
     SideEffect {
+        phases.beforeDestroy = beforeDestroy
         phases.covered = covered
         phases.follow(lifecycle.currentState)
     }
@@ -63,6 +65,9 @@ private class MapViewPhases(
     private val mapView: MapView,
 ) {
     var covered = false
+
+    /** Called once, while the view still works, just before it is stopped and destroyed. */
+    var beforeDestroy: () -> Unit = {}
     private var created = false
     private var level = STOPPED
     private var destroyed = false
@@ -95,6 +100,7 @@ private class MapViewPhases(
 
     fun destroy() {
         if (destroyed) return
+        if (created) beforeDestroy()
         covered = true
         follow(Lifecycle.State.CREATED)
         if (created) mapView.onDestroy()

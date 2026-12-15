@@ -1873,3 +1873,72 @@ Restent sur Material, non pleins : le bouton à contour de la visionneuse (« Ou
 « Effacement… » est une boîte dessinée (couleurs `secondaryContainer` et `primary` du thème), pas un `Button`.
 
 Code prêt pour l'essai : boutons pleins par le thème (f22213d, CI 49394343846 verte)
+
+### Essai de f22213d : grande police et thème changé (2026-12-14, demande de la session maître)
+
+**Correction de la vérification précédente.** Les rendus à × 1,3 de la section « Thème sombre et police à 1,3 »
+n'agrandissaient pas le texte des feuilles du bas ni des fenêtres : elles ont leur propre fenêtre, qui relit la taille
+de la police dans les ressources du téléphone. `LargeFont` (tests) règle désormais les deux. Rendus refaits :
+`code/sombre/`.
+
+1. **« Ajouter une photo »** : le sous-titre de chaque ligne passe sur deux lignes au lieu d'être coupé (« …leur
+   direction est souven… ») ; à la taille normale, rien ne change. Même défaut et même correction dans « Partager »
+   (« Pour une messagerie… », « Pour une application de cartes… », « Avec une photo réduite… »). `SheetRow` gagne
+   `summaryWraps` (les autres feuilles qui l'utilisent ne changent pas). Test : `LargeFontTest`, qui échoue sans la
+   correction (« 46 caractères visibles sur 55 »).
+2. **« Nouveau waypoint »**, deux défauts à × 1,3 :
+   - la puce « Votre position · ± 5 m ⇄ » perdait « ⇄ » sur un écran étroit : son texte passe sur deux lignes
+     (« ± 5 m » reste ensemble) et « ⇄ » reste à sa place. Corrigé, testé (`LargeFontTest`, qui échoue sans la
+     correction).
+   - « Enregi » : **non corrigé, choix à faire** (question ci-dessous). Une police réduite sur cette seule ligne a été
+     essayée (même disposition) : sur un écran de 320 dp, « Enregistrer » reste coupé (9 lettres sur 11) même à la plus
+     petite taille lisible. Il faut donc changer la disposition, quand la ligne ne tient pas. Code retiré, rien de cet
+     essai n'est poussé.
+3. **Bogue `map.overlay.photos`** : quand on change le thème ou la taille du texte, l'écran est recréé ; la carte est
+   détruite d'abord, MapLibre vide son style, puis « Direction de la photo » se ferme et demande d'effacer son cône sur
+   ce style vidé : `getSourceAs` lève `IllegalStateException`. `MapController` n'utilise plus que le style tant que la
+   carte le tient (`isFullyLoaded`), pour toutes ses couches (les tracés, la mesure, les croquis… avaient le même
+   risque) ; ce qui est demandé entre-temps est gardé et dessiné sur la carte suivante. Test :
+   `PhotoDirectionRecreateTest` (panneau ouvert, style vidé comme par MapLibre, écran recréé : aucun problème
+   signalé ; il vérifie d'abord que le style vidé lève bien l'exception).
+
+**Question « Waypoints 24 »**, les boutons de « Nouveau waypoint » (et « Modifier le waypoint ») quand la police est
+grande et que « Annuler », « Y aller » et « Enregistrer » ne tiennent pas sur une ligne (× 1,3, écran étroit). À la
+taille normale, rien ne change : une seule ligne, comme validé. Aperçus à × 1,3 sur 320 dp, thème sombre :
+
+- actuel : `img/16-actions-13-actuel.png` (« Enregi ») ;
+- **a) (recommandée)** `img/16-actions-13-A.png` : « Y aller » et « Enregistrer » à droite sur la première ligne,
+  « Annuler » en dessous, à droite (la règle de Material quand les boutons d'une fenêtre ne tiennent pas) ;
+- b) `img/16-actions-13-B.png` : les trois l'un sous l'autre, sur toute la largeur : « Enregistrer », « Y aller »,
+  puis « Annuler » centré.
+
+### Essai de 5a6d9fa : carte détruite, « Partager », précision de la puce (2026-12-15, demande de la session maître)
+
+Corrigé dans 211bd89 (0.4.924, CI 49485643994 verte).
+
+1. **Carte détruite appelée sans fin** : la cause exacte n'a pas pu être reproduite ici (pas d'émulateur dans le
+   conteneur). Ce que le code montre : les appels viennent du composant de position de MapLibre (rayon de précision à
+   chaque position reçue, puis la caméra en « Suivi » : `jumpTo`, `getCameraValues`, `cancelTransitions`), que rien
+   n'éteignait quand la vue était détruite ; le contrôleur gardait aussi la carte détruite. Désormais, juste avant la
+   destruction de la vue, `MapController.detach()` éteint le composant de position, oublie la carte et son style, et
+   ignore un rappel de MapLibre arrivé après ; la vue recréée rattache le contrôleur comme avant. Rien de visible ne
+   change. Test : `MapViewTeardownTest` (le contrôleur est détaché avant que la vue soit détruite, une seule fois ;
+   détaché, il ne donne plus ni position ni zone visible). La recette (densité 480 puis 420) est à refaire sur
+   l'émulateur : 0 ligne attendue.
+2. **« Partager » à moitié ouvert** : les feuilles « Partager », « Partager le waypoint », « Ajouter une photo » et
+   « Nouvelle bibliothèque » s'ouvrent maintenant en entier, comme les autres feuilles de l'application (points, aller
+   au départ, teinte, opérations). Le contenu et sa disposition ne changent pas : c'est la feuille des aperçus, ouverte
+   jusqu'en haut quand elle est plus haute que la moitié de l'écran. Test : `LargeFontTest` (320 dp, × 1,3 : la
+   dernière ligne finit au moins 48 dp au-dessus du bas ; il échoue sans la correction, la ligne finissait au bord de
+   l'écran).
+3. **Précision de la puce** : la puce lisait la dernière position du composant de position de MapLibre, qui peut être
+   une position du réseau (± 75, ± 100 m) et qui vieillit pendant que la carte est couverte par la bibliothèque (au-delà
+   de 2 min, la puce passe à « Centre de la carte »). Elle lit maintenant la dernière position reçue par l'application,
+   celle dont la puce « ± » de la carte affiche la précision (`AltitudeService.lastFix`) ; celle du composant de
+   MapLibre ne sert plus que de repli. Les photos prises sans position dans le fichier lisent la même. Test :
+   `AltitudeServiceTest`.
+4. **Carte noire puis la France entière après un changement de police** : non reproduit ici. C'est probablement lié au
+   point 1 : la carte recréée démarrait pendant que l'ancienne recevait encore la caméra du « Suivi ». À revoir après
+   la recette du point 1 sur l'émulateur, et à comparer avec 0.4.292 comme prévu.
+
+Question pour l'utilisateur : Waypoints 24, boutons de « Nouveau waypoint » quand la police est grande (`img/16-actions-13-*.png`) : a) « Annuler » passe sous « Y aller » et « Enregistrer » (recommandée), b) les trois l'un sous l'autre sur toute la largeur ? Le reste de l'essai de f22213d est corrigé (5a6d9fa, CI 49429528640 verte), l'essai de 5a6d9fa aussi (211bd89, CI 49485643994 verte).
