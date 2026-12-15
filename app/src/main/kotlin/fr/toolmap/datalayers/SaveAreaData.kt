@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
-import fr.toolmap.download.formatBytes
 import fr.toolmap.maps.DataAreaFigures
 import fr.toolmap.maps.DataAreaRow
 import fr.toolmap.maps.SaveAreaUi
@@ -143,7 +142,7 @@ private fun dataDetail(
             if (zones == 0) {
                 stringResource(R.string.sa_data_quiet_none, day)
             } else {
-                pluralStringResource(R.plurals.sa_data_quiet, zones, zones, formatBytes(figures.figures.bytes), day)
+                pluralStringResource(R.plurals.sa_data_quiet, zones, zones, weight(figures.figures.bytes), day)
             }
         }
     }

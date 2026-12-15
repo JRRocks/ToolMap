@@ -16,8 +16,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
@@ -44,6 +47,7 @@ class NetworkWork
         private val client: OkHttpClient,
         private val store: TileStore,
         private val offline: OfflineMode,
+        private val device: DeviceNetwork,
     ) {
         /** A work under way: [done] steps out of [total] (0 while it starts). */
         data class Running(
@@ -64,8 +68,13 @@ class NetworkWork
         private val mutable = MutableStateFlow(State())
         val state: StateFlow<State> = mutable.asStateFlow()
 
-        /** Offline, nothing can be fetched: « Calculer ici » and « Télécharger » are greyed (spec § 3.5). */
-        val offlineMode: StateFlow<Boolean> = offline.enabled
+        /**
+         * Offline, nothing can be fetched: « Calculer ici » and « Télécharger » are greyed (spec § 3.5), in the offline
+         * mode of ToolMap and when the phone has no network.
+         */
+        val offlineMode: StateFlow<Boolean> =
+            combine(offline.enabled, device.online) { mode, online -> mode || !online }
+                .stateIn(scope, SharingStarted.Eagerly, offline.isOffline() || !device.online.value)
 
         /** The elevations a computation of [box] fetches: tiles and bytes (spec § 4.4). */
         fun reliefEstimate(box: LonLatBox): Pair<Int, Long> {

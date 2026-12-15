@@ -45,7 +45,7 @@ fun ComputeHereNotice(
     DataNotice(
         icon = DataLayerIcons.Antenna,
         title = stringResource(R.string.network_compute_title),
-        text = stringResource(R.string.network_compute_text, formatBytes(bytes)),
+        text = stringResource(R.string.network_compute_text, weight(bytes)),
         action = stringResource(R.string.network_compute_action),
         enabled = !offline && running == null,
         running = running?.takeIf { it.kind == NetworkWork.Kind.COMPUTE },
@@ -70,7 +70,7 @@ fun ArcepDownloadNotice(
     DataNotice(
         icon = MapsIcons.Download,
         title = stringResource(R.string.network_no_arcep),
-        text = pluralStringResource(R.plurals.network_arcep_download_text, tiles, tiles, formatBytes(bytes)),
+        text = pluralStringResource(R.plurals.network_arcep_download_text, tiles, tiles, weight(bytes)),
         action = stringResource(R.string.network_arcep_download_action),
         enabled = !offline && running == null,
         running = running?.takeIf { it.kind == NetworkWork.Kind.ARCEP },
@@ -78,6 +78,9 @@ fun ArcepDownloadNotice(
         modifier = modifier,
     )
 }
+
+/** « 5,3 Mo » with a non-breaking space: the number and its unit never part at the end of a line (essai du 2026-12-14). */
+internal fun weight(bytes: Long): String = formatBytes(bytes).replace(' ', '\u00A0')
 
 /** The sand card of the aperçus: an icon, a title, a line, a filled pill. */
 @Composable

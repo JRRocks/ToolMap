@@ -25,6 +25,7 @@ import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.tiles.OfflineMode
+import fr.toolmap.datalayers.DeviceNetwork
 import fr.toolmap.datalayers.simOperator
 import okhttp3.OkHttpClient
 import java.io.File
@@ -113,6 +114,13 @@ object DataLayerModule {
             sim = { sim },
         )
     }
+
+    /** Whether the phone has a network (P41.12.6): « Calculer ici » and « Télécharger » are greyed without it. */
+    @Provides
+    @Singleton
+    fun deviceNetwork(
+        @ApplicationContext context: Context,
+    ): DeviceNetwork = DeviceNetwork.of(context)
 
     /** The cells of the saved zones that keep [set] with them (P41.13.3): their data stays as long as the zone. */
     fun keptCells(

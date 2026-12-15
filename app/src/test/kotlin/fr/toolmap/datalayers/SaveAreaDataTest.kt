@@ -62,7 +62,7 @@ class SaveAreaDataTest {
         rule.onNodeWithText("Zones de quiétude de la faune · 1 sur 1").assertExists()
         rule.onNodeWithText("Données").performClick()
         rule.onNodeWithText("Zones de quiétude de la faune").assertExists()
-        rule.onNodeWithText("4 zones · 9 Ko · Biodiv'Sports du 08/12/2026").assertExists()
+        rule.onNodeWithText("4 zones · 9\u00A0Ko · Biodiv'Sports du 08/12/2026").assertExists()
     }
 
     @Test

@@ -31,6 +31,7 @@ import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tiles.TileStore
 import fr.toolmap.data.workspaces.WorkspaceStore
+import fr.toolmap.datalayers.DeviceNetwork
 import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.map.MapViewModel
@@ -81,6 +82,9 @@ class MapsPanelFixture(
         )
     private val store = MbTilesStore(File(root, "tiles"), repository)
     private val offline = OfflineMode()
+
+    /** Whether the phone has a network (P41.12.6). */
+    val deviceOnline = kotlinx.coroutines.flow.MutableStateFlow(true)
     val settings = SettingsStore(File(root, "settings.json"))
 
     /** The zone downloads the « Hors ligne » page of the panel counts (P34). */
@@ -114,7 +118,7 @@ class MapsPanelFixture(
             antennas = offlineAntennas(File(root, "datasets")),
             networkLevels = NetworkLevelStore(File(root, "datasets")),
             arcep = offlineArcep(File(root, "datasets")),
-            networkWork = offlineNetworkWork(File(root, "datasets"), store, offline),
+            networkWork = offlineNetworkWork(File(root, "datasets"), store, offline, DeviceNetwork(deviceOnline)),
         ).apply {
             for (layer in state.value.stack.topToBottom()) removeLayer(layer.id)
             if (builtin) {
@@ -149,6 +153,7 @@ fun offlineNetworkWork(
     dir: File,
     store: TileStore,
     offline: OfflineMode,
+    device: DeviceNetwork = DeviceNetwork(kotlinx.coroutines.flow.MutableStateFlow(true)),
 ): NetworkWork {
     val levels = NetworkLevelStore(dir)
     val arcep = offlineArcep(dir)
@@ -161,6 +166,7 @@ fun offlineNetworkWork(
         client = OkHttpClient(),
         store = store,
         offline = offline,
+        device = device,
     )
 }
 

@@ -85,7 +85,9 @@ class NetworkNoticeTest {
         rule.onNodeWithText("Réseau pas encore calculé ici").assertExists()
         // In French, as on the phone: « 5,3 Mo », with a comma (formatBytes follows the language of the phone).
         rule
-            .onNodeWithText("Altitudes de l'écran et de 30 km autour : ≈ 5,3 Mo, effacées après le calcul.")
+            .onNodeWithText(
+                "Altitudes de l'écran et de 30\u00A0km autour : ≈\u00A05,3\u00A0Mo, effacées après le calcul.",
+            )
             .assertExists()
         rule.onNodeWithText("Auto · pas encore calculé ici · ", substring = true).assertExists()
         render("code-04-fiche-reseau-calculer-ici")
@@ -104,12 +106,25 @@ class NetworkNoticeTest {
     }
 
     @Test
+    fun `without a network on the phone, Calculer ici is greyed too`() {
+        fixture.deviceOnline.value = false
+        showSheet()
+        rule.onNodeWithText("Calculer ici").assertIsNotEnabled()
+        // Back on a network: it can be asked again.
+        fixture.deviceOnline.value = true
+        rule.waitUntil(TIMEOUT) { !fixture.vm.networkWork.offlineMode.value }
+        rule.onNodeWithText("Calculer ici").assertIsEnabled()
+    }
+
+    @Test
     fun `in the ARCEP mode without a map here, Réseau affiché offers Télécharger`() {
         var asked = 0
         showPanel(dark = false) { asked++ }
         rule.onNodeWithText("Pas de carte de l'ARCEP ici").assertExists()
         rule
-            .onNodeWithText("Elle s'enregistre avec les zones hors ligne ; pour cet écran : 1 tuile, ≈ 40 Ko.")
+            .onNodeWithText(
+                "Elle s'enregistre avec les zones hors ligne ; pour cet écran : 1\u00A0tuile, ≈\u00A040\u00A0Ko.",
+            )
             .assertExists()
         rule.onNodeWithText("Télécharger").performClick()
         assertEquals(1, asked)

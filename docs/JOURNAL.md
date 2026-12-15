@@ -20,6 +20,30 @@
 
 ---
 
+## 2026-12-15 — Session 133 (codage `p41-couches`, suite) — [P41.12.6] Corrections de l'essai de `14702d6a`
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `14702d6a`. Commit de cette entrée.
+- **Objectif** : défauts relevés par la session maître sur l'émulateur (0.4.534, 2026-12-14).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - « Calculer ici » et « Télécharger » se grisent aussi quand le téléphone n'a pas de réseau, pas seulement en mode
+    hors ligne de ToolMap (`DeviceNetwork`, réseau par défaut d'Android) ;
+  - espace insécable entre un nombre et son unité dans les poids et distances de mes écrans (« 30 km », « ≈ 5,3 Mo »,
+    « 1 tuile », « 9 Ko » de la ligne « Données ») : ils ne se séparent plus en fin de ligne ;
+  - l'attribution ne se pose plus sur les boîtes du haut ni sur la pastille « Légende » : quand un grand panneau la
+    pousse jusque-là, elle n'est pas dessinée (`MapBottomChrome`, paramètre `ceiling`) ;
+  - après un changement de thème, l'aire de l'écran se relit quand la carte est prête : l'encart « Pas de carte de
+    l'ARCEP ici » et « Calculer ici » reviennent sans bouger la carte ;
+  - données introuvables (fichier des antennes, tuiles de l'ARCEP) : la spec ne couvre pas ce cas. Rien n'est codé ;
+    l'état actuel et trois variantes sont dessinés pour la prochaine page de choix (`img/echec-variantes-*.png`).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkNoticeTest` (sans réseau du téléphone, insécables), `MapChromeLayoutTest`
+  (attribution sous le plafond), `SaveAreaDataTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug`
+  vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur l'échec des données ; P41.12.6, ligne « Données »
+  d'« Enregistrer une zone ».
+
 ## 2026-12-14 — Session 132 (codage `p41-couches`, suite) — [P41.12.6] Rendus en français : « ≈ 5,3 Mo »
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `5d008f9e`. Commit de cette entrée.
 - **Objectif** : remarque de la session maître du 2026-12-14 : le rendu `code-04-calcul-en-cours` disait « ≈ 5.3 Mo ».

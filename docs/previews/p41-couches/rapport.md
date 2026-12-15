@@ -2037,3 +2037,40 @@ Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », po
 
 Question pour l'utilisateur : pendant « Calculer ici », garder la barre d'avancement sous le texte de l'encart
 (`img/code-04-calcul-en-cours.png`, recommandé) ou ne rien montrer d'autre que le bouton grisé ?
+
+### 21.21 — 2026-12-15 : corrections de l'essai de `14702d6a` (0.4.534)
+
+Essai de la session maître sur l'émulateur, en clair, en sombre et à 130 %. Corrigé, chacun avec un test :
+- **Réseau coupé** : « Calculer ici » et « Télécharger » se grisent aussi quand le téléphone n'a ni Wi-Fi ni données
+  mobiles, pas seulement en mode hors ligne de ToolMap (spec § 3.5). Ils redeviennent actifs quand le réseau revient.
+  Test : `NetworkNoticeTest`.
+- **Nombre et unité séparés en fin de ligne** : espace insécable dans « 30 km », « ≈ 5,3 Mo », « 1 tuile, ≈ 40 Ko »
+  et dans le poids de la ligne « Données » d'« Enregistrer une zone » (« 9 Ko »). Tests : `NetworkNoticeTest`,
+  `SaveAreaDataTest`.
+- **Attribution sur la pastille « Légende »** : l'aperçu validé 15 ne la montre pas là. Quand un grand panneau la
+  pousse jusqu'aux boîtes du haut, elle n'est plus dessinée ; ailleurs, elle reste à sa place. Test :
+  `MapChromeLayoutTest`. Les panneaux restent sous la barre, comme demandé (la version d'essai les place déjà
+  au-dessus) ; une fois les deux branches réunies, l'attribution ne devrait plus monter si haut.
+- **Après un changement de thème** : l'aire de l'écran se relit dès que la carte est prête. L'encart « Pas de carte
+  de l'ARCEP ici » et celui de « Calculer ici » reviennent sans qu'on bouge la carte.
+
+**Données introuvables** : la spec et les aperçus validés ne disent pas ce que voit l'utilisateur quand le fichier
+des antennes ou les tuiles de l'ARCEP manquent (pas encore publiés, serveur injoignable). Aujourd'hui, l'échec est
+noté au journal, mais rien ne change à l'écran et le bouton reste actif. Rien n'est codé ; voici l'état actuel et
+trois variantes, en clair (`img/echec-variantes-clair.png`) et en sombre à 130 %
+(`img/echec-variantes-sombre-130.png`) :
+- **A** · une ligne dans l'encart (« Le fichier des antennes n'a pas pu être téléchargé. Réessayez plus tard. ») et
+  le bouton devient « Réessayer » ;
+- **B** · un message en bas de l'écran, l'encart inchangé ;
+- **C** · l'encart dit pourquoi, sans bouton.
+
+Recommandation : **A**. L'utilisateur voit la cause là où il a touché, et peut réessayer quand le réseau ou les données
+reviennent. B disparaît au bout de quelques secondes ; C empêche de réessayer. Même forme pour « Télécharger » des
+cartes de l'ARCEP (« Les cartes de l'ARCEP n'ont pas pu être téléchargées. »).
+
+Code prêt pour l'essai : corrections de l'essai de `14702d6a` (réseau coupé, insécables, attribution, changement de
+thème)
+
+Question pour l'utilisateur : quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés,
+que doit montrer l'encart ? A (une ligne et « Réessayer », recommandé), B (message en bas de l'écran) ou C (l'encart
+dit pourquoi, sans bouton) ? (`img/echec-variantes-clair.png`, `img/echec-variantes-sombre-130.png`)
