@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -262,7 +263,9 @@ private fun SunTab(
             ui.date.format(pattern("EEEE d\u00A0MMMM")),
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
+            // Into the arrows' touch margins, where nothing is drawn: « mercredi 30 septembre » holds whole at
+            // 360 dp, ×1,3 (essai du 2026-12-15).
+            modifier = Modifier.weight(1f).overTouchMargins(ARROW_TOUCH_MARGIN),
             maxLines = 2,
         )
         IconButton(
@@ -272,8 +275,9 @@ private fun SunTab(
         ) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.relief_next_day))
         }
-        Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = vm::now, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        // No gap: the arrow's touch margin already stands between them, and the date keeps the width
+        // (essai du 2026-12-15, « mardi 15 décembre » at 360 dp, ×1,3).
+        OutlinedButton(onClick = vm::now, contentPadding = PaddingValues(horizontal = 8.dp)) {
             Text(stringResource(R.string.relief_now), maxLines = 1)
         }
     }
@@ -907,6 +911,27 @@ private val BUTTON_TEXT = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Me
 
 /** The room kept between a label and the rounded end of the tab selector. */
 private val SEGMENT_END_PAD = 8.dp
+
+/** What an arrow's 48 dp touch area adds on each side of its 40 dp circle. */
+private val ARROW_TOUCH_MARGIN = 4.dp
+
+/** Lays the element out [margin] wider on each side, over its neighbours' touch margins, where they draw nothing. */
+private fun Modifier.overTouchMargins(margin: Dp): Modifier =
+    layout { measurable, constraints ->
+        val extra = margin.roundToPx()
+        val wide =
+            if (constraints.hasBoundedWidth) {
+                constraints.copy(
+                    minWidth = constraints.minWidth + 2 * extra,
+                    maxWidth = constraints.maxWidth + 2 * extra,
+                )
+            } else {
+                constraints
+            }
+        val placeable = measurable.measure(wide)
+        val width = (placeable.width - 2 * extra).coerceAtLeast(0)
+        layout(width, placeable.height) { placeable.place(-extra, 0) }
+    }
 
 /** Between the ✓ and its label. */
 private val SEGMENT_ICON_GAP = 6.dp

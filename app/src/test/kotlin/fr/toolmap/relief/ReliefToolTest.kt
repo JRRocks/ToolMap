@@ -318,6 +318,40 @@ class ReliefToolTest {
         fontScale = 1f
     }
 
+    /**
+     * At 360 dp with the text 1,3 times larger (essai du 2026-12-15): the date between the arrows reads whole, the day
+     * of the week on its line and the day with its month on the other, for the longest month too.
+     */
+    @Test
+    fun keepsTheDateWholeAt360WithLargeText() {
+        openAtChamonix()
+        vm.closeSheet()
+        night = true
+        fontScale = 1.3f
+        for ((date, lines) in listOf(
+            LocalDate.of(2026, 9, 30) to listOf("mercredi ", "30\u00A0septembre"),
+            LocalDate.of(2026, 12, 15) to listOf("mardi ", "15\u00A0décembre"),
+        )) {
+            vm.shiftDay(java.time.temporal.ChronoUnit.DAYS.between(vm.ui.value.date, date))
+            show()
+            val node = rule.onNodeWithText(lines.joinToString(""), substring = true).fetchSemanticsNode()
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val l = layouts.single()
+            val text = l.layoutInput.text.text
+            val shown = (0 until l.lineCount).map { text.substring(l.getLineStart(it), l.getLineEnd(it)) }
+            assertEquals(lines, shown, "Date at 360 dp, ×1,3")
+            (0 until l.lineCount).forEach {
+                assertTrue(l.getLineRight(it) <= l.size.width + 0.5f, "Date line $it cut: $shown")
+            }
+            System.getProperty("toolmap.renders").orEmpty().takeIf { it.isNotEmpty() }?.let {
+                save(File(it), "relief-date-360-sombre-1.3-${date.monthValue}")
+            }
+        }
+        night = false
+        fontScale = 1f
+    }
+
     private fun show() {
         if (!content) {
             rule.setContent {

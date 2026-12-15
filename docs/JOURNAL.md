@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-15 — Session code-p41-relief (18) — [P41.4.5] La date entière à 360 dp avec le texte agrandi
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger le défaut de l'essai de d5ed5ea sur l'émulateur : la date entre les flèches rognée à 360 dp ×1,3.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Rangée du jour : sans écart avant « Maintenant », dont la marge intérieure passe à 8 dp. La date s'étend sur les marges de toucher des flèches.
+  - Rapport § 42 : la date ; le titre de la fiche et le gris de l'heure cachée, qui viennent de l'aperçu 9 et ne sont pas changés.
+- **Aperçus** : correction d'un écart à l'aperçu 8 validé, sans nouvel aperçu ; rendu `docs/previews/p41-relief/img/code-16-date.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` (nouveau).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; les réponses de l'utilisateur (rapport § 40 et § 42).
+
 ## 2026-12-15 — Session code-p41-relief (17) — [P41.4.5] Segments de même hauteur, ✓ dégagé, heures de la fiche entières
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger les trois défauts de l'essai de ffb676ba sur l'émulateur, à 360 dp ou à ×1,3.

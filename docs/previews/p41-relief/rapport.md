@@ -1878,3 +1878,36 @@ Vérification :
 CI : run 49500263831 (commit d5ed5ea), verte, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.4.5, P41.5.2 (d5ed5ea)
+
+## 42. Essai de d5ed5ea : la date entière à 360 dp ×1,3 ; titre de la fiche et heure dorée cachée (2026-12-15)
+
+**1. La date entre les flèches se lit en entier, toujours sur deux lignes : le jour de la semaine, puis le jour et son
+mois.** Mesures à 360 dp ×1,3 :
+- la boîte de la date faisait 107,7 dp dans le test (103,7 dp sur l'émulateur) ;
+- « 15 décembre » demande 117 dp, « 30 septembre » (le mois le plus long) 123,7 dp, « 28 novembre » 116 dp.
+
+La place est reprise sans rien changer de ce que montrent les aperçus validés : même texte, même taille, même
+disposition.
+- L'écart de 8 dp entre « › » et « Maintenant » est retiré : la marge de toucher de la flèche les sépare déjà.
+- La marge intérieure de « Maintenant » passe de 12 à 8 dp.
+- La date peut aussi s'étendre sur les marges de toucher des deux flèches, 4 dp de chaque côté. Les flèches ont
+  une zone de toucher de 48 dp autour de leur rond de 40 dp, et rien n'y est dessiné. La zone de toucher des
+  flèches ne change pas.
+- La boîte gagne ainsi 24 dp : 131,7 dp dans le test, ≈ 127,7 dp sur l'émulateur, assez pour « 30 septembre ».
+
+Test : `ReliefToolTest.keepsTheDateWholeAt360WithLargeText` vérifie que « mercredi » et « 30 septembre », puis
+« mardi » et « 15 décembre », sont chacun entiers sur leur ligne. Rendu : `img/code-16-date.png`.
+
+**2. Titre de la fiche « Soleil ici · mar. 15… » à 360 dp ×1,3.**
+- Les aperçus validés ne montrent pas ce titre à ×1,3 : l'aperçu 9 est au texte normal, et le titre y est entier.
+- À ×1,3, le titre tient sur une ligne et se termine par « … », comme les autres titres de panneau de l'application.
+- Rien n'est changé. Question pour l'utilisateur, avec les autres titres coupés au texte ×1,3 : faut-il laisser le
+  titre passer sur deux lignes à ce réglage ?
+
+**3. « Heure dorée » : l'heure cachée par le relief est en gris pâle, contraste 3,28:1 en clair.**
+- Cette couleur vient de l'aperçu 9 validé : le texte « 07:40–08:51 caché » y est en `#8A989E` sur blanc,
+  ≈ 2,9:1, encore plus pâle.
+- Le code a repris ce gris : `onSurfaceVariant` à 70 %, 3,28:1, à peine plus foncé.
+- Le pâle dit « caché par le relief », par opposition aux heures en gras où le soleil arrive.
+- Rien n'est changé. Pour 4,5:1, il faudrait `onSurfaceVariant` sans transparence (≈ 6:1). La différence avec les
+  heures au soleil tiendrait alors au gras et au mot « caché ». C'est à montrer à l'utilisateur.
