@@ -20,6 +20,35 @@
 
 ---
 
+## 2026-12-15 — P41, suite 33 : deux demandes depuis le téléphone, 23 questions sur la 9e page, essai de quatre branches lu, essai suivant lancé (Claude, session maître sur le poste)
+
+**Objectif** : transmettre deux demandes de l'utilisateur faites depuis son téléphone, montrer leurs aperçus, lire l'essai de quatre branches (run 10), transmettre les défauts, lancer l'essai suivant.
+
+**Sur le téléphone de l'utilisateur** (version d'essai 0.4.1206, thème sombre, texte agrandi ; captures gardées hors du dépôt, une position réelle y figure) :
+- Le vrai bulletin de Météo-France s'affiche (« Météo-France, 14 déc. à 16:00 », « Niveau 2 partout ») : la clé saisie par l'utilisateur fonctionne.
+- Demande 1, mot pour mot : « Permet de caché la légende risque avalanche, qui est persistent ». Seul calque de données à l'écran, le bandeau du risque reste affiché sans moyen de le masquer (spécification de la pente, § 5.12). Transmise à la pente : aperçus d'abord. Vu sur la même capture : les chiffres des cases des niveaux coupés en bas, déjà corrigés dans la branche de la pente (`3de1532`, gardés par `LevelCaseTest` depuis `8ecb2bad`) ; le nom du massif coupé dans le titre (question Pente 36).
+- Demande 2, mot pour mot : « Permet de faire défilé le temps. Les minutes s'écoule en seconde ». Lue ainsi, et dite à l'utilisateur : l'heure de l'onglet Soleil avance toute seule, une minute de la journée par seconde, et l'ombre suit (idée « Lecture automatique de l'ombre » du rapport du relief, § 10). Transmise au relief : aperçus d'abord.
+- Écart vu sur la capture : l'onglet Soleil écrit « azimut 218° (SO) » et la bande d'horizon SO, O, NO, alors que l'application écrit SW, W, NW et que l'utilisateur a choisi ces lettres pour la pente (Pente 14 : « a, lettres de l'application ») : question Soleil 19.
+
+**Aperçus reçus** : pente `8ecb2bad` (0.4.445, écrans `66-*` : A une bande d'une ligne avec un chevron, recommandé ; B la pastille « Légende » ; C une pastille du risque ; titre à × 1,3 sur deux lignes ou massif sur la ligne des niveaux) ; relief `4b19486c` (images 45 à 47 : A un bouton ▶ dans la rangée du jour, arrêt au coucher, recommandé ; B avec un choix de vitesse ; C le bouton dans la bulle de l'heure, en boucle ; ombre au pas de 5 minutes, recommandé, ou chaque minute). Vérifiés par la session maître (images vues, rendu de la page à la largeur d'un téléphone). Remarque : le rendu du code d'aujourd'hui à × 1,3 (image 47) montre « Ligne de vue » sur deux lignes, son segment plus haut que les autres : à vérifier sur l'émulateur (run 11).
+
+**9e page de choix** : 5 questions ajoutées (23 en tout), même adresse, réponses déjà cochées gardées : Pente 35 (masquer le bandeau du risque), Pente 36 (titre du bandeau à × 1,3), Soleil 17 (faire défiler le temps), Soleil 18 (pas de l'ombre pendant la lecture), Soleil 19 (lettres des directions).
+
+**Essai sur l'émulateur, run 10** (sous-agent, `ToolMap_Essai` sans fenêtre, mémoire au plus 84,4 %) :
+- Couverture `159c1258` (0.4.535) : corrections 1, 2, 3 et 5 conformes ; la 4 ne tient pas : dans la fiche du calque « Réseau mobile », mode Auto, l'encart « Réseau pas encore calculé ici » et « Calculer ici » disparaissent au changement de thème et ne reviennent qu'en rouvrant la fiche. Transmis.
+- Mise à jour `9f652a1` (0.4.1113) : conforme. « Rechercher au lancement » garde 12 dp, comme l'aperçu validé ; la demande d'essai disait 16 dp à tort. Transmis.
+- Photos des waypoints `5a6d9fa2` (0.4.923) : les trois points demandés conformes ; défaut hors demande, reproduit : après une recréation de l'écran, la carte MapLibre détruite est appelée sans fin (« You're calling `getMetersPerPixelAtLatitude` after the `MapView` was destroyed », 17 660 lignes sur une séance, jusqu'à 13 par seconde ; puis `jumpTo`, `getCameraValues`, `cancelTransitions`, 15 851 lignes chacune), hors de `Problems`. Recette : liste « Traces et waypoints », densité 480 puis retour. Mêmes gestes avec l'APK de « sans réseau » : 0 ligne ; aucune dans les journaux des autres branches. Remarques : feuille « Partager » à mi-hauteur sur 320 dp × 1,3 (dernière ligne sous la barre de gestes) ; précision de « Nouveau waypoint » qui varie (± 5 à ± 100 m) ; carte noire puis France entière 10 à 20 s après un changement de police. Transmis.
+- Sans réseau `3789b1d` (0.4.822) : les deux points demandés conformes. `smoke.sh` rouge deux fois sur un émulateur surchargé (contrôle des clés expiré pendant un blocage du système ; carte « Ouvrir par défaut » revenue au second lien après la touche Retour, non reproduite aux gestes, 11 installations), ANR de ToolMap après un ANR du lanceur ; la CI du commit est verte. À refaire sur un émulateur neuf (run 11). Remarque transmise : un lien reçu ne ferme pas le panneau « Positionnement ».
+- Après l'ANR, une tâche `ProblemUpload` a été planifiée ; le réseau a été coupé aussitôt, l'application désinstallée hors ligne : rien n'est parti.
+
+**Essai sur l'émulateur, run 11** (lancé, émulateur démarré à froid) : la version d'essai 0.4.1206 contre la 0.4.292 (carte détruite après une recréation, carte après un changement de police) ; relief `ffb676ba` (0.4.626 : unités, onglets, « Échanger / A et B », bande réduite) ; sans réseau `3789b1d` (`smoke.sh` une fois, 360 dp clair, carte « Ouvrir par défaut » après la touche Retour, lien reçu avec « Positionnement » ouvert).
+
+**En attente de l'utilisateur** : réponses de la 9e page (23 questions) ; publier les données ouvertes des antennes (ANFR) et de l'ARCEP sur le dépôt public (artefacts gardés jusqu'aux 20 et 21 décembre).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire le run 11 et transmettre les défauts ; transmettre les réponses de la 9e page ; demander la version d'essai suivante quand les photos des waypoints auront corrigé la carte détruite.
+
 ## 2026-12-15 — P41, suite 32 : la 0.4.1206 conforme et sur le Drive, 16 questions sur la 9e page, essai de quatre branches lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai de la 0.4.1206 et de la pente (run 9), mettre la 0.4.1206 sur le Drive, transmettre les défauts, compléter la 9e page de choix, lancer l'essai suivant.
