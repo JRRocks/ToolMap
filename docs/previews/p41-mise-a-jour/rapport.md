@@ -1729,3 +1729,6 @@ n'est pas touché ; rien ne change à l'écran.
 - Nouvelle version, **20 fois de suite sous la même charge** : 20 réussites sur 20, de 23,3 à 27,7 s.
 
 `./gradlew check assembleDebug` vert (version inchangée, 0.4.1113 : seul un test change).
+Run « CI » 49561427847 (76cd661) vert, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : test `OperationScreensTest` réparé (76cd661), avec P41.18.7 (9f652a1), P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
