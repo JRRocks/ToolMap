@@ -652,6 +652,61 @@
 - **Tests / vérifications** : tests existants des notifications (`OutingAlarmTest`, `TurnaroundControllerTest`) ; build et CI : rapport § 34.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
+
+## 2026-12-15 — Session code-p41-relief (17) — [P41.4.5] Segments de même hauteur, ✓ dégagé, heures de la fiche entières
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les trois défauts de l'essai de ffb676ba sur l'émulateur, à 360 dp ou à ×1,3.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Les segments « Soleil · Vue · Ligne de vue » ont tous la hauteur du plus haut.
+  - Le ✓ est dans la ligne du libellé ; les marges intérieures des segments passent à 4 dp.
+  - La fiche « Soleil ici » : heures insécables, et la pastille passe sous les heures faute de place.
+  - Le jour reste avec son mois ; les deux boutons de Ligne de vue ont la même hauteur.
+  - Rapport § 41.
+- **Aperçus** : corrections d'écarts aux aperçus validés (aperçus 8, 9, 39), sans nouvel aperçu ; rendus `docs/previews/p41-relief/img/code-15-segments-heures.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` (nouveau).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; la réponse de l'utilisateur sur la lecture de l'heure (rapport § 40).
+
+## 2026-12-15 — Session code-p41-relief (16) — [P41.4.5] Aperçus : faire défiler le temps dans l'onglet Soleil
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : aperçus de la demande « Permet de faire défilé le temps. Les minutes s'écoule en seconde » (aucun code de l'interface avant l'accord).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - L'état actuel à 411 dp rendu par le code (`ReliefToolTest.rendersTheSunTabAt411`, clair, sombre, sombre ×1,3).
+  - Trois variantes en maquettes : A ▶ dans la rangée du jour (recommandée), B avec un choix de vitesse, C dans la bulle de l'heure. Leur comportement (départ, coucher, ce qui arrête) et leur coût : rapport § 40 ; images `docs/previews/p41-relief/img/45-lecture-clair.jpg`, `46-lecture-sombre.jpg`, `47-lecture-sombre-13.jpg`.
+- **Aperçus** : en attente de la réponse de l'utilisateur (rapport § 40, dernière ligne « Question pour l'utilisateur »).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest.rendersTheSunTabAt411*' -Ptoolmap.renders=<dossier>` : l'onglet Soleil à 411 dp.
+  - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49473992906 (commit 4b19486) : verte, contrôle sur émulateur compris.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : coder la variante choisie ; le raccord du calque « Ombre du soleil » (rapport § 37).
+
+## 2026-12-15 — Session code-p41-relief (15) — [P41.5.2] Unités insécables, onglet « Ligne de vue » dans sa marge
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les trois écarts de l'essai du 2026-12-15 au texte ×1,3 (une unité seule à la ligne, onglet rogné, « Échanger A et B »).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Une espace insécable entre chaque nombre et son unité, dans tous les textes de l'outil (`nb()`).
+  - 8 dp de marge entre les libellés du sélecteur d'onglets et ses bouts arrondis.
+  - « Échanger A et B » : « A et B » en insécables (`strings.xml`).
+- **Aperçus** : corrections d'écarts aux aperçus validés 11 et 14 ; rendus : `docs/previews/p41-relief/img/code-14-insecables.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*Relief*' -Ptoolmap.renders=<dossier>` : rendus en sombre ×1,3 sans unité seule à la ligne.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49455572942, ffb676ba)** : vert, contrôle sur émulateur compris. Rapport § 39 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : l'essai sur l'émulateur ; le raccord du calque « Ombre du soleil » (rapport § 37).
+
 ## 2026-12-14 — Session code-p41-relief (14) — [P41.5.2] Garde des fonds clairs écrits en dur, copiée de la session de l'interface
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : copier `LightBackgroundsTest` de la session de l'interface (b47f676), même chemin et même contenu, et le faire passer.
@@ -663,6 +718,7 @@
   - `./gradlew :core:test --tests '*LightBackgroundsTest*'` : 2 tests, 0 échec.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49403863491, 9100012a)** : vert, contrôle sur émulateur compris. Rapport § 38 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : l'essai sur l'émulateur en thème clair et sombre ; le raccord du calque « Ombre du soleil » (rapport § 37).
 
 ## 2026-12-14 — Session code-p41-relief (13) — [P41.4.4] Ombre de maintenant prête pour la pile ; bande réduite commune

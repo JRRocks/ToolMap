@@ -3389,7 +3389,7 @@
   <string name="relief_alt_position">altitude de la position</string>
   <string name="relief_alt_relief">relief</string>
   <string name="relief_line_aim">Viser B ici</string>
-  <string name="relief_line_swap">Échanger A et B</string>
+  <string name="relief_line_swap">Échanger A\u00A0et\u00A0B</string>
   <string name="relief_line_hint">Visez B avec la croix, puis « Viser B ici ».</string>
   <!-- P41.10: a position received from another app (docs/specs/sans-reseau.md § 2.3) -->
   <string name="received_share_label">Voir la position</string>

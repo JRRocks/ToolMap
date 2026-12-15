@@ -1731,3 +1731,146 @@ relevait dans la version d'essai (e9bfd7e9, ancienne version de cette branche) �
 
 De jour, ces fonds clairs restent ceux des aperçus validés. Le texte posé dessus a une couleur foncée fixe
 (`#122027`, ou le pétrole des puces), comme le veut la règle du test. Le thème clair n'a pas changé.
+
+**CI** : run 49403863491 (9100012a) vert, contrôle sur émulateur compris (APK de release puis de debug : au premier
+plan, aucun plantage ni ANR, moteur natif aux commandes).
+
+Code prêt pour l'essai : P41.5.2 (garde des fonds clairs, `LightBackgroundsTest` vert), avec P41.4.5 et P41.4.4 de Soleil 12 à 16 (9100012a)
+
+## 39. Essai du 2026-12-15 : unités coupées, onglet rogné (2026-12-15)
+
+Essai de la session maître sur l'émulateur (9100012a, dans la version d'essai 0.4.1206) : les points 6 à 9 sont
+conformes. Il restait trois écarts de mise en page au texte ×1,3, tous corrigés :
+
+1. **Une unité seule à la ligne** (« …de vue de 21 » / « m. », « œil à 1,7 » / « m », « (2785 » / « m) »). Tous les
+   nombres des textes de l'outil (altitudes, distances, rayons, durées, « 66 % ») gardent maintenant leur unité par
+   une espace insécable (`nb()` autour de `Formats` et de `TrackFormat.duration`, `metres()`).
+2. **« ✓ Ligne de vue » rogné par le contour du sélecteur.** Le premier et le dernier libellé gardent 8 dp de marge
+   du côté arrondi, à 1,3 comme à 1,0. Au texte agrandi, le libellé passe sur deux lignes plutôt que d'être coupé.
+3. **« Échanger A et B »** : « A et B » est en insécables, la coupure tombe après « Échanger ».
+
+Les graduations du graphique (2,95:1) ne changent pas, comme convenu.
+
+Rendus (`img/code-14-insecables.png`), de gauche à droite :
+- Ligne de vue en sombre ×1,3 ;
+- son bas, défilé jusqu'aux boutons ;
+- Ligne de vue en clair à la taille normale ;
+- Vue en sombre ×1,3.
+
+**CI** : run 49455572942 (ffb676ba) vert, contrôle sur émulateur compris (APK de release puis de debug : au premier
+plan, aucun plantage ni ANR, moteur natif aux commandes).
+
+Code prêt pour l'essai : P41.5.2 (unités insécables, onglet « Ligne de vue » dans sa marge, « Échanger A et B ») (ffb676ba)
+
+## 40. Faire défiler le temps dans l'onglet Soleil : état actuel et variantes (2026-12-15)
+
+Demande de l'utilisateur, relayée par la session maître. Ses mots, avec une capture de l'onglet Soleil de la version
+d'essai 0.4.1206 (thème sombre, texte agrandi) : « Permet de faire défilé le temps. Les minutes s'écoule en seconde ».
+Lecture de la session maître, reprise ici : l'heure avance toute seule, **une minute de la journée par seconde**, et
+l'ombre du relief suit. C'est l'idée « Lecture automatique de l'ombre au fil de la journée » du § 10. Aperçus
+seulement : aucun code avant son accord.
+
+**Images** (411 dp, la largeur de l'émulateur d'essai). Le premier écran de chaque image est l'application telle
+qu'elle est, rendue par le code (`ReliefToolTest.rendersTheSunTabAt411`) ; les autres sont des maquettes :
+
+| Image | Thème |
+|---|---|
+| `img/45-lecture-clair.jpg` | clair |
+| `img/46-lecture-sombre.jpg` | sombre |
+| `img/47-lecture-sombre-13.jpg` | sombre, texte ×1,3 |
+
+Le point est le centre de Chamonix, pas une position réelle.
+
+**Variantes :**
+
+- **A, recommandée : un bouton ▶ dans la rangée du jour**, entre « › » et « Maintenant ».
+  - En lecture, il devient ‖ (pause), sur la couleur d'accent.
+  - La bulle de l'heure et le curseur avancent. Panneau réduit en bande, la bande dit « Soleil · 12:24 » et garde un
+    bouton ‖ pour arrêter sans rouvrir.
+  - Rien d'autre ne change de place. Au texte ×1,3, la date passe sur deux lignes, comme aujourd'hui.
+- **B : le même bouton, et un choix de vitesse** sous le curseur : 1 min/s (au départ, les mots de l'utilisateur),
+  2 min/s, 5 min/s.
+  - Pas plus vite : au-delà de 5 min/s, l'ombre devrait se recalculer plusieurs fois par seconde (voir le coût).
+  - Une ligne de plus dans le panneau.
+- **C : le bouton dans la bulle de l'heure** : « ▶ 10:30 ».
+  - La rangée du jour ne change pas, mais le bouton est petit (24 dp) et se voit moins.
+  - La lecture tourne en boucle sur la journée de soleil, du lever au coucher, jusqu'à la pause.
+
+**Comportement :**
+
+| Question | A et B | C |
+|---|---|---|
+| D'où part la lecture | De l'heure du curseur ; du lever si le soleil est couché à cette heure | Pareil |
+| Au coucher | Arrêt, le curseur reste au coucher ; ▶ repart du lever | Retour au lever, en boucle |
+| À 24:00 (jour polaire, sans coucher) | Arrêt à 24:00 | Retour à 00:00 |
+| Toucher le curseur | Pause ; le doigt reprend la main | Pareil |
+| Toucher la carte | Pause ; la fiche du point s'ouvre, comme aujourd'hui | Pareil |
+| Jour précédent ou suivant, « Maintenant » | Pause, puis le nouveau jour ou maintenant | Pareil |
+| Autre onglet, ✕ | Pause ; l'onglet Vue ou Ligne de vue n'a pas d'heure | Pareil |
+| Panneau réduit en bande | La lecture continue : c'est là qu'on voit le mieux la carte | Pareil |
+| Écran éteint, application en arrière-plan | Pause, sans reprise seule au retour | Pareil |
+
+**Durée à 1 min/s** (minutes de la journée par seconde) :
+
+| Ce qu'on regarde | Durée réelle | Durée de la lecture |
+|---|---|---|
+| 8 décembre, au centre de Chamonix, du lever au coucher sans relief (08:01 à 16:48) | 8 h 47 | 8 min 47 s |
+| Le soleil direct au point ce jour-là (aperçu 9) | 4 h 01 | ≈ 4 min |
+| Fin juin, au même endroit | ≈ 15 h 30 | ≈ 15 min 30 s |
+| Toute la journée, de 00:00 à 24:00 | 24 h | 24 min |
+
+À 5 min/s (B), la journée de décembre dure 1 min 45 s.
+
+**Ombre et coût.** Je recommande de garder **le pas de 5 minutes** de l'ombre (§ 6.2), sans recalcul chaque minute :
+
+- **Ce qu'on voit** : la bulle avance chaque seconde ; à 1 min/s, l'ombre change toutes les 5 secondes.
+- **Coût d'un écran d'ombre** (mesures de P41.4.3, § 10) : 2,6 à 8,1 ms par tuile pour le moteur natif sur la machine
+  de mesure. Un écran compte 12 à 20 tuiles : 50 à 160 ms, et sans doute 1,5 à 3 fois plus sur un téléphone moyen,
+  soit ≈ 75 à 480 ms.
+- **Au pas de 5 minutes, à 1 min/s** : un écran toutes les 5 s, soit ≈ 2 à 10 % d'un cœur pendant la lecture.
+- **Recalcul chaque minute** : un écran par seconde, soit ≈ 8 à 50 % d'un cœur. Sur un téléphone lent, une ombre ne
+  serait pas finie que la suivante serait demandée ; la carte clignoterait sans rien montrer de plus. Les ombres de
+  5 minutes en 5 minutes se suivent déjà de près.
+- **B à 5 min/s** : un écran par seconde, la limite.
+- **Batterie** : la lecture tient un cœur un peu occupé et l'écran allumé. Ce n'est pas plus que de faire glisser le
+  curseur à la main, et elle s'arrête d'elle-même au coucher (A, B) ou avec l'écran.
+- **Mémoire** : chaque pas déjà vu reste en mémoire (48 champs). Une deuxième lecture du même jour, sur la même vue,
+  coûte presque rien.
+- **À mesurer à l'essai** : la lecture elle-même sur l'émulateur (`tools/perf`), si l'utilisateur choisit une
+  variante.
+
+Question pour l'utilisateur : pour faire défiler le temps dans l'onglet Soleil (une minute de la journée par seconde, l'ombre suit) : A un bouton ▶ dans la rangée du jour, arrêt au coucher (recommandée), B le même avec un choix de vitesse (1, 2 ou 5 min/s), ou C le bouton dans la bulle de l'heure, en boucle sur la journée de soleil ? Et l'ombre : au pas de 5 minutes, qui change toutes les 5 secondes (recommandé), ou chaque minute, plus coûteux ?
+
+## 41. Corrections de l'essai sur l'émulateur de ffb676ba : segments, ✓ et heures de la fiche (2026-12-15)
+
+L'essai de la session maître a trouvé trois défauts, à ×1,3 ou sur un écran de 360 dp. Ils sont corrigés sans
+s'écarter des aperçus validés : pas de libellé raccourci, pas de texte plus petit, pas de rangée qui défile.
+
+1. **Les trois segments « Soleil · Vue · Ligne de vue » gardent la même hauteur.**
+   - Quand « Ligne de vue » passe sur deux lignes, la rangée prend la hauteur du plus haut, et les deux autres
+     segments s'étirent avec lui.
+   - Aucun ne dépasse plus de la rangée.
+2. **Le ✓ ne touche plus le trait de séparation.**
+   - Le ✓ est maintenant dans la ligne du libellé : la largeur du libellé lui laisse sa place. Avant, la case
+     du libellé passait sous le ✓ et débordait de 16 dp vers la gauche.
+   - Pour que « Ligne de vue » tienne encore sur deux lignes avec son ✓ (sinon, à 360 dp ×1,3, il lui fallait trois
+     lignes et « vue » était rogné), les côtés droits des segments, là où ils se touchent, ont une marge de 4 dp au lieu de 12.
+   - L'écart entre le ✓ et le libellé passe à 6 dp, au lieu de 8.
+   - Les bouts arrondis gardent leur marge : 12 dp, plus les 8 dp du § 39.
+3. **Fiche « Soleil ici » : l'heure de fin ne disparaît plus.**
+   - « 12:18 → 16:19 » ne se coupe plus (espaces insécables).
+   - Quand la ligne n'a plus la place pour la pastille « 4 h 01 de soleil », la pastille passe dessous, sans
+     changer de taille. À 411 dp, et à 360 dp ×1,0, rien ne change : la pastille reste à droite.
+
+Remarques de l'essai, corrigées aussi :
+- le jour ne se sépare plus de son mois en fin de ligne (« mardi / 8 décembre », « mar. 8 déc. / 2026 ») ;
+- les deux boutons de la rangée de « Ligne de vue » gardent la même hauteur.
+
+Vérification :
+- Le test `ReliefToolTest.keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText` mesure, à 360 dp, en sombre et
+  ×1,3 :
+  - les trois segments, de même hauteur ;
+  - la case de « Ligne de vue », à 26 dp au moins du bord gauche de son segment et à 8 dp au moins de son bout
+    arrondi ;
+  - la ligne des heures de la fiche, entière sur sa ligne.
+- Rendus : `img/code-15-segments-heures.png` (à gauche, l'onglet Ligne de vue ; à droite, la fiche).

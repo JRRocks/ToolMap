@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -99,17 +102,23 @@ fun ReliefPanel(
     val subtitle =
         when (ui.tab) {
             ReliefTab.SUN -> {
-                stringResource(R.string.relief_band_sun, ui.date.format(pattern("EEE d MMM yyyy")))
+                stringResource(R.string.relief_band_sun, ui.date.format(pattern("EEE d\u00A0MMM yyyy")))
             }
 
             ReliefTab.VIEW -> {
                 val name = ui.origin.name ?: stringResource(R.string.relief_this_point)
                 val altitude = eyeBase(ui)
-                if (altitude == null) name else stringResource(R.string.relief_band_view, name, fmt.elevation(altitude))
+                if (altitude ==
+                    null
+                ) {
+                    name
+                } else {
+                    stringResource(R.string.relief_band_view, name, nb(fmt.elevation(altitude)))
+                }
             }
 
             ReliefTab.LINE -> {
-                ui.line.result?.let { stringResource(R.string.relief_band_line, fmt.distance(it.lengthM)) }
+                ui.line.result?.let { stringResource(R.string.relief_band_line, nb(fmt.distance(it.lengthM))) }
                     ?: stringResource(R.string.relief_band_line_empty)
             }
         }
@@ -132,7 +141,7 @@ fun ReliefPanel(
                     stringResource(
                         R.string.relief_folded,
                         stringResource(R.string.relief_tab_view),
-                        stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()} %"),
+                        stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()}\u00A0%"),
                     )
                 }
             }
@@ -158,20 +167,57 @@ fun ReliefPanel(
                 ReliefTab.VIEW to R.string.relief_tab_view,
                 ReliefTab.LINE to R.string.relief_tab_line,
             )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp)) {
+        // The three segments keep one height when a label takes two lines (essai du 2026-12-15).
+        SingleChoiceSegmentedButtonRow(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = PANEL_INSET, vertical = 4.dp),
+        ) {
             tabs.forEachIndexed { index, (tab, label) ->
+                val selected = ui.tab == tab
                 SegmentedButton(
-                    selected = ui.tab == tab,
+                    selected = selected,
                     onClick = { vm.setTab(tab) },
                     shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                    modifier = Modifier.fillMaxHeight().testTag("relief-tab-$index"),
+                    // Narrow inner sides, where the segments meet by a straight divider, so that a two-line label
+                    // keeps room for its ✓ (essai du 2026-12-15, 360 dp, ×1,3). The rounded ends keep the
+                    // selector's own padding, plus SEGMENT_END_PAD below.
+                    contentPadding =
+                        PaddingValues(
+                            start = if (index == 0) SEGMENT_OUTER_PAD else SEGMENT_INNER_PAD,
+                            end = if (index == tabs.lastIndex) SEGMENT_OUTER_PAD else SEGMENT_INNER_PAD,
+                        ),
+                    // The ✓ is drawn in the label's row so that the label's width leaves room for it: the
+                    // selector's own icon slot lets a two-line label run under it (essai du 2026-12-15).
+                    icon = {},
                     label = {
-                        Text(
-                            stringResource(label),
-                            // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
-                            maxLines = 2,
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        )
+                        Row(
+                            // Clear of the rounded ends of the selector, at 1,3 as at 1,0 (essai du 2026-12-15:
+                            // « ✓ Ligne de vue » had its last letter cut by the outline).
+                            modifier =
+                                Modifier.padding(
+                                    start = if (index == 0) SEGMENT_END_PAD else 0.dp,
+                                    end = if (index == tabs.lastIndex) SEGMENT_END_PAD else 0.dp,
+                                ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (selected) {
+                                Icon(
+                                    Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                )
+                                Spacer(Modifier.width(SEGMENT_ICON_GAP))
+                            }
+                            Text(
+                                stringResource(label),
+                                // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                style =
+                                    MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
                     },
                 )
             }
@@ -213,7 +259,7 @@ private fun SunTab(
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.relief_previous_day))
         }
         Text(
-            ui.date.format(pattern("EEEE d MMMM")),
+            ui.date.format(pattern("EEEE d\u00A0MMMM")),
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
@@ -249,7 +295,7 @@ private fun SunTab(
                 stringResource(
                     R.string.relief_sun_figures,
                     "${sun.elevationDeg.roundToInt()}°",
-                    "${fmt.bearing(BearingFormat.normalize(sun.azimuthDeg))} (${compass16(sun.azimuthDeg)})",
+                    "${nb(fmt.bearing(BearingFormat.normalize(sun.azimuthDeg)))} (${compass16(sun.azimuthDeg)})",
                 ),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, letterSpacing = 0.sp),
             )
@@ -324,17 +370,19 @@ private fun SunSheetPanel(
         } else {
             // The bands end on round distances (« 60 km », « 12 km »).
             val reach =
-                fmt.size(
-                    ((horizon.reachM / 1000).roundToInt() * 1000).coerceAtLeast(1000),
-                ).replace(' ', '\u00A0')
+                nb(
+                    fmt.size(
+                        ((horizon.reachM / 1000).roundToInt() * 1000).coerceAtLeast(1000),
+                    ),
+                )
             if (horizon.allComplete) {
-                stringResource(R.string.relief_sheet_reach, fmt.elevation(ground), reach)
+                stringResource(R.string.relief_sheet_reach, nb(fmt.elevation(ground)), reach)
             } else {
-                stringResource(R.string.relief_sheet_reach_missing, fmt.elevation(ground), reach)
+                stringResource(R.string.relief_sheet_reach_missing, nb(fmt.elevation(ground)), reach)
             }
         }
     ToolPanel(
-        title = stringResource(R.string.relief_sheet_title, ui.date.format(pattern("EEE d MMM"))),
+        title = stringResource(R.string.relief_sheet_title, ui.date.format(pattern("EEE d\u00A0MMM"))),
         subtitle = subtitle,
         maxHeight = maxHeight,
         modifier = modifier,
@@ -363,17 +411,24 @@ private fun SunSheetPanel(
         Column(Modifier.padding(horizontal = 16.dp)) {
             val first = facts.firstSunMs
             val last = facts.lastSunMs
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The pill goes under the hours when both do not fit on one line, rather than the end hour being
+            // dropped (essai du 2026-12-15, 360 dp, ×1,3).
+            FlowRow(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(
-                    if (first != null && last != null) "${hm(first)} → ${hm(last)}" else "—",
+                    if (first != null && last != null) "${hm(first)}\u00A0→\u00A0${hm(last)}" else "—",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 8.dp).testTag("relief-sheet-hours"),
                 )
                 if (first != null) {
                     Text(
-                        stringResource(R.string.relief_sheet_total, TrackFormat.duration(facts.directMs)),
+                        stringResource(R.string.relief_sheet_total, nb(TrackFormat.duration(facts.directMs))),
                         style = MaterialTheme.typography.titleMedium,
                         color = onChosenTint(),
                         modifier =
@@ -492,12 +547,12 @@ private fun ViewTab(
             when {
                 ui.origin.source == AltitudeSource.WAYPOINT && relief != null &&
                     (ui.origin.knownAltitudeM ?: 0.0) > relief -> {
-                    stringResource(R.string.relief_view_alt_waypoint, fmt.elevation(relief))
+                    stringResource(R.string.relief_view_alt_waypoint, nb(fmt.elevation(relief)))
                 }
 
                 ui.origin.source == AltitudeSource.POSITION && relief != null &&
                     (ui.origin.knownAltitudeM ?: 0.0) > relief -> {
-                    stringResource(R.string.relief_view_alt_position, fmt.elevation(relief))
+                    stringResource(R.string.relief_view_alt_position, nb(fmt.elevation(relief)))
                 }
 
                 ui.origin.knownAltitudeM == null -> {
@@ -541,7 +596,7 @@ private fun ViewTab(
         }
         ChoiceRow(stringResource(R.string.relief_radius), 6.dp) {
             for (r in Viewshed.RADII_M) {
-                Choice(fmt.size(r.toInt()), view.radiusM == r) { vm.setRadius(r) }
+                Choice(nb(fmt.size(r.toInt())), view.radiusM == r) { vm.setRadius(r) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -556,7 +611,7 @@ private fun ViewTab(
                 when {
                     view.computing -> stringResource(R.string.relief_computing)
                     share == null -> ""
-                    else -> stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()} %")
+                    else -> stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()}\u00A0%")
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
@@ -683,7 +738,7 @@ private fun LineTab(
                         stringResource(
                             R.string.relief_line_a,
                             a.name ?: stringResource(R.string.relief_this_point),
-                            if (altitude.isNaN()) "—" else fmt.elevation(altitude),
+                            if (altitude.isNaN()) "—" else nb(fmt.elevation(altitude)),
                             source,
                             metres(ui.view.eyeM),
                         ),
@@ -707,13 +762,14 @@ private fun LineTab(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Both buttons keep one height when one label takes two lines (essai du 2026-12-15).
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(
                 onClick = {
                     val (lat, lon) = center()
                     vm.aimB(lat, lon)
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 contentPadding = BUTTON_PADDING,
             ) {
                 Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -728,7 +784,7 @@ private fun LineTab(
             FilledTonalButton(
                 onClick = vm::swap,
                 enabled = line.b != null,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 contentPadding = BUTTON_PADDING,
             ) {
                 Icon(MenuIcons.SwapHoriz, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -777,13 +833,13 @@ private fun VerdictCard(
             Text(
                 if (visible) {
                     val margin = if (result.obstacleIndex >= 0) -result.obstacleGapM else result.clearanceM
-                    stringResource(R.string.relief_line_visible_detail, fmt.distance(margin.coerceAtLeast(0.0)))
+                    stringResource(R.string.relief_line_visible_detail, nb(fmt.distance(margin.coerceAtLeast(0.0))))
                 } else {
                     stringResource(
                         R.string.relief_line_hidden_detail,
-                        fmt.distance(result.obstacleDistanceM),
-                        fmt.elevation(result.obstacleGroundM),
-                        fmt.distance(result.obstacleGapM),
+                        nb(fmt.distance(result.obstacleDistanceM)),
+                        nb(fmt.elevation(result.obstacleGroundM)),
+                        nb(fmt.distance(result.obstacleGapM)),
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -849,6 +905,18 @@ private val SHEET_TEXT = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterS
 private val BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
 private val BUTTON_TEXT = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
 
+/** The room kept between a label and the rounded end of the tab selector. */
+private val SEGMENT_END_PAD = 8.dp
+
+/** Between the ✓ and its label. */
+private val SEGMENT_ICON_GAP = 6.dp
+
+/** The selector's own padding, at its rounded ends. */
+private val SEGMENT_OUTER_PAD = 12.dp
+
+/** Where two segments meet by a straight divider. */
+private val SEGMENT_INNER_PAD = 4.dp
+
 internal val HORIZON_BAND_HEIGHT = 150.dp
 internal val PROFILE_HEIGHT = 170.dp
 
@@ -865,8 +933,14 @@ internal fun hm(ms: Long): String =
 
 private fun hmOr(ms: Long?): String = ms?.let(::hm) ?: "—"
 
-/** « 1,7 m »: one decimal, the decimal separator of the phone. */
-internal fun metres(m: Double): String = String.format(Locale.getDefault(), "%.1f m", m)
+/**
+ * A number and its unit kept together (« 21 m », « 3,81 km », « 4 h 01 »): never « 21 » at the end of a line and « m. »
+ * at the start of the next, with a large text (essai du 2026-12-15).
+ */
+internal fun nb(text: String): String = text.replace(' ', '\u00A0')
+
+/** « 1,7 m »: one decimal, the decimal separator of the phone, the unit kept with the number. */
+internal fun metres(m: Double): String = String.format(Locale.getDefault(), "%.1f\u00A0m", m)
 
 private val COMPASS16 =
     listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO")

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
@@ -263,23 +264,61 @@ class ReliefToolTest {
         night = true
         fontScale = 1.3f
         rule.waitForIdle()
-        rule.onNodeWithText("Échanger A et B").performScrollTo()
+        rule.onNodeWithText("Échanger A\u00A0et\u00A0B").performScrollTo()
         rule.waitForIdle()
         save(out, "relief-line-sombre-1.3-bas")
         night = false
         fontScale = 1f
     }
 
-    private var content = false
+    /** The Sun tab at the width of the test phone (411 dp), for the previews of the playback (2026-12-15). */
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
+    fun rendersTheSunTabAt411() {
+        val out = folder()
+        openAtChamonix()
+        vm.closeSheet()
+        render(out, "relief-sun-411")
+    }
 
-    /** Light, then dark, then dark with the text 1.3 times larger (essai du 2026-12-14 on a phone in dark theme). */
-    private var night by mutableStateOf(false)
-    private var fontScale by mutableStateOf(1f)
+    /**
+     * At 360 dp with the text 1,3 times larger (essai du 2026-12-15): the three segments keep one height, the ✓ of
+     * « Ligne de vue » on two lines stays clear of the divider, and the sheet's hours keep their end hour.
+     */
+    @Test
+    fun keepsTheSegmentsEvenAndTheHoursWholeAt360WithLargeText() {
+        openAtChamonix()
+        vm.setTab(ReliefTab.LINE)
+        night = true
+        fontScale = 1.3f
+        show()
+        val tabs = (0..2).map { rule.onNodeWithTag("relief-tab-$it").fetchSemanticsNode().boundsInRoot }
+        val dp = rule.density.density
+        tabs.forEach { assertEquals(tabs[0].height, it.height, 0.5f, "Segment heights: $tabs") }
+        val label = rule.onNodeWithText("Ligne de vue", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        // The ✓ (18 dp) and its gap (8 dp) lie between the segment's left edge and its label.
+        assertTrue(label.left - tabs[2].left >= 26 * dp, "Label ${label.left} in segment ${tabs[2]}")
+        assertTrue(label.right <= tabs[2].right - 8 * dp + 0.5f, "Label ${label.right} in segment ${tabs[2]}")
+        vm.setTab(ReliefTab.SUN)
+        vm.touch(LAT, LON)
+        waitFor { vm.ui.value.sheet?.sheet != null }
+        rule.waitForIdle()
+        val hours = rule.onNodeWithTag("relief-sheet-hours").fetchSemanticsNode()
+        System.getProperty("toolmap.renders").orEmpty().takeIf { it.isNotEmpty() }?.let {
+            save(File(it), "relief-fiche-360-sombre-1.3")
+        }
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        hours.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val l = layouts.single()
+        assertTrue(l.layoutInput.text.text.contains("→\u00A0"), "Hours: ${l.layoutInput.text}")
+        // The whole « 12:18 → 16:19 » on its line, not « 12:18 → » with the end hour wrapped away.
+        assertEquals(l.layoutInput.text.length, l.getLineEnd(0), "Hours cut: ${l.layoutInput.text}")
+        assertTrue(l.getLineRight(0) <= l.size.width + 0.5f, "Hours cut: ${l.layoutInput.text}")
+        night = false
+        fontScale = 1f
+    }
 
-    private fun render(
-        out: File,
-        name: String,
-    ) {
+    private fun show() {
         if (!content) {
             rule.setContent {
                 val ui by vm.ui.collectAsState()
@@ -292,6 +331,20 @@ class ReliefToolTest {
             }
             content = true
         }
+        rule.waitForIdle()
+    }
+
+    private var content = false
+
+    /** Light, then dark, then dark with the text 1.3 times larger (essai du 2026-12-14 on a phone in dark theme). */
+    private var night by mutableStateOf(false)
+    private var fontScale by mutableStateOf(1f)
+
+    private fun render(
+        out: File,
+        name: String,
+    ) {
+        show()
         for ((suffix, dark, scale) in listOf(
             Triple("", false, 1f),
             Triple("-sombre", true, 1f),
