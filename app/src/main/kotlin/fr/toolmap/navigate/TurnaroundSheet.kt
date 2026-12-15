@@ -432,7 +432,7 @@ private fun bars(
         val back = state.homeIfNow
         return listOf(
             Bar(
-                stringResource(R.string.turn_chart_arrival, texts.chartTime(state.limit, back)),
+                stringResource(R.string.turn_chart_return),
                 nowMs,
                 back,
                 home(back),

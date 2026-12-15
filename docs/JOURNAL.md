@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-15 — Session code p41-sortie — [P41.7] Réponses de la 9e page : texte du réglage après une pause, « Retour au départ » dans la feuille
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : coder les deux réponses de l'utilisateur du 2026-12-15 (9e page) : Enregistrement 2 A, Demi-tour 26 B.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.721 (61ea85b8) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **Enregistrement 2 A** (aperçu `code/enr1-reglage-variantes.png`, validé le 2026-12-15) : titre gardé, texte « Après une pause, les statistiques « fait jusqu'ici » repartent de zéro (pas après une coupure du GPS). »
+  - **Demi-tour 26 B** (aperçu `code/07r-retour-variantes.png`, validé le 2026-12-15) : pendant le retour, la seule ligne de la frise s'appelle « Retour au départ » ; l'heure n'est dite qu'une fois (« au départ 16:08 »).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus `code-07r-feuille-retour` et du réglage comparés aux aperçus validés ; build et CI : rapport § 42.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur.
+
 ## 2026-12-14 — Session code p41-sortie — [P41.7] Un seul chemin du retour ; la notification et la feuille suivent l'heure recalculée
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : corriger les cinq défauts relevés par la session maître sur l'émulateur avec 91622a8c (0.4.717, coupure des positions de 9 min) : deux distances pour le même retour, étiquettes de la courbe peu lisibles, notification 41601 restée à l'ancienne heure, menu Position qui compte aussi le chemin du retour, « Par le sommet » déjà passé pendant le retour.

@@ -818,6 +818,7 @@
   <string name="turn_chart_now">Demi-tour maintenant</string>
   <string name="turn_chart_summit">Par le sommet (%1$s)</string>
   <string name="turn_chart_arrival">Arrivée (%1$s)</string>
+  <string name="turn_chart_return">Retour au départ</string>
   <string name="turn_chart_home">au départ %1$s</string>
   <string name="turn_chart_night">nuit (%1$s)</string>
   <string name="turn_limit_row_last_sun">Le dernier soleil, derrière les crêtes · %1$s</string>
@@ -2218,7 +2219,7 @@
   <string name="settings_ask_activity_hint">Au démarrage d\'un enregistrement. Le nom de la trace en tient compte.</string>
   <string name="settings_activity_title">Quelle activité ?</string>
   <string name="settings_reset_stats">Réinitialiser les statistiques du segment</string>
-  <string name="settings_reset_stats_hint">Au nouveau segment, les statistiques « fait jusqu\'ici » repartent de zéro.</string>
+  <string name="settings_reset_stats_hint">Après une pause, les statistiques « fait jusqu\'ici » repartent de zéro (pas après une coupure du GPS).</string>
   <string name="settings_dashboard">Mode tableau de bord</string>
   <string name="settings_dashboard_hint">L\'enregistrement s\'arrête et reprend avec l\'application.</string>
 
