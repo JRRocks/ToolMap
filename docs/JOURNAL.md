@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 15) — [P41.10.3] Position reçue : panneaux fermés, carte « Ouvrir par défaut » une seule fois
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `3789b1d` (0.4.822) conforme ; deux observations sur un émulateur surchargé : la carte « Ouvrir par défaut » revenue au second lien de la page (`smoke.sh`), et un lien reçu qui laisse ouvert le panneau « Positionnement ».
+- **Copies** : suite de l'entrée précédente (0.4.822 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : la carte est comptée comme proposée dès qu'elle s'affiche, quelle que soit la façon de fermer le panneau (Retour compris) ; mais l'écriture était différée (`apply`), perdue si le processus meurt juste après (système bloqué, ANR) : elle est maintenant immédiate (`commit`). Une position reçue ferme le menu principal, « Positionnement », « Traces et waypoints », « Croquis » et le menu du point central, comme derrière un écran plein : le panneau s'ouvre sur la carte seule, comme les aperçus validés (`n12-5.png`, `a4-3a.png`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : la fermeture des panneaux n'a pas de test automatique (écran de la carte) : à voir sur l'émulateur du poste.
+- **Prochaine étape recommandée** : essai sur un émulateur neuf ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 14) — [P41.10.3] « Position reçue » ouverte en entier
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `878061a` (0.4.821) sur l'émulateur du poste : sur un écran de 360 dp avec une police à 1,3, le panneau « Position reçue » s'ouvrait à mi-hauteur et coupait la rangée « Enregistrer comme waypoint · Copier les coordonnées ».
