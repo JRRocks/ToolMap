@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-15 — Session 129 (suite) — [P41.14] « Nouveau waypoint » : boutons l'un sous l'autre en grand texte
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder la réponse de l'utilisateur à « Waypoints 24 » (b, l'un sous l'autre).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Nouveau waypoint » et « Modifier le waypoint » : quand « Annuler », « Y aller » et « Enregistrer » ne tiennent pas en entier sur une ligne (grand texte, écran étroit), ils passent l'un sous l'autre, sur toute la largeur : « Enregistrer », « Y aller », puis « Annuler » centré. À la taille normale, une seule ligne comme avant.
+- **Aperçus validés** : `docs/previews/p41-waypoints/img/16-actions-13-B.png`, choix b de l'utilisateur, 2026-12-15 (transmis par la session maître).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LargeFontTest` (320 dp × 1,3 : les trois boutons entiers, l'un sous l'autre, « Enregistrer » et « Y aller » de même largeur, « Annuler » centré ; × 1,0 : une seule ligne) ; rendu sombre × 1,3 comparé à l'aperçu (13 dp entre deux boutons, comme l'aperçu) ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réponse à l'aperçu de la variante d de « Aller vers ce point » (Waypoints 29 et suivantes), puis son code.
+
+---
+
 ## 2026-12-15 — Session 129 (suite) — [P41.14] Carte détruite plus appelée, feuilles ouvertes en entier, précision de la carte
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger l'essai de 5a6d9fa (0.4.923) : la carte détruite appelée sans fin après une recréation de l'écran, « Partager » à moitié ouvert sous la barre de gestes, la précision de « Nouveau waypoint » différente de celle de la carte.

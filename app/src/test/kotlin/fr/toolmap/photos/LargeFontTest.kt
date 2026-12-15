@@ -80,9 +80,50 @@ class LargeFontTest {
     @Test
     @Config(qualifiers = "fr-rFR-w320dp-h700dp-xxhdpi")
     fun `the texts of « Nouveau waypoint » are read whole on a narrow phone`() {
+        showWaypointDialog(LARGE)
+        assertWhole("Nouveau waypoint", scaled = true)
+        // The chip keeps ⇄ (18 dp after 8 dp) on its right, inside its 8 dp padding.
+        assertWhole("Votre position · ±\u00A05\u00A0m", room = 34)
+        // The three actions do not fit on one row: one under the other, the whole width (Waypoints 24 b).
+        listOf("Annuler", "Y aller", "Enregistrer").forEach { assertWhole(it) }
+        val save = bounds("Enregistrer")
+        val go = bounds("Y aller")
+        val cancel = bounds("Annuler")
+        assertTrue(save.bottom <= go.top && go.bottom <= cancel.top, "not one under the other: $save, $go, $cancel")
+        val saveButton = buttonBounds("Enregistrer")
+        assertEquals(saveButton.width, buttonBounds("Y aller").width, "« Enregistrer » and « Y aller » as wide")
+        assertEquals(
+            (saveButton.left + saveButton.right) / 2,
+            (cancel.left + cancel.right) / 2,
+            1f,
+            "« Annuler » centred",
+        )
+    }
+
+    /** At the normal size the three actions keep their row, as validated (`02-dialogue.png`). */
+    @Test
+    @Config(qualifiers = "fr-rFR-w320dp-h700dp-xxhdpi")
+    fun `the actions of « Nouveau waypoint » keep one row at the normal size`() {
+        showWaypointDialog(1f)
+        listOf("Annuler", "Y aller", "Enregistrer").forEach { assertWhole(it) }
+        val save = bounds("Enregistrer")
+        val go = bounds("Y aller")
+        val cancel = bounds("Annuler")
+        assertEquals(save.center.y, go.center.y, 1f, "« Y aller » beside « Enregistrer »")
+        assertEquals(save.center.y, cancel.center.y, 1f, "« Annuler » on the same row")
+        assertTrue(cancel.right < go.left && go.right < save.left, "order: $cancel, $go, $save")
+    }
+
+    private fun bounds(text: String) =
+        rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+
+    private fun buttonBounds(text: String) =
+        rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().parent!!.boundsInRoot
+
+    private fun showWaypointDialog(scale: Float) {
         val origin = WaypointOrigin(position = 45.9237 to 6.8694, accuracyMeters = 5.0, center = 45.87754 to 6.88596)
         rule.mainClock.autoAdvance = false
-        show {
+        show(scale) {
             WaypointDialog(
                 initial = null,
                 start = origin.start,
@@ -97,17 +138,15 @@ class LargeFontTest {
             )
         }
         rule.mainClock.advanceTimeBy(SETTLE_MS)
-        assertWhole("Nouveau waypoint", scaled = true)
-        // The chip keeps ⇄ (18 dp after 8 dp) on its right, inside its 8 dp padding.
-        assertWhole("Votre position · ±\u00A05\u00A0m", room = 34)
-        // « Annuler », « Y aller » and « Enregistrer » wait for the user's choice (rapport, « Question pour
-        // l'utilisateur »): at × 1.3 « Enregistrer » does not fit on this row.
     }
 
-    private fun show(content: @Composable () -> Unit) {
+    private fun show(
+        scale: Float = LARGE,
+        content: @Composable () -> Unit,
+    ) {
         rule.setContent {
             ToolMapTheme(darkTheme = true) {
-                CompositionLocalProvider(LocalFormats provides Formats()) { LargeFont(content = content) }
+                CompositionLocalProvider(LocalFormats provides Formats()) { LargeFont(scale, content = content) }
             }
         }
         if (rule.mainClock.autoAdvance) rule.waitForIdle()
@@ -143,6 +182,7 @@ class LargeFontTest {
 
     private companion object {
         const val SETTLE_MS = 1_000L
+        const val LARGE = 1.3f
     }
 }
 
