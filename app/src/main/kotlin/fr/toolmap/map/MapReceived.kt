@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
 import android.provider.Settings
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,11 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
@@ -33,6 +33,7 @@ import fr.toolmap.received.OpenByDefaultCard
 import fr.toolmap.received.ReceivedOverlay
 import fr.toolmap.received.ReceivedText
 import fr.toolmap.received.ReceivedViewModel
+import fr.toolmap.received.SheetTrace
 import fr.toolmap.received.WaypointPrefillFromText
 import fr.toolmap.record.AndroidLocationSource
 import fr.toolmap.record.isGpsRefusal
@@ -135,12 +136,13 @@ internal fun ReceivedMarkers(
     /** Pixels of the map under the boxes of its top. */
     top: Int = 0,
 ) {
-    LaunchedEffect(controller.isReady, receivedText?.serial) {
+    LaunchedEffect(controller.isReady) { if (controller.isReady) SheetTrace.log("map.ready") }
+    // By day the numbered markers take the darker teal of the list (q-contraste-turquoise, B); by night they stay.
+    val strong = MaterialTheme.colorScheme.surface.luminance() >= HALF_LUMINANCE
+    LaunchedEffect(controller.isReady, receivedText?.serial, strong) {
         if (!controller.isReady) return@LaunchedEffect
-        controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()))
+        controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()), strong)
     }
-    // The drag handle of the sheet (48 dp) is above what the sheet measures.
-    val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
     // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
     LaunchedEffect(
         controller.isReady,
@@ -160,7 +162,7 @@ internal fun ReceivedMarkers(
                 p.lat + POINT_HALF_SPAN,
                 p.lon + POINT_HALF_SPAN,
                 top = top,
-                bottom = text.sheetPx + handle,
+                bottom = text.sheetPx,
             )
         } else {
             controller.fitBoundsBetween(
@@ -169,7 +171,7 @@ internal fun ReceivedMarkers(
                 positions.maxOf { it.lat },
                 positions.maxOf { it.lon },
                 top = top,
-                bottom = text.sheetPx + handle,
+                bottom = text.sheetPx,
             )
         }
     }
@@ -177,7 +179,6 @@ internal fun ReceivedMarkers(
 
 /** Half the side of the box framed around one position, in degrees (≈ 250 m): about zoom 15, as before. */
 private const val POINT_HALF_SPAN = 0.0025
-private val SHEET_HANDLE = 48.dp
 
 /** The sheet, the list or « Aucune position » of a received text, and what their buttons do on the map (P41.10.5). */
 @Composable
@@ -254,3 +255,5 @@ internal fun ReceivedHost(
 
 /** « Partager ma position » reads the GPS this often while it is open (P41.9.3). */
 private const val SHARE_FIX_REFRESH_MS = 1_000L
+
+private const val HALF_LUMINANCE = 0.5f

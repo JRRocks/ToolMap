@@ -1482,3 +1482,126 @@ CI verte : run 49483873024 (contrôle sur émulateur compris).
 La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, panneaux fermés à l'arrivée d'une position (6929956)
+
+## 32. Code, 2026-12-15 : la carte se place sur la position reçue, même en « Suivi »
+
+Essai de `6929956` (0.4.823) par la session maître, émulateur démarré à froid : conforme (carte « Ouvrir par défaut » au
+premier lien sur 4 installations neuves sur 4, jamais au second ; « Positionnement » fermé par un lien geo: comme par
+un lien de page ; aucun plantage, ANR ni problème signalé).
+
+Remarque vue une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée
+à l'échelle du monde. La spécification (§ 2.3) veut la carte « centrée sur le point ». Cause : en « Suivi », la caméra
+suit la position. Au premier lancement, le suivi s'allume après le cadrage de la position reçue et l'annule ; sans
+position encore, la carte reste où elle était. Ensuite, chaque nouvelle position ramènerait la carte sur l'utilisateur.
+
+**Corrigé** : le cadrage d'une position reçue arrête le suivi, comme un glissé de la carte mais sans le retour
+automatique ; le bouton de position le relance. Le cadrage se refait quand la position s'allume après lui. Ce qui se
+voit : le bouton de position passe à l'état « libre », celui qu'il prend déjà après un glissé. Pas de test automatique
+(MapLibre ne tourne pas sous Robolectric) : à voir sur l'émulateur, installation neuve, « Suivi » allumé.
+
+CI verte : run 49499401900 (contrôle sur émulateur compris).
+
+La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, carte placée sur la position reçue en « Suivi » (dd4a05f)
+
+## 33. Code, 2026-12-15 : zoom dans une bande étroite, feuille et sa trace, tuiles égales
+
+Essai de `dd4a05f` (0.4.824) par la session maître : deux défauts, trois remarques. Corrigé en `bcab17a` (0.4.826),
+trace de diagnostic en `270d65b` (0.4.827).
+
+**1. Premier lien, carte « Ouvrir par défaut », « Suivi » : la carte restait à l'échelle du monde.** Cause trouvée : la
+bande libre au-dessus de la carte (82 à 109 dp) est plus petite que la marge de cadrage (48 dp en haut et en bas).
+MapLibre n'avait plus de place pour la boîte et rendait le zoom minimal, d'où l'échelle du monde. Le repère était bien
+au milieu de la bande. Le zoom se calcule maintenant dans `:core` (`MapShift.fitZoom`), dans une bande dont la marge
+se réduit au quart de sa hauteur (`MapShift.band`). Une bande de moins de 64 dp (la carte sur la boîte du centre, à
+360 dp × 1,3) laisse les boîtes de côté et cadre entre le haut de la carte et la carte « Ouvrir par défaut ». Si la place
+manque encore, elle garde 64 dp au-dessus de la feuille. Tests : `MapShiftTest` (boîte de 500 m dans 100 dp : zoom
+de rue ; bandes étroite, couverte, presque pleine).
+
+**2. Feuille revenue 90 dp plus bas après une recréation (une fois sur deux) : cause non trouvée.** Non reproduite sous
+Robolectric avec la police du système et le rendu natif : contenu qui grandit avant, pendant et après l'ouverture,
+état sauvé puis rendu. Le correctif est donc une garde, pas la réponse.
+
+- **Ce que la garde protège** : la feuille « Position reçue » (avec ou sans la carte « Ouvrir par défaut ») et la liste.
+  Quand la hauteur de son contenu change (la ligne « 1,57 km · cap » qui arrive avec la position après l'ouverture,
+  l'une des deux causes possibles) ou quand les marges système de la fenêtre changent (marges arrivées après la
+  première mise en page, l'autre cause possible), la feuille est renvoyée à sa pleine hauteur. Elle ne l'est pas
+  pendant qu'on la tire vers le bas pour la fermer. Si la cause est ailleurs (rien ne change après la pose), la garde ne
+  fait rien, et la trace le montrera.
+- **La trace** : `adb logcat -s ToolMapSheet`, rien à l'écran. Chaque ligne : `#n` (ordre), `t=` (ms depuis le
+  démarrage du téléphone), puis l'événement :
+  - `screen.create recreated=true|false` : l'activité est (re)faite ;
+  - `theme.applied dark=true|false` : le thème avec lequel l'écran se dessine ;
+  - `map.ready` : la carte peut être cadrée ;
+  - `sheet.content h=` et `sheet.window h=` : hauteurs en px du contenu de la feuille et de sa fenêtre, à chaque
+    changement ;
+  - `sheet.settled state= offset= expected= window= content= handle=` : la feuille s'est arrêtée. `offset` est le haut
+    de la feuille dans sa fenêtre ; `expected` le haut à pleine hauteur (fenêtre − contenu − poignée de 48 dp). Les deux
+    sont égaux quand c'est juste ; `offset` plus grand (de l'ordre de 237 px à 2,625 px/dp) quand la feuille est trop
+    basse ;
+  - `sheet.reexpand reason=content:<h>,insets:<haut>/<bas> state=` : la garde renvoie la feuille à pleine hauteur, et
+    pourquoi.
+- **Lecture** : une feuille trop basse se voit par un dernier `sheet.settled` avec `offset > expected`. Les lignes
+  `sheet.content`, `sheet.window` et `sheet.reexpand` juste avant disent si le contenu ou la fenêtre ont changé après la
+  pose. Leur ordre face à `theme.applied` et `map.ready` situe le moment. Dans les tests, la trace donne
+  `offset=365 expected=365`.
+
+**3. Tuiles de hauteurs différentes** : elles prennent la hauteur de la plus haute, comme sur `n12-5.png`. `ActionTiles`
+et `ActionTile` reçoivent un `modifier` facultatif ; les autres écrans ne changent pas. Test reproduisant tes chiffres :
+162 contre 140 px à 360 dp × 1,0 sans la correction, égales avec.
+
+**4. « Positionnement » à 360 dp × 1,3 (« Bou… », « Expl… »)** : cette branche ne touche pas ce panneau. C'est déjà
+ainsi dans le code de `main` ; je n'y touche pas.
+
+**5. La carte « Ouvrir par défaut » ne revient pas après une recréation** : voulu. Elle est notée « proposée » dès
+qu'elle paraît, une seule fois (question 24 B).
+
+Pour la session qui tient le mode « Opération » : `OperationScreensTest` (« the rhythm of the positions… », ligne 250,
+attente en temps réel) a échoué une fois pendant un `./gradlew check` complet ici, puis est passé seul et au lancement
+suivant. Ce test n'est pas touché par cette branche ; il dépend du temps réel sous charge.
+
+CI verte : run 49549671335 (`270d65b`, contrôle sur émulateur compris).
+
+La question du § 30 reste ouverte (turquoise du thème clair, `img/q-contraste-turquoise.png`).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, zoom dans une bande étroite, tuiles égales, trace de la feuille (270d65b)
+
+## 34. Code, 2026-12-15 : causes trouvées par la trace, turquoise plus foncé (B)
+
+Essai de `270d65b` (0.4.827) avec la trace par la session maître ; corrigé dans `1d9524a` (0.4.828), puis la réponse B
+codée dans `e6ac4b6`.
+
+**1. Point cadré 48 dp trop haut avec la carte « Ouvrir par défaut »** : cause, la carte ajoutait la poignée de 48 dp à
+la hauteur de toute feuille, alors que la feuille sous la carte « Ouvrir par défaut » la dessine dans ce qu'elle mesure.
+Chaque feuille donne maintenant sa hauteur entière, poignée comptée une fois. Test : le haut de la poignée est à
+« écran − hauteur donnée à la carte », avec et sans la carte.
+
+**2. Feuille basse ou cachée après une recréation, et 3. premier lien sans feuille** : même cause, lue dans ta trace.
+Le contenu grandit pendant l'ouverture (709 puis 883 px). La garde lançait `expand()` dans un `LaunchedEffect` lié à la
+hauteur : la hauteur suivante l'annulait, ce qui arrêtait l'animation à mi-chemin (feuille basse) ou avant son départ
+(feuille cachée, `offset=2400`). `expand()` part maintenant de la portée de la composition, sans annulation. La garde
+agit aussi quand la feuille s'arrête plus bas que sa pleine hauteur (`sheet.settled` avec `offset > expected`). Elle
+laisse une feuille que l'utilisateur ferme. La croissance en deux temps ne se reproduit pas sous Robolectric : à revoir
+sur l'émulateur avec la trace (gardée).
+
+**Remarque, icônes des tuiles** : icône et nom alignés en haut dans les deux tuiles ; les icônes sont sur une ligne même
+quand un seul nom tient sur deux lignes (test).
+
+**Turquoise du thème clair, réponse B** (15/12/2026, « Sans réseau 26 ») : #107A76 en thème clair pour :
+
+- les pastilles numérotées de la liste ;
+- les marqueurs numérotés de la carte (redessinés quand le thème change) ;
+- le lien du SMS de « Partager ma position » ;
+- le lien de l'exemple de l'alerte par SMS (le même lien de SMS).
+
+Le thème sombre ne change pas. La pastille du point unique et le reste du turquoise ne changent pas non plus.
+
+Capture à côté de l'aperçu validé : `img/c-turquoise-b.png`. À gauche B de `q-contraste-turquoise.png`, à droite les
+rendus de l'application en thème clair (`LightTurquoiseRenderTest` : liste, « Partager ma position », marqueurs). Le
+#107A76 est relevé au pixel sur la pastille, le lien et le marqueur. La carte elle-même ne se rend pas sous Robolectric :
+le marqueur est l'image que la carte reçoit.
+
+CI verte : run 49640820557 (`e6ac4b6`, contrôle sur émulateur compris).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (e6ac4b6)

@@ -121,6 +121,7 @@ import fr.toolmap.perf.PerfIntent
 import fr.toolmap.photos.PhotosViewModel
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.received.ReceivedViewModel
+import fr.toolmap.received.SheetTrace
 import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SortieDump
@@ -338,6 +339,7 @@ class MainActivity : ComponentActivity() {
         ) {
             TutorialLaunch.clearLeftovers(this)
         }
+        SheetTrace.log("screen.create", "recreated=${savedInstanceState != null}")
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -368,6 +370,7 @@ class MainActivity : ComponentActivity() {
             }
             val formats = Formats(settings)
             val pace by walkPace.model.collectAsState()
+            LaunchedEffect(dark) { SheetTrace.log("theme.applied", "dark=$dark") }
             ToolMapTheme(
                 darkTheme = dark,
                 wallpaperColors = settings.wallpaperColors,

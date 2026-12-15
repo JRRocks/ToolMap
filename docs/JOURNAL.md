@@ -411,6 +411,50 @@
   - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
 - **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 20) — [P41.10.3] Turquoise plus foncé en thème clair (réponse B)
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : coder la réponse de l'utilisateur (15/12/2026, « Sans réseau 26 ») : « turquoise des pastilles et du lien en thème clair : b, plus foncé », fidèlement à `docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png` (B).
+- **Copies** : suite de l'entrée précédente (0.4.828 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : nouvelle couleur `strongAccent` du thème (#107A76 en thème clair, la même que l'accent en thème sombre) pour les pastilles numérotées de la liste « Positions reçues », le lien du SMS de « Partager ma position » et le lien de l'exemple de l'alerte par SMS ; les marqueurs numérotés de la carte prennent #107A76 en thème clair (redessinés quand le thème change) et gardent #168F8B en thème sombre. Le reste du turquoise ne change pas (pastille du point unique, interrupteurs, boutons). Aperçu validé : `q-contraste-turquoise.png` (B), validé le 2026-12-15 ; comparaison : `img/c-turquoise-b.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `LightTurquoiseRenderTest` (rendus en thème clair : liste, « Partager ma position », marqueurs) : #107A76 relevé au pixel ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai sur l'émulateur (thème clair : liste, carte, « Partager ma position ») ; scénario de recréation avec la trace.
+
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 19) — [P41.10.3] Feuille « Position reçue » : causes trouvées par la trace
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `270d65b` (0.4.827) avec la trace : (1) avec la carte « Ouvrir par défaut », le point cadré 48 dp trop haut ; (2) après une recréation, la feuille à pleine hauteur 2 fois sur 36 seulement (cachée 11 fois, plus basse 23 fois) ; (3) 1 premier lien sur 11 sans feuille visible ; remarque : icônes des deux tuiles décalées quand un seul nom tient sur deux lignes.
+- **Copies** : suite de l'entrée précédente (0.4.827 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) la carte ajoutait la poignée de 48 dp à la hauteur de toute feuille, alors que la feuille sous la carte « Ouvrir par défaut » la dessine dans ce qu'elle mesure : chaque feuille donne maintenant elle-même sa hauteur entière, poignée comprise une fois. (2) et (3) même cause, lue dans la trace : le contenu de la feuille grandit pendant son ouverture (709 puis 883 px) ; la garde de 0.4.826 lançait `expand()` dans un `LaunchedEffect` lié à la hauteur, annulé par la hauteur suivante, ce qui arrêtait l'animation à mi-chemin (feuille basse) ou avant son départ (cachée, `offset=2400`), le `show()` de la feuille ayant déjà cédé la place ; avant la garde, l'animation d'ouverture finissait à l'ancienne hauteur (les 90 dp). La garde lance maintenant `expand()` dans la portée de la composition (pas d'annulation), agit aussi quand la feuille s'arrête plus bas que sa pleine hauteur, et laisse une feuille que l'utilisateur ferme. Remarque : les deux tuiles alignent icône et nom en haut (`ActionTile(alignTop)`), les icônes sur une ligne.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReceivedSheetHeightTest` : hauteur donnée à la carte (poignée comptée une fois, carte sans poignée en plus), icônes des tuiles sur une ligne, feuille posée avec `offset` = `expected` dans la trace ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : la croissance du contenu en deux temps pendant l'ouverture ne se reproduit pas sous Robolectric : à revoir sur l'émulateur avec la trace (gardée).
+- **Prochaine étape recommandée** : scénario de recréation sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair.
+
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 18) — [P41.10.3] Trace de diagnostic de la feuille « Position reçue »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : la feuille revenue 90 dp plus bas après une recréation de l'écran (une fois sur deux) n'est pas reproduite dans les tests : la session maître demande de quoi la voir sur l'émulateur, sans rien changer à l'écran.
+- **Copies** : suite de l'entrée précédente (0.4.826 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : `SheetTrace`, lignes logcat d'étiquette `ToolMapSheet` (numéro d'ordre, temps) : création de l'activité (`recreated=`), thème appliqué (`dark=`), carte prête, hauteurs du contenu et de la fenêtre de la feuille, chaque arrêt de la feuille (`state`, `offset` en px, `expected` = fenêtre − contenu − poignée, `window`, `content`), et chaque renvoi à pleine hauteur par la garde (`sheet.reexpand reason=`). Lecture : `adb logcat -s ToolMapSheet`. Aucun changement à l'écran.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReceivedSheetHeightTest` écrit la trace dans sa sortie (`ShadowLog`) : feuille posée avec `offset` égal à `expected` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : trace à retirer quand la cause sera trouvée.
+- **Prochaine étape recommandée** : scénario de recréation sur l'émulateur, trace lue par la session maître ; réponse de l'utilisateur sur le turquoise du thème clair.
+
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 17) — [P41.10.3] Position reçue : zoom dans une bande étroite, feuille à pleine hauteur, tuiles égales
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `dd4a05f` (0.4.824) : (1) au premier lien, avec la carte « Ouvrir par défaut » et « Suivi », la carte reste à l'échelle du monde sur quatre réglages sur cinq ; (2) après une recréation de l'écran, une fois sur deux, la feuille revient 90 dp plus bas, sa dernière rangée hors de l'écran ; (3) les deux tuiles de la rangée d'actions n'ont pas la même hauteur quand un seul nom passe sur deux lignes.
+- **Copies** : suite de l'entrée précédente (0.4.824 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) cause : la bande libre au-dessus de la carte « Ouvrir par défaut » (82 à 109 dp) est plus petite que la marge de cadrage (48 dp de chaque côté) : MapLibre n'avait plus de place et rendait le zoom minimal. Le zoom se calcule maintenant dans `:core` (`MapShift.fitZoom`), dans une bande dont la marge se réduit au quart de sa hauteur (`MapShift.band`) ; une bande de moins de 64 dp (la carte sur les boîtes) laisse les boîtes de côté, puis garde 64 dp au-dessus de la feuille. (2) cause non reproduite sous Robolectric (contenu qui grandit avant, pendant ou après l'ouverture, recréation) ; les deux causes possibles sur le téléphone, liées au moment : la ligne « 1,57 km · cap » qui arrive avec la position après l'ouverture, ou les marges de la fenêtre qui arrivent après sa première mise en page. La feuille revient à sa pleine hauteur quand la hauteur de son contenu ou les marges de la fenêtre changent (pas pendant qu'on la tire vers le bas). (3) les deux tuiles prennent la hauteur de la plus haute (`ActionTiles` et `ActionTile` reçoivent un `modifier` facultatif, les autres écrans ne changent pas), comme sur `n12-5.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapShiftTest` (zoom d'une boîte de 500 m dans 100 dp, bandes étroite et couverte) ; `ReceivedSheetHeightTest` en rendu natif, police du système : tuiles égales à 360 dp × 1,0 (162 contre 140 px sans la correction), feuille qui grandit avant, pendant et après l'ouverture ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : (2) à revérifier sur l'émulateur (recréation de l'écran, feuille ouverte). Le panneau « Positionnement » n'est pas touché par cette branche (« Bou… », « Expl… » à 360 dp × 1,3 : déjà ainsi avant).
+- **Prochaine étape recommandée** : essai sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 16) — [P41.10.3] Position reçue : la carte se place dessus, même en « Suivi »
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `6929956` (0.4.823) conforme sur un émulateur démarré à froid ; vu une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée à l'échelle du monde (1:12 324 449). La spécification (§ 2.3) veut la carte « centrée sur le point ».

@@ -265,7 +265,7 @@ private fun MessageCard(link: String) {
             Text(
                 link,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.toolMap.accent,
+                color = MaterialTheme.toolMap.strongAccent,
                 textDecoration = TextDecoration.Underline,
             )
             Text(

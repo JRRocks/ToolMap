@@ -287,9 +287,12 @@ internal fun StateIcon(
 
 /** A row of [ActionTile]s, which share its width. */
 @Composable
-internal fun ActionTiles(content: @Composable RowScope.() -> Unit) {
+internal fun ActionTiles(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp),
+        modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
@@ -314,8 +317,10 @@ internal fun RowScope.ActionTile(
     danger: Boolean = false,
     /** The colour of [icon] when it differs from the text's (the red sign of « Éviter cette zone »). */
     iconTint: Color? = null,
-    /** Where the tile stands for the tutorial (`tutorialTarget`, P41.17.3). */
+    /** Where the tile stands for the tutorial (`tutorialTarget`, P41.17.3); its height in a row of equal tiles. */
     modifier: Modifier = Modifier,
+    /** In a row of tiles made as high as each other: icon and name from the top, the icons of the row on one line. */
+    alignTop: Boolean = false,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -345,7 +350,7 @@ internal fun RowScope.ActionTile(
         Column(
             Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = if (alignTop) Arrangement.Top else Arrangement.Center,
         ) {
             Icon(icon, contentDescription = null, tint = iconTint ?: LocalContentColor.current)
             Spacer(Modifier.height(5.dp))
