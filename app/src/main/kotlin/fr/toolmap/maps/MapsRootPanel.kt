@@ -80,6 +80,7 @@ import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.FilledTonalButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
+import kotlinx.coroutines.Dispatchers
 
 /** What the root panel can ask the map screen to do (screens it cannot open itself). */
 class MapsRootActions(
@@ -141,8 +142,11 @@ fun MapsRootPanel(
     /** « Selon le bulletin » of the sheet of IGN Pentes (P41.1.8.3); null while the bulletins are off. */
     onBulletinOpacity: ((layerId: String, on: Boolean) -> Unit)? = null,
 ) {
-    val favorites by vm.favorites.collectAsStateWithLifecycle()
-    val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle()
+    // The favourites change on Dispatchers.IO (the store writes its files there): they are collected on the main thread,
+    // so that the panel is never recomposed from that thread where the dispatcher of the effects does not dispatch (the
+    // compose tests: CalledFromWrongThreadException, P36.8).
+    val favorites by vm.favorites.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
+    val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
     val offline by vm.offline.collectAsStateWithLifecycle()
     val coverage by vm.coverage.collectAsStateWithLifecycle()
     val sources by maps.sources.collectAsStateWithLifecycle()

@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-15 — Session de codage P41 pente — [P36.8] Test instable des favoris corrigé à sa cause (collecte sur le fil principal)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : rendre verte la CI du commit 3fcdf6a, rouge deux fois sans lien avec lui.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Premier passage : téléchargement de l'émulateur coupé sur la machine de GitHub (panne de réseau, pas d'échec du code) ; job relancé.
+  - Second passage : `MapsRootPanelTest` « … Rétablir l'original, and only that one » (`CalledFromWrongThreadException`), le test instable noté le 2026-11 (`docs/revue-2026-11.md`, ligne `WorkspaceStore`). Corrigé à sa cause : `MapsRootPanel` collecte les favoris et les favoris masqués sur `Dispatchers.Main.immediate`, et non plus sur le fil IO du magasin quand le répartiteur des effets ne change pas de fil (tests Compose). Rien ne change pour l'utilisateur.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : défaut jamais reproduit en local (dix passages, et un essai de 150 changements depuis un autre fil, retiré) ; après la correction, tests de `fr.toolmap.maps` verts cinq fois de suite ; `./gradlew check assembleDebug` vert ; rapport § 68.
+- **Problèmes / dette technique** : la ligne `WorkspaceStore` de `docs/revue-2026-11.md` reste ⬜ (hors des lignes de cette session) : à passer à ✅ par la session principale si la CI reste verte.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 36 ».
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Chiffres des massifs replacés après le glissement du centre, au-dessus du panneau d'un outil
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : vérifier deux défauts possibles des chiffres des massifs, relevés à la lecture du code par la session de la version d'essai (son point 17) ; corriger ceux qui se confirment.

@@ -3087,3 +3087,41 @@ pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du b
 recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
 `rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
 32 à 36.
+
+## 68. 2026-12-15 : CI du commit 3fcdf6a et test instable des favoris
+
+Le run « CI » du commit 3fcdf6a (§ 67) a échoué deux fois, sans rapport avec mes changements :
+
+- **Premier passage** : compilation, tests et lint verts. Le contrôle sur émulateur n'a pas démarré, parce que le
+  téléchargement de l'émulateur par la machine de GitHub a été coupé (« Failed to download package archive for
+  emulator: closed »). C'est une panne de réseau, pas un échec du code : j'ai relancé le job.
+- **Second passage** : le test `MapsRootPanelTest` « … Rétablir l'original, and only that one » a échoué
+  (`CalledFromWrongThreadException`). C'est le test instable déjà noté au journal et dans `docs/revue-2026-11.md`
+  (ligne `WorkspaceStore`, P36.8, ⬜). La règle est de le corriger, pas de le relancer : je l'ai corrigé à sa cause.
+
+**Cause.** Le magasin des favoris met à jour son flux depuis `Dispatchers.IO`. Dans les tests Compose, les effets
+tournent sur un répartiteur qui ne change pas de fil. Le collecteur du panneau (`collectAsStateWithLifecycle`)
+reprend donc sur le fil IO, et la recomposition peut y reprendre et toucher la vue. Dans l'application, le
+collecteur tourne toujours sur le fil principal : l'utilisateur ne voit pas de différence.
+
+**Correction.** Le panneau collecte les favoris et les favoris fournis masqués sur `Dispatchers.Main.immediate`
+(`MapsRootPanel`). Le flux du modèle de vue ne change pas. Le relais `stateIn` essayé avant cassait les `waitUntil` de
+quatre tests ; ici, `vm.favorites.value` reste à jour aussitôt.
+
+**Vérifications.** Le défaut ne s'est pas reproduit en local, ni en dix passages avant la correction, ni avec un
+essai qui change les favoris depuis un autre fil cent cinquante fois (essai retiré). Il n'apparaît que sur la machine
+de la CI, plus lente. Après la correction : cinq passages de tous les tests de `fr.toolmap.maps` verts, puis
+`./gradlew check assembleDebug` vert. La ligne de `docs/revue-2026-11.md` est hors de mes lignes : je la laisse à la
+session principale.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3,
+chiffres des massifs avec le panneau d'un outil.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp), « Pente 34 » (couleur de la pastille de
+valeur en thème clair), « Pente 35 » (comment masquer le bandeau du risque : A une bande d'une ligne, recommandé, B la
+pastille « Légende », C une pastille du risque) et « Pente 36 » (titre du bandeau au texte agrandi : A deux lignes,
+recommandé, B le massif sur la ligne des niveaux) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png`, `rendus/65-pastilles-contraste.png` et les écrans `66-*`, questions.md, questions
+32 à 36.
