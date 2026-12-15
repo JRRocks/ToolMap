@@ -178,7 +178,13 @@ private fun SheetWithBanner(
         return
     }
     if (banner == null) {
-        ModalBottomSheet(onDismissRequest = onDismiss, scrimColor = Color.Transparent) {
+        // At its full height from the start: half open, a short screen or a large font cuts the row « Enregistrer
+        // comme waypoint · Copier les coordonnées » (as on `n12-5.png`, the sheet shows it whole).
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            scrimColor = Color.Transparent,
+        ) {
             Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() }
         }
         return
