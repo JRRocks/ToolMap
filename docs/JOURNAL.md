@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 16) — [P41.10.3] Position reçue : la carte se place dessus, même en « Suivi »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `6929956` (0.4.823) conforme sur un émulateur démarré à froid ; vu une fois : au premier lien après l'installation, « Suivi » allumé, la carte derrière la feuille est restée à l'échelle du monde (1:12 324 449). La spécification (§ 2.3) veut la carte « centrée sur le point ».
+- **Copies** : suite de l'entrée précédente (0.4.823 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : cause : en « Suivi », la caméra suit la position ; au premier lancement le suivi s'allume après le cadrage de la position reçue et l'annule (sans position encore, la carte reste où elle était), et chaque nouvelle position ramènerait ensuite la carte sur l'utilisateur. Le cadrage d'une position reçue arrête le suivi, comme un glissé de la carte mais sans le retour automatique (le bouton de position le relance) ; il se refait quand la position s'allume après lui.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : pas de test automatique (MapLibre ne tourne pas sous Robolectric) : à voir sur l'émulateur, installation neuve, « Suivi » allumé.
+- **Prochaine étape recommandée** : essai sur l'émulateur ; réponse de l'utilisateur sur le turquoise du thème clair ; modem de l'émulateur pour P41.9.5.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 15) — [P41.10.3] Position reçue : panneaux fermés, carte « Ouvrir par défaut » une seule fois
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `3789b1d` (0.4.822) conforme ; deux observations sur un émulateur surchargé : la carte « Ouvrir par défaut » revenue au second lien de la page (`smoke.sh`), et un lien reçu qui laisse ouvert le panneau « Positionnement ».
