@@ -20,6 +20,51 @@
 
 ---
 
+## 2026-12-15 — P41, suite 40 : essai 16 (« Sans réseau » renvoyé, relief conforme), version d'essai 0.4.1209 prête, essai 17 lancé (Claude, session maître sur le poste)
+
+**Objectif** : essayer les corrections de « Sans réseau » et du relief ; relayer les réponses de la version d'essai aux remarques de l'essai 15 ; essayer la nouvelle version d'essai.
+
+**Essai 16** (émulateur du poste sans fenêtre, sous-agent ; feuilles relues par la session maître) :
+- **Partie A, « Sans réseau » 270d65b (0.4.827) : défauts.**
+  - Smoke vert.
+  - Conformes :
+    - cadrage du premier lien : plus de 1:12 millions (1:46 960 à 1:109 248 selon le réglage) ;
+    - état « libre » ;
+    - liens suivants entre 1:11 238 et 1:32 045 ;
+    - « Positionnement » fermé par un lien reçu, 4 fois sur 4 ;
+    - tuiles d'action de même hauteur ;
+    - rangée d'actions entière à 360 dp × 1,3.
+  - Défauts renvoyés à la session, avec les mesures et les traces `ToolMapSheet` :
+    1. avec la carte « Ouvrir par défaut », le point reçu est cadré environ 48 dp trop haut : caché sous la pastille d'échelle à 411 dp × 1,3, sous la barre d'état à 360 dp × 1,3 ;
+    2. après une recréation, la feuille « Position reçue » ne revient à pleine hauteur que 2 fois sur 36 : cachée 11 fois, plus basse d'environ 90 dp 23 fois. Le contenu grandit après le dernier `sheet.reexpand`, et le garde ne fait rien à l'état `Hidden` ;
+    3. une fois sur 11, le premier lien n'a montré aucune feuille : un voile gris pendant 93 s, que Retour ferme.
+  - Remarque : les icônes des tuiles sont décalées de 8 à 11 dp quand les deux libellés n'ont pas le même nombre de lignes.
+- **Partie B, relief fab1a79 (0.4.631) : conforme.**
+  - La date reste à 9,3 dp au moins des disques des flèches dans tous les réglages (run 14 : −1,3 dp).
+  - « › » → « Maintenant » : 8,0 dp ; 7,6 dp (20 px) à 411 dp, un arrondi.
+  - Touchers à droite de « › » : jour suivant 12 fois sur 12.
+  - Heures sous le curseur : aucune ne touche une autre (plus petit écart 10,3 dp) ; le 30 septembre à 360 dp × 1,3, « 19:15 » est seul au bout.
+  - Le mois coupé à 360 dp × 1,3 relève de la question « Soleil 20 » : non compté.
+- État final : émulateur arrêté ; mémoire du poste au plus 83,6 %.
+
+**Version d'essai**, réponses aux cinq remarques de l'essai 15 (rapport de la session, § 3.18). La 0.4.1208 n'a pas eu d'APK : sa CI a été annulée par le push suivant. Puis la 0.4.1209 (c40633cf, CI 739 verte) :
+1. la carte d'un écran refait reprend sa caméra dès la première image : plus de vue par défaut pendant une recréation ;
+2. la marge du panneau d'un outil est donnée au chargement du style : plus de glissement de 300 ms après une recréation, chiffres des massifs à leur place ;
+3. carte vide et crédits sous la feuille « Réseau mobile » : non reproduits dans le cloud, à trancher à l'essai 17 ;
+4. contraste des pastilles turquoise : c'est la question « Pente 34 », dont la réponse vaudra pour toute l'application ;
+5. « xml.sax.feature_external_dtd » : choix 1, décidé par la session maître (sujet de journal, invisible pour l'utilisateur). La fonction n'est demandée qu'à Xerces ; test `SafeSaxTest`.
+
+**Suites données** :
+- Le point 17 de la version d'essai est transmis à la pente : les chiffres des massifs ne sont pas replacés après le glissement du panneau d'un outil, et leur partie libre s'arrête en haut de la barre, pas du panneau. La pente l'a corrigé (3fcdf6a, 0.4.446) ; sa CI est en cours.
+- Demandé à la version d'essai pour la 0.4.1210 : reprendre le relief fab1a79, et la pente 3fcdf6a quand elle sera prête ; pas « Sans réseau » 270d65b.
+
+**Outils** : l'artefact de debug du relief avait été supprimé par le nettoyage d'une autre exécution. L'exécution relancée l'a refait, et il a été récupéré. Le récupérateur d'APK et la surveillance des branches sont relancés.
+
+**En cours** : essai 17 sur l'émulateur de la version d'essai 0.4.1209 : mise à jour par-dessus la 0.4.1207, recréations, chiffres des massifs, remarque 3, journal. Si elle est conforme, elle ira sur le Drive.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai 17 ; mettre la 0.4.1209 sur le Drive si elle est conforme ; essayer la 0.4.1210, puis les corrections de « Sans réseau ».
 ## 2026-12-15 — P41, suite 39 : version d'essai 0.4.1207 conforme sur l'émulateur et mise sur le Drive, 9e page complétée, essai 16 lancé (Claude, session maître sur le poste)
 
 **Objectif** : essayer sur l'émulateur la version d'essai 0.4.1207 (les neuf fonctions réunies) avant de la donner pour le téléphone ; compléter la 9e page de choix ; enchaîner l'essai des corrections de « Sans réseau » et du relief.
