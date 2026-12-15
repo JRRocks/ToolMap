@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -233,7 +234,11 @@ internal fun WaypointShareSheet(
 ) {
     // Without a photo ToolMap reads, only in a group: « Fichier GPX » and « Envoyer au groupe » (§ 9).
     val photos = photoCount > 0
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Opened whole: with a large font on a small screen, half open put the last line under the gesture bar.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         SheetContent(
             title = stringResource(R.string.waypoint_share_title, name),
             subtitle =
@@ -289,7 +294,11 @@ internal fun WaypointExportSheet(
     onGpx: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Opened whole: with a large font on a small screen, half open put the last line under the gesture bar.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         SheetContent(
             title = stringResource(R.string.waypoint_export_title, name),
             subtitle = stringResource(R.string.waypoint_export_subtitle),

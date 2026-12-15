@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-15 — Session 129 (suite) — [P41.14] Carte détruite plus appelée, feuilles ouvertes en entier, précision de la carte
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger l'essai de 5a6d9fa (0.4.923) : la carte détruite appelée sans fin après une recréation de l'écran, « Partager » à moitié ouvert sous la barre de gestes, la précision de « Nouveau waypoint » différente de celle de la carte.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Avant la destruction de la carte, `MapController.detach()` éteint le composant de position et oublie la carte et son style ; un rappel arrivé après est ignoré. MapLibre n'est plus appelé une fois la vue détruite (`getMetersPerPixelAtLatitude`, `jumpTo`…).
+  - « Partager », « Partager le waypoint », « Ajouter une photo » et « Nouvelle bibliothèque » s'ouvrent en entier, comme les autres feuilles de l'application.
+  - La puce de « Nouveau waypoint » et les photos lisent la dernière position reçue par l'application (celle de la puce « ± » de la carte, `AltitudeService.lastFix`), et non plus la dernière position du composant de MapLibre (une position du réseau, vieillie pendant que la carte est couverte).
+- **Aperçus validés** : sans objet (rien de visible ne change par rapport aux aperçus).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `MapViewTeardownTest` (le contrôleur est détaché avant la destruction de la vue), `LargeFontTest` (la dernière ligne de « Partager » au-dessus de la barre de gestes : échoue sans la correction), `AltitudeServiceTest` (dernière position) ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : pas d'émulateur dans le conteneur : la recette de la recréation (densité 480 puis 420) reste à refaire sur l'émulateur. La carte noire puis la France entière après un changement de police n'a pas été reproduite.
+- **Prochaine étape recommandée** : refaire la recette sur l'émulateur ; réponse à « Waypoints 24 », puis son code.
+
+---
+
 ## 2026-12-15 — Session 129 (suite) — [P41.14] Grande police et thème changé : textes entiers, cônes sans erreur
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : lire en entier les feuilles et la fenêtre des photos à une police de 1,3, et ne plus signaler d'erreur quand on change de thème avec « Direction de la photo » ouvert.

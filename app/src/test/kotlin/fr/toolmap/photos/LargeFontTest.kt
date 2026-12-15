@@ -56,6 +56,25 @@ class LargeFontTest {
         assertWhole("Avec une photo réduite (10 Ko) ; dans un groupe seulement")
     }
 
+    /** On a small screen the sheet is taller than half of it: it opens whole, its last line above the bottom. */
+    @Test
+    @Config(qualifiers = "fr-rFR-w320dp-h700dp-xxhdpi")
+    fun `« Partager » opens whole on a small screen`() {
+        show {
+            WaypointShareSheet("Aiguille du Midi", 3, 10_800_000L, onPhotos = {}, onKmz = {}, onGpx = {}, onDismiss = {
+            }, onGroup = {})
+        }
+        val last =
+            rule.onNodeWithText(
+                "Sans les photos, comme aujourd'hui",
+                useUnmergedTree = true,
+            ).fetchSemanticsNode()
+        // Half open, the line ends on the screen's edge, under the gesture bar (48 dp at most).
+        val density = last.layoutInfo.density.density
+        val above = 700 * density - GESTURE_BAR_DP * density
+        assertTrue(last.boundsInWindow.bottom <= above, "bottom ${last.boundsInWindow.bottom}, above $above")
+    }
+
     // A text field in a dialog never lets Robolectric go idle on a screen wider than 320 dp (LibraryCreateRenderTest):
     // the dialog is laid out on a 320 dp screen, the narrowest.
     @Test
@@ -126,3 +145,5 @@ class LargeFontTest {
         const val SETTLE_MS = 1_000L
     }
 }
+
+private const val GESTURE_BAR_DP = 48

@@ -115,6 +115,9 @@ class MapController(
     private var mapping: ZoomMapping = ZoomMapping.STANDARD
     private var locationActivated = false
 
+    /** True once the view was destroyed ([detach]), until a view is attached again. */
+    private var detached = false
+
     /** The « Map canvas settings » the gestures follow (P11.8), and whether the user locked the screen. */
     private var canvas = MapCanvasSettings()
     private var gesturesLocked = false
@@ -204,7 +207,10 @@ class MapController(
         // The previous drawing of a re-banded layer goes once the map has drawn its new state completely.
         mapView.addOnDidFinishRenderingFrameListener { _, _, _ -> if (ghosts.isNotEmpty()) ghostFrameSeen = true }
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
+        detached = false
         mapView.getMapAsync { m ->
+            // A view destroyed before its map was ready: nothing to do with that map.
+            if (detached) return@getMapAsync
             map = m
             m.uiSettings.apply {
                 // The app draws its own compass, attribution and scale bar.
@@ -215,6 +221,7 @@ class MapController(
             applyGestures()
             m.setMaxZoomPreference(MAX_CAMERA_ZOOM)
             m.setStyle(Style.Builder().fromJson(StyleApplier.BASE_STYLE)) { loaded ->
+                if (detached) return@setStyle
                 style = loaded
                 moveTo(initial)
                 m.addOnCameraMoveListener {
@@ -249,6 +256,27 @@ class MapController(
                 isReady = true
             }
         }
+    }
+
+    /**
+     * Lets go of the map just before its view is destroyed (the screen recreated for another theme, another text size,
+     * essai du 2026-12-15): the position marker is switched off, which stops its location updates and its animations,
+     * and nothing of this controller reaches the destroyed map any more (MapLibre logged « after the MapView was
+     * destroyed » many times a second, `getMetersPerPixelAtLatitude`, `jumpTo`). What is drawn stays kept, for a
+     * controller that would attach again.
+     */
+    @SuppressLint("MissingPermission")
+    fun detach() {
+        detached = true
+        relockHandler.removeCallbacks(relock)
+        val m = map
+        if (m != null && locationActivated) {
+            catchReported("map.location.detach") { m.locationComponent.isLocationComponentEnabled = false }
+        }
+        map = null
+        style = null
+        locationActivated = false
+        isReady = false
     }
 
     /**
