@@ -1,8 +1,8 @@
 package fr.toolmap.core.layers
 
-import fr.toolmap.core.datalayer.DataSet
-import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.DataSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -222,7 +222,16 @@ class WorkspaceTest {
             assertEquals(null, layer.dataParams)
             assertEquals(null, layer.displayMinZoom)
             assertEquals(null, layer.displayMinElevation)
-            assertEquals(if (layer.sourceId == DataSet.NETWORK.sourceId) BlendMode.MULTIPLY else BlendMode.NORMAL, layer.blend)
+            assertEquals(
+                if (layer.sourceId ==
+                    DataSet.NETWORK.sourceId
+                ) {
+                    BlendMode.MULTIPLY
+                } else {
+                    BlendMode.NORMAL
+                },
+                layer.blend,
+            )
         }
         // Applied, it gives the five layers in that order, the network as a layer just added from the catalogue.
         val stack = couverture.toStack { true }.stack

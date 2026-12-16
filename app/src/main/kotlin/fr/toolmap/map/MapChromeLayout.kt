@@ -344,7 +344,6 @@ internal fun MapTopParts(
 /** The gap between two chips of the top right corner (the recording, the « Légende » pill), that of the boxes. */
 private val TOP_PARTS_GAP = 6.dp
 
-
 /**
  * [onSizeChanged] for the height of a panel that [MapBottomChrome] reads in its `lift`: the change reaches the credits
  * and the buttons of the right in the same layout pass. A state written while measuring is seen by the layouts that

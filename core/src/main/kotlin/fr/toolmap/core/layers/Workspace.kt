@@ -1,9 +1,9 @@
 package fr.toolmap.core.layers
 
-import fr.toolmap.core.datalayer.DataSet
-import fr.toolmap.core.datalayer.DataLegend
-import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable

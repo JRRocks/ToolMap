@@ -123,7 +123,14 @@ class CoverageUnionTest {
                 val dLat = 20_000.0 * cos(bearing) / METRES_PER_DEGREE
                 val dLon = 20_000.0 * sin(bearing) / (METRES_PER_DEGREE * cos(Math.toRadians(centreLat)))
                 val op = Operator.entries[k % 4]
-                AntennaSite(10L + k, centreLat + dLat, centreLon + dLon, 30.0, "S$k", listOf(antennas(op, "LTE 800", "GSM 900")))
+                AntennaSite(
+                    10L + k,
+                    centreLat + dLat,
+                    centreLon + dLon,
+                    30.0,
+                    "S$k",
+                    listOf(antennas(op, "LTE 800", "GSM 900")),
+                )
             }
         val relief = ReliefGrid(SyntheticRelief(lat, lon, elevation = { e, n -> 1_000.0 + 0.004 * e - 0.003 * n }))
         // A first scan warms the JVM up; the second is measured.

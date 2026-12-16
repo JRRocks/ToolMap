@@ -45,7 +45,9 @@ class CouvertureFavoriteTest {
                 state = state,
                 maps = fixture.maps,
                 vm = fixture.vm,
-                actions = MapsRootActions(onOpenAvailable = {}, onSaveArea = {}, onOpenDownloads = {}, onOpenStorage = {}),
+                actions =
+                    MapsRootActions(onOpenAvailable = {
+                    }, onSaveArea = {}, onOpenDownloads = {}, onOpenStorage = {}),
                 currentZoom = 12.0,
                 maxHeight = 1900.dp,
             )
