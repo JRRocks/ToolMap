@@ -37,6 +37,7 @@
   - `ReliefTilesTest.aShadowOfATimeNoLongerShownIsGivenUp` retiré avec `show`.
   - `ReliefTilesTest` : le relevé des tuiles lues est maintenant sûr entre fils (`ConcurrentHashMap`) : deux calculs à la fois l'écrivaient, `ConcurrentModificationException` vue une fois dans `aPlaybackComputesFewShadowsAtOnce` (test instable de 9fd21b52, cause corrigée).
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49728251517 (commit ea577c65) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : la question Soleil 23 (rapport § 45) reste ouverte. Le paramètre `followsMap` de la version d'essai 0.4.1214 (commit 13f3515e) n'a plus d'objet sans `show` : à retirer en réunissant.
 - **Prochaine étape recommandée** : l'essai de la lecture sur l'émulateur (une ombre à chaque pas, jamais de carte vide ; mémoire) ; la réponse Soleil 23.
 

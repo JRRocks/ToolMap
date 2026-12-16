@@ -2122,3 +2122,6 @@ Code prêt pour l'essai : P41.4.5, mémoire bornée pendant la lecture ▶ (9fd2
    normale montrent une ligne, ce qui reste vrai à ×1,0. Sur une ligne à ×1,3, il faudrait environ 145 dp au segment
    (✓, écart, texte, marges) pour environ 126 dp disponibles : ce serait un autre aspect (segments inégaux ou texte plus
    petit). Rien changé.
+- CI GitHub run 49728251517 (commit ea577c65) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16968840858) de ce run, version 0.4.635.
+
+Code prêt pour l'essai : P41.4.5, l'ombre gardée pendant la lecture ▶ jusqu'à la suivante (ea577c65)
