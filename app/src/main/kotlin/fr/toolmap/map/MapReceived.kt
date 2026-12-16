@@ -209,7 +209,12 @@ internal fun FrameReceived(
         val p = text.selected?.let { positions.getOrNull(it) }
         val box =
             if (p != null) {
-                FrameBox(p.lat - POINT_HALF_SPAN, p.lon - POINT_HALF_SPAN, p.lat + POINT_HALF_SPAN, p.lon + POINT_HALF_SPAN)
+                FrameBox(
+                    p.lat - POINT_HALF_SPAN,
+                    p.lon - POINT_HALF_SPAN,
+                    p.lat + POINT_HALF_SPAN,
+                    p.lon + POINT_HALF_SPAN,
+                )
             } else {
                 FrameBox(
                     positions.minOf { it.lat },

@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-16 — Session P41 « sans réseau » (code, suite 24) — [P41.10.4, P41.10.5] Position reçue : point à droite des pastilles au premier lien, garde de la feuille avec la carte, aucun mot coupé à la police 2,0
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commits `[P41.10.5]` (mots coupés), `[P41.10.4]` (cadrage), `[P41.10.5]` (garde) et celui de cette entrée.
+- **Objectif** : les trois écarts de l'essai de 0.4.1214 (run 20) remontés par la session maître : au premier lien avec la carte « Ouvrir par défaut », le point reçu tombait sous les pastilles (105 dp trop à gauche) ; la garde de la feuille y comptait la barre de navigation deux fois (+63 px à 411 dp, +72 px à 360 dp) ; à la police 2,0, « waypoint » était coupé dans la tuile « Enregistrer comme waypoint ».
+- **Copies** : suite de l'entrée précédente (0.4.833 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : la carte se recadre une fois quand la droite des pastilles (ou le bas des barres) devient connue (`FrameReceived`), pas à chaque pixel ; la position attendue du haut de la feuille ne retire plus la barre de navigation quand le contenu la porte déjà (`expectedSheetTop`, feuille avec sa carte) ; les tuiles de la feuille passent sur trois lignes au plus et la feuille défile quand l'écran est trop court (choix par défaut), sans mot coupé.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `FrameReceivedTest` (recadrage quand la droite des pastilles arrive, pas pour un pixel), `ExpectedSheetTopTest` (avec et sans la carte), `ReceivedSheetHeightTest` « aucun mot coupé à la police 2,0 » : chacun rouge avec le code d'avant, vert ensuite ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : nouvel essai par la session maître sur l'émulateur (premier lien avec la carte, 360 dp ×1,3 ; police 2,0).
+
 ## 2026-12-16 — Session P41 « sans réseau » (code, suite 23) — [P41.11.2 à P41.11.6] Radio LoRa MeshCore : tout ce qui se code sans la radio
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commits `[P41.11.3]`, `[P41.11.5]`, `[P41.11.4]`, `[P41.11.2]`, `[P41.11.4]` (Bluetooth et partage), `[P41.11.6]` (écrans) et celui de cette entrée.
 - **Objectif** : changement de méthode demandé par l'utilisateur le 2026-12-16 (par la session maître) : coder jusqu'au bout sans questions, choix par défaut recommandés, version d'essai avec la liste de ce qui a changé ; pour cette session, la radio LoRa sans le matériel.
