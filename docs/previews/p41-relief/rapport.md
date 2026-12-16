@@ -2085,3 +2085,6 @@ Essai 19 de la session maître : `OutOfMemoryError` dans `ShadowSweep.tile` (par
   - après la correction : 2 calculs à la fois au plus ; pic du tas relevé entre 276 et 320 Mo avec 512 Mo de tas (déchets pas encore ramassés compris, le ramasse-miettes n'ayant pas à se presser) ; avec un tas limité à 192 Mo comme sur l'émulateur de l'essai, le test passe, pic relevé 187 Mo, sans manque de mémoire.
 - Le test échoue avec l'ancien code (manque de mémoire) ; `aShadowOfATimeNoLongerShownIsGivenUp` vérifie l'abandon d'une tuile d'une heure qui n'est plus affichée.
 - À vérifier à l'essai : le tas pendant 20 s de lecture sur l'émulateur (même relevé que l'essai 19).
+- CI GitHub run 49698846557 (commit 9fd21b52) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16956450889) de ce run, version 0.4.633.
+
+Code prêt pour l'essai : P41.4.5, mémoire bornée pendant la lecture ▶ (9fd21b52)

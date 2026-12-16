@@ -35,6 +35,7 @@
   - `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` (nouveau) : 10 pas de lecture, 16 tuiles par pas, 64 appels à la fois. Avant la correction : `OutOfMemoryError: Java heap space` dans la JVM de test (tas de 512 Mo). Après : 2 ombres à la fois au plus, pic du tas relevé de 276 à 320 Mo avec 512 Mo (déchets pas encore ramassés compris), et le test passe aussi avec un tas limité à 192 Mo comme sur le téléphone de l'essai (essai fait à la main, pic 187 Mo).
   - `ReliefTilesTest.aShadowOfATimeNoLongerShownIsGivenUp` (nouveau).
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49698846557 (commit 9fd21b52) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : la question Soleil 23 (rapport § 45) reste ouverte.
 - **Prochaine étape recommandée** : l'essai de la lecture sur l'émulateur (mémoire relevée pendant 20 s) ; la réponse Soleil 23.
 
