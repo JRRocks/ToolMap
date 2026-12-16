@@ -477,6 +477,15 @@
   <string name="point_target">Définir comme cible</string>
   <string name="point_waypoint">Créer un waypoint…</string>
   <string name="point_measure">Mesurer depuis ici</string>
+  <!-- The network line of the centre point (P41.12.8, spec § 4.8) -->
+  <string name="center_network_options">Options du réseau</string>
+  <string name="center_network_nearest">Réseau le plus proche</string>
+  <string name="center_network_all">Tous les opérateurs ici</string>
+  <string name="center_network_settings">Réseau affiché…</string>
+  <string name="center_network_compute">Calculer ici · ≈\u00A0%1$s</string>
+  <string name="center_network_target">Réseau %1$s moyen</string>
+  <string name="center_network_here">%1$s : %2$s ici</string>
+  <string name="center_network_none">Pas de réseau %1$s moyen à moins de 5\u00A0km</string>
   <string name="point_relief">Soleil et vue d\'ici</string>
   <string name="point_copy">Copier</string>
   <string name="point_share">Partager ce point</string>

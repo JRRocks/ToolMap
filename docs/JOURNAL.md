@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-16 — Session 138 (codage `p41-couches`, suite) — [P41.12.8] Le réseau au point central
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b4dead7d`. Commit de cette entrée.
+- **Objectif** : la ligne du réseau dans le menu du point central et ses options (aperçus validés 05, note 10).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - quand le calque « Réseau mobile » est dessiné, le bloc du haut du menu du point central gagne la ligne « Free :
+    bon · tous les réseaux : bon ▾ » (opérateur montré par le calque, puis tous les réseaux) ;
+  - ses options : « Réseau le plus proche » (case la plus proche où l'opérateur passe « moyen » ou mieux, à 5 km au
+    plus, à partir du point central ; elle devient la cible d'« Aller vers », nommée « Réseau Free moyen » ; déjà
+    « moyen » ici : « Free : bon ici » ; rien : « Pas de réseau Free moyen à moins de 5 km »), « Tous les opérateurs
+    ici » (une ligne par opérateur jusqu'à la fermeture du menu), « Réseau affiché… » ;
+  - pas encore calculé : « Réseau pas encore calculé ici ▾ », options « Calculer ici · ≈ 4,4 Mo » (grisé hors ligne)
+    et « Réseau affiché… » ;
+  - la ligne lit les niveaux calculés ; en mode Carte ARCEP, elle dit ce que dit le calcul (choix par défaut).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkAtPointTest` (classe de la case, case la plus proche, 5 km), `CenterNetworkTest`
+  (ligne, options, actions, pas calculé, hors ligne ; rendus `code-05-*` conformes aux aperçus 05) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.10, membre silencieux.
+
 ## 2026-12-16 — Session 137 (codage `p41-couches`, suite) — [P41.12.6] Calcul du réseau mobile dans les Téléchargements, âge des données et Stockage
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `f694642c`. Commit de cette entrée.
 - **Objectif** : finir P41.12.6 sans attendre de réponse (méthode du 16/12/2026 : chaque question ouverte prend la

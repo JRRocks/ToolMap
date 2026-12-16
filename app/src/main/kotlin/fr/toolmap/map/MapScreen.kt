@@ -127,6 +127,7 @@ import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.network.AntennaSite
 import fr.toolmap.core.network.AntennaSummary
+import fr.toolmap.core.network.CoverageClass
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.PeerState
@@ -179,6 +180,7 @@ import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.antennaText
+import fr.toolmap.datalayers.operatorName
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -1746,7 +1748,9 @@ fun MapScreen(
                 onDismiss = { pointMenu = false },
                 menu = {
                     val centre = controller.liveCamera
+                    val network = centerNetwork(vm, maps, legendSections, controller, navigation, snackbar)
                     CenterQuickMenu(
+                        network = network,
                         lat = centre.lat,
                         lon = centre.lon,
                         terrainElevation = tracks::terrainElevation,
@@ -3183,5 +3187,65 @@ private fun BoxScope.DataSettingsLayer(
         onParams = { vm.setDataParams(layer.id, it) },
         onClose = maps::closeConditions,
         modifier = panelModifier,
+    )
+}
+
+/**
+ * The network line of the centre point (P41.12.8, spec § 4.8), when the network layer is drawn: its classes, « Réseau
+ * le plus proche » (the target of « Aller vers »), « Tous les opérateurs ici », « Calculer ici » and « Réseau affiché… ».
+ */
+@Composable
+private fun centerNetwork(
+    vm: MapViewModel,
+    maps: MapsViewModel,
+    sections: List<LegendSection>,
+    controller: MapController,
+    navigation: NavigationViewModel,
+    snackbar: SnackbarHostState,
+): CenterNetwork? {
+    val section = sections.firstOrNull { it.dataSet == DataSet.NETWORK } ?: return null
+    val context = LocalContext.current
+    val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+    val operator = NetworkParams.operatorShown(section.params, sim)
+    val work by vm.networkWork.state.collectAsStateWithLifecycle()
+    val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val name = operatorName(operator)
+    val target = stringResource(R.string.center_network_target, name)
+    val none = stringResource(R.string.center_network_none, name)
+    val words =
+        mapOf(
+            CoverageClass.GOOD to stringResource(R.string.network_class_good),
+            CoverageClass.FAIR to stringResource(R.string.network_class_medium),
+        )
+    val hereText = stringResource(R.string.center_network_here, name, "%s")
+    val camera = controller.liveCamera
+    val box = remember(camera.lat, camera.lon) { controller.visibleArea()?.toBox() }
+    val weight = box?.let { vm.networkWork.reliefEstimate(it).second } ?: 0L
+    return CenterNetwork(
+        facts = { lat, lon -> vm.centerNetwork(lat, lon, section.params, operator) },
+        computeBytes = weight,
+        computeEnabled = !offline && work.running == null && box != null,
+        generation = work.generation,
+        onNearest = {
+            val c = controller.liveCamera
+            scope.launch {
+                val here = vm.centerNetwork(c.lat, c.lon, section.params, operator).classes[operator]
+                val word = here?.let { words[it] }
+                if (word != null) {
+                    // Already « moyen » or better at the centre: said, without guidance (spec § 4.8).
+                    snackbar.showSnackbar(hereText.replace("%s", word))
+                    return@launch
+                }
+                val found = vm.nearestNetwork(c.lat, c.lon, section.params, operator)
+                if (found == null) {
+                    snackbar.showSnackbar(none)
+                } else {
+                    navigation.setTarget(NavTarget(found.lat, found.lon, target))
+                }
+            }
+        },
+        onCompute = { box?.let(vm.networkWork::computeHere) },
+        onSettings = { maps.openDataSettings(section.layerId) },
     )
 }
