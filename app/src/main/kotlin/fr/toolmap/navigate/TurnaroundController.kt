@@ -2,12 +2,14 @@ package fr.toolmap.navigate
 
 import fr.toolmap.alert.AlertUi
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.relief.Horizon
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.sortie.Leg
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnMode
+import fr.toolmap.core.sortie.TerrainSunInfo
 import fr.toolmap.core.sortie.TurnaroundOuting
 import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.core.sortie.TurnaroundState
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** The turnaround time during « Aller vers », with the clock of its last computation. */
@@ -52,7 +55,13 @@ class TurnaroundController(
     private val alerts: StateFlow<AlertUi> = MutableStateFlow(AlertUi()),
     /** The name of the start (`TrackRepository.startPlace`): the nearest waypoint within 200 m, or null. */
     private val startPlace: suspend (Double, Double) -> String? = { _, _ -> null },
+    /** The horizon of a point (P41.4 `Horizon.of` on the elevation tiles), for the last sun (P41.6.8); `null`: none. */
+    horizonAt: (suspend (Double, Double) -> Horizon)? = null,
 ) {
+    /** The relief at the arrival point of « Aller vers » (and of its start sheet), and at the start of the way back. */
+    private val goRelief = ArrivalHorizon(scope, horizonAt, clock)
+    private val returnRelief = ArrivalHorizon(scope, horizonAt, clock)
+
     private val mutableReturn = MutableStateFlow<TurnaroundUi?>(null)
 
     /** The band of « Retour au départ »: « Au départ vers 16:05 · dernier soleil 16:06 »; `null` while off. */
@@ -111,18 +120,29 @@ class TurnaroundController(
         scope.launch {
             // A choice of the sheet or of the settings counts at once, without waiting for the next 30 s.
             var lastAlerts: AlertSettings? = null
-            goTo.combine(
+            var lastRelief = goRelief.version.value
+            combine(
+                goTo,
                 settings.settings.map { it.alerts }.distinctUntilChanged(),
-            ) { ui, a -> ui to a }.collect { (ui, a) ->
+                goRelief.version,
+            ) { ui, a, v -> Triple(ui, a, v) }.collect { (ui, a, v) ->
                 if (lastAlerts != null && a != lastAlerts) lastAt = 0L
+                // The horizon of the arrival point came (spec § 2.3): the turnaround time follows at once.
+                if (v != lastRelief) lastAt = 0L
                 lastAlerts = a
+                lastRelief = v
                 catchReported("sortie.turn.update") { onGoTo(ui) }
             }
         }
         scope.launch {
-            alerts.combine(
+            var lastRelief = returnRelief.version.value
+            combine(
+                alerts,
                 settings.settings.map { it.alerts }.distinctUntilChanged(),
-            ) { ui, a -> ui to a }.collect { (ui, a) ->
+                returnRelief.version,
+            ) { ui, a, v -> Triple(ui, a, v) }.collect { (ui, a, v) ->
+                if (v != lastRelief) returnAt = 0L
+                lastRelief = v
                 catchReported("sortie.turn.return") { onFollow(ui, a) }
             }
         }
@@ -152,7 +172,7 @@ class TurnaroundController(
             val name = ahead.firstOrNull()?.let { placeOf(it) }
             mutablePreview.value =
                 TurnaroundOuting
-                    .preview(now, ahead, mode, pace(), s.alerts.turnaroundChoice, zone())
+                    .preview(now, ahead, mode, pace(), s.alerts.turnaroundChoice, zone(), terrainAt = goTerrain)
                     ?.copy(startName = name)
             mutableUi.value = null
             return
@@ -182,7 +202,8 @@ class TurnaroundController(
             } else {
                 walkedOnFirstWay(position)
             }
-        val state = current.update(now, ahead, walked, pace(), s.alerts.turnaroundChoice) ?: return
+        val state =
+            current.update(now, ahead, walked, pace(), s.alerts.turnaroundChoice, terrainAt = goTerrain) ?: return
         // On arrival, « Aller vers » is over: nothing more to say about turning back before it.
         val shown = if (ui.arrived && state.phase != TurnaroundPhase.TOO_LATE) null else state
         mutableUi.value = shown?.let { TurnaroundUi(it, now, recordingId != null) }
@@ -218,9 +239,20 @@ class TurnaroundController(
         val outing = returnOuting ?: return
         val f = if (status.totalMeters > 0) (status.remainingMeters / status.totalMeters).coerceIn(0.0, 1.0) else 0.0
         val left = Leg(status.remainingMeters, returnOut.ascent * f, returnOut.descent * f)
-        val state = outing.update(now, listOf(outing.start), left, pace(), a.turnaroundChoice, returning = true)
+        val state =
+            outing.update(
+                now,
+                listOf(outing.start),
+                left,
+                pace(),
+                a.turnaroundChoice,
+                returning = true,
+                terrainAt = { p, d -> returnRelief.terrain(p, d, zone()) },
+            )
         mutableReturn.value = state?.let { TurnaroundUi(it, now, recording = true) }
     }
+
+    private val goTerrain: (TrackPoint, LocalDate) -> TerrainSunInfo = { p, d -> goRelief.terrain(p, d, zone()) }
 
     /** Without a recording: the first way of the outing from its start to the point nearest the walker. */
     private fun walkedOnFirstWay(position: TrackPoint?): Leg {

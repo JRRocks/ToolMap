@@ -1,6 +1,7 @@
 package fr.toolmap.core.sortie
 
 import fr.toolmap.core.track.TrackPoint
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** What the screens of the turnaround time show at one moment (docs/specs/sortie.md § 2.5 and § 2.6). */
@@ -66,6 +67,8 @@ class TurnaroundOuting(
         terrain: TerrainSunInfo = TerrainSunInfo.Missing,
         watcherReturnMs: Long? = null,
         returning: Boolean = false,
+        /** The relief at the arrival point for the day of the arrival (P41.6.8); when given, it replaces [terrain]. */
+        terrainAt: ((TrackPoint, LocalDate) -> TerrainSunInfo)? = null,
     ): TurnaroundState? {
         if (ahead.isEmpty()) return null
         val way = WayAhead.of(ahead)
@@ -75,6 +78,7 @@ class TurnaroundOuting(
             nowMs + pace.walkMillis(way.legTo(way.length)) +
                 if (mode == ReturnMode.ONE_WAY) 0L else pace.walkMillis(walked + way.legTo(way.length))
         val day = ReturnLimit.day(roughArrival, zone)
+        val terrain = terrainAt?.invoke(arrivalPoint, day) ?: terrain
         val key = LimitKey(choice, terrain, arrivalPoint, day, watcherReturnMs)
         val limit =
             lastLimit?.takeIf { key == lastKey }
@@ -122,10 +126,11 @@ class TurnaroundOuting(
             choice: LimitChoice,
             zone: ZoneId,
             terrain: TerrainSunInfo = TerrainSunInfo.Missing,
+            terrainAt: ((TrackPoint, LocalDate) -> TerrainSunInfo)? = null,
         ): TurnaroundState? {
             if (way.isEmpty()) return null
             return TurnaroundOuting(way.first(), nowMs, mode, zone)
-                .update(nowMs, way, Leg.ZERO, pace, choice, terrain)
+                .update(nowMs, way, Leg.ZERO, pace, choice, terrain, terrainAt = terrainAt)
                 ?.copy(notify = null)
         }
     }

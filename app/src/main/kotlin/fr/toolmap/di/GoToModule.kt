@@ -8,6 +8,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.alert.AlertController
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.relief.Horizon
+import fr.toolmap.core.relief.ReliefGrid
+import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
@@ -27,6 +30,7 @@ import fr.toolmap.share.ShareService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import javax.inject.Singleton
 
 /** Wiring of « Aller vers un point » (P30.3, ADR-093): one navigation for the whole process. */
@@ -60,6 +64,7 @@ object GoToModule {
         settings: SettingsStore,
         walkPace: WalkPace,
         alerts: AlertController,
+        relief: ReliefSampler,
     ): TurnaroundController =
         TurnaroundController(
             goTo = goTo.ui,
@@ -75,6 +80,8 @@ object GoToModule {
                 ->
                 catchReported("turnaround.start.place") { tracks.startPlace(lat, lon) }.getOrNull()
             },
+            // The last sun behind the ridges at the arrival point (P41.6.8): its horizon, read off the main thread.
+            horizonAt = { lat, lon -> withContext(Dispatchers.Default) { Horizon.of(ReliefGrid(relief), lat, lon) } },
         )
 
     @Provides
