@@ -1646,7 +1646,7 @@ Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, po
 ## 36. Code, 2026-12-16 : arrêt du suivi au cadrage, test instable de la suite réunie
 
 Deux points relevés par la version d'essai 0.4.1213 en réunissant `1dc05e6` (son rapport, § 5, points 21 et 23).
-Corrigé dans `@COMMIT@`.
+Corrigé dans `525b7adb`.
 
 **1. Le cadrage d'une position reçue n'arrêtait plus le suivi** : retrait involontaire. En réécrivant le calcul du zoom
 dans `bcab17a`, j'ai remplacé tout le corps de `fitBoundsBetween`, bloc d'arrêt du suivi (`dd4a05f`, § 32) compris ;
@@ -1662,6 +1662,6 @@ suite complète de `:app` est passée deux fois de suite.
 (`7a023ff`) est reprise telle quelle : la position est écrite dans `Snapshot.withMutableSnapshot`. Rien ne change dans
 l'application.
 
-CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+CI verte : run 49700922846 (`525b7adb`, contrôle sur émulateur compris).
 
-Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, arrêt du suivi au cadrage rétabli, test de la feuille stable dans la suite réunie (@COMMIT@)
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, arrêt du suivi au cadrage rétabli, test de la feuille stable dans la suite réunie (525b7adb)
