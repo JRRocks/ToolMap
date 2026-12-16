@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-16 — Session de codage P41 pente — [P41.1.7] Chiffres des massifs attachés à la carte quand elle glisse
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger le point 1 de l'essai de la version d'essai 0.4.1212 (session principale) : la case d'un massif se décalait de 9,1 dp sur son massif quand le panneau « Itinéraire » était ouvert.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la grille de 5 dp de la recherche de la place des cases (`MassifLabels`) est attachée à la carte, et non plus à l'écran. Quand le centre de la carte glisse pour le panneau d'un outil, ses points restent les mêmes points du massif : la case ne bouge plus. Spécification et rapport § 71.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `MassifLabelsTest` « a number stays on its massif when the map slides under the screen » (massifs réels des Alpes, 18 glissements) : 6,7 dp avec le code d'avant (échec), 0,0 dp sur 36 mesures avec la correction ; tests de `MassifLabels` verts ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : point 2 de l'essai, mots coupés dans « Zone du calque » à 320 dp × 1,3.
+
+---
+
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Avertissement du bandeau entier au texte agrandi
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 50e823a.
 - **Objectif** : suivre l'aperçu validé `66-B-ouvert-sombre-13`, à la demande de la session principale (« Un avertissement ne se coupe pas »).

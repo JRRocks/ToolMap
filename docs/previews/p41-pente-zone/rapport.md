@@ -3214,3 +3214,32 @@ Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « P
 34, 50e823a pour 35, le commit « [P41.1.7] Avertissement du bandeau entier au texte agrandi » qui suit 50e823a pour la
 ligne de la source), retours de l'essai de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1205, thème sombre et texte
 à 1,3, chiffres des massifs avec le panneau d'un outil.
+
+## 71. Code, 2026-12-16 : chiffres des massifs quand la carte glisse (essai de la version d'essai 0.4.1212)
+
+Retour de la session principale (essai sur l'émulateur, run 19, point 1) : avec le panneau « Itinéraire » ouvert
+(Traces ▸ « Dessiner un itinéraire »), la case « 3 » d'un massif tout entier au-dessus du panneau se décale de 9,1 dp
+par rapport à son massif (5,0 dp à droite, 7,6 dp plus haut), tant que le panneau est ouvert. Attendu : 2 dp au plus.
+Avec Mesure et « Soleil et vue » : 0,7 dp. Le même décalage passe sur une image pendant la fermeture de « Soleil et vue ».
+
+**Cause.** La case va au point du massif le plus loin de son bord, cherché sur une grille de 5 dp (`MassifLabels`).
+Cette grille était attachée à l'écran. Quand un panneau d'outil s'ouvre, le centre de la carte glisse vers le milieu de
+la place libre : la carte se déplace sous l'écran d'une distance qui n'est pas un multiple de 5 dp. La grille tombe alors
+sur d'autres points du massif, et le point le plus loin du bord peut sauter d'une case de la grille à une autre, à
+plusieurs dp. Le glissement dépend de la hauteur du panneau : grand pour « Itinéraire », presque nul pour les autres
+par hasard. Le même saut se produit à chaque image d'un glissement, d'où l'image décalée pendant la fermeture.
+
+**Correction.** La grille est attachée à la carte : elle passe par un point fixe de la carte (l'origine de la projection
+Mercator), quel que soit le glissement. Ses points restent les mêmes points du massif, et la case ne bouge plus tant que
+le massif est tout entier dans la partie libre de l'écran. Rien d'autre ne change : même pas de 5 dp, même règle du
+point le plus loin du bord, même place de la case dans un massif à moitié caché.
+
+**Test.** `MassifLabelsTest` « a number stays on its massif when the map slides under the screen ». Il prend les massifs
+réels des Alpes à environ 1:1 190 000, sur un écran de 411 × 800 dp, et fait glisser la carte de 18 façons (de 1,3 à
+23,7 dp vers le haut ou le bas, de 0 à 3,1 dp de côté). Pour chaque massif tout entier à l'écran avant et après, la case
+doit rester à 2 dp au plus de sa place. Avec le code d'avant, le test échoue : 6,7 dp. Avec la correction : 0,0 dp sur
+36 mesures. Spécification mise à jour (la grille attachée à la carte).
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 », retours de l'essai
+de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212 (chiffres des massifs qui restent sur leur massif quand la carte
+glisse, commit « [P41.1.7] Chiffres des massifs attachés à la carte quand elle glisse »), thème sombre et texte à 1,3.

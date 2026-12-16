@@ -70,11 +70,14 @@ object MassifLabels {
     ): List<Label> {
         val step = STEP_DP * density
         if (screen.width <= 0f || screen.height <= 0f || step <= 0f) return emptyList()
-        val cols = (screen.width / step).toInt().coerceAtLeast(1)
-        val rows = (screen.height / step).toInt().coerceAtLeast(1)
         val tl = mercator(screen.topLeft)
         val tr = mercator(screen.topRight)
         val bl = mercator(screen.bottomLeft)
+        // The grid is tied to the map, not to the screen: its points are on the map where they were before a slide of
+        // the map (the centre moved for the panel of a tool, a small pan), so the number of a massif stays on its place.
+        val (originX, originY) = gridOrigin(screen, tl, tr, bl, step)
+        val cols = ((screen.width - originX) / step).toInt().coerceAtLeast(1)
+        val rows = ((screen.height - originY) / step).toInt().coerceAtLeast(1)
         val lons = IntArray(cols * rows)
         val lats = IntArray(cols * rows)
         var south = Int.MAX_VALUE
@@ -82,9 +85,9 @@ object MassifLabels {
         var west = Int.MAX_VALUE
         var east = Int.MIN_VALUE
         for (r in 0 until rows) {
-            val v = (r + HALF) * step / screen.height
+            val v = (originY + r * step) / screen.height
             for (c in 0 until cols) {
-                val u = (c + HALF) * step / screen.width
+                val u = (originX + c * step) / screen.width
                 val mx = tl[0] + (tr[0] - tl[0]) * u + (bl[0] - tl[0]) * v
                 val my = tl[1] + (tr[1] - tl[1]) * u + (bl[1] - tl[1]) * v
                 val i = r * cols + c
@@ -107,7 +110,7 @@ object MassifLabels {
         for (r in 0 until rows) {
             for (c in 0 until cols) {
                 val i = r * cols + c
-                if (!free.contains((c + HALF) * step, (r + HALF) * step)) continue
+                if (!free.contains((originX + c * step).toFloat(), (originY + r * step).toFloat())) continue
                 val k = candidates.indexOfFirst { it.contains(lons[i], lats[i]) }
                 zones[i] = k + 1
             }
@@ -209,6 +212,29 @@ object MassifLabels {
             }
         }
         return d
+    }
+
+    /**
+     * The first point of the grid on [screen], in px, between 0 and [step]: where the grid of the whole map, through the
+     * Mercator point (0, 0), crosses the screen. The screen is the affine image of its three corners [tl], [tr], [bl].
+     */
+    private fun gridOrigin(
+        screen: Screen,
+        tl: DoubleArray,
+        tr: DoubleArray,
+        bl: DoubleArray,
+        step: Float,
+    ): Pair<Double, Double> {
+        val ax = tr[0] - tl[0]
+        val ay = tr[1] - tl[1]
+        val bx = bl[0] - tl[0]
+        val by = bl[1] - tl[1]
+        val det = ax * by - ay * bx
+        if (det == 0.0) return step * HALF.toDouble() to step * HALF.toDouble()
+        // (u, v) of the Mercator origin: tl + u * (tr - tl) + v * (bl - tl) = 0.
+        val u = (-tl[0] * by + tl[1] * bx) / det
+        val v = (-ax * tl[1] + ay * tl[0]) / det
+        return (u * screen.width).mod(step.toDouble()) to (v * screen.height).mod(step.toDouble())
     }
 
     /** (longitude, Web Mercator ordinate in degrees) of a (longitude, latitude) point. */
