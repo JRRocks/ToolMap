@@ -245,6 +245,33 @@ private class Remote(
         }
 }
 
+/** The radio as the controller sees it: always ready, takes each frame at once. */
+private class FakeRadio : RadioChannel {
+    override var prefs = RadioPrefs(associated = true)
+    override var ready = true
+    override val busy = false
+    var key: ByteArray? = null
+    var onFrame: (ByteArray) -> Unit = {}
+    val sent = ArrayList<Pair<ByteArray, Boolean>>()
+
+    override fun open(
+        groupKey: ByteArray?,
+        onFrame: (frame: ByteArray) -> Unit,
+        onChange: () -> Unit,
+    ) {
+        key = groupKey
+        this.onFrame = onFrame
+    }
+
+    override fun send(
+        frame: ByteArray,
+        flood: Boolean,
+    ): Boolean {
+        sent += frame to flood
+        return true
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShareControllerTest {
     private lateinit var dir: File
@@ -268,6 +295,7 @@ class ShareControllerTest {
         battery: Int? = 80,
         savedStore: ShareStore = store,
         phone: PhoneChecks? = null,
+        radio: RadioChannel? = null,
     ) = ShareController(
         store = savedStore,
         transports =
@@ -283,6 +311,7 @@ class ShareControllerTest {
         clockMs = { BASE_MS + currentTime },
         scope = backgroundScope,
         phone = phone,
+        radio = radio,
     )
 
     /** A second phone in the controller's group with an open link both ways. */
@@ -947,5 +976,52 @@ class ShareControllerTest {
             runCurrent()
             assertTrue(c.state.value.points.isEmpty())
             assertTrue(store.readPoints().isEmpty())
+        }
+
+    @Test
+    fun `the radio sends the position on its rhythm, by the relays on demand, and hears the others`() =
+        runTest {
+            val radio = FakeRadio()
+            val c = controller(radio = radio)
+            c.load()
+            c.createGroup()
+            runCurrent()
+            assertNotNull(radio.key, "opened with the key of the group")
+            c.setSharing(true)
+            runCurrent()
+            val t0 = (BASE_MS + currentTime) / 1000
+            gps.flow.tryEmit(fix(t0))
+            runCurrent()
+            assertEquals(1, radio.sent.size, "the first position goes at once")
+            assertFalse(radio.sent.single().second, "without relays")
+            // A minute later, moved: not before the interval of 2 min.
+            advanceTimeBy(60_000)
+            gps.flow.tryEmit(fix(t0 + 60, lat = 45.001))
+            runCurrent()
+            assertEquals(1, radio.sent.size)
+            advanceTimeBy(61_000)
+            gps.flow.tryEmit(fix(t0 + 121, lat = 45.002))
+            runCurrent()
+            assertEquals(2, radio.sent.size)
+            assertTrue(c.sendByRelays())
+            assertTrue(radio.sent.last().second, "« Envoyer par les relais »")
+            assertEquals(true, c.state.value.radio?.sent?.byRelays)
+
+            // Bob, heard by his radio only.
+            val g = checkNotNull(store.read().group)
+            val bob = Remote(PEER_ID, "Bob", g.key, g.groupId) { BASE_MS + currentTime }
+            bob.node.attachRadio(true)
+            bob.node.publish(PeerFix(45.1, 6.1, timeSec = t0))
+            bob.node.radioPosition()
+            radio.onFrame(bob.node.nextRadioFrame()!!.frame)
+            runCurrent()
+            val ui = c.state.value
+            assertEquals(MemberStatus.RADIO, ui.members.first { it.id == PEER_ID }.status)
+            assertEquals(1, ui.radio?.heard?.size, "a member never met by a link has no name yet")
+            assertEquals(true, ui.radio?.selfByRadio, "no server, no link: the others hear this device by the radio")
+
+            c.leaveGroup()
+            runCurrent()
+            assertNull(radio.key, "the radio is let go with the group")
         }
 }

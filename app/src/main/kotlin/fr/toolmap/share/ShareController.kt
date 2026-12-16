@@ -2,6 +2,7 @@ package fr.toolmap.share
 
 import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.meshcore.RadioRhythm
 import fr.toolmap.core.p2p.DiagChannel
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.GroupPoint
@@ -37,6 +38,7 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.record.Fix
 import fr.toolmap.core.sketch.SketchStroke
+import fr.toolmap.core.track.Geodesy
 import fr.toolmap.p2p.ShareStore
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.isGpsRefusal
@@ -177,6 +179,8 @@ data class ShareUi(
     val points: List<GroupPoint> = emptyList(),
     /** The points made with « Alerte » that came live and were not seen yet (P27). */
     val pointAlerts: List<GroupPoint> = emptyList(),
+    /** The radio of this phone (P41.11.6): `null` without one associated. */
+    val radio: RadioView? = null,
 ) {
     val self: MemberView? get() = members.firstOrNull { it.isSelf }
     val others: List<MemberView> get() = members.filter { !it.isSelf }
@@ -202,6 +206,8 @@ class ShareController(
     private val clockMs: () -> Long = System::currentTimeMillis,
     /** The alert also by SMS to the chosen contacts (P41.9.5); `null`: the group only. */
     private val smsAlerts: SmsAlertChannel? = null,
+    /** The LoRa radio of this phone (P41.11); `null`: none. */
+    private val radio: RadioChannel? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     /** Follows the default network for the server connection (P21.5 f, h); `null` in the tests that need none. */
     private val network: NetworkWatch? = null,
@@ -223,6 +229,9 @@ class ShareController(
     private var pairingSince = 0L
     private var loaded = false
     private val sosAlerts = LinkedHashMap<Long, SosAlert>()
+
+    /** This device's last position sent by the radio: when, where, and whether by the relays (13 A). */
+    private var radioSent: RadioSent? = null
 
     /** Guarded by [sosAlerts], like it. */
     private val liftedAlerts = LinkedHashMap<Long, SosLifted>()
@@ -727,10 +736,91 @@ class ShareController(
             "lon" to peerFix.lon.takeIf { EventLog.verbose },
             "sinceSentS" to lastSent?.let { peerFix.timeSec - it.timeSec },
         )
-        if (!send) return
-        lastSent = SentPosition(peerFix.timeSec, peerFix.lat, peerFix.lon)
-        lastSentAtMs = now
-        node?.publish(peerFix)
+        if (send) {
+            lastSent = SentPosition(peerFix.timeSec, peerFix.lat, peerFix.lon)
+            lastSentAtMs = now
+            node?.publish(peerFix)
+        }
+        radioRhythm(peerFix, now)
+    }
+
+    /** Queues this device's position for the radio when its rhythm says so (13 A), then gives it to the radio. */
+    private fun radioRhythm(
+        fix: PeerFix,
+        now: Long,
+    ) {
+        val r = radio ?: return
+        val n = node ?: return
+        if (!r.prefs.associated) return
+        val last = radioSent
+        val moved = last?.let { Geodesy.distance(it.lat, it.lon, fix.lat, fix.lon) } ?: Double.MAX_VALUE
+        val due =
+            RadioRhythm.due(
+                nowMs = now,
+                lastSentMs = last?.atMs,
+                movedM = moved,
+                intervalMin = r.prefs.intervalMin,
+                onlyWithoutServer = r.prefs.mode == RadioSendMode.WITHOUT_SERVER,
+                serverUp = serverUp(),
+            )
+        if (!due || !r.ready) return
+        // The newest position: the cadence of the links may have skipped it.
+        if (n.radioPosition(fix = fix)) {
+            radioSent = RadioSent(now, fix.lat, fix.lon, byRelays = false)
+            drainRadio()
+        }
+    }
+
+    /** The others can be reached without the radio: the server answers, or a direct link is open. */
+    private fun serverUp(): Boolean {
+        val r = relay
+        return if (r != null) r.state == ServerState.ONLINE else node?.linkedIds()?.isNotEmpty() == true
+    }
+
+    /** « Envoyer par les relais » (`img/i1-5.png`): this device's position now, by the relays; `false` when it cannot. */
+    fun sendByRelays(): Boolean {
+        val r = radio ?: return false
+        val n = node ?: return false
+        val fix = lastFix ?: return false
+        if (!r.ready) return false
+        if (!n.radioPosition(byRelays = true, fix = fix)) return false
+        radioSent = RadioSent(clockMs(), fix.lat, fix.lon, byRelays = true)
+        EventLog.event("lora.relays")
+        drainRadio()
+        refresh()
+        return true
+    }
+
+    /** Gives the radio the frames that wait for it, one at a time (it answers each before the next). */
+    private fun drainRadio() {
+        val r = radio ?: return
+        val n = node ?: return
+        while (r.ready && !r.busy) {
+            val item = n.nextRadioFrame() ?: return
+            if (!r.send(item.frame, item.flood)) return
+        }
+    }
+
+    /** The radio was associated, forgotten or its settings changed: opens it again for the group. */
+    fun radioChanged() {
+        val r = radio ?: return
+        val g = group
+        val n = node
+        n?.attachRadio(r.prefs.associated)
+        n?.radioUplink = r.prefs.uplink
+        if (!r.prefs.associated) radioSent = null
+        r.open(
+            if (n != null && g != null && r.prefs.associated) g.key else null,
+            onFrame = { frame ->
+                node?.onRadioFrame(frame)
+                refresh()
+            },
+            onChange = {
+                drainRadio()
+                refresh()
+            },
+        )
+        refresh()
     }
 
     private fun toPeerFix(fix: Fix) =
@@ -750,6 +840,7 @@ class ShareController(
         if (clean.isEmpty()) return
         EventLog.event("share.text.out", "chars" to clean.length)
         n.sendText(clean)
+        drainRadio()
         synchronized(messages) {
             messages += ShareMessage(group?.selfId ?: 0L, settings.name, clean, clockMs(), mine = true)
             while (messages.size > MAX_MESSAGES) messages.removeAt(0)
@@ -761,6 +852,7 @@ class ShareController(
     fun startSos(text: String) {
         EventLog.event("share.sos.start", "fix" to (lastFix != null))
         node?.startSos(lastFix, text.trim())
+        drainRadio()
         smsAlerts?.start(text.trim(), lastFix)
         mutableState.update { it.copy(ownSos = true, ownSosAtMs = clockMs()) }
     }
@@ -769,6 +861,7 @@ class ShareController(
     fun cancelSos() {
         EventLog.event("share.sos.cancel")
         node?.cancelSos()
+        drainRadio()
         smsAlerts?.cancel()
         mutableState.update { it.copy(ownSos = false) }
     }
@@ -1040,6 +1133,7 @@ class ShareController(
         // Before the connection starts: it then knows the network it opens its stream on, and whether it may.
         networkWatch = relay?.let { network?.start(networkEvents) }
         relay?.start()
+        radioChanged()
         ticker?.cancel()
         ticker =
             scope.launch {
@@ -1056,6 +1150,7 @@ class ShareController(
 
     private fun tick() {
         node?.tick()
+        drainRadio()
         val now = clockMs()
         keepSeq(now)
         if (now < phoneCheckedAtMs || now - phoneCheckedAtMs >= PHONE_CHECK_MS) {
@@ -1117,6 +1212,8 @@ class ShareController(
         node = null
         group = null
         lastSent = null
+        radioSent = null
+        radio?.open(null, onFrame = {}, onChange = {})
         synchronized(sosAlerts) {
             sosAlerts.clear()
             liftedAlerts.clear()
@@ -1168,8 +1265,21 @@ class ShareController(
                 unread = synchronized(messages) { unreadCount },
                 points = points,
                 pointAlerts = ringing,
+                radio = radioView(members),
             )
         }
+    }
+
+    /** The card « Radio LoRa reliée » and the lines « Par la radio » (`img/i1-5.png`). */
+    private fun radioView(members: List<MemberView>): RadioView? {
+        val r = radio ?: return null
+        if (!r.prefs.associated) return null
+        return RadioView(
+            ready = r.ready,
+            sent = radioSent,
+            heard = members.filter { !it.isSelf && it.status == MemberStatus.RADIO }.map { it.name },
+            selfByRadio = r.ready && !serverUp(),
+        )
     }
 
     /**

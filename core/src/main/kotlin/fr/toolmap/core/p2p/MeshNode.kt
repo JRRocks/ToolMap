@@ -360,19 +360,28 @@ class MeshNode(
             if (!on) uplink.clear()
         }
 
+    /** « Passer au serveur ce que la radio entend » (`img/i1-4.png`): off, a frame heard by the radio stays here. */
+    @Volatile
+    var radioUplink: Boolean = true
+
     /** The next frame for the radio, with how it goes; `null` when none waits or no radio is attached. */
     fun nextRadioFrame(): RadioQueue.Item? = synchronized(this) { radio?.next() }
 
     /**
      * Queues the position of this device for the radio, when its rhythm says so (RadioRhythm); « Envoyer par les
-     * relais » when [byRelays]. `false` with no position yet or no radio.
+     * relais » when [byRelays]. [fix] is the newest position, when the links were not given it (their cadence is
+     * not the radio's). `false` with no position yet or no radio.
      */
-    fun radioPosition(byRelays: Boolean = false): Boolean =
+    fun radioPosition(
+        byRelays: Boolean = false,
+        fix: PeerFix? = null,
+    ): Boolean =
         locked {
             val q = radio ?: return@locked false
-            val fix = me.fix ?: return@locked false
+            if (fix != null) me.fix = fix
+            val newest = me.fix ?: return@locked false
             if (closed) return@locked false
-            val msg = Msg.Pos(selfId, nextSeq(), fix)
+            val msg = Msg.Pos(selfId, nextSeq(), newest)
             firstTime(selfId, msg.seq)
             val frame = Wire.encode(msg, crypto)
             EventLog.event("lora.pos.out", "seq" to msg.seq, "bytes" to frame.size, "relays" to byRelays)
@@ -408,6 +417,7 @@ class MeshNode(
             EventLog.event("lora.frame.in", "type" to frame.msg.type, "member" to hex(key.first), "bytes" to bytes.size)
             handle(RADIO_PEER, frame, bytes)
             memberOrNew(key.first)?.viaRadio = true
+            if (!radioUplink) return@locked changed()
             val delayMs = random.nextInt((UPLINK_MAX_DELAY_S * MS_PER_S).toInt() + 1).toLong()
             uplink[key] = (now() + delayMs) to bytes
             changed()

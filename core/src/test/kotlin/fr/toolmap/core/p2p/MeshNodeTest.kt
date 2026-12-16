@@ -1026,4 +1026,21 @@ class MeshNodeTest {
         b.node.onRadioFrame(end.frame)
         assertEquals(listOf(1L), b.lifted)
     }
+
+    @Test
+    fun `with the uplink off, what the radio hears stays on this device`() {
+        val a = peer(1, "Alice")
+        val b = peer(2, "Bruno")
+        val c = peer(3, "Chloé")
+        net.connect(2, 3)
+        a.node.attachRadio(true)
+        b.node.attachRadio(true)
+        b.node.radioUplink = false
+        a.node.publish(fix())
+        a.node.radioPosition()
+        b.node.onRadioFrame(a.node.nextRadioFrame()!!.frame)
+        assertEquals(listOf(1L), b.positions.map { it.first })
+        net.tickAll(MeshNode.UPLINK_MAX_DELAY_S.toInt() + 1)
+        assertTrue(c.positions.none { it.first == 1L })
+    }
 }
