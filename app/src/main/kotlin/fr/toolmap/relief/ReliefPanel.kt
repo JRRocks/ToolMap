@@ -261,7 +261,10 @@ fun ReliefPanel(
     }
 }
 
-/** The accent disc of 44 dp of the playback: ▶, or ‖ while the time runs (aperçus 45 to 47, variant A). */
+/**
+ * The accent disc of the playback: ▶, or ‖ while the time runs (aperçus 45 to 47, variant A). 40 dp as the arrows and
+ * the round « Maintenant » (Soleil 23 A, 2026-12-16).
+ */
 @Composable
 private fun PlayButton(
     playing: Boolean,
@@ -276,7 +279,7 @@ private fun PlayButton(
                 containerColor = MaterialTheme.toolMap.accent,
                 contentColor = MaterialTheme.toolMap.onAccent,
             ),
-        modifier = Modifier.size(44.dp).testTag("relief-play"),
+        modifier = Modifier.size(DAY_BUTTON).testTag("relief-play"),
     ) {
         Icon(
             if (playing) MenuIcons.Pause else Icons.Filled.PlayArrow,
@@ -302,8 +305,10 @@ private fun SunTab(
     fmt: Formats,
 ) {
     val tile = MaterialTheme.toolMap.tile
+    // The row of the day drawn tighter (Soleil 23 A, 2026-12-16): 8 dp from the edges, 6 dp between the buttons, so
+    // that « 30 septembre » holds at 360 dp with text ×1,3.
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = PANEL_INSET, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = DAY_ROW_INSET, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(
@@ -329,10 +334,10 @@ private fun SunTab(
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.relief_next_day))
         }
         // Clear of the arrow's touch area, which reaches 4 dp beyond its 40 dp disc (essai du 2026-12-15).
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(DAY_BUTTON_GAP))
         // ▶ makes the time run, ‖ stops it (aperçus 45 to 47, variant A, chosen on 2026-12-15).
         PlayButton(ui.playing, enabled = ui.day?.polar != SunDay.Polar.NIGHT, onClick = vm::togglePlay)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(DAY_BUTTON_GAP))
         // « Maintenant » as a round button with an icon, on every screen (aperçus 48 and 49, variant C, chosen on
         // 2026-12-15).
         OutlinedIconButton(onClick = vm::now, modifier = Modifier.testTag("relief-now")) {
@@ -973,6 +978,9 @@ private val SEGMENT_END_PAD = 8.dp
 
 /** Between the date and the discs of its arrows. */
 private val DATE_ARROW_GAP = 4.dp
+private val DAY_BUTTON = 40.dp
+private val DAY_BUTTON_GAP = 6.dp
+private val DAY_ROW_INSET = 8.dp
 
 /** Between the ✓ and its label. */
 private val SEGMENT_ICON_GAP = 6.dp
