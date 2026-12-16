@@ -2047,3 +2047,79 @@ Sur le téléphone :
   tour restent dans leur rond (choix par défaut).
 
 Code prêt pour l'essai : P41.16.1 à P41.16.5, P41.17.1 à P41.17.5 (sans les six images du tour, attendues avec votre accord), garde des fonds clairs ; liste ci-dessus (c0c90cc)
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026, transmis par la session maître : « Wrap up tout les sous session, nous
+allons passer à 1 seul session. Ne fini pas les projets, écrit juste ou chaqu'un en est. » Aucun travail n'était en
+cours à l'arrêt : le dossier de travail était propre, tout est committé et poussé.
+
+### Fini et vérifié
+
+- **P41.16.1 à P41.16.5, mode nuit rouge** :
+  - filtre de couleur sur la fenêtre (`RedNightWindow`, `LocalRedNight`) et carte en négatif ;
+  - barres du système masquées, luminosité réglable, boutons pleins lisibles en rouge (réponse 7 b) ;
+  - enveloppes des fenêtres dans `ui/theme` (`Windows.kt`, `Controls.kt`, spec § 3.3.1) ;
+  - réglages (`nightKind`, `redBrightness`) ;
+  - ADR-220 à ADR-224.
+- **P41.17.1, P41.17.2, P41.17.3 et P41.17.5, tour du premier lancement et « Guide des fonctions »** :
+  - `fr.toolmap.tutorial` : `TutorialOverlay`, `MapTutorial`, `TutorialLayer` ;
+  - `:core` `fr.toolmap.core.tutorial` ;
+  - liste des pays, guide dans « Plus » ;
+  - ADR-225 à ADR-229.
+- **P41.17.4, partie sans image** : téléchargement contrôlé (taille et SHA-256) et effacement des illustrations
+  (`TutorialAssets`, `TutorialDownloader`).
+- **Gardes** : `WindowWrappersTest` (fenêtres et bouton hors des enveloppes) et `LightBackgroundsTest` (fonds clairs
+  écrits en dur), dans `core/src/test/kotlin/fr/toolmap/core/night/`.
+- **Thème sombre et police à 1,3** : corrigé, puis conforme à l'essai de edabc4e par la session maître sur l'émulateur
+  (clair, sombre, × 1,3, rouge allumé puis éteint, aucun plantage).
+
+### Commencé et non fini
+
+Rien : aucun fichier modifié hors commit.
+
+### Reste à faire
+
+- **P41.17.4, les six illustrations du tour** : les refaire sur un émulateur réglé en français, sur cartes libres
+  (spec `docs/specs/first-launch.md` § 3.4), les montrer à l'utilisateur, puis, après son « oui » et son feu vert, les
+  publier. Ensuite, remplir `TutorialAssets.published` (nom, taille, SHA-256, crédit).
+- **P41.16.7** : mesures et essai de nuit sur le téléphone.
+- **P41.17.6** : essai du tour par l'utilisateur sur le téléphone.
+- **Statuts de `docs/PLAN.md`** : P41.16 et P41.17 restent 🔄 jusqu'à ces essais.
+
+### Bloqué, et pourquoi
+
+- **Les six images du tour** : pas d'émulateur dans un conteneur cloud.
+- **La release `tuto-1`** : elle serait sur le dépôt public, ce qui demande l'accord de l'utilisateur (rien de public
+  sans lui). D'ici là, `TutorialAssets.published` reste vide et le tour s'affiche sans images, sans rien télécharger.
+
+### Dernier commit et CI
+
+- **Dernier commit de code et de rapport avant cette section** : eacd3bd (0.4.1010). CI « CI » 49738579931 verte,
+  contrôle sur l'émulateur compris. Run précédent : c0c90cc, 49734691984, vert, artefact `toolmap-debug-apk`
+  16971162082.
+- **Ce commit** : rapport seul, `[skip ci]`.
+- **Branche** : `claude/amazing-wright-zbaqpk`, privée (`.conception-privee` à la racine), aucune release.
+
+### Pièges à connaître pour reprendre
+
+- **Ordre des commandes** : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug`, puis
+  `CI=true ./gradlew help`. Lancées ensemble, l'empreinte de `version.properties` ne correspond plus aux sources.
+- **Locale** : lancer Gradle avec `LANG=C.UTF-8 LC_ALL=C.UTF-8`, à cause des textes français des tests.
+- **Fenêtres et boutons** : passer par les enveloppes de `fr.toolmap.ui.theme`. Une fenêtre ou un `Button` de Material
+  appelé directement reste hors du rouge, et `WindowWrappersTest` le refuse. Pour un `ExposedDropdownMenu`, il faut
+  d'abord écrire son enveloppe.
+- **Couleurs de fond** : un fond clair écrit en dur fait échouer `LightBackgroundsTest`. Prendre la couleur du thème,
+  ou ajouter une exception avec sa raison, seulement si aucun texte du thème n'est posé dessus.
+- **Rendus Robolectric** : `-Ptoolmap.renders=<dossier>` (`TutorialRenderTest`, `DarkLargeRenderTest`) ; police par
+  `RuntimeEnvironment.setFontScale`. L'écran par défaut de Robolectric est petit : dans un test de l'application
+  entière, « Passer le tuto » est sous le bas de l'écran (`performScrollTo`, `SkipWelcome.kt`).
+- **Noms des tuiles** (`TileLabel`, `PanelParts.kt`) : ils se réduisent avec une marge de 5 %. Sans cette marge,
+  l'arrondi de la mise en page coupait encore « Verrouiller ».
+- **Bulles du tour** : `minLines = 3` seulement pour les étapes numérotées. La spec demande une hauteur fixe d'une étape
+  à l'autre, mais pas pour la fin ni pour une ligne du guide.
+- **Essai du rouge sur l'émulateur** : le bandeau « Annuler » ne reste que 4 s, et éteindre le rouge fait revenir les
+  barres, ce qui déplace l'écran. Relire l'écran (`uiautomator dump`) juste avant de toucher.
+- **Messages vers la session maître** : ils échouent depuis cette session (HTTP 401) ; le rapport servait de canal.
+
+Code prêt pour l'essai : P41.16.1 à P41.16.5, P41.17.1 à P41.17.5 (sans les six images du tour, attendues avec l'accord de l'utilisateur), gardes des fenêtres et des fonds clairs ; arrêt du 16/12/2026, rien en cours (eacd3bd)
