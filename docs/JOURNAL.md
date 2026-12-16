@@ -34,6 +34,7 @@
 - **Tests / vérifications** :
   - `ReliefToolTest.keepsTheDateClearOfItsArrows` vérifie maintenant septembre à 360 dp ×1,3 : échoue avant (« 1.3 mercredi 30 septembre cut: [mercredi, 30 septembr] »), passe après.
   - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49734563605 (commit 7b81899e) : verte, contrôle sur émulateur compris.
 - **Problèmes / dette technique** : aucun nouveau.
 - **Prochaine étape recommandée** : l'essai sur l'émulateur du poste, puis sur le téléphone de l'utilisateur.
 

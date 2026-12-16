@@ -2182,3 +2182,7 @@ Ouvrir l'outil : touchez un point de la carte, puis la ligne « Soleil et vue d'
   avec un texte agrandi (choix par défaut).
 - Téléchargement d'une zone : une ligne « Altitudes (soleil, vue) » à cocher, pour que l'outil marche hors ligne ; sans
   ces altitudes, le panneau le dit (« Altitudes manquantes ici : enregistrez la zone »).
+
+CI GitHub run 49734563605 (commit 7b81899e) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16971775232) de ce run, version 0.4.636.
+
+Code prêt pour l'essai : P41.4.5, P41.5.3, toute la branche p41-relief, rangée du jour resserrée et ombre gardée pendant la lecture (7b81899e)
