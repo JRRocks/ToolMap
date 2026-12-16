@@ -4,7 +4,6 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.core.relief.ShadowSweep
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -15,7 +14,6 @@ import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -237,22 +235,6 @@ class ReliefTilesTest {
         sampler.join()
         println("SHADOW-PLAYBACK peak sweeps at once ${peak.get()}, heap peak ${heapPeak.get() / 1_000_000} MB")
         assertTrue(peak.get() <= ReliefTiles.SHADOWS_AT_ONCE, "${peak.get()} shadows computed at once")
-    }
-
-    /** A tile of a time the map no longer shows is not computed: the playback has moved on (essai 19, 2026-12-16). */
-    @Test
-    fun aShadowOfATimeNoLongerShownIsGivenUp() {
-        val old = SunParam.of(230.0, 6.0)
-        val now = SunParam.of(231.3, 5.8)
-        tiles.show(now)
-        val before = reads.size
-        // A failed call, not « nothing to draw »: MapLibre does not keep it for the address.
-        assertFailsWith<IOException> { tiles.shadow(13, x13, y13, old, mountains) }
-        assertEquals(before, reads.size, "Nothing read for a time no longer shown")
-        assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, now, mountains))
-        // No shadow shown (another tab, the tool closed): every tile asked is drawn.
-        tiles.show(null)
-        assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, old, mountains))
     }
 
     private companion object {

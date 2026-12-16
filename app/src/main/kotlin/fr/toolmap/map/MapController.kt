@@ -162,6 +162,10 @@ class MapController(
     private var coverage: List<CoverageSpan> = emptyList()
     private var relief = ReliefOverlay()
     private var reliefShown: ReliefOverlay? = null
+
+    /** The shadow drawn and the one loading (essai 19 of 2026-12-16): the old one stays until the new one is ready. */
+    private val shadowSwap = ShadowSwap()
+    private var shadowFrameSeen = false
     private var findSource: (String) -> TileSource? = { null }
     private var tracks: DisplayData? = null
 
@@ -247,6 +251,11 @@ class MapController(
         this.mapView = mapView
         mapView.addOnDidFinishRenderingFrameListener { _, _, _ -> if (ghosts.isNotEmpty()) ghostFrameSeen = true }
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
+        // The shadow of a new time of the sun takes the place of the old one once its tiles are all loaded.
+        mapView.addOnDidFinishRenderingFrameListener { _, _, _ ->
+            if (shadowSwap.loading != null) shadowFrameSeen = true
+        }
+        mapView.addOnDidBecomeIdleListener { if (shadowFrameSeen) revealShadow() }
         detached = false
         liveCamera = initial
         mapView.getMapAsync { m ->
@@ -941,9 +950,15 @@ class MapController(
         relief = overlay
         val s = liveStyle ?: return
         catchReported("map.overlay.relief") {
-            ReliefLayers.show(s, overlay, reliefShown, mapping)
+            ReliefLayers.show(s, overlay, reliefShown, mapping, shadowSwap)
             reliefShown = overlay
         }
+    }
+
+    private fun revealShadow() {
+        shadowFrameSeen = false
+        val s = liveStyle ?: return
+        catchReported("map.overlay.relief_shadow") { ReliefLayers.idle(s, mapping, shadowSwap) }
     }
 
     /** Testing tools only (`ReliefMarksCheck`): the camera on [lat], [lon] at [zoom] at once, no animation to stop. */

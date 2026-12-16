@@ -146,25 +146,6 @@ class ReliefTiles(
      */
     private val computing = Semaphore(SHADOWS_AT_ONCE)
 
-    @Volatile
-    private var shownSun: SunParam? = null
-
-    /**
-     * The position of the sun the map shows now, `null` when no shadow is shown. A tile of another position still
-     * waiting to be computed is given up: the map no longer asks for it (playback, a slider let go elsewhere).
-     */
-    fun show(sun: SunParam?) {
-        shownSun = sun
-    }
-
-    /**
-     * Fails the call of a tile the map no longer shows, rather than answer « nothing to draw »: MapLibre would keep
-     * that answer for the address, and show no shadow when the sun comes back to this position.
-     */
-    private fun giveUpIfStale(sun: SunParam) {
-        if (shownSun.let { it != null && it != sun }) throw IOException("Superseded")
-    }
-
     fun shadow(
         z: Int,
         x: Int,
@@ -173,23 +154,20 @@ class ReliefTiles(
         sampler: ReliefSampler,
         isCancelled: () -> Boolean = { false },
     ): Result {
-        // Throws IOException when the call is cancelled or the map shows another position of the sun.
+        // Throws IOException when MapLibre cancels the call: its tile left the screen, or its layer was removed.
         if (!sun.isUp || z < MIN_ZOOM) return Result.Empty
         val window = DemWindow.of(z, x, y)
         val key = "${window.demZ}/${window.demX}/${window.demY}@${sun.query()}"
         val field =
             fields.get(key) ?: run {
-                giveUpIfStale(sun)
-                // Few at once, the others wait their turn, and give up when the map has moved on.
+                // Few at once, the others wait their turn, and give up when MapLibre no longer wants them.
                 while (!computing.tryAcquire(WAIT_STEP_MS, TimeUnit.MILLISECONDS)) {
                     if (isCancelled()) throw IOException("Canceled")
-                    giveUpIfStale(sun)
                 }
                 try {
                     // Computed meanwhile by another call for the same elevation tile.
                     fields.get(key) ?: run {
                         if (isCancelled()) throw IOException("Canceled")
-                        giveUpIfStale(sun)
                         ShadowSweep
                             .tile(
                                 ReliefGrid(sampler),
