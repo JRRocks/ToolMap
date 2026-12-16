@@ -1642,3 +1642,26 @@ des pastilles change. Leur largeur, qui varie quand la carte bouge, ne recadre p
 CI verte : run 49679559364 (`1dc05e6`, contrôle sur émulateur compris).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, point reçu hors des pastilles, lien de l'exemple d'alerte à 4,55:1 (1dc05e6)
+
+## 36. Code, 2026-12-16 : arrêt du suivi au cadrage, test instable de la suite réunie
+
+Deux points relevés par la version d'essai 0.4.1213 en réunissant `1dc05e6` (son rapport, § 5, points 21 et 23).
+Corrigé dans `@COMMIT@`.
+
+**1. Le cadrage d'une position reçue n'arrêtait plus le suivi** : retrait involontaire. En réécrivant le calcul du zoom
+dans `bcab17a`, j'ai remplacé tout le corps de `fitBoundsBetween`, bloc d'arrêt du suivi (`dd4a05f`, § 32) compris ;
+ni le commit ni le rapport ne le disaient. Le bloc revient, dans `stopFollowingForFrame`, appelé au début du cadrage. En
+« Suivi » comme avec la boussole, la carte reste sur la position reçue et le bouton de position refait suivre ; la
+documentation de la fonction est de nouveau juste. Test `FramingFollowTest` : rouge sans l'appel
+(`FOLLOW expected:<FREE> but was:<FOLLOW>`), vert avec. Ce test change l'état de la carte hors de tout écran : sa
+première version, qui l'écrivait directement, a laissé le répartiteur partagé bloqué et fait échouer `SearchScreenTest`
+plus loin dans la suite. Il écrit maintenant dans `Snapshot.withMutableSnapshot`, comme la correction du point 2. La
+suite complète de `:app` est passée deux fois de suite.
+
+**2. « the sheet grown by the distance once open still shows its last row »** : la correction de la version d'essai
+(`7a023ff`) est reprise telle quelle : la position est écrite dans `Snapshot.withMutableSnapshot`. Rien ne change dans
+l'application.
+
+CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, arrêt du suivi au cadrage rétabli, test de la feuille stable dans la suite réunie (@COMMIT@)

@@ -474,6 +474,17 @@
   - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
 - **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
 
+## 2026-12-16 — Session P41 « sans réseau » (code, suite 22) — [P41.10.5] Le cadrage d'une position reçue arrête de nouveau le suivi
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : deux points relevés par la version d'essai 0.4.1213 en réunissant `1dc05e6` : (1) l'arrêt du suivi au cadrage d'une position reçue (`dd4a05f`) avait disparu de `MapController.fitBoundsBetween` dans `bcab17a`, sans le vouloir ; (2) un test de `ReceivedSheetHeightTest` instable dans la suite réunie.
+- **Copies** : suite de l'entrée précédente (0.4.830 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) retrait involontaire (réécriture du calcul du zoom) : l'arrêt du suivi revient (`stopFollowingForFrame`), appelé au début du cadrage, avant le besoin de la carte ; la documentation de la fonction redevient juste. (2) la correction de la version d'essai (`7a023ff`) reprise telle quelle : la position écrite dans `Snapshot.withMutableSnapshot`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `FramingFollowTest` (« Suivi » et boussole) : rouge sans l'appel (`FOLLOW expected:<FREE>`), vert avec ; ses écritures d'état passent par `Snapshot.withMutableSnapshot` : écrites hors d'un instantané, elles bloquaient le répartiteur partagé et faisaient échouer `SearchScreenTest` plus loin dans la suite (vu une fois) ; suite complète de `:app` verte deux fois de suite ; `ReceivedSheetHeightTest` vert ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai de la 0.4.1213 sur l'émulateur par la session maître.
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 21) — [P41.10.5] Point reçu jamais sous les pastilles, lien de l'exemple d'alerte à 4,5:1
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai 18 de `e6ac4b6` (0.4.829) par la session maître : (1) à 360 dp avec la carte « Ouvrir par défaut », le point reçu à moitié caché sous les pastilles (bande de 53 dp à la police 1,0, négative à 1,3) ; (2) lien de l'exemple d'alerte à 4,44:1 sur le gris de son encadré ; remarques : garde de la feuille aveugle jusqu'à 24 dp, liste recadrée sous les pastilles après un changement de thème.
