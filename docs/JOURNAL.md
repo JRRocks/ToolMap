@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-15 — Session P41 « sans réseau » (code, suite 21) — [P41.10.5] Point reçu jamais sous les pastilles, lien de l'exemple d'alerte à 4,5:1
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai 18 de `e6ac4b6` (0.4.829) par la session maître : (1) à 360 dp avec la carte « Ouvrir par défaut », le point reçu à moitié caché sous les pastilles (bande de 53 dp à la police 1,0, négative à 1,3) ; (2) lien de l'exemple d'alerte à 4,44:1 sur le gris de son encadré ; remarques : garde de la feuille aveugle jusqu'à 24 dp, liste recadrée sous les pastilles après un changement de thème.
+- **Copies** : suite de l'entrée précédente (0.4.829 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : (1) `MapShift.spot` : le point va au milieu de la bande entre les pastilles et la feuille dès que 48 dp y tiennent (son halo compris) ; sinon à droite des pastilles, entre les barres du haut et la carte ; l'échelle d'arrivée ne change pas (même zoom), seule la place du point change. (2) Le lien de l'exemple prend #107875 en thème clair, 4,55:1 sur #E8EFF2 (5,30:1 sur blanc) : invisible à l'œil (`img/c-lien-exemple-alerte.png`). Remarques : la garde compte la barre de navigation que la feuille garnit (les 64 et 72 px vus) et ne relève une feuille qu'une fois par taille ; la liste est recadrée quand les pastilles se posent après une recréation.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapShiftTest` (place du point dans une bande de 53 dp, à droite des pastilles quand la carte les couvre, `offset`) ; `LightTurquoiseRenderTest.alertExample` (avant / après au pixel) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : la place à droite des pastilles suppose 48 dp libres à leur droite : à mesurer sur l'émulateur à 360 × 1,3.
+- **Prochaine étape recommandée** : essai à 360 dp (1,0 et 1,3) avec la carte « Ouvrir par défaut ».
+
 ## 2026-12-15 — Session P41 « sans réseau » (code, suite 20) — [P41.10.3] Turquoise plus foncé en thème clair (réponse B)
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : coder la réponse de l'utilisateur (15/12/2026, « Sans réseau 26 ») : « turquoise des pastilles et du lien en thème clair : b, plus foncé », fidèlement à `docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png` (B).

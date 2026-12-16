@@ -1605,3 +1605,40 @@ le marqueur est l'image que la carte reçoit.
 CI verte : run 49640820557 (`e6ac4b6`, contrôle sur émulateur compris).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (e6ac4b6)
+
+## 35. Code, 2026-12-15 : point reçu hors des pastilles, lien de l'exemple d'alerte
+
+Essai 18 de `e6ac4b6` (0.4.829) par la session maître. Conformes : les trois corrections de l'essai 16 et le turquoise
+B. Corrigé dans `@COMMIT@`.
+
+**1. Point reçu sous les pastilles à 360 dp avec la carte « Ouvrir par défaut »** : cause, une bande de moins de 64 dp
+entre les pastilles et la carte laissait les pastilles de côté. Le point prenait alors le milieu de tout le haut de la
+carte, qui tombe sur elles. `MapShift.spot` choisit maintenant la place du point, dans cet ordre :
+
+- au milieu de la bande entre les pastilles et la feuille, dès que 48 dp y tiennent (le halo du repère compris) :
+  360 × 1,0, bande de 53 dp ;
+- sinon à droite des pastilles, entre les barres du haut (barre d'état comprise) et la carte : 360 × 1,3, où la carte
+  couvre la hauteur des pastilles ;
+- sinon, si rien de cela ne tient, comme avant.
+
+Le zoom ne change pas : l'échelle d'arrivée reste la même, seule la place du point change, donc pas d'aperçu. Le
+deuxième cas suppose au moins 48 dp libres à droite des pastilles à 360 × 1,3 ; c'est à mesurer sur l'émulateur.
+Pastilles masquées (« Afficher les coordonnées » éteint) : seules les barres du haut comptent. Tests : `MapShiftTest`.
+
+**2. Lien de l'exemple d'alerte, thème clair** : #107875 au lieu de #107A76 (vert −2, bleu −1), le plus petit
+changement qui passe. Il donne 4,55:1 sur le gris de l'encadré (#E8EFF2) et 5,30:1 sur blanc, à toute taille de
+police. Le thème sombre ne change pas, ni les autres liens et pastilles (#107A76 sur blanc, 5,16:1). La différence ne
+se voit pas à l'œil. Avant / après, rendus de l'application relevés au pixel : `img/c-lien-exemple-alerte.png`.
+
+**Remarque (a), garde de la feuille** : l'écart de 64 px (411 dp) et 72 px (360 dp) est la barre de navigation (24 dp),
+que la feuille garnit sous son contenu. La garde la compte maintenant (`bottom=` dans la ligne `sheet.settled`) : une
+feuille arrêtée plus de 2 px trop bas est relevée. Elle ne relève qu'une fois par taille de contenu et de fenêtre, pour
+ne jamais boucler si l'estimation était fausse. Attendu dans la trace : `offset` égal à `expected` à ±2 px.
+
+**Remarque (b), liste recadrée sous les pastilles après un changement de thème** : après la recréation, le premier
+cadrage partait avant que les pastilles soient posées, donc sans elles. La liste est maintenant recadrée quand le bas
+des pastilles change. Leur largeur, qui varie quand la carte bouge, ne recadre pas.
+
+CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, point reçu hors des pastilles, lien de l'exemple d'alerte à 4,55:1 (@COMMIT@)

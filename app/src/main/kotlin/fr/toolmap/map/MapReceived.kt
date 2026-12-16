@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -135,6 +136,10 @@ internal fun ReceivedMarkers(
     receivedText: ReceivedText?,
     /** Pixels of the map under the boxes of its top. */
     top: Int = 0,
+    /** Pixels of the map under the bars of its top, the boxes left out. */
+    chromeTop: Int = top,
+    /** Pixels from the left of the map to the right of the boxes: a narrow band puts the position right of them. */
+    boxesRight: Int = 0,
 ) {
     LaunchedEffect(controller.isReady) { if (controller.isReady) SheetTrace.log("map.ready") }
     // By day the numbered markers take the darker teal of the list (q-contraste-turquoise, B); by night they stay.
@@ -143,6 +148,10 @@ internal fun ReceivedMarkers(
         if (!controller.isReady) return@LaunchedEffect
         controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()), strong)
     }
+    // The bars and the right of the boxes are read when framing, not a reason to frame again (the box of the
+    // coordinates widens as the map moves); the bottom of the boxes is: after a recreation they are laid out after the
+    // first framing, which framed the positions under them.
+    val room by rememberUpdatedState(ReceivedRoom(top, chromeTop, boxesRight))
     // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
     LaunchedEffect(
         controller.isReady,
@@ -150,6 +159,7 @@ internal fun ReceivedMarkers(
         receivedText?.serial,
         receivedText?.selected,
         receivedText?.sheetPx,
+        top,
     ) {
         val text = receivedText ?: return@LaunchedEffect
         val positions = text.found.positions
@@ -161,8 +171,10 @@ internal fun ReceivedMarkers(
                 p.lon - POINT_HALF_SPAN,
                 p.lat + POINT_HALF_SPAN,
                 p.lon + POINT_HALF_SPAN,
-                top = top,
+                top = room.top,
                 bottom = text.sheetPx,
+                chromeTop = room.chromeTop,
+                boxesRight = room.boxesRight,
             )
         } else {
             controller.fitBoundsBetween(
@@ -170,12 +182,21 @@ internal fun ReceivedMarkers(
                 positions.minOf { it.lon },
                 positions.maxOf { it.lat },
                 positions.maxOf { it.lon },
-                top = top,
+                top = room.top,
                 bottom = text.sheetPx,
+                chromeTop = room.chromeTop,
+                boxesRight = room.boxesRight,
             )
         }
     }
 }
+
+/** The room of the map around a received position, in pixels: see [ReceivedMarkers]. */
+private data class ReceivedRoom(
+    val top: Int,
+    val chromeTop: Int,
+    val boxesRight: Int,
+)
 
 /** Half the side of the box framed around one position, in degrees (≈ 250 m): about zoom 15, as before. */
 private const val POINT_HALF_SPAN = 0.0025

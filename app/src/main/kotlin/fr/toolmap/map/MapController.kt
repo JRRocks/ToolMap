@@ -556,31 +556,46 @@ class MapController(
         east: Double,
         top: Int,
         bottom: Int,
+        chromeTop: Int = top,
+        boxesRight: Int = 0,
     ) {
         val m = map ?: return
         val view = mapView ?: return
         if (view.width <= 0 || view.height <= 0) return
         val density = appContext.resources.displayMetrics.density.toDouble()
+        val width = view.width / density
+        val height = view.height / density
         // The band left between the boxes and the sheet, its padding shrunk when it is narrow (the card « Ouvrir par
         // défaut » over the sheet leaves about 100 dp): the box keeps a street zoom there, never the whole world.
-        val band = MapShift.band(view.height / density, top / density, bottom / density, FIT_PADDING_DP.toDouble())
+        val band = MapShift.band(height, top / density, bottom / density, FIT_PADDING_DP.toDouble())
         val zoom =
             MapShift.fitZoom(
                 south,
                 west,
                 north,
                 east,
-                view.width / density - 2 * FIT_PADDING_DP,
-                view.height / density - band.topDp - band.bottomDp - 2 * band.padDp,
+                width - 2 * FIT_PADDING_DP,
+                height - band.topDp - band.bottomDp - 2 * band.padDp,
                 m.maxZoomLevel,
+            )
+        // Where the box goes: never under the boxes nor the bars, right of the boxes when the band is too narrow.
+        val (x, y) =
+            MapShift.spot(
+                width,
+                height,
+                top / density,
+                bottom / density,
+                chromeTop / density,
+                boxesRight / density,
             )
         val bearing = m.cameraPosition.bearing
         val target =
-            MapShift.down(
+            MapShift.offset(
                 (south + north) / 2,
                 (west + east) / 2,
                 zoom,
-                (band.bottomDp - band.topDp) / 2.0,
+                x - width / 2,
+                y - height / 2,
                 bearing,
             )
         m.animateCamera(

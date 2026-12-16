@@ -1591,7 +1591,14 @@ fun MapScreen(
     var rootTop by remember { mutableIntStateOf(0) }
     val centreTop = (topChromeBottom - rootTop).coerceAtLeast(0)
     // The markers of a received text, framed between the top boxes and the open sheet (a4-4a).
-    ReceivedMarkers(controller, receivedText, top = maxOf(centreTop, infoBoxesEnd.y - rootTop))
+    val receivedBoxes = appSettings.showCoordinates && infoBoxesEnd.y > 0
+    ReceivedMarkers(
+        controller,
+        receivedText,
+        top = if (receivedBoxes) maxOf(centreTop, infoBoxesEnd.y - rootTop) else centreTop,
+        chromeTop = centreTop,
+        boxesRight = if (receivedBoxes) infoBoxesEnd.x else 0,
+    )
     // « Télécharger autour » (P30.2): the map is fitted once to the band, in the room the boxes and the panel leave.
     val corridorPath = saveArea?.corridor?.path
     LaunchedEffect(corridorPath, saveAreaPanelHeight > 0, controller.isReady) {
