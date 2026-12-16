@@ -2293,3 +2293,68 @@ Sur le téléphone, avec la version de debug de ce run :
 
 Code prêt pour l'essai : P41.12.6 (fini), P41.12.8, P41.12.10 et P41.12.3 (secteur), version 0.4.543 (`f2864ce5`), APK
 de debug du dernier run vert de la branche
+
+## 23. État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur (« Wrap up tout les sous session, nous allons passer à 1 seul session ») et transmis
+par la session maître. Aucun travail en cours : l'arbre de travail était propre à l'arrêt, rien n'est laissé hors
+commit.
+
+**Fini et vérifié** (CI verte, contrôle sur émulateur compris : release et debug lancés, sans plantage ni ANR,
+moteur natif aux commandes ; essai sur téléphone par l'utilisateur encore à faire) :
+- P41.12.1 (socle des calques de données, pastille « Légende »), P41.12.3 (horizon radio et secteur de rayons),
+  P41.12.4 (budget radio, balayage, niveaux gardés, moteur natif), P41.12.5 (dessin, panneau « Réseau affiché »,
+  antennes à partir du zoom 13), P41.12.6 (« Calculer ici », « Télécharger », ligne « Données » d'« Enregistrer une
+  zone », étape « Calcul du réseau mobile », âge des données et « Mettre à jour », « Données ouvertes » du
+  Stockage), P41.12.7 (cartes de l'ARCEP : workflow, format, téléchargement, dessin), P41.12.8 (point central),
+  P41.12.10 (membre silencieux) ;
+- P41.13.1 à P41.13.5 (zones de quiétude : données, calque, enregistrement avec la zone, itinéraire, alerte) ;
+- réponses de l'utilisateur Couches 29 à 33.
+- Détail et écarts : § 21 ; ce que l'utilisateur voit : § 22.
+
+**Commencé et non fini** : rien dans le code. Dans le plan, les lignes P41.12 et P41.13 de `docs/PLAN.md` restent 🔄
+tant que l'utilisateur n'a pas essayé la version sur son téléphone.
+
+**Reste à faire**
+- Essai par l'utilisateur de la version de debug du dernier run vert, et corrections qui en sortiront.
+- P41.12.11, favori « Couverture » : sa pile réunit le risque d'avalanche et l'ombre du soleil des sessions
+  `p41-pente-zone` et `p41-relief`, absents de cette branche ; à faire une fois les branches réunies (ADR nouveau
+  prévu, spec § 3.7 ; renommer l'interrupteur « Couverture » du panneau « Hors ligne… » en « Zones enregistrées »,
+  choix 18 a).
+- Essai sur émulateur avec BRouter des zones de quiétude sur un itinéraire (§ 21.6, « Ce qui reste »), poids 100 de
+  BRouter à vérifier.
+
+**Bloqué, et pourquoi**
+- **Données de l'ANFR et de l'ARCEP** : les releases `donnees-anfr-<date>` (ADR-124) et `donnees-arcep-<trimestre>`
+  (ADR-173) du dépôt public ne sont publiées qu'avec l'accord de l'utilisateur (prévu à la fusion). Sans elles,
+  « Calculer ici » et « Télécharger » s'arrêtent sur « … n'a pas pu être téléchargé » et « Réessayer » ; le réseau
+  calculé et les cartes de l'ARCEP ne se voient pas sur un téléphone. L'appel direct de data.anfr.fr par le
+  téléphone est écarté (choix 13 b, ADR-172).
+- **P41.12.9, calage** du calcul sur les cartes de l'ARCEP : il faut les deux jeux de données ; leurs serveurs ne
+  sont pas joignables depuis une session cloud. À faire au poste ou en CI après publication.
+- **Mesure du gain** (moteur natif du balayage, secteur de rayons, temps du calcul d'une zone) : pas d'émulateur en
+  session cloud ; à mesurer au poste (`tools/perf/E-engine.sh`, puis un « Calculer ici » chronométré).
+
+**Dernier commit et CI** : `49c50369` (rapport § 21.27 et § 22), version 0.4.543 (code : `f2864ce5`) ; CI
+49749641494 verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` du run. Ce commit-ci
+(section 23) est poussé avec `[skip ci]` : il ne change que le rapport.
+
+**Pièges pour reprendre**
+- Écrire l'entrée du journal **avant** le build (son titre est dans l'empreinte des sources) ; lancer
+  `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug`, puis vérifier `CI=true ./gradlew help`.
+  `docs/specs`, `docs/previews` et `docs/PLAN.md` ne sont pas dans l'empreinte ; les fichiers de test, si.
+- Ne pas modifier de source pendant un build lancé en arrière-plan : le numéro de version ne correspondrait plus.
+- La CI annule le run en cours d'une branche à chaque push (`concurrency`, `cancel-in-progress`) : attendre la fin
+  d'un run avant de pousser si l'on veut garder son vert et son APK ; seul le dernier artefact `toolmap-debug-apk`
+  reste.
+- Tests Robolectric : rendus avec `@GraphicsMode(NATIVE)` ; qualificatif `fr-rFR-…` pour les nombres à la française ;
+  `formatBytes` est décimal et met une espace simple (« 4,4 Mo ») ; la fausse adresse `tiles.toolmap.local` est
+  refusée par le proxy (normal).
+- Les tests qui ouvrent la base des zones de quiétude depuis `MapsPanelFixture` peuvent lire après l'effacement du
+  dossier de test : `DataAgeRowTest` crée le dossier et attend la fin avant de fermer ; les lectures de la carte
+  passent par `catchExpected` (SQLiteException).
+- Le poids d'une base SQLite compte son journal `-wal` (sinon 0 juste après l'écriture).
+- `ZoneJob.network` est le dernier champ de `ZoneJob` (des appels positionnels existent).
+- Les niveaux calculés hors d'une zone enregistrée sont un cache de 7 jours (`NetworkWork.forgetOldLevels`) ; ceux
+  d'une zone supprimée partent après le même délai.
+- Ne pas déplacer la pastille « Légende » : la session de la version d'essai en préparait l'aperçu (Pente 35).
