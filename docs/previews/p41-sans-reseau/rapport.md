@@ -1606,10 +1606,10 @@ CI verte : run 49640820557 (`e6ac4b6`, contrôle sur émulateur compris).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, feuille à pleine hauteur sans annulation, hauteur donnée à la carte, turquoise plus foncé en thème clair (e6ac4b6)
 
-## 35. Code, 2026-12-15 : point reçu hors des pastilles, lien de l'exemple d'alerte
+## 35. Code, 2026-12-16 : point reçu hors des pastilles, lien de l'exemple d'alerte
 
 Essai 18 de `e6ac4b6` (0.4.829) par la session maître. Conformes : les trois corrections de l'essai 16 et le turquoise
-B. Corrigé dans `@COMMIT@`.
+B. Corrigé dans `1dc05e6`.
 
 **1. Point reçu sous les pastilles à 360 dp avec la carte « Ouvrir par défaut »** : cause, une bande de moins de 64 dp
 entre les pastilles et la carte laissait les pastilles de côté. Le point prenait alors le milieu de tout le haut de la
@@ -1639,6 +1639,6 @@ ne jamais boucler si l'estimation était fausse. Attendu dans la trace : `offset
 cadrage partait avant que les pastilles soient posées, donc sans elles. La liste est maintenant recadrée quand le bas
 des pastilles change. Leur largeur, qui varie quand la carte bouge, ne recadre pas.
 
-CI verte : run @RUN@ (`@COMMIT@`, contrôle sur émulateur compris).
+CI verte : run 49679559364 (`1dc05e6`, contrôle sur émulateur compris).
 
-Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, point reçu hors des pastilles, lien de l'exemple d'alerte à 4,55:1 (@COMMIT@)
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, point reçu hors des pastilles, lien de l'exemple d'alerte à 4,55:1 (1dc05e6)
