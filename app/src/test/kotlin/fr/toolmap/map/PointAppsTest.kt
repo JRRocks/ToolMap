@@ -66,7 +66,7 @@ class PointAppsTest {
     ): Intent? {
         // From the screen, as in the app: an activity, not the application.
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        openPoint(activity, LAT, LON, app, "Ouvrir le point avec", NO_APP, guide)
+        openPoint(activity, LAT, LON, app, "Ouvrir le point avec", NO_APP, guide = guide)
         return shadowOf(activity).nextStartedActivity
     }
 
@@ -96,7 +96,8 @@ class PointAppsTest {
         assertEquals(listOf(navigation), initial.map { it.dataString })
         @Suppress("DEPRECATION")
         val excluded = chooser.getParcelableArrayExtra(Intent.EXTRA_EXCLUDE_COMPONENTS)!!.map { it as ComponentName }
-        assertEquals(listOf(PointLinks.GOOGLE_MAPS_PACKAGE), excluded.map { it.packageName })
+        // ToolMap itself first: it opens `geo:` links since P41.10.4 and is never among the other apps (test version).
+        assertEquals(listOf("fr.toolmap", PointLinks.GOOGLE_MAPS_PACKAGE), excluded.map { it.packageName })
         @Suppress("DEPRECATION")
         val target = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
         assertEquals(geo, target.dataString)

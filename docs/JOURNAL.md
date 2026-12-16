@@ -20,20 +20,20 @@
 
 ---
 
-## 2026-12-16 — Version d'essai P41 (0.4.1216) — [P41] Changement de méthode : choix par défaut de la 10e page codés (« Légende » au coin en haut à droite, + et − sous elle, titres des bandes qui rapetissent), un seul turquoise fort ; relief, pente, mise à jour et « Sans réseau » réunis ; « Altitudes (soleil, vue) » cochée avec « Heure de demi-tour » (Claude, session cloud « version d'essai »)
+## 2026-12-16 — Version d'essai P41 (0.4.1216) — [P41] Changement de méthode : choix par défaut de la 10e page codés (« Légende » au coin en haut à droite, + et − sous elle, titres des bandes qui rapetissent), un seul turquoise fort ; relief, pente, mise à jour, « Sans réseau », interface, sortie et photos réunis ; « Altitudes (soleil, vue) » cochée avec « Heure de demi-tour » (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `711f6dc5` (0.4.1215, run 765 vert) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.25 : changement de méthode demandé par l'utilisateur (« code jusqu'à la fin […] Délivre moi une version debuggable avec la liste de ce qui a été fait/changer ») ; chaque question ouverte prend la recommandation, codée ; réunir chaque branche dès que son rapport dit « Code prêt pour l'essai » et que sa CI est verte ; raccords du relief P41.4.4 à P41.4.6 et P41.5.4 à la réunion.
-- **Copies** (relevé à 07:20 UTC ; commit de chaque branche réuni, CI verte de son code vérifiée) :
+- **Copies** (relevé à 07:45 UTC ; commit de chaque branche réuni, CI verte de son code vérifiée) :
 
   | Fonction | Branche | Commit réuni | Run vert du code |
   |---|---|---|---|
   | pente, avalanche, zone et saison | `claude/modest-albattani-z1ltvt` | `59b3de28` (nouveau) | 772 |
   | baromètre | `claude/laughing-babbage-4z941r` | `d52e49f6` (inchangé) | — (déjà réuni) |
-  | couverture et zones de quiétude | `claude/epic-cannon-mlnbm6` | `f694642c` (inchangé ; `b4dead7d` et `49a3f67c` pas annoncés prêts) | — |
+  | couverture et zones de quiétude | `claude/epic-cannon-mlnbm6` | `f694642c` (inchangé ; `49a3f67c`, P41.12.8, pas annoncé prêt) | — |
   | soleil, ombre, vue d'ici | `claude/loving-wright-hqyz7u` | `0931253c` (nouveau ; code `7b81899e`) | 762, 768 |
-  | demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `25b18505` (inchangé ; `cbb9c535` vert, pas annoncé prêt) | — |
-  | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `7d864593` (nouveau, documents ; code `525b7adb`) | 759 |
-  | photos des waypoints | `claude/brave-lamport-0fusmm` | `3530c1ea` (inchangé ; le rapport finit par une question) | — |
+  | demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `854132a2` (nouveau ; code `cbb9c535`) | 770 |
+  | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `7d864593` (nouveau, documents ; code `525b7adb` ; `fca4a978`, radios LoRa, pas annoncé prêt) | 759 |
+  | photos des waypoints | `claude/brave-lamport-0fusmm` | `b19588de` (nouveau ; code `78724ced`, `49998a9b`) | 777 |
   | mode nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | `eacd3bd9` (nouveau, documents ; code `f33c6bd5` inchangé) | 769, 774 |
   | mise à jour, APK plus léger | `claude/eager-fermi-sh7zkz` | `c930c11f` (nouveau, documents) | 767 |
 
@@ -44,7 +44,9 @@
   - choix par défaut V1 a, 12 a, 13 a, 14 a, 15 a (`2253c32d`) : `MapTopParts` et `ChromePlacement.endRoom` (`MapChromeLayout.kt`), la pastille « Légende » au coin en haut à droite, + et − sous elle, sous les boîtes à droite quand elle n'y tient pas ; titres des bandes à ⌄ qui rapetissent ;
   - choix par défaut du point 22 (`e2af12b3`) : un seul turquoise fort en thème clair, #107875 ;
   - défaut trouvé en comparant le code aux aperçus (`03c4bc88`) : à × 1,3, un titre de bande qui tient sortait 1 % plus petit (pas de `TextAutoSize.StepBased` comptés depuis la plus petite taille, en pixels) ; `ShrinkToFit` (`ui/ShrinkToFit.kt`) garde la taille du style quand le texte tient, sinon descend par pas de 0,25 sp ; utilisé aussi par le sous-titre de « Traces et waypoints » ;
-  - mise à jour `c930c11f` (`6c0a92be`), « Sans réseau » `7d864593` (`f8e07b17`), relief `0931253c` (`e0d0613b`, Soleil 23 A) et pente `59b3de28` (`a1cd7d7b`, conflit de `ZoneSheet.kt` : `InsideRow` de la pente dans le `FoldableContent` de la version d'essai) réunis ;
+  - mise à jour `c930c11f` (`6c0a92be`), « Sans réseau » `7d864593` (`f8e07b17`), relief `0931253c` (`e0d0613b`, Soleil 23 A) pente `59b3de28` (`a1cd7d7b`, conflit de `ZoneSheet.kt` : `InsideRow` de la pente dans le `FoldableContent` de la version d'essai), interface `eacd3bd9` (`8e9694fa`, documents), sortie `854132a2` (`ff49bdaa`) et photos `b19588de` (`ebfc7823` ; conflit de `openPoint` : le guidage des photos, ToolMap exclu de la liste et le message en rouge de la version d'essai, gardés tous ; `PointAppsTest` attend ToolMap parmi les exclus) réunis ;
+  - test instable du relief, réparé dans le test : `ReliefToolTest.viewAndLineOfSight` lisait la carte avant sa publication (état écrit, puis `publish()`, sur le fil du calcul avec `UnconfinedTestDispatcher`) ; il attend maintenant la carte du second B ; § 5, point 28 ;
+  - défaut de la réunion relevé, pas encore corrigé : « Ouvrir avec » des fiches (photos) montre son message sans application par un `Toast`, hors du rouge pendant la nuit rouge ; P41.6.8 (dernier soleil du relief pour l'heure de demi-tour) à faire ici : prochaine version ;
   - P41.4.6 (`312d84d0`) : « Altitudes (soleil, vue) » d'« Enregistrer une zone » cochée aussi quand « Heure de demi-tour » est allumée (choix 17 A de la sortie), décochable ;
   - P41.4.4 et P41.4.5 : pile et catalogue faits depuis la 0.4.1206 ; le favori « Couverture » n'existe pas encore (P41.12.11, couverture) : § 5, point 27 ; P41.5.4 attend P41.12.4 ;
   - rapport : introduction, § 3.25, § 4 (choix par défaut des questions 12 à 15), § 5 (points 22, 24, 27), § 6, § 7 « Pour l'utilisateur : ce qui a changé depuis la 0.4.1209 », dernière ligne.
@@ -53,9 +55,9 @@
   - tests nouveaux, rouges avant leur correction, verts après : `LegendCornerTest` (7) et `BandTitleTest` (3 + 1, « a title that holds keeps the size chosen in Android, whatever the text size » : « × 1.3. Expected 148.5 … actual 146.5 » avant `ShrinkToFit`), `TopBarSubtitleTest` (+ 1), `TurquoiseTest` (4), `MapsViewModelTest` (+ 1, « Altitudes soleil vue is checked too while the turnaround time is on, and can still be unchecked ») ;
   - après la pente : `:core` `*MassifLabels*` (7) et `:app` `*ZoneSheet*`, `*LegendCorner*`, `*PanelFold*`, `*AvalancheBanner*` (41, 2 rendus sautés) : verts ;
   - `./gradlew spotlessApply` seul : rien à remettre en forme ;
-  - `./gradlew check assembleDebug --continue` : **vert** en 8 min 39 s (« version 0.4.1215 → 0.4.1216 »), aucun échec, lint vert, moteur natif compilé, APK `ToolMap-debug-0.4.1216.apk` ; `:core` 1925 (4 sautés), `:app` 1276 (346 sautés), `:data` 565 (1 sauté ; 2 de moins : le test de `followsMap` retiré), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16 ;
+  - `./gradlew check assembleDebug --continue`, après la pente et l'interface : vert en 8 min 39 s ; puis, après la sortie et les photos (`version.properties` remis à la 0.4.1215 poussée, pour que la version d'essai garde le numéro 0.4.1216) : rouge sur `ReliefToolTest.viewAndLineOfSight` seul (test du relief, voir plus haut ; vert quatre fois seul, et trois fois sous charge du processeur, avant la réparation), puis **vert** en 4 min 42 s après la réparation (« version 0.4.1215 → 0.4.1216 »), lint vert, moteur natif compilé, APK `ToolMap-debug-0.4.1216.apk` ; `:core` 1928 (4 sautés), `:app` 1284 (346 sautés), `:data` 565 (1 sauté ; 2 de moins : le test de `followsMap` retiré), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16 ;
+  - après la sortie et les photos : `PointAppsTest`, `SearchScreenTest`, `ShareScreensTest`, `TracksScreensTest`, `LibraryCreate*`, `AlertControllerTest`, `Turnaround*`, `RedNight*`, `:core` `PointLinksTest` (71 tests, 6 sautés) : un échec, `PointAppsTest` « the system's list offers Google Maps with its guidance… » (ToolMap exclu de la liste en plus de Google Maps, effet de la réunion), test mis à jour, puis vert ;
   - `CI=true ./gradlew help` : vert ;
-  - la réunion de l'interface `eacd3bd9` (documents seuls) après le build ne change pas les sources ;
   - pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI », dernière ligne du rapport.
 - **Prochaine étape recommandée** : la session maître passe la 0.4.1216 sur l'émulateur du poste ; la version d'essai réunit chaque branche dès que son rapport dit « Code prêt pour l'essai » (couverture, sortie, photos, « Sans réseau » P41.11) ; à la réunion de la couverture, le favori « Couverture » avec l'ombre du soleil (P41.4.4) et les critères de P41.5.4 ; quand les neuf fonctions sont prêtes, la version complète.
 

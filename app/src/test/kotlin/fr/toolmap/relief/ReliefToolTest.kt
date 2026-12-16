@@ -230,6 +230,9 @@ class ReliefToolTest {
         vm.aimB(LAT - 0.05, LON + 0.05)
         waitFor { !vm.ui.value.line.computing && vm.ui.value.line.b?.lat == LAT - 0.05 }
         assertTrue(!vm.ui.value.line.result!!.visible)
+        // The map is published just after the state, on the computing thread here (Main is unconfined in this test):
+        // on a loaded machine the overlay could still be the one of the first B (version d'essai, 0.4.1216).
+        waitFor { "\"kind\":\"ab-hidden\"" in vm.overlay.value.marksGeoJson.orEmpty() }
         assertTrue("\"kind\":\"ab\"" in vm.overlay.value.marksGeoJson.orEmpty())
         // The obstacle on the map, as in aperçu 14.
         assertTrue("\"img\":\"tm-relief-obstacle\"" in vm.overlay.value.marksGeoJson.orEmpty())

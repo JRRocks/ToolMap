@@ -66,7 +66,8 @@ ouverte prend la recommandation, codée. Elle code les choix par défaut de la 1
 en haut à droite, + et − sous elle, les titres des bandes qui rapetissent) et un seul turquoise fort en thème clair ;
 elle réunit le relief (l'ombre gardée pendant la lecture ▶, Soleil 23 A), la pente (chiffres des massifs attachés à la
 carte, « Zone du calque » sur un écran étroit), et les rapports de la mise à jour et de « Sans réseau » ; elle fait le
-raccord P41.4.6 du relief (§ 3.25). Ce qui a changé pour l'utilisateur depuis la 0.4.1209 : § 7.
+raccord P41.4.6 du relief ; elle réunit aussi l'interface (rapport), la sortie (« Suivre cette trace » sur la
+trace en cours) et les photos (« Ouvrir avec » d'un waypoint, avec le guidage) (§ 3.25). Ce qui a changé pour l'utilisateur depuis la 0.4.1209 : § 7.
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -1470,7 +1471,7 @@ réponses de la 10e page (CI de chaque commit à vérifier avant de le réunir, 
   paramètre `followsMap` de `13f3515e`, § 3.23), en plus du journal et de `version.properties` ;
 - « Sans réseau » `7d864593` : un rapport (`[skip ci]`).
 
-### 3.25 Nouvelle méthode : les choix par défaut codés ; relief, pente, mise à jour, « Sans réseau » et interface réunis (0.4.1216)
+### 3.25 Nouvelle méthode : les choix par défaut codés ; relief, pente, mise à jour, « Sans réseau », interface, sortie et photos réunis (0.4.1216)
 
 Message de la session maître, le 2026-12-16 :
 
@@ -1522,8 +1523,9 @@ Puis, le même jour :
 > - P41.5.4 : dépend de P41.12.
 > Fais-les en réunissant, avec les tests habituels, et mets-les dans la liste « Pour l'utilisateur ». »
 
-La 0.4.1216 est une version intermédiaire : elle réunit les branches prêtes à 07:15 UTC, avec les choix par défaut et
-les raccords. La couverture, la sortie et les photos codent encore ce qui leur reste (§ 3.25, « Ce qui attend »).
+La 0.4.1216 est une version intermédiaire : elle réunit les branches prêtes à 07:45 UTC, avec les choix par défaut et
+les raccords. La couverture et « Sans réseau » (radios LoRa) codent encore ce qui leur reste (§ 3.25, « Ce qui
+attend »).
 
 **Commits réunis** (dans cet ordre, par-dessus `711f6dc5`, la 0.4.1215 ; CI verte de chaque commit vérifiée par
 `gh api …/actions/runs?head_sha=…`) :
@@ -1535,7 +1537,9 @@ les raccords. La couverture, la sortie et les photos codent encore ce qui leur r
 | « Sans réseau » (`sleepy-edison`) | `525b7adb` | `7d864593` : rapport § 36, « Code prêt pour l'essai » (documents seuls, `[skip ci]`) | 759 (`525b7adb`) | `f8e07b17` | aucun |
 | relief (`loving-wright`) | `cf9f9e90` | `0931253c` : `7b81899e` (rangée du jour resserrée, Soleil 23 A) et son rapport § 48 (`[skip ci]`) | 768 | `e0d0613b` | journal, `version.properties` |
 | pente (`modest-albattani`) | `019f5fad` | `59b3de28` : `d9456738` (chiffres des massifs attachés à la carte quand elle glisse), `45fd812d` (noms des onglets de « Zone du calque » entiers sur un écran étroit), `59b3de28` (« appliqué tout de suite » sous Dedans \| Dehors quand la place manque) | 763, 772 (le 761 de `d9456738` annulé par le push suivant) | `a1cd7d7b` | `ZoneSheet.kt`, journal, `version.properties` |
-| nuit rouge et tuto (`amazing-wright`) | `f33c6bd5` | `eacd3bd9` : `c0c90cc2` (changement de méthode, tout est codé, « Pour l'utilisateur ») et son rapport § 34 (documents seuls) | 769, 774 | commit de fusion de l'interface | journal, `version.properties` |
+| nuit rouge et tuto (`amazing-wright`) | `f33c6bd5` | `eacd3bd9` : `c0c90cc2` (changement de méthode, tout est codé, « Pour l'utilisateur ») et son rapport § 34 (documents seuls) | 769, 774 | `8e9694fa` | journal, `version.properties` |
+| sortie (`charming-albattani`) | `25b18505` | `854132a2` : `cbb9c535` (« Suivre cette trace » sur la trace en cours d'enregistrement lance « Retour au départ », plus d'arrivée annoncée au premier point) et son rapport § 43 (`[skip ci]`) | 770 | `ff49bdaa` | journal, `version.properties` |
+| photos (`brave-lamport`) | `3530c1ea` | `b19588de` : `78724ced` (« Ouvrir avec » une autre application dans la fiche d'un waypoint, avec le guidage), `49998a9b` (jars de Robolectric par le miroir de Google), `c8a9c847` et `b19588de` (rapport) | 777 (les 771 de `78724ced` rouge et 775 de `49998a9b` annulé : corrigés et remplacés par le 777, qui les contient) | `ebfc7823` | `MapScreen.kt`, `PointApps.kt`, `SearchScreenTest.kt`, `cloud-mirror.init.gradle`, `DECISIONS.md`, `ui-index.md`, journal, `version.properties` |
 
 **Le relief `ea577c65` et `followsMap`.** Avec `ea577c65`, une ombre demandée pour une autre heure que celle que la
 carte montre n'est plus abandonnée : `ReliefTiles` n'a plus `show` ni `giveUpIfStale`. Pendant la lecture ▶, la carte
@@ -1557,6 +1561,38 @@ Conflit de la fusion de la pente (`a1cd7d7b`) : `LayerZoneSheet` (`ZoneSheet.kt`
 contenu sous la bande dans `FoldableContent` (⌄, réponse 9 a, § 3.24) et où la pente a remplacé la rangée
 Dedans | Dehors écrite sur place par `InsideRow` (`59b3de28`). Le contenu réductible de la version d'essai est gardé,
 avec `InsideRow` à la place de l'ancienne rangée ; le reste du contenu est le même des deux côtés.
+
+Conflits de la fusion des photos (`ebfc7823`) :
+- `openPoint` (`PointApps.kt`) : les photos y ont mis le guidage (`guide` : Waze et Google Maps avec leur propre
+  lien, sans leur entrée `geo:` en double dans la liste du système) ; la version d'essai y avait déjà, de « Sans
+  réseau » (P41.10.4), ToolMap retiré des « autres » applications (il ouvre lui-même les liens `geo:`), et de
+  l'interface (P41.16) le message dans l'application pendant le rouge (`showMessage`). Les trois sont gardés :
+  ToolMap toujours exclu de la liste, avec les applications remplacées par leur lien de guidage ; le message « Aucune
+  application… » quand aucune autre application que ToolMap ne sait ouvrir une position. `PointAppsTest` (des photos)
+  attendait seulement Google Maps parmi les exclus : il attend maintenant ToolMap puis Google Maps (effet de la
+  réunion, pas un défaut) ; son appel de `openPoint` nomme `guide =`, qui n'est plus le septième paramètre ;
+- `MapScreen.kt` : l'action « Ouvrir avec » de la fiche d'un waypoint (`onOpenWith`) ajoutée dans l'appel de la
+  feuille, que la version d'essai a mis un cran plus loin ;
+- `SearchScreenTest` : les deux ajouts (le libellé « Enregistrer comme waypoint… » de la version d'essai, la place et
+  le message de « Ouvrir avec » des photos) ;
+- `cloud-mirror.init.gradle` : les deux côtés envoient Robolectric au miroir de Google ; celui de la version d'essai,
+  déjà vert en CI, est gardé, avec la référence à l'ADR-212 des photos ;
+- `DECISIONS.md` (ADR-211 et ADR-212 des photos après ceux de l'interface), `ui-index.md` (lignes G11 à G13, fiche
+  d'un waypoint, Recherche et Partage : chaque ajout gardé, mot à mot), journal : les deux côtés.
+
+**Test instable relevé au build local, réparé dans le test** : `ReliefToolTest.viewAndLineOfSight` (relief) a échoué
+une fois dans la suite complète de `:app` (ligne 235 : la marque de l'obstacle absente de la carte), jamais seul
+(quatre fois de suite, puis trois fois sous charge du processeur). Cause : le test attend la fin du calcul
+(`line.computing` faux), mais `ReliefViewModel.computeLine` écrit l'état puis publie la carte (`publish()`) juste
+après, et dans ce test le fil principal est `UnconfinedTestDispatcher` : les deux se font sur le fil du calcul, et le
+test peut lire la carte entre les deux, encore celle du premier B. Sur le téléphone, l'état et la carte se font l'un
+après l'autre sur le fil principal : rien à corriger dans l'application. Le test attend maintenant la carte du
+second B (« ab-hidden ») avant de la lire ; § 5, point 28.
+
+**Défaut de la réunion, pas encore corrigé (prochaine version)** : « Ouvrir avec » des fiches (`rememberPointGuide`
+des photos : waypoint, membre du groupe, résultat de recherche), sans application de cartes, montre son message
+« Aucune application… » par un `Toast`, que le système dessine hors du rouge pendant la nuit rouge ; le point central
+le montre dans l'application (P41.16). À corriger dans la version d'essai, avec un test.
 
 **Les choix par défaut de la 10e page** (`2253c32d`, recommandations du § 4 ; rendus du code comparés aux aperçus
 dessinés, identiques au pixel sauf le titre des bandes à × 1,3, voir plus bas) :
@@ -1608,19 +1644,22 @@ Test : `TurquoiseTest` (4), rouge avant (4,44:1 sur le gris des encadrés ; le l
   ici » de la légende, image de la ligne). **Reste le favori « Couverture »** : il n'existe encore dans aucun fichier
   de code (P41.12.11, tâche de la couverture, qui code encore). Quand il arrivera, la version d'essai y mettra
   l'ombre du soleil (source `relief-shadow`), et la pile lui donnera d'elle-même l'ombre de maintenant ;
+- **P41.6.8, à faire dans la version d'essai** (relevé en réunissant la sortie) : l'heure de demi-tour sur le dernier
+  soleil derrière les crêtes au point d'arrivée. La sortie l'attend du relief (son rapport : « elle demande le calcul
+  de l'horizon de la session relief […], sur une autre branche que je ne peux pas fusionner ») ; seule la version
+  d'essai réunit les deux. D'ici là, l'heure se calcule sur le coucher du soleil, et la feuille le dit. Prochaine
+  version d'essai ;
 - **P41.5.4, attend P41.12** : la couverture calcule déjà le réseau sur la brique d'horizon du relief, avec sa propre
   hauteur d'antenne et sa réfraction radio (`RadioHorizon`, `CoverageScan` : chaque calque garde le meilleur écart
   des antennes qui l'atteignent). Le stockage par antenne et le moteur natif sont encore à faire dans sa branche
   (P41.12.4). À la réunion de sa version prête, la version d'essai vérifiera les critères de P41.5.4 (l'union vaut le
   maximum des dégagements ; coût mesuré pour 10 antennes à 20 km) et ajoutera ce qui manque.
 
-**Ce qui attend** (relevé à 07:15 UTC) :
-- couverture `b4dead7d` : « Calcul du réseau mobile » dans les Téléchargements, âge des données, « Données
-  ouvertes » du Stockage ; run 773 en cours, rapport pas encore « Code prêt » ;
-- sortie `cbb9c535` : « Suivre la trace en cours » (retour au départ, plus d'arrivée annoncée au premier point) ; run
-  770 en cours, rapport pas encore « Code prêt » ;
-- photos `49998a9b` : « Ouvrir avec » une autre application dans la fiche du waypoint ; le run 771 de `78724ced` était
-  rouge, le 775 est en cours ; son rapport finit par une question (variante d) ;
+**Ce qui attend** (relevé à 07:45 UTC) :
+- couverture `49a3f67c` : P41.12.8 (le réseau au point central), en cours ; son rapport ne dit « Code prêt » que pour
+  `9fd6aac2`, déjà réuni ;
+- « Sans réseau » `fca4a978` : radios LoRa (P41.11.2 à P41.11.6), en cours ; son rapport ne dit « Code prêt » que pour
+  `525b7adb`, déjà réuni ;
 - baromètre `d52e49f6` : réuni depuis la 0.4.1206, rapport « Code prêt » ; pas encore de liste « Pour l'utilisateur ».
 
 ## 4. Questions pour l'utilisateur
@@ -2069,6 +2108,12 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     maximum des dégagements, coût pour 10 antennes à 20 km) se vérifiera sur `RadioHorizon` et `CoverageScan` quand
     P41.12.4 (stockage par antenne, moteur natif) sera prête ; ce qui manquera sera ajouté à la réunion, avec ses
     tests.
+28. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour information : son test
+    `ReliefToolTest.viewAndLineOfSight` lit la carte (`overlay`) aussitôt que `line.computing` est faux ; la carte est
+    publiée juste après l'état, sur le fil du calcul dans ce test (`UnconfinedTestDispatcher`) : une fois sur la
+    suite complète de la version d'essai, la marque de l'obstacle manquait encore (§ 3.25). La version d'essai attend
+    la carte du second B avant de la lire (une ligne `waitFor`) ; la même ligne dans sa branche lui éviterait le même
+    échec.
 
 ## 6. Vérifications
 
@@ -2651,7 +2696,39 @@ Version 0.4.1215 (⌄ des panneaux, § 3.24 ; aucune branche réunie de nouveau)
 - pas d'émulateur dans la session cloud : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande,
   et « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert, reviennent à l'essai de la session maître.
 
-VERIF1216
+Version 0.4.1216 (choix par défaut, relief, pente, mise à jour, « Sans réseau », interface, sortie et photos réunis,
+P41.4.6, § 3.25), en local :
+
+- tests nouveaux, rouges avant leur correction, verts après : `LegendCornerTest` (7 ; 7 sur 10 vérifications en échec
+  avec la disposition d'avant), `BandTitleTest` (3, puis « a title that holds keeps the size chosen in Android,
+  whatever the text size » : « × 1.3. Expected 148.5 … actual 146.5 » avant `ShrinkToFit`), `TopBarSubtitleTest`
+  (+ 1), `TurquoiseTest` (4 : 4,44:1 sur le gris des encadrés avant), `MapsViewModelTest` (+ 1, « Altitudes soleil
+  vue is checked too while the turnaround time is on, and can still be unchecked » : « checked with the turnaround
+  time » avant) ;
+- après la pente : `:core` `*MassifLabels*` (7), `:app` `*ZoneSheet*`, `*LegendCorner*`, `*PanelFold*`,
+  `*AvalancheBanner*` (41, 2 rendus sautés) : verts ;
+- après la sortie et les photos : 71 tests de leurs paquets (`PointApps`, `SearchScreen`, `ShareScreens`,
+  `TracksScreens`, `LibraryCreate`, `AlertController`, `Turnaround*`, `RedNight*`, `PointLinks`) : `PointAppsTest`
+  rouge par la réunion (ToolMap exclu de la liste en plus de Google Maps, § 3.25), mis à jour, puis vert ;
+- `./gradlew spotlessApply` seul avant chaque build ;
+- `./gradlew check assembleDebug --continue` : vert après la pente et l'interface (8 min 39 s) ; après la sortie et
+  les photos, rouge sur `ReliefToolTest.viewAndLineOfSight` seul (§ 3.25 : test du relief qui lisait la carte avant
+  sa publication ; vert quatre fois seul et trois fois sous charge avant la réparation), puis **vert** en 4 min 42 s
+  (« version 0.4.1215 → 0.4.1216 », `version.properties` remis d'abord à la 0.4.1215 poussée pour garder ce numéro),
+  lint vert, moteur natif compilé, APK `ToolMap-debug-0.4.1216.apk` :
+
+  | Module | Tests | Sautés |
+  |---|---|---|
+  | `:core` | 1928 | 4 |
+  | `:app` | 1284 | 346 |
+  | `:data` | 565 (2 de moins : le test de `followsMap` retiré, § 3.25) | 1 |
+  | `:p2p` | 35 | 3 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne ; la
+  pastille « Légende » au coin, + et − sous elle et les titres des bandes ont été comparés aux aperçus dessinés par
+  des rendus du code (Robolectric), identiques au pixel sauf l'écart corrigé par `ShrinkToFit` (§ 3.25).
 
 ## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
 
@@ -2719,8 +2796,13 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - Le nom d'une zone s'écrit en entier ; le titre des fiches de « Cartes et calques » passe sur deux lignes au plus.
 
 **Demi-tour, même chemin, veilleur**
-- Le texte du réglage dit ce qui se passe après une pause.
-- Pendant le retour, la feuille propose « Retour au départ ».
+- Le réglage « Réinitialiser les statistiques du segment » dit ce qui se passe après une pause ; une coupure du GPS ne
+  remet plus les statistiques à zéro.
+- Pendant le retour, la feuille « Heure de demi-tour » ne montre plus qu'une ligne, « Retour au départ ».
+- « Suivre cette trace » sur la trace en cours d'enregistrement lance aussi « Retour au départ », et l'arrivée n'est
+  plus annoncée dès le départ (choix par défaut).
+- L'heure de demi-tour se calcule encore sur le coucher du soleil, et la feuille le dit : le dernier soleil derrière
+  les crêtes viendra dans une prochaine version d'essai.
 
 **SMS, position reçue, radios LoRa**
 - La feuille « Position reçue » s'ouvre à pleine hauteur, avec des tuiles de même taille et des icônes alignées.
@@ -2731,9 +2813,18 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 
 **Photos des waypoints**
 - « Nouveau waypoint » : avec un texte agrandi, les boutons se placent l'un sous l'autre.
+- Fiche d'un waypoint : « Ouvrir avec » à la place de « Modifier » ; « Modifier » est en tête du menu ⋮.
+- « Ouvrir avec » d'un waypoint ouvre l'application choisie dans Réglages ▸ Carte ▸ « Ouvrir les positions avec », ou
+  vous laisse choisir ; Waze et Google Maps démarrent le guidage jusqu'au point.
+- Google Maps guide à pied (choix par défaut).
+- La tuile dit « Ouvrir avec » même quand une application est choisie dans les réglages (choix par défaut).
+- Sans application de cartes sur le téléphone, la tuile reste et un message le dit (choix par défaut).
+- « Ouvrir avec » du centre de la carte ne change pas : il montre le point, sans guidage (choix par défaut).
+- « Ouvrir avec » aussi dans le menu ⋮ d'un membre du groupe et d'un résultat de recherche (choix par défaut).
+- Avec TalkBack, le bouton « Nouveau » replié en (+) se lit « Nouveau » (choix par défaut).
 
 **Mode nuit rouge, tuto guidé ; mise à jour ; baromètre**
 - Rien de nouveau à voir depuis la 0.4.1209 : leurs sessions ont fini leur code avant elle. Leurs listes complètes
   sont dans leurs rapports.
 
-LASTLINE
+Version d'essai 0.4.1216 : CI en cours.

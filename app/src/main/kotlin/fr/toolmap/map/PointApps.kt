@@ -8,11 +8,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Parcelable
 import android.widget.Toast
-import fr.toolmap.MainActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import fr.toolmap.MainActivity
 import fr.toolmap.R
 import fr.toolmap.core.geo.PointLinks
 import fr.toolmap.core.geo.PointTarget
