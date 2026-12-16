@@ -106,18 +106,18 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 755 (artefact `toolmap-debug-apk` n° 16942379378,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49669784642/artifacts/16942379378`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1212.apk`), identifiant `fr.toolmap`, numéro de build 401212, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 757 (artefact `toolmap-debug-apk` n° 16952071940,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49688313352/artifacts/16952071940`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1213.apk`), identifiant `fr.toolmap`, numéro de build 401213, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1211, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
-  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729, 739, 743 et 754, 0.4.1200,
-  0.4.1201, 0.4.1203 à 0.4.1207 et 0.4.1209 à 0.4.1211, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu
-  de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
+  0.4.1212, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729, 739, 743, 754 et 755,
+  0.4.1200, 0.4.1201, 0.4.1203 à 0.4.1207 et 0.4.1209 à 0.4.1212, ont été effacés par les runs suivants ; la 0.4.1202
+  n'a pas eu de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 755 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 757 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -2157,4 +2157,27 @@ Version 0.4.1213 (pente, mise à jour et « Sans réseau » réunis, § 3.22), e
 - pas d'émulateur dans la session cloud : la feuille, l'avertissement du bandeau au texte × 1,3, le turquoise et le
   point reçu à 360 dp reviennent à l'essai de la session maître.
 
-Code prêt pour l'essai : version 0.4.1212, commit 42d82a91, run « CI » n° 755 vert (contrôle sur émulateur compris).
+Version 0.4.1213 sur GitHub :
+
+- Commit `d3a69d46` (0.4.1213) poussé sur `claude/determined-bell-eysbyw` ; run « CI » n° 757 (49688313352) **vert**.
+- Build : style, lint et tests verts ; APK de debug et de release signés « CN=ToolMap, OU=JRRocks ».
+- Contrôle sur émulateur (API 34, `tools/emulator/smoke.sh`), APK de release puis de debug :
+  - démarrés au premier plan, sans plantage ni ANR ;
+  - moteur natif aux commandes (`abi=4`, x86_64), puis mesuré contre le code Kotlin : gain de 1,4 à 37 selon l'étape ;
+    l'ombre du relief et la vue d'ici restent vers 1 (1,1 et 1,0), comme avant ;
+  - textes vus à l'écran : la carte, la barre du bas, l'accueil du tuto guidé (« Bienvenue dans ToolMap ») et les
+    écrans du partage ;
+  - feuilles « Position reçue » ouvertes, chacune avec ses deux tuiles « Enregistrer comme waypoint » et
+    « Copier les coordonnées » : lien `geo:`, page d'une position, réouverture, partage de texte (c'est la feuille
+    que la réunion empêchait de s'ouvrir, § 3.22) ; « 3 positions dans ce texte » et « Aucune position dans ce
+    texte » ;
+  - la carte « Ouvrir par défaut » au-dessus de la feuille de la page d'une position ;
+  - marques de « Soleil et vue » dessinées sur la carte : épingle, œil, ligne de A à B ;
+  - « OK: 101 screens of the « Opération » mode » ;
+  - « OK: 17 screens of the barometer taken in barometer/, the alert checked (0 warnings) ».
+- Aucune release publiée (« No release APK in android-0.4.1213 (publish: skipped) »).
+- Artefacts : `toolmap-debug-apk` n° 16952071940, `emulator-check` n° 16950814209.
+- Ce contrôle ne change ni le thème ni la taille du texte : les tuiles et l'avertissement du bandeau au texte
+  × 1,3, le turquoise du thème clair et le point reçu à 360 dp reviennent à l'essai de la session maître.
+
+Code prêt pour l'essai : version 0.4.1213, commit d3a69d46, run « CI » n° 757 vert (contrôle sur émulateur compris).
