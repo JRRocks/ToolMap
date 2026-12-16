@@ -250,11 +250,15 @@ class AlertControllerTest {
             }
         }.also { waitFor("the waypoint is resolved") { controller.ui.value.places.size == 1 } }
 
-    private fun line(): Long =
+    private fun line(timed: Boolean = false): Long =
         runBlocking {
             repo.createTrack(
                 "Sentier",
-                listOf((0..20).map { TrackPoint(lat(0.0), lon(it * 100.0)) }),
+                listOf(
+                    (0..20).map {
+                        TrackPoint(lat(0.0), lon(it * 100.0), timeMillis = it.toLong().takeIf { timed })
+                    },
+                ),
             )
         }.also { id -> waitFor("the track is in the library") { repo.library.first().tracks.any { it.id == id } } }
 
@@ -330,6 +334,20 @@ class AlertControllerTest {
         assertEquals(10.0, status.offMeters, 1.0)
         assertTrue(controller.isFollowing(ItemRef(ItemKind.TRACK, id)))
         assertTrue(!controller.isFollowing(ItemRef(ItemKind.ROUTE, id)))
+    }
+
+    @Test
+    fun `following the track being recorded goes back along it (P41_7_0)`() {
+        val id = line(timed = true)
+        controller.follow(ItemRef(ItemKind.TRACK, id), recordingTrackId = id)
+        waitFor("follow loaded") { controller.ui.value.follow != null }
+        val follow = assertNotNull(controller.ui.value.follow)
+        assertTrue(follow.reversed)
+        assertTrue(follow.returning)
+        // Another track is followed as before, even while recording.
+        controller.follow(ItemRef(ItemKind.TRACK, id), recordingTrackId = id + 1)
+        waitFor("forward") { controller.ui.value.follow?.reversed == false }
+        assertTrue(!assertNotNull(controller.ui.value.follow).returning)
     }
 
     @Test

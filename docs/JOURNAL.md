@@ -1016,6 +1016,19 @@
   `img/code-04-reseau-operateur.png` refaits ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+## 2026-12-16 — Session code p41-sortie — [P41.7.0] Suivre la trace en cours : retour au départ, plus d'arrivée au premier point
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : nouvelle méthode demandée par l'utilisateur le 2026-12-16 (par la session maître) : coder tout ce qui reste, chaque question ouverte prenant la recommandation ; ici P41.7.0, le suivi de la trace en cours d'enregistrement.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.722 (25b18505) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **Cause reproduite** sur la JVM : suivre une ligne en partant de son bout annonçait « Arrivée » au premier point (la trace en cours finit là où l'on est).
+  - **Moteur des alertes** : l'arrivée n'est annoncée qu'après s'être trouvé à plus de 30 m de la fin depuis le début du suivi.
+  - **« Suivre cette trace » sur la trace en cours d'enregistrement** lance « Retour au départ » (choix par défaut, spécification § 3.4).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `AlertEngineTest` (rouge avant la correction, vert après) et `AlertControllerTest` (la trace en cours est suivie à l'envers, une autre trace comme avant) ; build et CI : rapport § 43.
+- **Problèmes / dette technique** : le « Arrivé » à 45 % après « Sens inverse » n'est pas reproduit sans émulateur (trace très courte probable) ; P41.6.8 attend toujours le code du relief (autre branche).
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur, puis essai du veilleur sur les téléphones (rapport § 43).
 
 ## 2026-12-15 — Session code p41-sortie — [P41.7] Réponses de la 9e page : texte du réglage après une pause, « Retour au départ » dans la feuille
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).

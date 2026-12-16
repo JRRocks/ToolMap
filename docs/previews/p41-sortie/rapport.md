@@ -1618,3 +1618,67 @@ Réponses de l'utilisateur du 2026-12-15 : « Enregistrement 2 … : a, titre ga
 - **Captures** : ce sont des rendus Robolectric de l'application. Une session cloud n'a pas d'émulateur ; l'essai sur l'émulateur revient à la session maître.
 
 Code prêt pour l'essai : Enregistrement 2 A et Demi-tour 26 B (ab89af89)
+
+## 43. 2026-12-16 — Nouvelle méthode : fin du codage de P41.6, P41.7 et P41.8
+
+Demande de l'utilisateur du 2026-12-16, transmise par la session maître : coder jusqu'au bout. Chaque question ouverte prend ma recommandation, sans nouvel aperçu à faire valider.
+
+**État des tâches** :
+- **P41.6.1 à P41.6.7** : codées, essayées par la session maître, défauts corrigés (§ 35 à § 42).
+- **P41.6.8** : toujours en attente. Elle demande le calcul de l'horizon de la session relief (P41.4 et P41.4.6), sur une autre branche que je ne peux pas fusionner. D'ici là, l'heure se calcule sur le coucher du soleil quand l'horizon manque, et la feuille le dit (« pas connu ici »).
+- **P41.7.0** (choix par défaut, ce commit) : la cause « Arrivée tout de suite » est reproduite par un test, puis corrigée.
+  - L'arrivée d'un suivi n'est plus annoncée tant qu'on n'a pas été à plus de 30 m de la fin depuis le début du suivi.
+  - « Suivre cette trace » sur la trace en cours d'enregistrement lance « Retour au départ », comme « Revenir par le même chemin ».
+  - Le « Arrivé » à 45 % après « Sens inverse » n'est pas reproduit sans émulateur. Cause probable : une trace très courte, de moins de 70 m. « Sens inverse » n'est plus proposé sur la trace en cours.
+- **P41.7.1 à P41.7.3** : codées et essayées.
+- **P41.8.1 à P41.8.6** : codées. **P41.8.7** est l'essai de l'utilisateur sur ses téléphones (voir plus bas).
+- **Questions ouvertes** : aucune. Elles ont toutes été tranchées par l'utilisateur (8e et 9e pages) ou suivent ma recommandation. Les deux écarts gardés du § 31 restent :
+  - (choix par défaut) « Je m'en occupe » touché par un autre membre s'affiche au nom du veilleur ;
+  - la position toutes les 5 min ne reprend qu'à la réouverture de ToolMap si Android l'a fermé. C'est une limite d'Android : il faudrait le droit de position « toujours », que ToolMap ne demande pas.
+
+**Vérifié** :
+- `AlertEngineTest` : rouge avant la correction, vert après.
+- `AlertControllerTest` : la trace en cours est suivie à l'envers ; une autre trace est suivie comme avant.
+- `./gradlew spotlessApply`, puis `./gradlew check assembleDebug` : vert (0.4.723) ; `CI=true ./gradlew help` passé.
+- CI 49735392922 verte, avec le contrôle sur émulateur : 2 fois « OK: ToolMap started ».
+
+## Pour l'utilisateur : ce qui a changé
+
+APK à installer : l'APK de debug du run 49735392922 (artefact `toolmap-debug-apk`, version 0.4.723), le même sur chaque téléphone.
+
+**Heure de demi-tour** (Réglages ▸ Alertes ▸ « Heure de demi-tour », coupée d'office) :
+- En marchant vers un point avec « Aller vers », une bande au bas de la pastille dit « Demi-tour avant 13:00 · dernier soleil 16:06 ». Elle passe à l'ambre 30 min avant l'heure, puis au rouge à l'heure.
+- À l'heure, un bandeau « Il est 13:00 : faites demi-tour » propose « Continuer » ou « Revenir par le même chemin ». Une notification sonne une fois par changement d'état ; si l'heure est recalculée, son texte suit sans sonner de nouveau.
+- Toucher la bande ouvre la feuille « Heure de demi-tour » : d'où vient l'heure, la courbe des retours, « Rentrer avant », « Marge », « Compter le retour », « Votre allure ».
+- Pendant le retour, la feuille ne montre plus qu'une ligne, « Retour au départ ».
+- La feuille de départ d'« Aller vers » dit « Aller et retour : au départ vers 17:00, après le dernier soleil (16:06)… ». Le départ porte le nom du waypoint le plus proche à moins de 200 m.
+- Le dernier soleil derrière les crêtes ne viendra qu'avec le relief. En attendant, c'est le coucher du soleil, et la feuille le dit.
+
+**Allure apprise** :
+- Tous les temps de marche (« Aller vers », itinéraire dessiné, fiche d'une trace) se calculent sur votre allure, apprise sur vos traces de randonnée.
+- Réglages ▸ Repères ▸ « Allure de marche » permet de revenir à la règle DIN.
+
+**Revenir par le même chemin** :
+- Pendant un enregistrement, le menu Position propose « Revenir par le même chemin · Vers le départ · 5,20 km · 2 h 23 ». La pastille « Retour au départ » vous guide sur votre trace à l'envers, sans les culs-de-sac, avec l'alerte d'écart.
+- Le menu Position et la pastille donnent la même distance, même après une coupure du GPS.
+- (choix par défaut) « Suivre cette trace » sur la trace en cours d'enregistrement lance aussi « Retour au départ », et l'arrivée n'est plus annoncée dès le départ.
+- Le réglage « Réinitialiser les statistiques du segment » dit maintenant : « Après une pause, les statistiques « fait jusqu'ici » repartent de zéro (pas après une coupure du GPS). » Une coupure du GPS ne les remet plus à zéro.
+
+**Confier ma sortie (le veilleur)** :
+- Dans un groupe d'au moins deux membres, le menu Position propose « Confier ma sortie ». Vous y choisissez le veilleur, l'heure de retour et la marge.
+- Le téléphone du veilleur règle une alarme. Sans « Terminer la sortie » de votre part, il sonne à l'heure prévue plus la marge, en plein écran, avec « Je m'en occupe » et « Reporter 30 min ».
+- « Je m'en occupe » ouvre « Que faire » : dernière position, itinéraire, « Appeler le 112 », et le texte à dire au 112.
+- (choix par défaut) Si un autre membre touche « Je m'en occupe », vous voyez le nom du veilleur et non le sien.
+
+**Essayer le veilleur sur deux téléphones** (R qui part, V qui veille, dans le même groupe, tous deux en ligne) :
+1. Sur V (Android 14 et plus), autoriser pour ToolMap « Alarmes et rappels » et « Notifications en plein écran ».
+2. Sur R : Position ▸ « Confier ma sortie ». Choisir V, un retour prévu **3 min** plus tard (heure choisie à la minute) et la marge la plus courte, **15 min**. Toucher « Confier à V ».
+3. Sur R, la ligne passe de « Envoyée · en attente de son téléphone » à « Confiée à V · alarme à … ». Sur V arrivent la notification « R vous confie sa sortie » et l'icône du réveil.
+4. À l'heure prévue (environ 3 min), R reçoit « la sortie est-elle terminée ? ». Ne rien toucher.
+5. Environ **18 min** après l'envoi, V sonne. Essayer téléphone verrouillé, puis déverrouillé. Essayer « Reporter 30 min », puis « Je m'en occupe » (ne jamais appeler réellement le 112).
+6. Sur R, « Terminer la sortie » : chez V, le bloc, l'alarme et l'icône du réveil disparaissent.
+7. Avec un troisième téléphone du groupe, il sonne 15 min après V, sauf si V a touché « Je m'en occupe » avant.
+
+Le détail des étapes et des variantes (refus, changement d'heure, redémarrage, mode avion) est au § 32.
+
+Code prêt pour l'essai : P41.6.1 à P41.6.7, P41.7.0 à P41.7.3, P41.8.1 à P41.8.6 (cbb9c535)

@@ -245,6 +245,20 @@ class AlertEngineTest {
     }
 
     @Test
+    fun `following a line from its end does not arrive at once (P41_7_0)`() {
+        // « Suivre cette trace » on the track being recorded: the walker stands at the end of the line.
+        val engine = following()
+        for (i in 0..5) assertTrue(engine.onFix(Field.fix(2000.0, 3.0, i * 1000L)).events.isEmpty())
+        assertTrue(!assertNotNull(engine.onFix(Field.fix(1995.0, 3.0, 6_000L)).status).arrived)
+        // Away from the end, then back: the arrival comes, once.
+        val events = ArrayList<AlertEvent>()
+        for ((i, x) in (steps(2000.0, 1800.0, 50.0) + steps(1800.0, 2000.0, 50.0)).withIndex()) {
+            events += engine.onFix(Field.fix(x, 0.0, 10_000L + i * 1000L)).events
+        }
+        assertEquals(listOf<AlertEvent>(AlertEvent.Arrived), events)
+    }
+
+    @Test
     fun `a loop does not arrive at its own start`() {
         val loop =
             TrackFollower(

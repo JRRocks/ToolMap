@@ -477,6 +477,13 @@ n'est pas remis à zéro au changement de sens. P41.7 ne suit pas la trace qui g
 (`untilMillis`), avec un état d'arrivée neuf ; la correction du suivi d'aujourd'hui sur une trace en cours est à
 décider avec la reproduction.
 
+**Corrigé le 2026-12-16 (P41.7.0, choix par défaut)** : la première cause est reproduite par un test (`AlertEngineTest`,
+le marcheur au bout de la ligne : « Arrivée » au premier point). Deux corrections : l'arrivée n'est annoncée qu'après
+s'être trouvé à plus de 30 m de la fin depuis le début du suivi ; « Suivre cette trace » sur la trace en cours
+d'enregistrement lance « Retour au départ » (la même chose que « Revenir par le même chemin »). Le « Arrivé » à 45 %
+après « Sens inverse » n'a pas pu être reproduit sans l'émulateur : sur une trace très courte (moins de 70 m), 30 m de
+la fin tombent avant la moitié de la barre ; « Sens inverse » n'est plus proposé sur la trace en cours.
+
 ## 4. P41.8 — Heure de retour confiée à un veilleur (N8)
 
 ### 4.1 Principe
