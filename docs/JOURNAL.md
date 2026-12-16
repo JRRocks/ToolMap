@@ -20,6 +20,40 @@
 
 ---
 
+## 2026-12-16 — P41, suite 45 : changement de méthode, coder jusqu'au bout sans question (Claude, session maître sur le poste)
+
+**Objectif** : appliquer la demande de l'utilisateur du 2026-12-16.
+
+**Demande de l'utilisateur**, mot pour mot : « Changement du plan de travail, arrête de me posé systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant par tout les procédés classique jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de ce qui a été fait/changer. Je testerai sur mon téléphone et t'indiquerai les changements à faire »
+
+**Décision**, en ligne datée dans `CLAUDE.md` (§ « Modifications UI/UX ») et dans le plan (§ 3.15, et une ligne au § 4) :
+- plus d'aperçu à faire valider ni de question avant de coder une version de l'application ;
+- chaque question ouverte prend la recommandation de la session, marquée « choix par défaut » dans la liste des changements ;
+- tests, CI et essai sur émulateur restent obligatoires ;
+- livraison : l'APK de debug dans le dossier Drive « APK debug », avec la liste de ce qui a été fait et changé ; l'utilisateur l'essaie sur son téléphone et dit les changements à faire ;
+- inchangé : rien de public sans son feu vert.
+
+**10e page** : sans réponse. Chaque question prend la recommandation (choix « a ») : Version d'essai V1, 12 à 15 ; Waypoints V3, 29 à 33 ; Soleil 23.
+
+**Messages aux neuf sessions** (version d'essai, pente, couverture, relief, sortie, « Sans réseau », photos des waypoints, nuit rouge et tuto, mise à jour) :
+- la demande, mot pour mot ;
+- coder tout ce qui reste, avec la recommandation pour chaque question ouverte ; celles de la 10e page données à la version d'essai, aux photos et au relief ;
+- à la fin de chaque rapport, une section « Pour l'utilisateur : ce qui a changé » ;
+- rien de public, fichier des antennes compris ;
+- la version d'essai réunit chaque branche prête et construit la version complète, avec la liste des changements depuis la 0.4.1209.
+
+**Aussi** :
+- Relief `ea577c65` (0.4.635, CI verte, rapport § 47) : l'ombre précédente reste affichée pendant la lecture ▶ jusqu'à ce que la suivante soit prête (deux couches). « ✓ Ligne de vue » sur deux lignes à × 1,3 : conforme à la demande du § 35.
+- Pente : corrections de l'essai 19 poussées (`d9456738`, `45fd812d`), rapport attendu.
+- Version d'essai `5a638134` (0.4.1215) : un panneau réduit puis rouvert garde son défilement et ses parties dépliées, dans tous les panneaux.
+- Six boucles de surveillance restées de l'essai 10 arrêtées.
+
+**Essai 20** (0.4.1214) en cours.
+
+**Prochaine étape recommandée** :
+- lire l'essai 20 ; sans plantage ni régression, livrer la 0.4.1214 sur le Drive avec la liste de ce qui a changé depuis la 0.4.1209 ;
+- suivre les rapports « Code prêt pour l'essai » ;
+- essayer la version complète sur l'émulateur, puis la livrer avec la liste des changements.
 ## 2026-12-16 — P41, suite 44 : « Sans réseau » 1dc05e66 et 525b7adb, versions d'essai 0.4.1213 et 0.4.1214, essai 19 (plantage de la lecture ▶ corrigé), essai 20 lancé (Claude, session maître sur le poste)
 
 **Objectif** : reprendre les corrections de « Sans réseau », faire corriger le plantage trouvé par l'essai 19, lire l'essai 19 et lancer l'essai de la 0.4.1214.

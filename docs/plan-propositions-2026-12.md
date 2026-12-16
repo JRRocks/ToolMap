@@ -746,6 +746,15 @@ Toutes suivent la recommandation, sauf Version d'essai 8 (b), Pente 35 (b, avec 
 - Soleil 20 : le bouton à icône remplace « Maintenant » sur tous les écrans, grands compris.
 - Waypoints 25 : variante d de l'utilisateur. Dans la fiche du waypoint, « Ouvrir avec » prend la place de « Modifier », qui passe dans le menu ⋮ ; « Aller vers ce point » garde le guidage de ToolMap. Aperçu d'abord, avec 26 a, 27 c et 28 a (fiche « Position reçue » comprise) ; questions à partir de « Waypoints 29 ».
 
+### 3.15 Changement de méthode (16/12/2026)
+
+Demande de l'utilisateur, 2026-12-16 : « Changement du plan de travail, arrête de me posé systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant par tout les procédés classique jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de ce qui a été fait/changer. Je testerai sur mon téléphone et t'indiquerai les changements à faire »
+
+- La 10e page reste sans réponse : chaque question prend la recommandation (choix « a ») : Version d'essai V1, 12, 13, 14 et 15 ; Waypoints V3, 29 à 33 ; Soleil 23. Les trois turquoises du thème clair (rapport de la version d'essai, § 5, point 22) : recommandation de la session.
+- Toutes les sessions codent leurs tâches jusqu'au bout, avec leur recommandation pour chaque question ouverte, sans aperçu à valider ; chaque rapport finit par une section « Pour l'utilisateur : ce qui a changé », où « (choix par défaut) » marque ce que l'utilisateur n'a pas choisi lui-même. Message envoyé aux neuf sessions le 2026-12-16.
+- La version d'essai réunit chaque branche prête (« Code prêt pour l'essai », CI verte) et construit la version complète. Le Master la passe sur l'émulateur, puis la livre dans le dossier Drive « APK debug » avec la liste de ce qui a changé ; l'utilisateur l'essaie sur son téléphone et dit les changements à faire.
+- Rien de public : branches privées, aucune release ; le fichier des antennes n'est pas publié sans l'accord de l'utilisateur.
+
 ## 4. Après la conception
 
 - Demande de l'utilisateur, 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Une session cloud d'intégration (« P41 · Version d'essai pour le téléphone ») réunit dans sa propre branche le dernier commit vert des neuf branches P41, versions 0.4.1200 et suivantes, marqueur `.conception-privee` gardé ; son APK de debug (clé de publication, `fr.toolmap`) s'installe par-dessus la version publique, données gardées. Le Master le passe sur l'émulateur, le copie dans le dossier Drive « APK debug » et le refait à la demande (« Refais la version d'essai »).
@@ -759,3 +768,4 @@ Toutes suivent la recommandation, sauf Version d'essai 8 (b), Pente 35 (b, avec 
 - Le code commence après le « oui » sur l'aperçu, sur la branche de la session, `.conception-privee` gardé. Une seule
   session à la fois monte le numéro de version : le Master donne l'ordre. Rien n'est publié sans le feu vert de
   l'utilisateur pour cette version (`main` seulement).
+- Révision (demande de l'utilisateur, 2026-12-16) : plus de « oui » sur un aperçu avant de coder une version de l'application (§ 3.15).

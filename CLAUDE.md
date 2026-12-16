@@ -14,6 +14,8 @@ Toute modification de l'interface ou de l'expérience utilisateur (écran, menu,
 
 Ne sont pas concernées : les modifications sans effet visible (logique, performance, tests, documentation), ni ce qui ne sert qu'au debug (voir ci-dessous).
 
+**Révision (demande de l'utilisateur, 2026-12-16)** : « Changement du plan de travail, arrête de me posé systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant par tout les procédés classique jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de ce qui a été fait/changer. Je testerai sur mon téléphone et t'indiquerai les changements à faire ». Depuis, pour une version de l'application : plus d'aperçu à faire valider ni de question avant de coder ; chaque question ouverte prend la recommandation de la session, marquée « choix par défaut » dans la liste des changements ; tests, CI et essai sur émulateur restent obligatoires ; la livraison est l'APK de debug (dossier Drive « APK debug ») avec la liste de ce qui a été fait et changé ; l'utilisateur l'essaie sur son téléphone et dit les changements à faire. Inchangé : rien de public sans son feu vert pour cette version (plan P41, § 3.15).
+
 ## ⚠️ Toute release en APK de release, le debug pour la conception seulement (demande de l'utilisateur, 2026-11-10)
 
 « À partir de maintenant toute release se fait en APK native, les debug seront uniquement durant la conception » ; « à chaque push, release en APK native, plus de debug sur GitHub hormis les artefacts » (ADR-121, `docs/specs/release.md` § 1) :
