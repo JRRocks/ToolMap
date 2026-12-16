@@ -27,4 +27,12 @@ class ShareServiceTypesTest {
         assertEquals(location, ShareService.foregroundTypes(share = true, sdk = 29))
         assertEquals(0, ShareService.foregroundTypes(share = true, sdk = 28))
     }
+
+    @Test
+    fun `a radio held adds connectedDevice`() {
+        val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        assertEquals(special or device, ShareService.foregroundTypes(share = false, sdk = 34, radio = true))
+        assertEquals(special or location or device, ShareService.foregroundTypes(share = true, sdk = 36, radio = true))
+        assertEquals(0, ShareService.foregroundTypes(share = false, sdk = 28, radio = true))
+    }
 }

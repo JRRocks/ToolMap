@@ -31,6 +31,8 @@ import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.data.photos.AndroidPhotoMedia
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
+import fr.toolmap.lora.LoRaRadio
+import fr.toolmap.lora.RadioState
 import fr.toolmap.map.UiMessage
 import fr.toolmap.outing.WatchController
 import fr.toolmap.outing.Watched
@@ -103,6 +105,7 @@ class ShareViewModel
         private val watch: WatchController,
         private val smsAlerts: AndroidSmsAlerts,
         private val smsStore: SmsAlertStore,
+        private val loRa: LoRaRadio,
     ) : ViewModel() {
         val ui: StateFlow<ShareUi> = controller.state
 
@@ -114,6 +117,41 @@ class ShareViewModel
 
         /** « Sortie terminée » of the block. */
         fun finishWatch(id: Long) = watch.finish(id)
+        /** The LoRa radio of this phone (P41.11.6). */
+        val radio: StateFlow<RadioState> = loRa.state
+
+        fun associateRadio(
+            address: String,
+            name: String?,
+        ) {
+            loRa.associate(address, name)
+            controller.radioChanged()
+        }
+
+        fun forgetRadio() {
+            loRa.forget()
+            controller.radioChanged()
+        }
+
+        fun setRadioMode(mode: RadioSendMode) {
+            loRa.setMode(mode)
+            controller.radioChanged()
+        }
+
+        fun setRadioInterval(minutes: Int) {
+            loRa.setInterval(minutes)
+            controller.radioChanged()
+        }
+
+        fun setRadioUplink(on: Boolean) {
+            loRa.setUplink(on)
+            controller.radioChanged()
+        }
+
+        fun radioPermissionGiven() = loRa.permissionGiven()
+
+        /** « Envoyer par les relais »: `false` when the radio is not ready. */
+        fun sendByRelays(): Boolean = controller.sendByRelays()
 
         /** « Alerte au groupe aussi par SMS » (P41.9.5): the setting, and what the card of the alert says of it. */
         val smsAlert: StateFlow<SmsAlertSettings> = smsStore.state

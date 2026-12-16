@@ -958,4 +958,97 @@ class MeshNodeTest {
         assertEquals(listOf(p), b.node.points())
         assertTrue(b.pointAlerts.isEmpty())
     }
+
+    // ---- the LoRa radio (P41.11.4) ------------------------------------------------------------------------------
+
+    @Test
+    fun `a position heard by the radio updates the member, says by the radio, and goes once to the server`() {
+        val a = peer(1, "Alice")
+        val b = peer(2, "Bruno")
+        val c = peer(3, "Chloé")
+        net.connect(2, 3)
+        a.node.attachRadio(true)
+        b.node.attachRadio(true)
+        a.node.publish(fix(45.1, 6.1))
+        assertTrue(a.node.radioPosition())
+        val item = assertNotNull(a.node.nextRadioFrame())
+        assertEquals(MsgType.POS, item.type)
+        assertFalse(item.flood, "positions go without relays")
+        assertNull(a.node.nextRadioFrame(), "one frame per position")
+        b.node.onRadioFrame(item.frame)
+        b.node.onRadioFrame(item.frame)
+        assertEquals(listOf(1L), b.positions.map { it.first }, "handled once")
+        assertEquals(MemberStatus.RADIO, b.node.members().first { it.id == 1L }.status)
+        assertTrue(c.positions.none { it.first == 1L }, "not passed on at once")
+        net.tickAll(MeshNode.UPLINK_MAX_DELAY_S.toInt() + 1)
+        assertEquals(1, c.positions.count { it.first == 1L }, "passed once to the other links")
+        net.tickAll(60)
+        assertEquals(1, c.positions.count { it.first == 1L })
+        // No PING by the radio: still « Par la radio » long after, until the next position.
+        assertEquals(MemberStatus.RADIO, b.node.members().first { it.id == 1L }.status)
+        assertNull(a.node.nextRadioFrame(), "nothing but what this device asked")
+    }
+
+    @Test
+    fun `a frame heard by the radio that came by a link first is not passed on again`() {
+        val a = peer(1, "Alice")
+        val b = peer(2, "Bruno")
+        val c = peer(3, "Chloé")
+        net.connect(2, 3)
+        a.node.attachRadio(true)
+        b.node.attachRadio(true)
+        a.node.publish(fix())
+        a.node.radioPosition()
+        val frame = a.node.nextRadioFrame()!!.frame
+        b.node.onRadioFrame(frame)
+        // Another member passed it to the server, which brings it to B before B's own turn.
+        b.node.onFrame(3, frame)
+        net.tickAll(MeshNode.UPLINK_MAX_DELAY_S.toInt() + 1)
+        assertTrue(c.positions.none { it.first == 1L }, "B renounced")
+    }
+
+    @Test
+    fun `the radio carries the alert by the relays, its end, short texts, never a ping, and nothing unattached`() {
+        val a = peer(1, "Alice")
+        val b = peer(2, "Bruno")
+        a.node.attachRadio(true)
+        a.node.publish(fix())
+        a.node.startSos(null, "Cheville")
+        val sos = a.node.nextRadioFrame()!!
+        assertEquals(MsgType.SOS, sos.type)
+        assertTrue(sos.flood)
+        net.tickAll(60)
+        assertNull(a.node.nextRadioFrame(), "no repeat, no ping by the radio")
+        a.node.cancelSos()
+        val end = a.node.nextRadioFrame()!!
+        assertEquals(MsgType.SOS_END, end.type)
+        assertTrue(end.flood)
+        a.node.sendText("On redescend")
+        assertEquals(MsgType.MSG, a.node.nextRadioFrame()!!.type)
+        // B has no radio attached: what it hears by one does not count.
+        b.node.onRadioFrame(sos.frame)
+        assertTrue(b.sos.isEmpty())
+        b.node.attachRadio(true)
+        b.node.onRadioFrame(sos.frame)
+        assertEquals(listOf(1L to "Cheville"), b.sos)
+        b.node.onRadioFrame(end.frame)
+        assertEquals(listOf(1L), b.lifted)
+    }
+
+    @Test
+    fun `with the uplink off, what the radio hears stays on this device`() {
+        val a = peer(1, "Alice")
+        val b = peer(2, "Bruno")
+        val c = peer(3, "Chloé")
+        net.connect(2, 3)
+        a.node.attachRadio(true)
+        b.node.attachRadio(true)
+        b.node.radioUplink = false
+        a.node.publish(fix())
+        a.node.radioPosition()
+        b.node.onRadioFrame(a.node.nextRadioFrame()!!.frame)
+        assertEquals(listOf(1L), b.positions.map { it.first })
+        net.tickAll(MeshNode.UPLINK_MAX_DELAY_S.toInt() + 1)
+        assertTrue(c.positions.none { it.first == 1L })
+    }
 }

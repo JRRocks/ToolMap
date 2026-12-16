@@ -40,6 +40,15 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <!-- Android 12 and more install an update of ToolMap without asking again (P41.18.4, docs/specs/app-update.md § 3.3). -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- The LoRa radio of the group (P41.11): a MeshCore radio in Bluetooth, chosen in the list of Android
+         (CompanionDeviceManager, no location asked); BLUETOOTH_CONNECT (« Appareils à proximité ») asked when one is
+         associated. The connection is held by the sharing service (type connectedDevice). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
 
     <!-- Apps that open a geographic position, for « Ouvrir avec » of the centre point (ADR-044): from Android 11 the
          other apps are hidden unless they are declared here, the handlers of geo: links and Waze. -->
@@ -290,7 +299,7 @@
         <service
             android:name=".share.ShareService"
             android:exported="false"
-            android:foregroundServiceType="location|specialUse">
+            android:foregroundServiceType="location|specialUse|connectedDevice">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Receives in real time, screen off, the alerts and messages of a private group of hikers the user joined; no location unless the user shares it (type location then)." />

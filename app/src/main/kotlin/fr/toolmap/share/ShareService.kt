@@ -124,6 +124,12 @@ class ShareService : Service() {
         return START_STICKY
     }
 
+    /** « Appareils à proximité » is given (Android 12 and later), which the type `connectedDevice` needs. */
+    private fun bluetoothAllowed(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) ==
+            PackageManager.PERMISSION_GRANTED
+
     /**
      * Puts the service in the foreground for listening or sharing, with the type `location` when [located] (the
      * sharing, or the position of an outing); `false` when Android refuses it.
@@ -138,7 +144,7 @@ class ShareService : Service() {
                 this,
                 BackgroundNotification.NOTIFICATION_ID,
                 BackgroundNotification.put(this, BackgroundNotification.Part.SHARING, line(ui, share)),
-                foregroundTypes(located),
+                foregroundTypes(located, radio = ui.radio != null && bluetoothAllowed()),
             )
             sharingNow = share
             locatedNow = located
@@ -394,11 +400,13 @@ class ShareService : Service() {
 
         /**
          * The foreground types (ADR-090): `specialUse` to listen to the group (Android 14 and later; none is needed
-         * before), plus `location` while the position is shared.
+         * before), plus `location` while the position is shared, plus `connectedDevice` while a LoRa radio is held
+         * (P41.11, only with its permission: Android refuses the type without it).
          */
         fun foregroundTypes(
             share: Boolean,
             sdk: Int = Build.VERSION.SDK_INT,
+            radio: Boolean = false,
         ): Int {
             var types = 0
             if (sdk >=
@@ -407,6 +415,9 @@ class ShareService : Service() {
                 types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             }
             if (share && sdk >= Build.VERSION_CODES.Q) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            if (radio && sdk >= Build.VERSION_CODES.Q) {
+                types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            }
             return types
         }
 

@@ -12,6 +12,7 @@ import fr.toolmap.BuildConfig
 import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.p2p.RelayTransportFactory
 import fr.toolmap.core.p2p.TransportFactory
+import fr.toolmap.lora.LoRaRadio
 import fr.toolmap.p2p.FileAuthStore
 import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.p2p.ShareStore
@@ -55,6 +56,7 @@ object ShareModule {
         relays: RelayTransportFactory,
         location: LocationSource,
         smsAlerts: AndroidSmsAlerts,
+        radio: LoRaRadio,
     ): ShareController =
         ShareController(
             store = store,
@@ -71,6 +73,7 @@ object ShareModule {
             network = AndroidNetworkWatch(context),
             phone = AndroidPhoneChecks(context),
             smsAlerts = smsAlerts,
+            radio = radio,
         )
 
     private const val PERCENT_MAX = 100
