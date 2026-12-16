@@ -48,14 +48,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -365,22 +375,87 @@ private const val FIT_MARGIN = 0.95f
 /**
  * The name of a tile, two lines at most, never cut inside a word: with a larger text (the user's phone, 1.3,
  * 2026-12-14) « Verrouiller » became « Verrouille / r »; the text then gets just small enough for its longest word.
+ * Asked for its height before it is laid out (tiles made as high as each other by `IntrinsicSize.Min`, the sheet
+ * « Position reçue »), it answers by measuring its text as it will draw it ([TileLabelPolicy]): the
+ * [BoxWithConstraints] it is drawn in cannot answer, and the sheet failed to open.
  */
 @Composable
 private fun TileLabel(label: String) {
     val style = MaterialTheme.typography.labelMedium
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints(contentAlignment = Alignment.Center) {
-        val room = constraints.maxWidth
-        val width =
-            remember(label, style) {
-                label.split(' ').maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+    val width =
+        remember(label, style) {
+            label.split(' ').maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+        }
+    Layout(
+        content = {
+            BoxWithConstraints(contentAlignment = Alignment.Center) {
+                val fitted = fittedLabelStyle(style, constraints.maxWidth, width)
+                Text(label, style = fitted, textAlign = TextAlign.Center, maxLines = 2)
             }
-        // A small margin: at exactly its width, the word still broke at the rounding of the layout.
-        val scale = if (room in 1 until width) room.toFloat() / width * FIT_MARGIN else 1f
-        val fitted = style.copy(fontSize = style.fontSize * scale)
-        Text(label, style = fitted, textAlign = TextAlign.Center, maxLines = 2)
+        },
+        measurePolicy = remember(label, style, measurer, width) { TileLabelPolicy(label, style, measurer, width) },
+    )
+}
+
+/** The style of a tile's name in [room] px, its longest word [wordWidth] px wide in [style]. */
+private fun fittedLabelStyle(
+    style: TextStyle,
+    room: Int,
+    wordWidth: Int,
+): TextStyle {
+    // A small margin: at exactly its width, the word still broke at the rounding of the layout.
+    val scale = if (room in 1 until wordWidth) room.toFloat() / wordWidth * FIT_MARGIN else 1f
+    return style.copy(fontSize = style.fontSize * scale)
+}
+
+/**
+ * Lays a [TileLabel] out as its [BoxWithConstraints] lays itself out, and answers the questions of size asked before
+ * the layout by measuring [label] with [measurer], in the style it will have at that width: the same height as the
+ * text then drawn.
+ */
+private class TileLabelPolicy(
+    private val label: String,
+    private val style: TextStyle,
+    private val measurer: TextMeasurer,
+    private val wordWidth: Int,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val box = measurables.first().measure(constraints)
+        return layout(box.width, box.height) { box.place(0, 0) }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = textHeight(width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = textHeight(width)
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = wordWidth
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = measurer.measure(label, style, softWrap = false, maxLines = 1).size.width
+
+    private fun textHeight(room: Int): Int =
+        measurer
+            .measure(
+                label,
+                fittedLabelStyle(style, room, wordWidth).copy(textAlign = TextAlign.Center),
+                maxLines = 2,
+                constraints = if (room == Constraints.Infinity) Constraints() else Constraints(maxWidth = room),
+            ).size.height
 }
 
 /**
