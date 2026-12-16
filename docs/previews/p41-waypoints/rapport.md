@@ -2149,4 +2149,4 @@ Ce que vous verrez sur votre téléphone, depuis la version d'avant ces travaux 
 - « Ouvrir avec » aussi dans le menu ⋮ d'un membre du groupe et d'un résultat de recherche (choix par défaut).
 - Avec TalkBack, le bouton « Nouveau » replié en (+) se lit « Nouveau » (choix par défaut).
 
-Code prêt pour l'essai : P41.14 et P41.15, variante d de « Aller vers ce point », Waypoints 29 a à 33 a, bouton « Nouveau » (49998a9, 0.4.927).
+Code prêt pour l'essai : P41.14 et P41.15, variante d de « Aller vers ce point », Waypoints 29 a à 33 a, bouton « Nouveau » (49998a9, 0.4.927 ; CI 49740357676 verte sur c8a9c84, contrôle sur émulateur compris).
