@@ -295,7 +295,59 @@ class ZoneSheetTest {
         RuntimeEnvironment.setFontScale(1.3f)
         sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
         assertNoWordCut(only = setOf("Pays", "Massif", "Croquis"))
+        assertTabsSeenWhole()
     }
+
+    /**
+     * The note « appliqué tout de suite » goes under Dedans | Dehors when its longest word does not fit beside them
+     * (answer « Pente 37 », A), and the buttons widen when their own names would be cut; at 411 dp it stays beside them.
+     */
+    @Test
+    @Config(qualifiers = "w260dp-h560dp-xhdpi")
+    fun `the note goes under the buttons when it does not fit beside them`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        render("zone-260-13.png")
+        assertNoWordCut()
+        assertTrue(noteTop() >= buttonsBottom(), "note under the buttons")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun `with a text twice larger no word is cut and every tab is seen whole`() {
+        RuntimeEnvironment.setFontScale(2f)
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        render("zone-320-20.png")
+        assertNoWordCut()
+        assertTabsSeenWhole()
+        assertTrue(noteTop() >= buttonsBottom(), "note under the buttons")
+    }
+
+    @Test
+    fun `at 411 dp the note stays beside the buttons`() {
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        assertTrue(noteTop() < buttonsBottom(), "note beside the buttons")
+    }
+
+    /** Each name of tab lies whole inside the screen and draws no letter outside its own box. */
+    private fun assertTabsSeenWhole() {
+        val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        for (name in listOf("Pays", "Massif", "Croquis")) {
+            val node = rule.onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode()
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val box = node.boundsInRoot
+            assertTrue(box.left >= screen.left && box.right <= screen.right, "$name inside the screen: $box")
+            val l = layouts.single()
+            val glyphs = l.getLineRight(0) - l.getLineLeft(0)
+            assertTrue(l.lineCount == 1 && glyphs <= l.layoutInput.constraints.maxWidth, "$name drawn whole: $glyphs")
+        }
+    }
+
+    private fun noteTop() = rule.onNodeWithText("appliqué tout de suite").fetchSemanticsNode().boundsInRoot.top
+
+    private fun buttonsBottom() =
+        rule.onNodeWithText("Dedans", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.bottom
 
     @Test
     fun `at 411 dp no word is cut`() {

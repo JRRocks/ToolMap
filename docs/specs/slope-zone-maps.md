@@ -996,7 +996,12 @@ Retenu (réponse a) : pays, massifs et zones de Croquis (B, pays et massifs seul
 calque »** à la place du panneau (← revient aux conditions, ✕ ferme) ; elle s'applique tout de suite, comme le
 panneau : pas d'Annuler / OK.
 
-- En haut, **Dedans | Dehors** (« appliqué tout de suite ») : « Seulement en Suisse » ou « Partout sauf en Suisse ».
+- En haut, **Dedans | Dehors** (« appliqué tout de suite ») : « Seulement en Suisse » ou « Partout sauf en Suisse ». La note « appliqué tout de suite » est à droite des
+  boutons quand son mot le plus long y tient ; sinon elle passe sous eux, alignée à gauche (écran étroit, texte agrandi ;
+  réponse « Pente 37 », A, choix par défaut du 2026-12-16). Dedans et Dehors gardent leur largeur et s'élargissent
+  seulement quand leur nom ne tient plus. Les noms des onglets Pays, Massif et Croquis ne sont jamais coupés : 4 dp de
+  marge de chaque côté, et, quand un nom ne tient toujours pas dans son tiers (texte 2 fois plus grand), les trois noms
+  sont juste assez réduits pour tenir.
 - Onglet **Pays** : « Rechercher un pays », cases à cocher (plusieurs pays possibles) ; en bas « Contours des pays :
   © contributeurs OpenStreetMap (ODbL) », la forme que l'application écrit déjà (`strings.xml`).
 - Onglet **Massif** : « Rechercher un massif », massifs des bulletins groupés par service (« France · Météo-France » ;

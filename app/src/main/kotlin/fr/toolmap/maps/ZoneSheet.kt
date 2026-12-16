@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,13 +61,16 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -89,6 +94,9 @@ private val SHEET_MAX_HEIGHT = 440.dp
 private val SEGMENT_WIDTH = 184.dp
 private const val INDICATOR_SHARE = 0.56f
 private val TAB_TEXT_PADDING = 4.dp
+
+/** The smallest size the names of the tabs take to stay whole. */
+private const val MIN_TAB_SP = 9f
 
 /**
  * « Zone du calque » (P41.2.3, spec § 6.1, previews `12-zone-pays`, `12-zone-massif` and `13-zone-forme`): it takes the
@@ -151,28 +159,10 @@ fun LayerZoneSheet(
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
                 }
             }
-            Row(
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                val choices = listOf(true to R.string.zone_inside, false to R.string.zone_outside)
-                SingleChoiceSegmentedButtonRow(Modifier.width(SEGMENT_WIDTH)) {
-                    choices.forEachIndexed { index, (value, label) ->
-                        SegmentedButton(
-                            selected = inside == value,
-                            onClick = {
-                                insideChoice = value
-                                if (zone != null && zone.inside != value) onZone(zone.copy(inside = value))
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-                            icon = {},
-                            label = { Text(stringResource(label)) },
-                        )
-                    }
-                }
-                Text(stringResource(R.string.zone_applied), style = noteStyle(), color = muted)
-            }
+            InsideRow(inside = inside, onInside = { value ->
+                insideChoice = value
+                if (zone != null && zone.inside != value) onZone(zone.copy(inside = value))
+            }, muted = muted)
             ZoneTabs(tabs, tab, onSelect = { tab = it })
             when (tab) {
                 ZoneKind.COUNTRY -> {
@@ -243,46 +233,68 @@ private fun ZoneTabs(
 ) {
     val index = tabs.indexOf(selected)
     val on = MaterialTheme.colorScheme.primary
-    PrimaryTabRow(
-        selectedTabIndex = index,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        containerColor = MaterialTheme.toolMap.panel,
-        contentColor = on,
-        indicator = {
-            Box(Modifier.tabIndicatorOffset(index, matchContentSize = false), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(INDICATOR_SHARE)
-                        .height(3.dp)
-                        .background(on, RoundedCornerShape(2.dp)),
-                )
+    val labels =
+        tabs.map { kind ->
+            when (kind) {
+                ZoneKind.COUNTRY -> R.string.zone_tab_countries
+                ZoneKind.MASSIF -> R.string.zone_tab_massifs
+                ZoneKind.FORM -> R.string.zone_tab_forms
             }
-        },
-        divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) },
-    ) {
-        tabs.forEach { kind ->
-            val label =
-                when (kind) {
-                    ZoneKind.COUNTRY -> R.string.zone_tab_countries
-                    ZoneKind.MASSIF -> R.string.zone_tab_massifs
-                    ZoneKind.FORM -> R.string.zone_tab_forms
+        }
+    val names = labels.map { stringResource(it) }
+    val style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val indicator: @Composable TabIndicatorScope.() -> Unit = {
+        Box(Modifier.tabIndicatorOffset(index, matchContentSize = false), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxWidth(INDICATOR_SHARE)
+                    .height(3.dp)
+                    .background(on, RoundedCornerShape(2.dp)),
+            )
+        }
+    }
+    val divider: @Composable () -> Unit = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+    // The name takes the width of its tab, less 4 dp on each side, and not the 16 dp of a Material tab: « Croquis »
+    // stays whole on a screen of 320 dp with a larger text (essai de la version d'essai 0.4.1212). When a name still
+    // does not fit in a third of the row (text twice larger), the names are made just small enough to fit, rather than
+    // cutting a word or hiding a tab past the edge (default choice, rapport § 73).
+    BoxWithConstraints(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        val third = with(density) { (maxWidth / tabs.size).roundToPx() - (TAB_TEXT_PADDING * 2).roundToPx() - 1 }
+        // Android enlarges small sizes more than large ones (non-linear font scaling): the size is found by measuring.
+        val fitted =
+            remember(names, style, density, third) {
+                var size = style
+                while (names.maxOf { measurer.measure(it, size).size.width } > third &&
+                    size.fontSize.value > MIN_TAB_SP
+                ) {
+                    size = size.copy(fontSize = (size.fontSize.value - 0.5f).sp)
                 }
-            // The name takes the width of its tab, less 4 dp on each side, and not the 16 dp of a Material tab:
-            // « Croquis » stays whole on a screen of 320 dp with a larger text (essai de la version d'essai 0.4.1212).
-            Tab(
-                selected = kind == selected,
-                onClick = { onSelect(kind) },
-                modifier = Modifier.height(42.dp),
-                selectedContentColor = on,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ) {
-                Text(
-                    stringResource(label),
-                    modifier = Modifier.padding(horizontal = TAB_TEXT_PADDING),
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.5.sp),
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                )
+                size
+            }
+        PrimaryTabRow(
+            selectedTabIndex = index,
+            containerColor = MaterialTheme.toolMap.panel,
+            contentColor = on,
+            indicator = indicator,
+            divider = divider,
+        ) {
+            tabs.forEachIndexed { i, kind ->
+                Tab(
+                    selected = kind == selected,
+                    onClick = { onSelect(kind) },
+                    modifier = Modifier.height(42.dp),
+                    selectedContentColor = on,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ) {
+                    Text(
+                        names[i],
+                        modifier = Modifier.padding(horizontal = TAB_TEXT_PADDING),
+                        style = fitted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
@@ -539,6 +551,85 @@ private val VOWELS = "aeiouyéèêàâîôûœ".toSet()
 
 @Composable
 private fun rowStyle() = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, letterSpacing = 0.sp)
+
+/**
+ * Dedans | Dehors and the note « appliqué tout de suite ». The note stays beside the buttons when its longest word fits
+ * there, as in the validated preview; otherwise it goes under them, so that no word is cut (answer « Pente 37 », A,
+ * default choice). The buttons keep their width unless their own names would be cut (text twice larger).
+ */
+@Composable
+private fun InsideRow(
+    inside: Boolean,
+    onInside: (Boolean) -> Unit,
+    muted: Color,
+) {
+    val choices = listOf(true to R.string.zone_inside, false to R.string.zone_outside)
+    val note = stringResource(R.string.zone_applied)
+    val names = choices.map { stringResource(it.second) }
+    val measurer = rememberTextMeasurer()
+    val noteStyle = noteStyle()
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val longestWord =
+        remember(note, noteStyle, density) {
+            note.split(' ').maxOf { measurer.measure(it, noteStyle).size.width }
+        }
+    val widestName =
+        remember(names, labelStyle, density) {
+            names.maxOf { measurer.measure(it, labelStyle).size.width }
+        }
+    Layout(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
+        content = {
+            SingleChoiceSegmentedButtonRow {
+                choices.forEachIndexed { index, (value, label) ->
+                    SegmentedButton(
+                        selected = inside == value,
+                        onClick = { onInside(value) },
+                        shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                        icon = {},
+                        label = { Text(stringResource(label), softWrap = false) },
+                    )
+                }
+            }
+            Text(note, style = noteStyle, color = muted)
+        },
+    ) { measurables, constraints ->
+        val gap = NOTE_GAP.roundToPx()
+        val buttonsWidth =
+            maxOf(SEGMENT_WIDTH.roundToPx(), (widestName + SEGMENT_LABEL_ROOM.roundToPx()) * 2)
+                .coerceAtMost(constraints.maxWidth)
+        val buttons = measurables[0].measure(Constraints.fixedWidth(buttonsWidth))
+        val room = constraints.maxWidth - buttons.width - gap
+        val under = room < longestWord
+        val noteWidth = if (under) constraints.maxWidth - NOTE_UNDER_START.roundToPx() else room
+        val text = measurables[1].measure(Constraints(maxWidth = noteWidth.coerceAtLeast(0)))
+        val height =
+            if (under) {
+                buttons.height + NOTE_UNDER_GAP.roundToPx() + text.height
+            } else {
+                maxOf(
+                    buttons.height,
+                    text.height,
+                )
+            }
+        layout(constraints.maxWidth, height) {
+            if (under) {
+                buttons.place(0, 0)
+                text.place(NOTE_UNDER_START.roundToPx(), buttons.height + NOTE_UNDER_GAP.roundToPx())
+            } else {
+                buttons.place(0, (height - buttons.height) / 2)
+                text.place(buttons.width + gap, (height - text.height) / 2)
+            }
+        }
+    }
+}
+
+/** Room of a name inside its half of Dedans | Dehors: the padding of a segmented button and its border. */
+private val SEGMENT_LABEL_ROOM = 26.dp
+private val NOTE_GAP = 12.dp
+private val NOTE_UNDER_START = 4.dp
+private val NOTE_UNDER_GAP = 6.dp
 
 @Composable
 private fun noteStyle() = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 19.sp)

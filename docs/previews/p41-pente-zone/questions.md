@@ -630,3 +630,9 @@ Dans les deux cas, Dedans et Dehors gardent leur largeur ; ils s'élargissent se
 
 **Au texte 2 fois plus grand, à 320 dp, le nom de l'onglet « Croquis » reste coupé (« Croqui »), dans les deux choix
 comme aujourd'hui** : il faudrait des onglets plus petits ou défilants, à voir à part si vous le souhaitez.
+
+**Réponse (2026-12-16) : A, choix par défaut.** Nouvelle méthode demandée par l'utilisateur le 2026-12-16 (« arrête
+de me poser systématiquement des questions… code jusqu'à la fin ») : la recommandation est codée sans attendre
+(rapport, § 73). Non retenu : B (toujours sous les boutons). Capture du code : `rendus/73-code-zone-mots-clair.png`.
+Les noms des onglets au texte 2 fois plus grand sont aussi corrigés, par défaut : ils sont juste assez réduits pour
+tenir, plutôt que coupés.

@@ -3272,3 +3272,85 @@ de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212 (noms des onglets de « 
 
 Question pour l'utilisateur : « Pente 37 » (`questions.md`) : sur un écran étroit au texte agrandi, « appliqué tout de
 suite » passe-t-elle sous Dedans | Dehors seulement quand elle ne tient pas à côté (A, recommandé), ou toujours (B) ?
+
+## 73. Code, 2026-12-16 : nouvelle méthode, « Pente 37 » codée par défaut, onglets au texte ×2
+
+**CI des corrections de l'essai 19.** Le run de d945673 (chiffres des massifs) a été annulé par le push suivant ; le run
+49729842136 de 45fd812d contient les deux corrections (chiffres des massifs, noms des onglets). Il est **vert**, contrôle
+sur émulateur compris : « OK: ToolMap started, in front, no crash, no ANR », moteur natif aux commandes, pour l'APK de
+release puis de debug.
+
+**Nouvelle méthode** (session principale, demande de l'utilisateur du 2026-12-16) : chaque question ouverte prend ma
+recommandation et je la code. La seule question ouverte de cette branche était « Pente 37 » : A est codée.
+
+**« appliqué tout de suite » (Pente 37, A, choix par défaut).** Dedans | Dehors et la note sont placés par une mise en
+page mesurée : la note reste à droite des boutons quand son mot le plus long tient dans la place qui reste, comme dans
+l'aperçu validé ; sinon elle passe sous les boutons, alignée à gauche. Dedans et Dehors gardent leurs 184 dp ; ils
+s'élargissent seulement quand leur nom ne tient plus dans sa moitié (texte 2 fois plus grand), et ne vont jamais à la
+ligne.
+
+**Noms des onglets au texte 2 fois plus grand (choix par défaut).** À 320 dp et × 2, « Croquis » ne tenait pas dans son
+tiers, même avec 4 dp de marge. J'ai d'abord essayé des onglets défilants : sur mon propre rendu, le dernier onglet sort
+alors du bord (« Croqu »), ce qui se voit comme un mot coupé ; je l'ai retiré. Les trois noms sont maintenant juste assez
+réduits pour tenir dans leur tiers, et seulement quand c'est nécessaire (rien ne change à × 1 et × 1,3 jusqu'à 260 dp).
+Android agrandit les petites tailles plus que les grandes : la taille est trouvée en mesurant, par pas de 0,5 sp, et
+jamais sous 9 sp.
+
+**Tests** (`ZoneSheetTest`, 15 tests verts) :
+
+- « the note goes under the buttons when it does not fit beside them » (260 dp, × 1,3) : aucun mot coupé et la note sous
+  les boutons. Avec le code d'avant : échec (« appliqu / é tout de suite », « app / liqué… »).
+- « with a text twice larger no word is cut and every tab is seen whole » (320 dp, × 2) : aucun mot coupé dans la
+  feuille, chaque nom d'onglet sur une ligne, dessiné dans sa boîte et dans l'écran. Avec le code d'avant : échec
+  (« Deda / ns », « Deho / rs », « appliqu / é », « Croqui / s »).
+- « at 411 dp the note stays beside the buttons » : l'aspect de l'aperçu validé est gardé.
+- « the names of the tabs stay whole on a still narrower screen » (260 dp, × 1,3) vérifie aussi que chaque nom est vu
+  en entier.
+
+**Capture du code à côté de l'aperçu** : `rendus/73-code-zone-mots-clair.png` (411 dp × 1, 320 dp × 1,3, 260 dp × 1,3,
+320 dp × 2), à comparer à la colonne A de `rendus/72-zone-mots-clair.png` : même disposition ; à × 2, les onglets sont
+entiers au lieu de « Croqui ». Spécification mise à jour (feuille « Zone du calque »). `questions.md` : réponse
+« Pente 37 » notée comme choix par défaut.
+
+**État de mes tâches.** Tout P41.1 et P41.2 est codé. « Pente 23 » (bulletins des autres pays) reste « plus tard »,
+comme l'utilisateur l'a choisi : rien de nouveau n'est codé pour elle. P41.1.3 et P41.1.5 restent 🔄 dans le plan
+jusqu'à la comparaison de leurs écrans sur l'émulateur par la session principale (leurs critères le demandent).
+
+## Pour l'utilisateur : ce qui a changé
+
+Ce que vous verrez ou pourrez essayer sur votre téléphone avec cette version (pente, risque d'avalanche, zone et
+saison des calques) :
+
+- Dans « Conditions d'affichage » d'un calque, deux nouvelles conditions : **Pente** (de … à … degrés) et
+  **Orientation** (les versants N, NE, E…), calculées sur le téléphone d'après les altitudes, sans réseau.
+- Sous les barres d'altitude et de pente, « centre 1854 m » passe sous le repère brun quand la place manque.
+- La pastille de valeur (« toutes », « dès 35° ») est en vert foncé en thème clair, plus lisible.
+- La fiche d'un point et le menu rapide du centre donnent la pente et le versant de l'endroit.
+- Réglages ▸ **Avalanche** : votre clé Météo-France, pour recevoir les bulletins d'avalanche.
+- Les bulletins se téléchargent seuls (ouverture de la carte, retour dans l'application, zone hors ligne, chaque jour
+  vers 16 h 30) et restent lisibles sans réseau ; un bulletin périmé n'est jamais montré sur la carte.
+- Nouvelle couche **« Risque d'avalanche »** dans le catalogue (Données ouvertes) : les pentes en couleurs de 1 à 5
+  selon le massif, l'altitude, la pente et le versant du bulletin.
+- De loin (sous le zoom 12), chaque massif est teinté de son niveau, avec son chiffre au milieu ; le chiffre reste sur
+  son massif quand la carte glisse pour un outil (Itinéraire, Mesure, Soleil et vue).
+- Un **bandeau** sous les pastilles donne le massif du centre, ses niveaux et la phrase du bulletin ; son ✕ le range
+  dans la légende ; il se rouvre seul si le niveau monte. Le petit texte gris de la source n'est jamais coupé.
+- « Bulletin » ou un massif touché ouvre la **feuille du bulletin** (rose des versants, niveaux, neige, lendemain), puis
+  le bulletin complet, lisible hors ligne.
+- Pente minimale de la couche réglable de 25° à 35°.
+- **IGN Pentes** et **SnowBase Map** peuvent suivre le bulletin (limite de neige, opacité selon le risque) ; le favori
+  « Rando Hiver » le fait quand les bulletins sont réglés.
+- **Zone du calque** : un calque peut ne s'afficher que dans des pays, des massifs ou une zone dessinée (Croquis), ou
+  partout sauf là (Dedans | Dehors).
+- Sur un écran étroit au texte agrandi, « appliqué tout de suite » passe sous Dedans | Dehors au lieu d'être coupé
+  (choix par défaut).
+- Au texte 2 fois plus grand, les noms des onglets Pays, Massif, Croquis sont un peu réduits pour rester entiers (choix
+  par défaut).
+- **Saison du calque** : un calque peut ne s'afficher qu'entre deux dates de l'année.
+- « Aide et à propos » cite les contours des pays (OpenStreetMap, ODbL).
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 », « Pente 37 » A
+(choix par défaut), retours de l'essai de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212 (chiffres des massifs
+attachés à la carte, mots entiers dans « Zone du calque » : commits « [P41.1.7] Chiffres des massifs attachés à la carte
+quand elle glisse », « [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit » et « [P41.2.3]
+« appliqué tout de suite » sous les boutons quand la place manque »), thème sombre et texte à 1,3 et 2.

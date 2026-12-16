@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-16 — Session de codage P41 pente — [P41.2.3] « appliqué tout de suite » sous les boutons quand la place manque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : nouvelle méthode demandée par l'utilisateur le 2026-12-16 (coder jusqu'au bout, une question ouverte prend la recommandation) : coder « Pente 37 » A et finir les mots coupés de « Zone du calque ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la note « appliqué tout de suite » reste à droite de Dedans | Dehors quand son mot le plus long y tient, sinon passe sous les boutons (choix par défaut, aperçu `rendus/72-zone-mots-clair.png`, colonne A) ; Dedans et Dehors s'élargissent seulement quand leur nom ne tient plus ; au texte 2 fois plus grand, les noms des onglets sont juste assez réduits pour tenir (choix par défaut). Capture du code : `rendus/73-code-zone-mots-clair.png`. Rapport § 73 et section « Pour l'utilisateur : ce qui a changé » ; spécification ; réponse notée dans `questions.md`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : CI du commit 45fd812d (run 49729842136) verte, contrôle sur émulateur compris ; `ZoneSheetTest` : « the note goes under the buttons when it does not fit beside them » et « with a text twice larger no word is cut and every tab is seen whole » en échec avec le code d'avant, verts avec la correction ; « at 411 dp the note stays beside the buttons » vert ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai par la session principale sur l'émulateur, puis par l'utilisateur sur son téléphone.
+
+---
+
 ## 2026-12-16 — Session de codage P41 pente — [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : corriger le point 2 de l'essai de la version d'essai 0.4.1212 : des mots coupés dans « Zone du calque » à 320 dp et au texte 1,3 fois plus grand.
