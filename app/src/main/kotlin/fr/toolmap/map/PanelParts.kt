@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -73,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.draw.RouteIcons
+import fr.toolmap.ui.ShrinkToFit
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.TextButton
@@ -178,7 +178,7 @@ internal fun PanelBand(
                 // 2026-12-16, like the numbers of « Traces et waypoints », answer 8 b); « … » below the smallest.
                 autoSize =
                     if (fold != null && titleLines == 1) {
-                        TextAutoSize.StepBased(TITLE_SMALLEST, titleStyle.fontSize, TITLE_STEP)
+                        ShrinkToFit(TITLE_SMALLEST, titleStyle.fontSize, TITLE_STEP)
                     } else {
                         null
                     },

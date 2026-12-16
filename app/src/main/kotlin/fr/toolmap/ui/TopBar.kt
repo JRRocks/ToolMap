@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
@@ -86,7 +85,7 @@ fun ToolMapTopBar(
                         overflow = TextOverflow.Ellipsis,
                         autoSize =
                             if (shrinkSubtitle) {
-                                TextAutoSize.StepBased(SUBTITLE_SMALLEST, style.fontSize, SUBTITLE_STEP)
+                                ShrinkToFit(SUBTITLE_SMALLEST, style.fontSize, SUBTITLE_STEP)
                             } else {
                                 null
                             },

@@ -3,6 +3,7 @@ package fr.toolmap.ui
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -65,6 +66,36 @@ class TopBarSubtitleTest {
         )
     }
 
+    @Test
+    fun `numbers that hold keep the size chosen in Android, whatever the text size`() {
+        rule.setContent {
+            val screen = LocalDensity.current
+            Column {
+                SCALES.forEach { scale ->
+                    CompositionLocalProvider(LocalDensity provides Density(screen.density, scale)) {
+                        ToolMapTheme { bars(SHORT) }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val nodes = rule.onAllNodesWithText(SHORT, useUnmergedTree = true)
+        SCALES.forEachIndexed { index, scale ->
+            val (shrunk, other) =
+                (0..1).map { at ->
+                    val found = mutableListOf<TextLayoutResult>()
+                    nodes[2 * index + at].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(found) }
+                    found.single()
+                }
+            assertEquals(
+                other.multiParagraph.intrinsics.maxIntrinsicWidth,
+                shrunk.multiParagraph.intrinsics.maxIntrinsicWidth,
+                0.5f,
+                "× $scale",
+            )
+        }
+    }
+
     /** The subtitle of « Traces et waypoints », then that of a screen that does not shrink it. */
     private fun layouts(): Pair<TextLayoutResult, TextLayoutResult> {
         val nodes = rule.onAllNodesWithText(long, useUnmergedTree = true)
@@ -81,29 +112,39 @@ class TopBarSubtitleTest {
         rule.setContent {
             val screen = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(screen.density, fontScale)) {
-                ToolMapTheme {
-                    Column {
-                        listOf(true, false).forEach { shrink ->
-                            ToolMapTopBar(
-                                title = "Traces et waypoints",
-                                onBack = {},
-                                subtitle = libraryCounts(24, 12, 156),
-                                shrinkSubtitle = shrink,
-                                actions = {
-                                    IconButton(onClick = {}) {}
-                                    IconButton(onClick = {}) {}
-                                },
-                            )
-                        }
-                    }
-                }
+                ToolMapTheme { bars(libraryCounts(24, 12, 156)) }
             }
         }
         rule.waitForIdle()
     }
 
+    /** The bar of « Traces et waypoints », which shrinks its numbers, then one that does not. */
+    @Composable
+    private fun bars(subtitle: String) {
+        Column {
+            listOf(true, false).forEach { shrink ->
+                ToolMapTopBar(
+                    title = "Traces et waypoints",
+                    onBack = {},
+                    subtitle = subtitle,
+                    shrinkSubtitle = shrink,
+                    actions = {
+                        IconButton(onClick = {}) {}
+                        IconButton(onClick = {}) {}
+                    },
+                )
+            }
+        }
+    }
+
     private companion object {
         /** The least share of its room the shrunk subtitle takes: it steps down by 0,25 sp, about 2 %. */
         const val JUST_AS_NEEDED = 0.9f
+
+        /** Numbers short enough to hold at every text size. */
+        const val SHORT = "3 traces"
+
+        /** The text sizes of Android, the larger ones scaled less than in proportion (Android 14). */
+        val SCALES = listOf(0.85f, 1f, 1.15f, 1.3f, 1.5f, 1.8f, 2f)
     }
 }

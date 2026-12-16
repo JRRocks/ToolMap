@@ -74,6 +74,36 @@ class BandTitleTest {
     }
 
     @Test
+    fun `a title that holds keeps the size chosen in Android, whatever the text size`() {
+        rule.setContent {
+            val screen = LocalDensity.current
+            Column {
+                SCALES.forEach { scale ->
+                    CompositionLocalProvider(LocalDensity provides Density(screen.density, scale)) {
+                        ToolMapTheme {
+                            // The band that reduces, then one without the chevron, whose title never shrinks.
+                            listOf(true, false).forEach { fold ->
+                                Column(Modifier.width(2000.dp)) {
+                                    PanelBand(title = SHORT, fold = PanelFold(false, {}).takeIf { fold }, close = {})
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        SCALES.forEachIndexed { index, scale ->
+            assertEquals(
+                layout(SHORT, 2 * index + 1).multiParagraph.intrinsics.maxIntrinsicWidth,
+                layout(SHORT, 2 * index).multiParagraph.intrinsics.maxIntrinsicWidth,
+                0.5f,
+                "× $scale",
+            )
+        }
+    }
+
+    @Test
     fun `a band without the chevron keeps its « … »`() {
         show(LONG, scale = 1.3f, fold = false)
         assertTrue(layout(LONG, 0).isLineEllipsized(0))
@@ -131,6 +161,9 @@ class BandTitleTest {
         /** The longest of the twelve, panel open: cut on 320 dp at × 1,3 beside « ? ⌄ ✕ » (question 15). */
         const val LONG = "Enregistrer une zone"
         const val SHORT = "Mesure"
+
+        /** The text sizes of Android, the larger ones scaled less than in proportion (Android 14). */
+        val SCALES = listOf(0.85f, 1f, 1.15f, 1.3f, 1.5f, 1.8f, 2f)
 
         /** The least share of its room the shrunk title takes: it steps down by 0,25 sp, about 1,5 %. */
         const val JUST_AS_NEEDED = 0.9f
