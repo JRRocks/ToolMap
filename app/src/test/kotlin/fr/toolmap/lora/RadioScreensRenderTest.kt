@@ -69,7 +69,9 @@ class RadioScreensRenderTest {
     fun `without a radio the row is open and asks to associate one`() {
         var asked = 0
         render("i1-1") {
-            Page { GroupBlock(rows = listOf({ RadioSettingsRow(RadioState(), onAssociate = { asked++ }, onOpen = {}) })) }
+            Page {
+                GroupBlock(rows = listOf({ RadioSettingsRow(RadioState(), onAssociate = { asked++ }, onOpen = {}) }))
+            }
         }
         rule.onNodeWithText("Aucune radio associée").assertIsDisplayed()
         rule.onNodeWithText("Radio MeshCore 868 MHz, micrologiciel « Companion Bluetooth » 1.15 ou plus récent")

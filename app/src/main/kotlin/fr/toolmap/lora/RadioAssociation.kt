@@ -108,7 +108,12 @@ private fun associate(
 @SuppressLint("MissingPermission")
 private fun readDevice(data: Intent): Pair<String, String?>? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val info = IntentCompat.getParcelableExtra(data, CompanionDeviceManager.EXTRA_ASSOCIATION, AssociationInfo::class.java)
+        val info =
+            IntentCompat.getParcelableExtra(
+                data,
+                CompanionDeviceManager.EXTRA_ASSOCIATION,
+                AssociationInfo::class.java,
+            )
         val address = info?.deviceMacAddress?.toString()?.uppercase()
         if (address != null) return address to info.displayName?.toString()
     }

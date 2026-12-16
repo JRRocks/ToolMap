@@ -25,9 +25,9 @@ import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
-import fr.toolmap.map.UiMessage
 import fr.toolmap.lora.LoRaRadio
 import fr.toolmap.lora.RadioState
+import fr.toolmap.map.UiMessage
 import fr.toolmap.smsshare.AndroidSmsAlerts
 import fr.toolmap.smsshare.SmsAlertSettings
 import fr.toolmap.smsshare.SmsAlertStore

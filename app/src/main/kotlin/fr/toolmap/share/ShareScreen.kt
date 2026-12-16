@@ -115,12 +115,6 @@ import fr.toolmap.core.settings.ValueEntry
 import fr.toolmap.core.sms.SmsAlertCancel
 import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.draw.RouteIcons
-import fr.toolmap.map.MenuIcons
-import fr.toolmap.maps.MapsIcons
-import fr.toolmap.operation.ShareOperationEntry
-import fr.toolmap.settings.SettingsIcons
-import fr.toolmap.sketch.SketchIcons
-import fr.toolmap.smsshare.SmsAlertActions
 import fr.toolmap.lora.AssociationProblem
 import fr.toolmap.lora.RadioPageActions
 import fr.toolmap.lora.RadioPageContent
@@ -128,6 +122,12 @@ import fr.toolmap.lora.RadioPairContent
 import fr.toolmap.lora.RadioSettingsRow
 import fr.toolmap.lora.RadioShareCard
 import fr.toolmap.lora.rememberRadioAssociation
+import fr.toolmap.map.MenuIcons
+import fr.toolmap.maps.MapsIcons
+import fr.toolmap.operation.ShareOperationEntry
+import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.sketch.SketchIcons
+import fr.toolmap.smsshare.SmsAlertActions
 import fr.toolmap.smsshare.SmsAlertCard
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.GroupBlock

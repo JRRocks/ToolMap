@@ -356,7 +356,13 @@ fun RadioPageContent(
                         Icons.Filled.Lock,
                         stringResource(R.string.lora_channel_title),
                         stringResource(
-                            if (state.link == RadioLink.CONNECTED) R.string.lora_channel_on else R.string.lora_channel_off,
+                            if (state.link ==
+                                RadioLink.CONNECTED
+                            ) {
+                                R.string.lora_channel_on
+                            } else {
+                                R.string.lora_channel_off
+                            },
                         ),
                     )
                 },
@@ -432,7 +438,9 @@ fun RadioPageContent(
                     val rest = stringResource(R.string.lora_no_relays)
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) {
+                            withStyle(
+                                SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface),
+                            ) {
                                 append(bold)
                             }
                             append(rest)
@@ -453,7 +461,10 @@ fun RadioPageContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.lora_uplink_title), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.lora_uplink_title),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
                             Text(
                                 stringResource(R.string.lora_uplink_text),
                                 style = MaterialTheme.typography.bodySmall,

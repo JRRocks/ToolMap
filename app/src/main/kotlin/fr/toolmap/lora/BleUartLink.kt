@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -102,7 +103,7 @@ class BleUartLink(
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     g.writeCharacteristic(c, bytes, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) ==
-                        BluetoothGatt.GATT_SUCCESS
+                        BluetoothStatusCodes.SUCCESS
                 } else {
                     @Suppress("DEPRECATION")
                     c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
@@ -130,7 +131,7 @@ class BleUartLink(
                 g.setCharacteristicNotification(t, true) &&
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         g.writeDescriptor(cccd, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) ==
-                            BluetoothGatt.GATT_SUCCESS
+                            BluetoothStatusCodes.SUCCESS
                     } else {
                         @Suppress("DEPRECATION")
                         cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
@@ -162,7 +163,9 @@ class BleUartLink(
                                 false
                             }
                         if (!asked) finish("mtu")
-                    } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
+                    } else if (newState == BluetoothProfile.STATE_DISCONNECTED ||
+                        status != BluetoothGatt.GATT_SUCCESS
+                    ) {
                         finish("state:$status")
                     }
                 }

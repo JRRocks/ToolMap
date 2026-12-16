@@ -43,7 +43,13 @@ class MeshCoreSession(
         /** The preset of MeshCore these settings are, when it is a known one (« EU/UK (Narrow) »). */
         val preset: String?
             get() =
-                if (frequencyMhz in 869.6..869.64 && bandwidthKhz == 62.5 && spreadingFactor == 8) "EU/UK (Narrow)" else null
+                if (frequencyMhz in 869.6..869.64 && bandwidthKhz == 62.5 &&
+                    spreadingFactor == 8
+                ) {
+                    "EU/UK (Narrow)"
+                } else {
+                    null
+                }
     }
 
     sealed interface State {
@@ -69,7 +75,17 @@ class MeshCoreSession(
         ) : State
     }
 
-    private enum class Kind { APP_START, DEVICE_QUERY, TIME, GET_CHANNEL, SET_CHANNEL, CLEAR_CHANNEL, BATTERY, SYNC, SEND }
+    private enum class Kind {
+        APP_START,
+        DEVICE_QUERY,
+        TIME,
+        GET_CHANNEL,
+        SET_CHANNEL,
+        CLEAR_CHANNEL,
+        BATTERY,
+        SYNC,
+        SEND,
+    }
 
     private class Command(
         val kind: Kind,
@@ -203,7 +219,11 @@ class MeshCoreSession(
             return
         }
         info = radio.copy(slot = slot)
-        val there = channels.any { it.index == slot && it.key.contentEquals(channelKey) && it.name == MeshCoreChannel.NAME }
+        val there =
+            channels.any {
+                it.index == slot && it.key.contentEquals(channelKey) &&
+                    it.name == MeshCoreChannel.NAME
+            }
         if (there) {
             enqueue(Kind.BATTERY, MeshCoreCodec.batteryAndStorage())
         } else {
