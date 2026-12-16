@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-16 — Session 129 (suite) — [P41.14] CI : les jars de Robolectric par le miroir de Google
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : remettre la CI au vert après le run 49736224377 (78724ce), rouge sans défaut du code.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Cause : caches de la CI expirés, Robolectric a dû reprendre son jar Android sur Maven Central, qui a répondu 429 ; toutes les classes de test Robolectric ont échoué avant de tourner.
+  - Le script Gradle des sessions cloud et de la CI donne aussi à Robolectric le miroir de Google de Maven Central (ADR-212).
+- **Aperçus validés** : sans objet (rien de visible).
+- **Décisions (ADR)** : ADR-212.
+- **Tests / vérifications** : dossier de Robolectric de `~/.m2` vidé, `PointAppsTest` relancé avec le script : jar repris sur le miroir (`-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2` dans la commande du test), test vert ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai sur l'émulateur par la session maître, puis sur le téléphone de l'utilisateur.
+
+---
+
 ## 2026-12-16 — Session 129 (suite) — [P41.14] Fiche du waypoint : « Ouvrir avec » une autre application, avec le guidage
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : coder la variante d de « Aller vers ce point » et les réponses Waypoints 26 à 28 de l'utilisateur ; prendre par défaut les recommandations des questions Waypoints 29 à 33 (nouvelle méthode de l'utilisateur du 2026-12-16 : plus de question, on code jusqu'au bout) ; donner un nom au bouton « Nouveau » replié.
