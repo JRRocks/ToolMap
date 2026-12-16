@@ -3,6 +3,7 @@ package fr.toolmap.received
 import android.app.Application
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -130,7 +131,10 @@ class ReceivedSheetHeightTest {
             from = from,
             steps = steps,
         )
-        from.value = 45.0800 to 6.0600
+        // Applied at once. A write outside a snapshot waits for Compose's global snapshot manager, whose dispatcher all
+        // the tests of this JVM share: an earlier test can leave it stuck (Robolectric empties the main looper between
+        // tests), and a sheet already still then never sees the position (the joint suite of P41).
+        Snapshot.withMutableSnapshot { from.value = 45.0800 to 6.0600 }
         settle()
         rule.onNodeWithText("depuis votre position", useUnmergedTree = true).fetchSemanticsNode()
         assertWhole("Enregistrer comme waypoint")
