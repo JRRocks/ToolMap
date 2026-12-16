@@ -106,6 +106,13 @@ class BackupViewModelTest {
 
     private fun idle() = waitFor("idle") { vm.ui.value.busy == null }
 
+    /**
+     * The preview shown and the check over: `choose` shows the preview, then clears `busy` a moment later, and
+     * `confirm` does nothing while `busy` is set. Waiting for the preview alone, a confirm sent in between was
+     * dropped, and « pending » never came (run 785 of the CI, 2026-12-16).
+     */
+    private fun previewShown() = waitFor("preview") { vm.ui.value.preview != null && vm.ui.value.busy == null }
+
     /** A backup made by the service itself, as bytes. */
     private fun archive(includeTiles: Boolean = false): ByteArray {
         val out = ByteArrayOutputStream()
@@ -178,7 +185,7 @@ class BackupViewModelTest {
     fun `a restore of the ticked areas only leaves the others aside (P33)`() {
         val bytes = archive()
         vm.choose { ByteArrayInputStream(bytes) }
-        waitFor("preview") { vm.ui.value.preview != null }
+        previewShown()
         // A backup without a photo does not cover them (P41.14.7).
         assertEquals(DATA_AREAS - BackupArea.PHOTOS, vm.ui.value.restoreAreas, "all it holds, ticked")
         vm.toggleRestore(setOf(BackupArea.SOURCES))
@@ -220,7 +227,7 @@ class BackupViewModelTest {
     fun `choosing a backup shows what is in it before anything is unpacked`() {
         val bytes = archive()
         vm.choose { ByteArrayInputStream(bytes) }
-        waitFor("preview") { vm.ui.value.preview != null }
+        previewShown()
         val preview = assertNotNull(vm.ui.value.preview)
         assertTrue(preview.covers(BackupArea.SETTINGS))
         assertEquals(1, preview.fileCount(BackupArea.SOURCES))
@@ -246,7 +253,7 @@ class BackupViewModelTest {
     fun `confirming unpacks the backup aside and waits for the restart`() {
         val bytes = archive()
         vm.choose { ByteArrayInputStream(bytes) }
-        waitFor("preview") { vm.ui.value.preview != null }
+        previewShown()
         vm.confirm()
         waitFor("pending") { vm.ui.value.pending != null }
         idle()
@@ -293,7 +300,7 @@ class BackupViewModelTest {
             z.closeEntry()
         }
         vm.choose { ByteArrayInputStream(forged.toByteArray()) }
-        waitFor("preview") { vm.ui.value.preview != null }
+        previewShown()
         vm.confirm()
         waitFor("failure") { messages.isNotEmpty() }
         idle()

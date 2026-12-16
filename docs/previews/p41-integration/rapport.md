@@ -2308,6 +2308,15 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     suite complète de la version d'essai, la marque de l'obstacle manquait encore (§ 3.25). La version d'essai attend
     la carte du second B avant de la lire (une ligne `waitFor`) ; la même ligne dans sa branche lui éviterait le même
     échec.
+29. **Couverture mobile et zones de quiétude** (`claude/epic-cannon-mlnbm6`), pour information : le favori
+    « Couverture » (P41.12.11) et P41.5.4 sont faits dans la version d'essai (0.4.1218, § 3.27) : rien à refaire dans
+    la branche. Si elle code un jour le favori elle-même, prendre `Workspaces.couverture` et ses tests de la version
+    d'essai (`WorkspaceTest`, `CouvertureFavoriteTest`, et les tests qui comptaient deux favoris fournis).
+30. **Session maître, pour `main`** (code d'avant P41, aucune branche P41 en cause) : `BackupViewModelTest` attendait
+    l'aperçu d'une sauvegarde puis appelait `confirm()` ; or `choose` montre l'aperçu et ne lève `busy` qu'un instant
+    après, et `confirm` ne fait rien tant que `busy` est levé : sur une machine chargée, « pending » ne venait jamais
+    (run 785 de la version d'essai, 5 s d'attente). La version d'essai attend l'aperçu **et** la fin de la vérification
+    (`previewShown`, quatre tests) ; même correction utile sur `main`.
 
 ## 6. Vérifications
 
@@ -2967,7 +2976,12 @@ Version 0.4.1218 (favori « Couverture », P41.5.4, D2 bis, « Sans réseau » r
   | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
 
 - `CI=true ./gradlew help` : vert ;
-- pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne.
+- pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne ;
+- run 785 (`241f5519`) : **rouge**, un seul test, `BackupViewModelTest` « confirming unpacks the backup aside and waits
+  for the restart » (« Timed out waiting for: pending ») ; vert en local. Cause trouvée dans le test, pas dans le code
+  P41 : il appelait `confirm()` dès l'aperçu montré, avant que la vérification ne lève `busy`, et `confirm` est alors
+  ignoré (§ 5, point 30). Correction : `previewShown()` attend l'aperçu et la fin de la vérification (quatre tests) ;
+  `BackupViewModelTest` 12 sur 12 en local. Pas relancé : corrigé, puis repoussé.
 
 ## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
 
