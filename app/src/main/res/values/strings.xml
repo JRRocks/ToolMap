@@ -1141,6 +1141,7 @@
   <string name="share_peer_lost_sync">Synchronisation perdue</string>
   <string name="share_peer_offline">Hors ligne</string>
   <string name="share_peer_unpaired">Non appairé</string>
+  <string name="share_peer_radio">Par la radio</string>
   <string name="share_server_none">Liaison directe entre téléphones</string>
   <string name="share_server_connecting">Connexion au serveur…</string>
   <string name="share_server_online">Serveur joignable</string>
@@ -1161,6 +1162,7 @@
   <string name="share_status_relayed">Relayé par un autre membre</string>
   <string name="share_status_lost">Injoignable</string>
   <string name="share_status_left">Parti</string>
+  <string name="share_status_radio">Par la radio</string>
   <string name="share_no_position">Pas encore de position reçue</string>
   <string name="share_last_position">Position d\'il y a : %1$s</string>
   <string name="share_show_on_map">Voir sur la carte</string>

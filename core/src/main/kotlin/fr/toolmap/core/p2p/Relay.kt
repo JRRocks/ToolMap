@@ -199,6 +199,9 @@ enum class PeerState {
 
     /** It left the group or was removed, or this device is in no group. */
     UNPAIRED,
+
+    /** Heard by the LoRa radio (P41.11.4): « Par la radio », with the age of its position, network or not. */
+    RADIO,
     ;
 
     companion object {
@@ -217,6 +220,7 @@ enum class PeerState {
             when {
                 m.isSelf -> if (serverUp) ONLINE else OFFLINE
                 m.status == MemberStatus.LEFT -> UNPAIRED
+                m.status == MemberStatus.RADIO -> RADIO
                 !serverUp -> LOST_SYNC
                 m.status == MemberStatus.DIRECT || m.status == MemberStatus.RELAYED -> ONLINE
                 m.fix == null -> PAIRED

@@ -214,6 +214,7 @@ fun statusLabel(status: MemberStatus): String =
             MemberStatus.RELAYED -> R.string.share_status_relayed
             MemberStatus.LOST -> R.string.share_status_lost
             MemberStatus.LEFT -> R.string.share_status_left
+            MemberStatus.RADIO -> R.string.share_status_radio
         },
     )
 

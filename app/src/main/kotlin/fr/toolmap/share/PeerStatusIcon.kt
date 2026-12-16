@@ -27,6 +27,7 @@ fun peerStateLabel(state: PeerState): String =
             PeerState.LOST_SYNC -> R.string.share_peer_lost_sync
             PeerState.OFFLINE -> R.string.share_peer_offline
             PeerState.UNPAIRED -> R.string.share_peer_unpaired
+            PeerState.RADIO -> R.string.share_peer_radio
         },
     )
 
@@ -84,6 +85,11 @@ fun PeerStatusIcon(
                 disc(RED, d)
                 cross(d)
             }
+
+            PeerState.RADIO -> {
+                disc(TEAL, d)
+                antenna(d)
+            }
         }
     }
 }
@@ -123,9 +129,26 @@ private fun DrawScope.cross(d: Float) {
     drawLine(Color.White, Offset(d * 0.68f, d * 0.32f), Offset(d * 0.32f, d * 0.68f), w, StrokeCap.Round)
 }
 
+/** An antenna sending, as on `img/i1-5.png`: a dot on a mast, an arc each side. */
+private fun DrawScope.antenna(d: Float) {
+    val w = d * STROKE
+    val c = Offset(d * 0.5f, d * 0.42f)
+    drawCircle(Color.White, radius = w * 0.85f, center = c)
+    drawLine(Color.White, c, Offset(d * 0.5f, d * 0.76f), w, StrokeCap.Round)
+    val s = Stroke(width = w, cap = StrokeCap.Round)
+    val r = d * 0.2f
+    val box = androidx.compose.ui.geometry.Size(r * 2, r * 2)
+    val at = Offset(c.x - r, c.y - r)
+    drawArc(Color.White, startAngle = 140f, sweepAngle = 80f, useCenter = false, topLeft = at, size = box, style = s)
+    drawArc(Color.White, startAngle = -40f, sweepAngle = 80f, useCenter = false, topLeft = at, size = box, style = s)
+}
+
 private const val STROKE = 0.11f
 private val GREEN = Color(0xFF2E7D32)
 private val BLUE = Color(0xFF1565C0)
 private val AMBER = Color(0xFFE08A00)
 private val GREY = Color(0xFF757575)
 private val RED = Color(0xFFC62828)
+
+/** The blue-green of the radio (`img/i1-5.png`). */
+private val TEAL = Color(0xFF168F8B)

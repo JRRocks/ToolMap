@@ -1,6 +1,7 @@
 package fr.toolmap.core.p2p
 
 import fr.toolmap.core.eventlog.EventLog
+import fr.toolmap.core.meshcore.RadioQueue
 import fr.toolmap.core.problem.Problems
 import java.security.SecureRandom
 
@@ -106,6 +107,12 @@ enum class MemberStatus {
 
     /** It said goodbye. */
     LEFT,
+
+    /**
+     * Last heard by the LoRa radio (P41.11.4, docs/specs/sans-reseau.md § 5): no PING goes by the radio, so it is not
+     * lost after a while; « Par la radio », with the age of its position, until the next one.
+     */
+    RADIO,
 }
 
 class MemberView(
@@ -172,7 +179,16 @@ class MeshNode(
         var picture: ByteArray? = null
         var sharing: Boolean? = null
         var stateSeq = -1L
+
+        /** Its last frame came by the radio (P41.11.4): « Par la radio » until a frame comes by a link. */
+        var viaRadio = false
     }
+
+    /** The frames of this device for the radio, `null` while no radio is attached (P41.11.4). */
+    private var radio: RadioQueue? = null
+
+    /** Frames heard by the radio, passed once to the links (the server) when due unless they came by a link meanwhile. */
+    private val uplink = LinkedHashMap<Pair<Long, Long>, Pair<Long, ByteArray>>()
 
     private val crypto = GroupCrypto(groupKey, random)
     private val members = LinkedHashMap<Long, Member>()
@@ -324,7 +340,100 @@ class MeshNode(
             it.lastHeardMs = now()
             it.left = false
         }
+        radioKey(frame.msg)?.let { key ->
+            // Another member passed it to the server first: this one does not (§ 5).
+            if (uplink.remove(key) != null) EventLog.event("lora.uplink.skip", "member" to hex(key.first))
+            if (firstTime(key.first, key.second)) {
+                seen.remove(key)
+                members[key.first]?.viaRadio = false
+            }
+        }
         handle(peer, frame, bytes)
+    }
+
+    // ---- the LoRa radio (P41.11.4) ------------------------------------------------------------------------------
+
+    /** Attaches the radio ([on]) or takes it away: while attached, this device's own frames wait for it in a queue. */
+    fun attachRadio(on: Boolean) =
+        locked {
+            radio = if (on) radio ?: RadioQueue() else null
+            if (!on) uplink.clear()
+        }
+
+    /** The next frame for the radio, with how it goes; `null` when none waits or no radio is attached. */
+    fun nextRadioFrame(): RadioQueue.Item? = synchronized(this) { radio?.next() }
+
+    /**
+     * Queues the position of this device for the radio, when its rhythm says so (RadioRhythm); « Envoyer par les
+     * relais » when [byRelays]. `false` with no position yet or no radio.
+     */
+    fun radioPosition(byRelays: Boolean = false): Boolean =
+        locked {
+            val q = radio ?: return@locked false
+            val fix = me.fix ?: return@locked false
+            if (closed) return@locked false
+            val msg = Msg.Pos(selfId, nextSeq(), fix)
+            firstTime(selfId, msg.seq)
+            val frame = Wire.encode(msg, crypto)
+            EventLog.event("lora.pos.out", "seq" to msg.seq, "bytes" to frame.size, "relays" to byRelays)
+            q.offer(MsgType.POS, frame, byRelays)
+        }
+
+    /** Queues [msg] for the radio, sealed as for the links, when one is attached. */
+    private fun toRadio(msg: Msg) {
+        val q = radio ?: return
+        val frame = Wire.encode(msg, crypto)
+        if (!q.offer(msg.type, frame)) EventLog.event("lora.out.refused", "type" to msg.type, "bytes" to frame.size)
+    }
+
+    /**
+     * A frame heard by the radio: a position, a text, an alert or its end of a member, sealed with the key of the group
+     * (a frame it opens comes from a member). It is handled as from a link, never passed back to the radio, and passed
+     * once to the links after [UPLINK_MAX_DELAY_S] seconds at most, unless it came by a link meanwhile (§ 5).
+     */
+    fun onRadioFrame(bytes: ByteArray) =
+        locked {
+            if (closed || radio == null) return@locked
+            val frame =
+                try {
+                    Wire.decode(bytes, crypto)
+                } catch (e: WireException) {
+                    Problems.expected("lora.frame.decode", e, "bytes" to bytes.size)
+                    return@locked
+                }
+            val key = radioKey(frame.msg) ?: return@locked
+            if (key.first == selfId || key.first in removed || !firstTime(key.first, key.second)) return@locked
+            // Handled once: [handle] checks the number again.
+            seen.remove(key)
+            EventLog.event("lora.frame.in", "type" to frame.msg.type, "member" to hex(key.first), "bytes" to bytes.size)
+            handle(RADIO_PEER, frame, bytes)
+            memberOrNew(key.first)?.viaRadio = true
+            val delayMs = random.nextInt((UPLINK_MAX_DELAY_S * MS_PER_S).toInt() + 1).toLong()
+            uplink[key] = (now() + delayMs) to bytes
+            changed()
+        }
+
+    /** The author and number of a frame the radio carries; `null` for the others. */
+    private fun radioKey(msg: Msg): Pair<Long, Long>? =
+        when (msg) {
+            is Msg.Pos -> msg.memberId to msg.seq
+            is Msg.Text -> msg.memberId to msg.seq
+            is Msg.Sos -> msg.memberId to msg.seq
+            is Msg.SosEnd -> msg.memberId to msg.seq
+            else -> null
+        }
+
+    /** Passes the frames heard by the radio that are due to every link, the server included (§ 5). */
+    private fun flushUplink(t: Long) {
+        if (uplink.isEmpty()) return
+        for ((key, pending) in uplink.toMap()) {
+            if (t < pending.first) continue
+            uplink.remove(key)
+            val relayed = Wire.relayed(pending.second) ?: continue
+            val onPos = (relayed[0].toInt() and 0xFF) == MsgType.POS.code
+            for (link in links.values) link.send(relayed, onPos)
+            EventLog.event("lora.uplink", "member" to hex(key.first), "links" to links.size)
+        }
     }
 
     private fun handle(
@@ -575,7 +684,11 @@ class MeshNode(
 
     fun sendText(text: String) =
         locked {
-            if (!closed) broadcast(Msg.Text(selfId, nextSeq(), text.take(Msg.MAX_TEXT_CHARS)))
+            if (closed) return@locked
+            val msg = Msg.Text(selfId, nextSeq(), text.take(Msg.MAX_TEXT_CHARS))
+            firstTime(selfId, msg.seq)
+            toRadio(msg)
+            broadcast(msg)
         }
 
     /** Sends a payload of the debug build's test tools to every member; `false` when no link is open. */
@@ -600,6 +713,12 @@ class MeshNode(
         sosSendsLeft = SOS_SENDS
         liftSendsLeft = 0L
         lastSosMs = 0L
+        // The radio carries the alert once, by the relays (§ 4.4): its repeats would fill the channel.
+        if (radio != null) {
+            val msg = Msg.Sos(selfId, nextSeq(), fix ?: me.fix, text)
+            firstTime(selfId, msg.seq)
+            toRadio(msg)
+        }
         sendSosNow()
     }
 
@@ -614,6 +733,11 @@ class MeshNode(
             sosSendsLeft = 0L
             liftSendsLeft = SOS_SENDS
             lastLiftMs = 0L
+            if (radio != null) {
+                val msg = Msg.SosEnd(selfId, nextSeq())
+                firstTime(selfId, msg.seq)
+                toRadio(msg)
+            }
             sendLiftNow()
         }
 
@@ -1016,6 +1140,7 @@ class MeshNode(
             if (due(lastEnsureMs, t, ENSURE_EVERY_S)) ensureLinks()
             if (sos != null && sosSendsLeft > 0 && due(lastSosMs, t, SOS_REPEAT_S)) sendSosNow()
             if (liftSendsLeft > 0 && due(lastLiftMs, t, SOS_REPEAT_S)) sendLiftNow()
+            flushUplink(t)
             if (due(lastPointCheckMs, t, POINT_CHECK_S)) {
                 lastPointCheckMs = t
                 expirePoints(t / MS_PER_S)
@@ -1040,6 +1165,7 @@ class MeshNode(
                         m.id == selfId -> MemberStatus.DIRECT
                         m.left -> MemberStatus.LEFT
                         links.containsKey(m.id) -> MemberStatus.DIRECT
+                        m.viaRadio -> MemberStatus.RADIO
                         t - m.lastHeardMs <= LOST_AFTER_S * MS_PER_S -> MemberStatus.RELAYED
                         else -> MemberStatus.LOST
                     }
@@ -1199,6 +1325,7 @@ class MeshNode(
         raw: ByteArray,
         from: Long,
     ) {
+        if (from == RADIO_PEER) return
         val relayed = Wire.relayed(raw) ?: return
         val onPos = (raw[0].toInt() and 0xFF) == MsgType.POS.code
         for ((id, link) in links) if (id != from && !link.isBroadcastMedium) link.send(relayed, onPos)
@@ -1236,6 +1363,12 @@ class MeshNode(
         /** How long a lift stands in the way of late repeats of its alert: they go on for [SOS_REPEAT_FOR_S]. */
         const val LIFT_GUARD_S = 600L
         private const val MAX_BACKOFF_SHIFT = 4
+
+        /** The longest wait before a frame heard by the radio goes to the server (§ 5: 0 to 10 s, at random). */
+        const val UPLINK_MAX_DELAY_S = 10L
+
+        /** The « peer » frames heard by the radio come from: no member has this id (ids are random, never -1). */
+        const val RADIO_PEER = -1L
 
         /** A member id as the event log and the server write it. */
         fun hex(id: Long): String = java.lang.Long.toHexString(id)
