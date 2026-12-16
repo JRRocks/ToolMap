@@ -186,7 +186,8 @@ private fun InPlaceSheet(
  * stops lower than its full height. The call runs in the scope of the composition: a later height does not cancel it
  * half-way (which left the sheet low or hidden, the trace of 0.4.827). A sheet the user closes is left alone.
  * [height] is the height of the content in pixels, [windowHeight] that of the window of the sheet, [handlePx] the drag
- * handle the sheet draws above the content (0 when the content draws its own).
+ * handle the sheet draws above the content (0 when the content draws its own), [insetsInside] whether the content pads
+ * the insets of the window itself (the sheet with its card).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,6 +195,7 @@ private fun fullSheetState(
     height: Int,
     windowHeight: Int,
     handlePx: Int,
+    insetsInside: Boolean = false,
 ): SheetState {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -227,8 +229,7 @@ private fun fullSheetState(
                     catchExpected("received.sheet.offset", IllegalStateException::class) { state.requireOffset() }
                         .getOrNull()
                         ?.toInt()
-                // The sheet's window reaches under the navigation bar, which the sheet pads (24 dp seen on the emulator).
-                val expected = windowNow - heightNow - handlePx - bottomNow
+                val expected = expectedSheetTop(windowNow, heightNow, handlePx, bottomNow, insetsInside)
                 SheetTrace.log(
                     "sheet.settled",
                     "state=$value offset=$offset expected=$expected window=$windowNow content=$heightNow " +
@@ -245,6 +246,20 @@ private fun fullSheetState(
     }
     return state
 }
+
+/**
+ * Where the top of a sheet open at its full height stands in its window, in pixels. The sheet's window reaches under
+ * the navigation bar, [bottom], which the sheet pads below [content] (24 dp seen on the emulator), except when the
+ * content pads it itself, [insetsInside]: then it is already in [content] (the card « Ouvrir par défaut », whose guard
+ * saw +63 px at 411 dp and +72 px at 360 dp, the essai of 0.4.1214).
+ */
+internal fun expectedSheetTop(
+    window: Int,
+    content: Int,
+    handle: Int,
+    bottom: Int,
+    insetsInside: Boolean,
+): Int = window - content - handle - if (insetsInside) 0 else bottom
 
 /**
  * The sheet, with [banner] over it when there is one (« Ouvrir par défaut », `img/q-ouvrir-defaut-b.png`): the sheet's
@@ -290,7 +305,7 @@ private fun SheetWithBanner(
     // whose window is transparent, so that no gap shows the map under it.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = fullSheetState(height, windowHeight, handlePx),
+        sheetState = fullSheetState(height, windowHeight, handlePx, insetsInside = true),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         shape = RectangleShape,
