@@ -134,22 +134,23 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 783 de la 0.4.1217 (artefact `toolmap-debug-apk` n° 16980526456,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49753317168/artifacts/16980526456`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1217.apk`), identifiant `fr.toolmap`, numéro de build 401217 ; celui de la 0.4.1218 dès
-  que son run est vert (dernière ligne) ; signé par la CI avec la clé
+- APK : l'APK de debug du run vert 786 de la 0.4.1218 (artefact `toolmap-debug-apk` n° 16987116494,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49765854725/artifacts/16987116494`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1218.apk`), identifiant `fr.toolmap`, numéro de build 401218 ; signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1216, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  0.4.1217, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
   rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729, 739, 743, 754, 755 et 757,
   0.4.1200, 0.4.1201, 0.4.1203 à 0.4.1207 et 0.4.1209 à 0.4.1213, ont été effacés par les runs suivants ; la 0.4.1202
   n'a pas eu de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6 ;
   le run 760 de la 0.4.1214 et ceux d'après ont été effacés de même ; le run 781 de la 0.4.1216 a été annulé par le push
   de la 0.4.1217, qui la contient. Run 783 de la 0.4.1217 : vert, contrôle sur émulateur compris, APK de debug et APK
-  de release lancés, moteur natif aux commandes, écran d'accueil et page du partage lus dans le journal du job.)
+  de release lancés, moteur natif aux commandes, écran d'accueil et page du partage lus dans le journal du job ; son
+  artefact a été effacé par les runs suivants. Run 785 de la 0.4.1218 (`241f5519`) : rouge sur un test de sauvegarde
+  d'avant P41, corrigé, § 6. Run 786 (`d909515f`) : vert, même contrôle.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 783 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 786 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -2982,6 +2983,10 @@ Version 0.4.1218 (favori « Couverture », P41.5.4, D2 bis, « Sans réseau » r
   P41 : il appelait `confirm()` dès l'aperçu montré, avant que la vérification ne lève `busy`, et `confirm` est alors
   ignoré (§ 5, point 30). Correction : `previewShown()` attend l'aperçu et la fin de la vérification (quatre tests) ;
   `BackupViewModelTest` 12 sur 12 en local. Pas relancé : corrigé, puis repoussé.
+- run 786 (`d909515f`) : **vert** ; contrôle sur émulateur (API 34) : APK de release puis de debug installés et
+  lancés, sans plantage ni ANR, moteur natif aux commandes (« native=1 state=active »), écran d'accueil (« Bienvenue
+  dans ToolMap », cartes conseillées) et page du partage lus dans le journal du job ; APK signés « CN=ToolMap,
+  OU=JRRocks » ; aucune release (`.conception-privee`).
 
 ## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
 
@@ -3111,4 +3116,4 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - Rien de nouveau à voir depuis la 0.4.1209 : leurs sessions ont fini leur code avant elle. Leurs listes complètes
   sont dans leurs rapports.
 
-Version d'essai 0.4.1218 : CI en cours.
+Version d'essai 0.4.1218 prête pour l'essai : commit `d909515f`, run « CI » n° 786 vert (contrôle sur émulateur compris).

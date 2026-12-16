@@ -37,7 +37,8 @@
   - « Sans réseau » `e685b9b6` réuni (`60cd3079`) : conflit de `PanelParts.kt` au rapport, § 3.27 ;
   - rapport : introduction, § 3.27, § 6, § 7, dernière ligne ; PLAN : P41.12.11, P41.5.4.
 - **Tests** : `WorkspaceTest`, `CouvertureFavoriteTest` (3), `MapsRootPanelTest`, `WorkspaceStoreTest`, `FavoriteChangesTest`, `LayerZoomTest` ; `CoverageUnionTest` (3) ; `CreditsAbovePanelTest` (4 ; rouge avant la correction) ; paquets `map` et `datalayers` (213, 13 sautés, 0 échec), `received` et `FrameReceivedTest` après la réunion ; `./gradlew spotlessApply` seul, `./gradlew check assembleDebug` et `CI=true ./gradlew help` : résultats au rapport, § 6.
-- **Prochaine étape recommandée** : la CI de ce commit ; puis l'essai de la session maître (favori « Couverture », « Réseau mobile » ouvert et changement de thème, position reçue à la police 2,0) ; réunir chaque branche prête ; la version complète quand les neuf le sont.
+- **CI** : run 785 (`241f5519`) rouge sur `BackupViewModelTest` (attente trop courte du test d'avant P41 : `confirm` envoyé avant la fin de la vérification, corrigé dans le test, `d909515f`) ; run 786 vert, contrôle sur émulateur compris (rapport, dernière ligne).
+- **Prochaine étape recommandée** : l'essai de la session maître (favori « Couverture », « Réseau mobile » ouvert et changement de thème, position reçue à la police 2,0) ; réunir chaque branche prête ; la version complète quand les neuf le sont.
 
 ## 2026-12-16 — Version d'essai P41 (0.4.1217) — [P41] Le dernier soleil derrière les crêtes pour l'heure de demi-tour (P41.6.8) ; radio LoRa et couverture réunies ; « Ouvrir avec » en nuit rouge (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `eeb8527e` (0.4.1216) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
