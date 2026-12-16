@@ -1812,3 +1812,42 @@ Version 0.4.834, commits `10686e3a`, `f0673e2f`, `758cefd1` et `e685b9b6` ; CI 4
 Pour l'utilisateur : au premier lien avec « Ouvrir par défaut », le point arrive à droite des pastilles ; à très grande police, la feuille « Position reçue » se fait défiler du doigt quand elle dépasse l'écran.
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 à P41.11.6 (sans radio réelle), et les trois écarts de l'essai de 0.4.1214 corrigés (e685b9b6)
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026 (passage à une seule session). Aucun travail en cours au moment de l'arrêt : tout est commité et poussé sur `claude/sleepy-edison-ss1iyy` (`.conception-privee` gardé, ADR-124 ; aucune release).
+
+**Fini et vérifié** (tests unitaires, `./gradlew check assembleDebug`, CI verte avec contrôle sur émulateur)
+- P41.10.1 à P41.10.3 : lecture des positions (`PositionExtractor`, `MapLinks`, corpus `fixtures/positions/`, ADR-200).
+- P41.9.1 : texte du SMS (`SmsText`, ADR-201).
+- P41.11.1 : `MeshCoreCodec`.
+- Les trois écarts de l'essai de 0.4.1214 (§ 39) : cadrage au premier lien avec la carte, garde de la feuille, aucun mot coupé à la police 2,0.
+
+**Codé, essayé sur émulateur par la session maître, pas encore déclaré ✅**
+- P41.10.4 (portes d'entrée `geo:`, SEND, PROCESS_TEXT, `toolmap://p`, page ; `tools/emulator/received-intents.sh`) et P41.10.5 (fiche, liste, aucune position, carte « Ouvrir par défaut ») : il reste le nouvel essai des corrections du § 39 (premier lien avec la carte à 360 dp ×1,3, police 2,0), puis les captures à côté des aperçus validés.
+- P41.9.2 à P41.9.5 : page `pages/p.html` (workflow `pages.yml`), « Partager ma position », carte « Serveur injoignable », alerte aussi par SMS aux contacts choisis.
+
+**Codé sans matériel, jamais essayé avec une vraie radio**
+- P41.11.2 à P41.11.6 (§ 37, ADR-202, ADR-203) : `MeshCoreChannel`, `RadioPlan`, `MeshCoreSession`, liaison radio de `MeshNode`, `BleUartLink`, `LoRaRadio`, `RadioAssociation` (CompanionDeviceManager), `ShareController` (rythme, « Envoyer par les relais »), écrans `RadioScreens.kt`.
+
+**Reste à faire**
+- Essai avec deux vraies radios MeshCore (deux T1000-E, micrologiciel compagnon BLE ≥ 1.15.0) et deux téléphones : association, canal « ToolMap », positions dans les deux sens, reconnexion, « Envoyer par les relais » (P41.11.2 à P41.11.6), puis le terrain (P41.11.7).
+- P41.11.8 : inscrire le type de données chez MeshCore (aujourd'hui 0xFF54, celui du développement).
+- P41.9.5 : essai de l'envoi par le modem de l'émulateur (`adb emu sms`/`gsm`), sans aucun SMS réel.
+- Un membre entendu seulement par la radio, jamais vu par une autre liaison, n'a pas de nom (« ? ») : à décider.
+
+**Bloqué**
+- Essai radio : pas de Bluetooth dans le conteneur cloud ni sur l'émulateur ; il faut le matériel et l'utilisateur.
+- GitHub Pages pour `pages/p.html` : à activer par l'utilisateur dans les réglages du dépôt.
+
+**Dernier commit de code et sa CI** : `e685b9b6` (0.4.834), CI 49753949383 verte (« OK: ToolMap started, in front, no crash, no ANR », moteur natif aux commandes) ; APK de debug en artefact `toolmap-debug-apk` 16980685298. Rapport : `7a917cff` puis ce commit, `[skip ci]`.
+
+**Pièges pour reprendre**
+- Lancer `./gradlew spotlessApply` seul avant `./gradlew check assembleDebug`, puis `CI=true ./gradlew help` (empreinte de version).
+- Tests Robolectric : `@Config(sdk = [35], application = Application::class)` ; changer l'état des tests dans `Snapshot.withMutableSnapshot`.
+- La feuille avec la carte « Ouvrir par défaut » met les insets dans son contenu (`insetsInside = true`) : ne pas les retirer une seconde fois.
+- `FrameReceived` ne recadre que quand la droite des pastilles / le bas des barres deviennent connus (`> 0`), pas à chaque pixel : la boîte des coordonnées s'élargit quand la carte bouge.
+- `MeasureViewModelTest` : attendre la fermeture de l'outil (course corrigée), à ne pas réintroduire.
+- Lint : sur API 33+, `writeCharacteristic` / `writeDescriptor` renvoient un `BluetoothStatusCodes`.
+- Les messages vers la session maître échouaient (HTTP 401) : le rapport sert de passation.
+- Plages réservées à cette session : versions 0.4.800 à 0.4.899, ADR-200 à 209 (ADR-200 à 203 utilisés).
