@@ -81,7 +81,10 @@ internal fun LibraryNewButton(
         shape = RoundedCornerShape(14.dp),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+        // Folded into (+), the name goes: the icon says it (TalkBack, run 19 of the trial of 0.4.1212).
+        icon = {
+            Icon(Icons.Filled.Add, contentDescription = if (expanded) null else stringResource(R.string.library_new))
+        },
         text = { Text(stringResource(R.string.library_new)) },
     )
 }

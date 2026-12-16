@@ -705,6 +705,38 @@
 - **Problèmes / dette technique** : les fenêtres (AlertDialog) ne se rendent pas sous Robolectric : vérifiées par lecture du code (couleurs du thème).
 - **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur du poste ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
 
+## 2026-12-16 — Session 129 (suite) — [P41.14] CI : les jars de Robolectric par le miroir de Google
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : remettre la CI au vert après le run 49736224377 (78724ce), rouge sans défaut du code.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Cause : caches de la CI expirés, Robolectric a dû reprendre son jar Android sur Maven Central, qui a répondu 429 ; toutes les classes de test Robolectric ont échoué avant de tourner.
+  - Le script Gradle des sessions cloud et de la CI donne aussi à Robolectric le miroir de Google de Maven Central (ADR-212).
+- **Aperçus validés** : sans objet (rien de visible).
+- **Décisions (ADR)** : ADR-212.
+- **Tests / vérifications** : dossier de Robolectric de `~/.m2` vidé, `PointAppsTest` relancé avec le script : jar repris sur le miroir (`-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2` dans la commande du test), test vert ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai sur l'émulateur par la session maître, puis sur le téléphone de l'utilisateur.
+
+---
+
+## 2026-12-16 — Session 129 (suite) — [P41.14] Fiche du waypoint : « Ouvrir avec » une autre application, avec le guidage
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder la variante d de « Aller vers ce point » et les réponses Waypoints 26 à 28 de l'utilisateur ; prendre par défaut les recommandations des questions Waypoints 29 à 33 (nouvelle méthode de l'utilisateur du 2026-12-16 : plus de question, on code jusqu'au bout) ; donner un nom au bouton « Nouveau » replié.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Fiche d'un waypoint : la tuile « Modifier » devient « Ouvrir avec » ; « Modifier » passe en tête du menu ⋮.
+  - « Ouvrir avec » envoie le point à l'application de « Ouvrir les positions avec » (le réglage du point central), sinon la liste du téléphone ; Waze et Google Maps (à pied) reçoivent le guidage, les autres le point ; sans application, le message du point central. Le centre de la carte garde le point.
+  - « Ouvrir avec » aussi dans le menu ⋮ d'un membre du groupe (au-dessus de « Retirer du groupe ») et d'un résultat de recherche (sous « Aller vers »).
+  - Liste des traces et waypoints : le bouton « Nouveau » replié en (+) se lit « Nouveau » (TalkBack ne lisait rien).
+- **Aperçus validés** : `docs/previews/p41-waypoints/img/18-d-*.png` (variante d, réponse de l'utilisateur du 2026-12-15 ; détails Waypoints 29 a à 33 a pris par défaut le 2026-12-16, à sa demande).
+- **Décisions (ADR)** : ADR-211 (« Ouvrir avec » des fiches : le guidage, le réglage du point central).
+- **Tests / vérifications** : `PointLinksTest` (liens de guidage), `PointAppsTest` (application retenue, sélecteur sans doublon, message sans application, centre inchangé), `TracksScreensTest` (tuile et menu de la fiche), `ShareScreensTest` (menu d'un membre), `SearchScreenTest` (menu d'un résultat), `LibraryCreateRenderTest` (bouton replié) : chacun échoue sans sa correction ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : le guidage de Google Maps et de Waze ne se vérifie que sur un téléphone où ils sont installés.
+- **Prochaine étape recommandée** : essai sur l'émulateur par la session maître, puis sur le téléphone de l'utilisateur.
+
+---
+
 ## 2026-12-15 — Session 129 (suite) — [P41.14] « Nouveau waypoint » : boutons l'un sous l'autre en grand texte
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : coder la réponse de l'utilisateur à « Waypoints 24 » (b, l'un sous l'autre).

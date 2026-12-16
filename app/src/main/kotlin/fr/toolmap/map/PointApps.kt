@@ -9,9 +9,15 @@ import android.net.Uri
 import android.os.Parcelable
 import android.widget.Toast
 import fr.toolmap.MainActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.toolmap.R
 import fr.toolmap.core.geo.PointLinks
 import fr.toolmap.core.geo.PointTarget
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.ui.LocalAppSettings
 
 /** An app that can open a position, offered as the default of « Ouvrir avec » in the settings (ADR-044). */
 data class PointApp(
@@ -40,6 +46,8 @@ fun pointApps(context: Context): List<PointApp> {
  * apps that open `geo:` links and Waze when it is installed. [chooserTitle] and [noAppMessage] come from the composition.
  * [showMessage], when given, shows [noAppMessage] in the app instead of a `Toast`, which the system draws out of the red
  * of the red night (P41.16, `docs/specs/red-night-mode.md` § 3.4).
+ * With [guide] (« Ouvrir avec » of a sheet, Waypoints 26 a), the apps that have a guidance link of their own (Waze,
+ * Google Maps on foot) get it, in place of their `geo:` entry in the system's list.
  */
 fun openPoint(
     context: Context,
@@ -49,20 +57,25 @@ fun openPoint(
     chooserTitle: String,
     noAppMessage: String,
     showMessage: ((String) -> Unit)? = null,
+    guide: Boolean = false,
 ) {
     val pm = context.packageManager
-    val direct = app?.let { pointIntent(it, lat, lon) }
+    val direct = app?.let { pointIntent(it, lat, lon, guide) }
     if (direct != null && direct.resolveActivity(pm) != null) {
         context.startActivity(direct)
         return
     }
     val generic = pointIntent(null, lat, lon)
-    val waze = pointIntent(PointLinks.WAZE_PACKAGE, lat, lon).takeIf { it.resolveActivity(pm) != null }
+    val own = if (guide) PointLinks.GUIDANCE_PACKAGES else setOf(PointLinks.WAZE_PACKAGE)
+    val extra =
+        own.sorted().mapNotNull { pkg ->
+            pointIntent(pkg, lat, lon, guide).takeIf { it.resolveActivity(pm) != null }?.let { pkg to it }
+        }
     val others =
         pm.queryIntentActivities(generic, PackageManager.MATCH_DEFAULT_ONLY).any {
             it.activityInfo.packageName != context.packageName
         }
-    if (!others && waze == null) {
+    if (!others && extra.isEmpty()) {
         if (showMessage != null) {
             showMessage(noAppMessage)
         } else {
@@ -72,9 +85,36 @@ fun openPoint(
     }
     val chooser = Intent.createChooser(generic, chooserTitle)
     // ToolMap opens `geo:` links itself since P41.10.4: it is not among the « other » apps.
-    chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
-    if (waze != null) chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf<Parcelable>(waze))
+    val excluded = mutableListOf(ComponentName(context, MainActivity::class.java))
+    if (extra.isNotEmpty()) {
+        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, extra.map { it.second }.toTypedArray<Parcelable>())
+        // An app offered with its own link is not offered a second time with the `geo:` one.
+        if (guide) {
+            excluded +=
+                pm
+                    .queryIntentActivities(generic, PackageManager.MATCH_DEFAULT_ONLY)
+                    .filter { info -> extra.any { it.first == info.activityInfo.packageName } }
+                    .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+        }
+    }
+    chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, excluded.toTypedArray<Parcelable>())
     context.startActivity(chooser)
+}
+
+/**
+ * Opens a position with « Ouvrir avec » of a sheet: the app of « Ouvrir les positions avec » (Waypoints 27 c), with
+ * the guidance when it has a link for it (Waypoints 26 a); the system's list otherwise; the message of the centre point
+ * when no app can (Waypoints 30 a).
+ */
+@Composable
+fun rememberPointGuide(): (Double, Double) -> Unit {
+    val context = LocalContext.current
+    val app = LocalAppSettings.current.pointApp
+    val title = stringResource(R.string.point_open_title)
+    val none = stringResource(R.string.point_open_none)
+    return remember(context, app, title, none) {
+        { lat, lon -> openPoint(context, lat, lon, app, title, none, guide = true) }
+    }
 }
 
 /** The intent that opens the position in [app], or in the apps that open `geo:` links when [app] is null. */
@@ -82,8 +122,9 @@ private fun pointIntent(
     app: String?,
     lat: Double,
     lon: Double,
+    guide: Boolean = false,
 ): Intent {
-    val target: PointTarget = PointLinks.target(app, lat, lon)
+    val target: PointTarget = PointLinks.target(app, lat, lon, guide)
     return Intent(Intent.ACTION_VIEW, Uri.parse(target.uri)).apply { target.packageName?.let { setPackage(it) } }
 }
 

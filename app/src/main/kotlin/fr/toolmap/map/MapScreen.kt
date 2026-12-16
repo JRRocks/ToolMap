@@ -1513,6 +1513,7 @@ fun MapScreen(
     val pointCopiedText = stringResource(R.string.point_copied)
     val pointChooserTitle = stringResource(R.string.point_open_title)
     val pointNoAppMessage = stringResource(R.string.point_open_none)
+    val openGuided = rememberPointGuide()
     LaunchedEffect(pointMenuAllowed) {
         if (!pointMenuAllowed) pointMenu = false
     }
@@ -3259,6 +3260,9 @@ fun MapScreen(
                                 }
                             }
                         }
+                    },
+                    onOpenWith = { ref ->
+                        lib.waypoints.firstOrNull { it.id == ref.id }?.let { openGuided(it.lat, it.lon) }
                     },
                     onGoTo = { ref ->
                         tracks.onMapTap(null)

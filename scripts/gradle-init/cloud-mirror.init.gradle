@@ -20,7 +20,7 @@ beforeSettings { settings ->
 
 // Robolectric fetches its Android jars itself, outside Gradle and its repositories (ADR-013), from repo1.maven.org:
 // on 2026-12-13, with every CI cache evicted, a 429 there failed the test classes of :data before they ran. The same
-// mirror serves them.
+// mirror serves them (also ADR-212 of the waypoints branch, run 49736224377).
 allprojects {
     tasks.withType(Test).configureEach {
         systemProperty 'robolectric.dependency.repo.url', mirror

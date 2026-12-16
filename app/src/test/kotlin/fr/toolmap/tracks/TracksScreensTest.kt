@@ -224,6 +224,26 @@ class TracksScreensTest {
         assertEquals(listOf(tetes), goes)
     }
 
+    /** Variant d (Waypoints 25): « Ouvrir avec » in place of the « Modifier » tile, « Modifier » heads the ⋮ menu. */
+    @Test
+    fun `the sheet of a waypoint opens it with another app, and Modifier heads its menu`() {
+        val opened = mutableListOf<ItemRef>()
+        val edited = mutableListOf<ItemRef>()
+        fixture.fill()
+        waitForLibrary()
+        val tetes = ItemRef(ItemKind.WAYPOINT, fixture.tetes)
+        sheetOf(tetes, from = 45.46 to 5.96, onEdit = { edited += it }, onOpenWith = { opened += it })
+        rule.onAllNodesWithText("Modifier").assertCountEquals(0)
+        rule.onNodeWithText("Ouvrir avec").performClick()
+        assertEquals(listOf(tetes), opened)
+        rule.onNodeWithContentDescription("Menu").performClick()
+        val items = listOf("Modifier", "Partager", "Exporter", "Masquer", "Supprimer")
+        val tops = items.map { rule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top }
+        assertEquals(tops.sorted(), tops, "the menu, in this order: $items")
+        rule.onNodeWithText("Modifier").performClick()
+        assertEquals(listOf(tetes), edited)
+    }
+
     @Test
     fun `without a position the sheet of a waypoint gives no reading`() {
         fixture.fill()
@@ -254,6 +274,8 @@ class TracksScreensTest {
         from: Pair<Double, Double>?,
         alerts: AlertUi = AlertUi(),
         onGoTo: (ItemRef) -> Unit = {},
+        onEdit: (ItemRef) -> Unit = {},
+        onOpenWith: (ItemRef) -> Unit = {},
     ) {
         val library = fixture.vm.library.value!!
         rule.setContent {
@@ -265,7 +287,7 @@ class TracksScreensTest {
                         from = from,
                         onDetails = {},
                         onHide = {},
-                        onEdit = {},
+                        onEdit = onEdit,
                         onGoTo = onGoTo,
                         onShare = { _, _ -> },
                         onExport = { _, _ -> },
@@ -276,6 +298,7 @@ class TracksScreensTest {
                         onWatch = {},
                         onDismiss = {},
                         profileOf = { fixture.vm.profileOf(it) },
+                        onOpenWith = onOpenWith,
                     )
                 }
             }

@@ -40,4 +40,29 @@ class PointLinksTest {
             PointLinks.target(null, 48.5, 2.25),
         )
     }
+
+    @Test
+    fun `the guidance goes to Waze and to Google Maps on foot, the others get the position`() {
+        assertEquals(
+            PointTarget("https://waze.com/ul?ll=48.500000,2.250000&navigate=yes", "com.waze"),
+            PointLinks.target(PointLinks.WAZE_PACKAGE, 48.5, 2.25, guide = true),
+        )
+        assertEquals(
+            PointTarget("google.navigation:q=48.500000,2.250000&mode=w", "com.google.android.apps.maps"),
+            PointLinks.target(PointLinks.GOOGLE_MAPS_PACKAGE, 48.5, 2.25, guide = true),
+        )
+        assertEquals(
+            PointTarget("geo:48.500000,2.250000?q=48.500000,2.250000", "org.osmand"),
+            PointLinks.target("org.osmand", 48.5, 2.25, guide = true),
+        )
+        assertEquals(setOf("com.waze", "com.google.android.apps.maps"), PointLinks.GUIDANCE_PACKAGES)
+    }
+
+    @Test
+    fun `without guidance Google Maps gets the position, as « Ouvrir avec » of the centre`() {
+        assertEquals(
+            PointTarget("geo:48.500000,2.250000?q=48.500000,2.250000", "com.google.android.apps.maps"),
+            PointLinks.target(PointLinks.GOOGLE_MAPS_PACKAGE, 48.5, 2.25),
+        )
+    }
 }

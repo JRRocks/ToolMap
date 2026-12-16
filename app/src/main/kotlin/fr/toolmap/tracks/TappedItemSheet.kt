@@ -115,6 +115,8 @@ fun TappedItemSheet(
     photos: SheetPhotos? = null,
     /** The height of the sheet in px, once laid out: the map slides above it (P41.14.4). */
     onHeight: (Int) -> Unit = {},
+    /** « Ouvrir avec » of a waypoint (Waypoints 25 d): the position to another app, with the guidance. */
+    onOpenWith: (ItemRef) -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     val unnamed = stringResource(R.string.tracks_unnamed)
@@ -214,6 +216,8 @@ fun TappedItemSheet(
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         listOfNotNull<Pair<Int, () -> Unit>>(
+                            // Its tile went to « Ouvrir avec » (Waypoints 25 d): « Modifier » heads the menu.
+                            (R.string.tracks_edit_waypoint to { onEdit(ref) }).takeIf { ref.kind == ItemKind.WAYPOINT },
                             R.string.tracks_share to { onShare(ref, name) },
                             R.string.tracks_sheet_export to { onExport(ref, name) },
                             // Its tile went to « Télécharger autour » (P30.2, variant B of p30-itineraires.html).
@@ -269,7 +273,9 @@ fun TappedItemSheet(
                                 stringResource(R.string.tracks_watch_on, fmt.distance(radius.toDouble()))
                             },
                         ) { onWatch(ref) }
-                        ActionTile(Icons.Filled.Edit, stringResource(R.string.tracks_edit_waypoint)) { onEdit(ref) }
+                        // In place of « Modifier », now in the menu (Waypoints 25 d): the same words whatever app the
+                        // settings retain (Waypoints 29 a), and kept without any app, which gives the message (30 a).
+                        ActionTile(MenuIcons.OpenWith, stringResource(R.string.point_open_with)) { onOpenWith(ref) }
                         // Without photo, a third tile (Q1 A, preview 01-fiche-A-sans-photo): the sheet keeps its height.
                         if (photos != null && photos.photos.isEmpty()) {
                             ActionTile(PhotoIcons.AddAPhoto, stringResource(R.string.photo_tile)) { photos.onAdd() }

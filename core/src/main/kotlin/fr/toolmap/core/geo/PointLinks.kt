@@ -10,21 +10,40 @@ data class PointTarget(
 )
 
 /**
- * The links that hand a position to another app, for « Ouvrir avec » of the centre point (ADR-044). Waze has its own
- * link, which starts the guidance to the position; the other apps get the generic `geo:` link.
+ * The links that hand a position to another app, for « Ouvrir avec » of the centre point (ADR-044) and of the sheets
+ * (« Ouvrir avec » of a waypoint, a member, a search result: Waypoints 25 d and 26 a). Waze has its own link, which
+ * starts the guidance to the position; with [target]'s `guide`, Google Maps gets its navigation link, on foot
+ * (Waypoints 32 a); the other apps get the generic `geo:` link.
  */
 object PointLinks {
     const val WAZE_PACKAGE = "com.waze"
+    const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
-    /** The link for [app]: Waze's own link for Waze, the generic one for any other app and for the system's choice. */
+    /** The apps that have a link of their own for the guidance: they get it rather than the `geo:` link. */
+    val GUIDANCE_PACKAGES: Set<String> = setOf(WAZE_PACKAGE, GOOGLE_MAPS_PACKAGE)
+
+    /**
+     * The link for [app]: Waze's own link for Waze, the generic one for any other app and for the system's choice.
+     * With [guide] (the sheets' « Ouvrir avec »), Google Maps gets its navigation link on foot.
+     */
     fun target(
         app: String?,
         lat: Double,
         lon: Double,
+        guide: Boolean = false,
     ): PointTarget =
-        when (app) {
-            WAZE_PACKAGE -> PointTarget("https://waze.com/ul?ll=${coordinates(lat, lon)}&navigate=yes", WAZE_PACKAGE)
-            else -> PointTarget(geo(lat, lon), app)
+        when {
+            app == WAZE_PACKAGE -> {
+                PointTarget("https://waze.com/ul?ll=${coordinates(lat, lon)}&navigate=yes", WAZE_PACKAGE)
+            }
+
+            app == GOOGLE_MAPS_PACKAGE && guide -> {
+                PointTarget("google.navigation:q=${coordinates(lat, lon)}&mode=w", GOOGLE_MAPS_PACKAGE)
+            }
+
+            else -> {
+                PointTarget(geo(lat, lon), app)
+            }
         }
 
     /** `geo:<lat>,<lon>?q=<lat>,<lon>`: the position as a pin, for the apps that open geographic positions. */

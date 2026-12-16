@@ -2634,3 +2634,24 @@
   versions installées ne lisent que le nom actuel) ; retirer x86_64 de l'APK publié (9,5 Mo de moins, mais plus de
   contrôle sur émulateur de l'APK publié) ; un AAB (pas de magasin) ; R8 avec renommage (65 Ko de moins, traces
   illisibles sans un fichier de 107 Mo par build).
+
+## ADR-211 — « Ouvrir avec » des fiches : le guidage par le lien de chaque application, le réglage du point central
+
+- **Date / statut** : 2026-12-16 — Accepté (session de code des photos des waypoints). Choix de l'utilisateur du 2026-12-15 (Waypoints 25 d, 26 a, 27 c, 28 a) et recommandations prises par défaut le 2026-12-16 à sa demande (Waypoints 29 a à 33 a). **Précise** ADR-044 sans le remplacer.
+- **Contexte** : l'utilisateur veut, depuis la fiche d'un waypoint, envoyer le point à une autre application (Google Maps, Waze…) « comme avec l'option "Ouvrir avec" », pour qu'elle guide jusqu'au point ; « Aller vers ce point » garde le guidage de ToolMap (BRouter). ADR-044 notait que le lien de navigation de Google Maps « s'ajouterait comme Waze ».
+- **Décision** :
+  1. **Liens** (`PointLinks.target(…, guide = true)`, `:core`, testé) : Waze, son lien de guidage (comme avant) ; Google Maps, `google.navigation:q=<lat>,<lon>&mode=w` (à pied) ; toute autre application, le lien `geo:`. Les applications à lien de guidage sont listées dans `PointLinks.GUIDANCE_PACKAGES`.
+  2. **Un seul code** : `openPoint(…, guide = true)`. L'application de « Ouvrir les positions avec » (même réglage que le point central) s'ouvre directement ; sinon le sélecteur du système, où Waze et Google Maps sont proposés avec leur lien de guidage et retirés de la liste `geo:` (`EXTRA_EXCLUDE_COMPONENTS`) pour ne pas apparaître deux fois ; sans application, le message du point central.
+  3. **Où** : tuile « Ouvrir avec » de la fiche d'un waypoint (à la place de « Modifier », passé en tête du menu ⋮) ; « Ouvrir avec » du menu ⋮ d'un membre du groupe (au-dessus de « Retirer du groupe ») et d'un résultat de recherche (sous « Aller vers »). Le centre de la carte garde le point (`guide = false`, ADR-044 inchangé).
+  4. **Visibilité** : le manifeste déclare dans `<queries>` le paquet `com.google.android.apps.maps` et le schéma `google.navigation`.
+- **Conséquences** : le guidage de Google Maps et de Waze ne se vérifie que sur un téléphone où ils sont installés (l'émulateur n'a pas Waze). Une application qui n'a pas de lien de guidage connu ouvre le point comme une épingle. La fiche « Position reçue » (session « Sans réseau ») prendra le même appel.
+- **Alternatives rejetées** : un bouton partagé ou un menu sur « Aller vers ce point » (variantes A, B et C des aperçus, non retenues par l'utilisateur) ; un réglage à part pour « Aller vers » (Waypoints 27 b) ; le guidage aussi au centre de la carte (Waypoints 31 b).
+
+## ADR-212 — CI : les jars Android de Robolectric aussi par le miroir de Google
+
+- **Date / statut** : 2026-12-16 — Accepté (session de code des photos des waypoints). **Précise** ADR-147 sans le remplacer.
+- **Contexte** : run 49736224377 (commit 78724ce) rouge : toutes les classes de test Robolectric ont échoué avant de tourner, « Failed to fetch maven artifact org.robolectric:android-all-instrumented:15-robolectric-13954326-i7 », `repo1.maven.org` répondant **429**. Le cache de la CI qui garde ces jars (`~/.m2/repository/org/robolectric`) avait expiré, comme ceux du NDK et de Rust. Robolectric télécharge ses jars lui-même, hors de Gradle : le script d'ADR-147 ne le redirigeait pas.
+- **Décision** : `scripts/gradle-init/cloud-mirror.init.gradle` (déjà copié par la CI et par le hook des sessions cloud) donne à toute tâche `Test` la propriété `robolectric.dependency.repo.url` = le miroir de Google de Maven Central. Les builds locaux n'ont pas ce script et gardent Maven Central.
+- **Conséquences** : vérifié dans une session cloud, le dossier de Robolectric de `~/.m2` vidé : le jar est repris sur le miroir, le test passe. Le cache de la CI reste utile (un téléchargement de moins par run).
+- **Alternatives rejetées** : relancer le run (le 429 revient tant que plusieurs branches compilent ensemble, ADR-147) ; la propriété dans les fichiers de build (elle changerait aussi les builds locaux).
+

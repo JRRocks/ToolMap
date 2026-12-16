@@ -23,7 +23,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The sharing screen in « Cordée » (P29.8): your line first, out of a group and in one; the others with a map button;
@@ -180,6 +182,29 @@ class ShareScreensTest {
         rule.onNodeWithText("Retirer « Galaxy A54 » du groupe ?").assertExists()
         rule.onAllNodesWithText("Retirer du groupe")[0].performClick()
         assertEquals(1, removed)
+    }
+
+    /** « Ouvrir avec » above « Retirer du groupe » (Waypoints 33 a); no app on this phone: the centre point's message. */
+    @Test
+    fun `the menu of a member opens its position with another app`() {
+        val member = ShareSamples.a54(now)
+        rule.setContent {
+            ToolMapTheme {
+                CompositionLocalProvider(LocalFormats provides Formats()) {
+                    MemberSheet(member, PeerState.of(member, now), {}, {}, {}, {}, {})
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("Actions sur Galaxy A54").performClick()
+        val open = rule.onNodeWithText("Ouvrir avec").fetchSemanticsNode().boundsInRoot
+        val remove = rule.onNodeWithText("Retirer du groupe").fetchSemanticsNode().boundsInRoot
+        assertTrue(open.bottom <= remove.top, "« Ouvrir avec » above « Retirer du groupe »: $open, $remove")
+        rule.onNodeWithText("Ouvrir avec").performClick()
+        rule.waitForIdle()
+        assertEquals(
+            "Aucune application ne sait ouvrir une position sur ce téléphone.",
+            ShadowToast.getTextOfLatestToast(),
+        )
     }
 
     @Test
