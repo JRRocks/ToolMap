@@ -1800,4 +1800,15 @@ Version d'essai 0.4.833 : APK de debug du run run 49740587015 (artefact `toolmap
   « Connectée · batterie … · EU/UK (Narrow) » ; après « Oublier cette radio », l'application MeshCore ne montre plus le
   canal « ToolMap ».
 
-Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 à P41.11.6 (sans radio réelle), radio LoRa reliée au partage et ses écrans (fca4a978)
+
+## 39. Code, 2026-12-16 : les trois écarts de l'essai de 0.4.1214 (run 20)
+
+Version 0.4.834, commits `10686e3a`, `f0673e2f`, `758cefd1` et `e685b9b6` ; CI 49753949383 verte (contrôle sur émulateur : « OK: ToolMap started, in front, no crash, no ANR », moteur natif aux commandes ; artefact `toolmap-debug-apk` 16980685298, APK de debug).
+
+1. **C2-a, premier lien avec la carte « Ouvrir par défaut »** : la feuille était mesurée avant les pastilles ; la carte cadrait alors avec une droite des pastilles à 0 et ne recadrait plus. Elle recadre maintenant une fois quand cette droite (ou le bas des barres) devient connue, jamais pour un pixel de plus (`FrameReceived`). Test `FrameReceivedTest` : rouge avec l'ancien code (un seul cadrage, droite à 0), vert ensuite.
+2. **Garde de la feuille (`sheet.settled`)** : avec la carte, le contenu porte déjà la barre de navigation ; la position attendue la retirait une seconde fois (+63 px à 411 dp, +72 px à 360 dp). `expectedSheetTop` ne la retire plus dans ce cas. Test `ExpectedSheetTopTest` : rouge avant (1237 au lieu de 1300), vert ensuite. Sans la carte, rien ne change.
+3. **Police 2,0, « waypoint » coupé** : les deux tuiles de la feuille vont jusqu'à trois lignes, et la feuille défile quand l'écran est trop court pour elle (choix par défaut : rien n'est serré, aucun mot coupé). Test `ReceivedSheetHeightTest` « aucun mot coupé à la police 2,0 » (aucune ligne qui déborde, chaque ligne coupée à une espace) : rouge avant, vert ensuite.
+
+Pour l'utilisateur : au premier lien avec « Ouvrir par défaut », le point arrive à droite des pastilles ; à très grande police, la feuille « Position reçue » se fait défiler du doigt quand elle dépasse l'écran.
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 à P41.11.6 (sans radio réelle), et les trois écarts de l'essai de 0.4.1214 corrigés (e685b9b6)
