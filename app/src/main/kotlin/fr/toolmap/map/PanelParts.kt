@@ -343,6 +343,8 @@ internal fun RowScope.ActionTile(
     modifier: Modifier = Modifier,
     /** In a row of tiles made as high as each other: icon and name from the top, the icons of the row on one line. */
     alignTop: Boolean = false,
+    /** Lines the name may take: more where a large font would otherwise cut a word (« Enregistrer comme waypoint »). */
+    maxLines: Int = 2,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -376,7 +378,7 @@ internal fun RowScope.ActionTile(
         ) {
             Icon(icon, contentDescription = null, tint = iconTint ?: LocalContentColor.current)
             Spacer(Modifier.height(5.dp))
-            TileLabel(label)
+            TileLabel(label, maxLines)
         }
     }
 }
@@ -392,7 +394,10 @@ private const val FIT_MARGIN = 0.95f
  * [BoxWithConstraints] it is drawn in cannot answer, and the sheet failed to open.
  */
 @Composable
-private fun TileLabel(label: String) {
+private fun TileLabel(
+    label: String,
+    maxLines: Int,
+) {
     val style = MaterialTheme.typography.labelMedium
     val measurer = rememberTextMeasurer()
     val width =
@@ -403,10 +408,13 @@ private fun TileLabel(label: String) {
         content = {
             BoxWithConstraints(contentAlignment = Alignment.Center) {
                 val fitted = fittedLabelStyle(style, constraints.maxWidth, width)
-                Text(label, style = fitted, textAlign = TextAlign.Center, maxLines = 2)
+                Text(label, style = fitted, textAlign = TextAlign.Center, maxLines = maxLines)
             }
         },
-        measurePolicy = remember(label, style, measurer, width) { TileLabelPolicy(label, style, measurer, width) },
+        measurePolicy =
+            remember(label, style, measurer, width, maxLines) {
+                TileLabelPolicy(label, style, measurer, width, maxLines)
+            },
     )
 }
 
@@ -431,6 +439,7 @@ private class TileLabelPolicy(
     private val style: TextStyle,
     private val measurer: TextMeasurer,
     private val wordWidth: Int,
+    private val maxLines: Int,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
@@ -465,7 +474,7 @@ private class TileLabelPolicy(
             .measure(
                 label,
                 fittedLabelStyle(style, room, wordWidth).copy(textAlign = TextAlign.Center),
-                maxLines = 2,
+                maxLines = maxLines,
                 constraints = if (room == Constraints.Infinity) Constraints() else Constraints(maxWidth = room),
             ).size.height
 }

@@ -148,51 +148,87 @@ internal fun ReceivedMarkers(
         if (!controller.isReady) return@LaunchedEffect
         controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()), strong)
     }
-    // The bars and the right of the boxes are read when framing, not a reason to frame again (the box of the
-    // coordinates widens as the map moves); the bottom of the boxes is: after a recreation they are laid out after the
-    // first framing, which framed the positions under them.
-    val room by rememberUpdatedState(ReceivedRoom(top, chromeTop, boxesRight))
+    FrameReceived(
+        ready = controller.isReady,
+        locationOn = controller.locationOn,
+        receivedText = receivedText,
+        room = ReceivedRoom(top, chromeTop, boxesRight),
+        frame = { box, room, bottom ->
+            controller.fitBoundsBetween(
+                box.south,
+                box.west,
+                box.north,
+                box.east,
+                top = room.top,
+                bottom = bottom,
+                chromeTop = room.chromeTop,
+                boxesRight = room.boxesRight,
+            )
+        },
+    )
+}
+
+/** The box a received text frames, in degrees. */
+internal data class FrameBox(
+    val south: Double,
+    val west: Double,
+    val north: Double,
+    val east: Double,
+)
+
+/**
+ * Frames the positions of [receivedText] above its sheet, by [frame]: again when the sheet, the bottom of the boxes, or
+ * the position of the phone changes. The bars and the right of the boxes are read when framing, not a reason to frame
+ * again (the box of the coordinates widens as the map moves), except when they become known: at the first link, the
+ * sheet can be measured before the boxes, whose right then counted 0 and put the position under them (essai of
+ * 0.4.1214, C2-a).
+ */
+@Composable
+internal fun FrameReceived(
+    ready: Boolean,
+    locationOn: Boolean,
+    receivedText: ReceivedText?,
+    room: ReceivedRoom,
+    frame: (box: FrameBox, room: ReceivedRoom, bottom: Int) -> Unit,
+) {
+    val roomNow by rememberUpdatedState(room)
     // Framed again when the position comes on after it (the first launch): following it would have taken the camera.
     LaunchedEffect(
-        controller.isReady,
-        controller.locationOn,
+        ready,
+        locationOn,
         receivedText?.serial,
         receivedText?.selected,
         receivedText?.sheetPx,
-        top,
+        room.top,
+        room.chromeTop > 0,
+        room.boxesRight > 0,
     ) {
         val text = receivedText ?: return@LaunchedEffect
         val positions = text.found.positions
-        if (!controller.isReady || positions.isEmpty() || text.sheetPx <= 0) return@LaunchedEffect
+        if (!ready || positions.isEmpty() || text.sheetPx <= 0) return@LaunchedEffect
         val p = text.selected?.let { positions.getOrNull(it) }
-        if (p != null) {
-            controller.fitBoundsBetween(
-                p.lat - POINT_HALF_SPAN,
-                p.lon - POINT_HALF_SPAN,
-                p.lat + POINT_HALF_SPAN,
-                p.lon + POINT_HALF_SPAN,
-                top = room.top,
-                bottom = text.sheetPx,
-                chromeTop = room.chromeTop,
-                boxesRight = room.boxesRight,
-            )
-        } else {
-            controller.fitBoundsBetween(
-                positions.minOf { it.lat },
-                positions.minOf { it.lon },
-                positions.maxOf { it.lat },
-                positions.maxOf { it.lon },
-                top = room.top,
-                bottom = text.sheetPx,
-                chromeTop = room.chromeTop,
-                boxesRight = room.boxesRight,
-            )
-        }
+        val box =
+            if (p != null) {
+                FrameBox(
+                    p.lat - POINT_HALF_SPAN,
+                    p.lon - POINT_HALF_SPAN,
+                    p.lat + POINT_HALF_SPAN,
+                    p.lon + POINT_HALF_SPAN,
+                )
+            } else {
+                FrameBox(
+                    positions.minOf { it.lat },
+                    positions.minOf { it.lon },
+                    positions.maxOf { it.lat },
+                    positions.maxOf { it.lon },
+                )
+            }
+        frame(box, roomNow, text.sheetPx)
     }
 }
 
 /** The room of the map around a received position, in pixels: see [ReceivedMarkers]. */
-private data class ReceivedRoom(
+internal data class ReceivedRoom(
     val top: Int,
     val chromeTop: Int,
     val boxesRight: Int,

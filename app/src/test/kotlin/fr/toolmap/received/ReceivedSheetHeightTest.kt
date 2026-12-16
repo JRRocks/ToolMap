@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import fr.toolmap.core.geo.PositionExtractor
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -21,6 +23,7 @@ import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowLooper
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -149,6 +152,27 @@ class ReceivedSheetHeightTest {
 
     @Test
     fun `the sheet grown by the distance once open still shows its last row`() = grows(steps = SETTLE_STEPS)
+
+    @Test
+    fun `at the font 2_0 no word of the tiles is cut`() {
+        show("Rdv au parking du télésiège des Marmottes 45.0921, 6.0703 à 8h", banner = false, fontScale = 2f)
+        assertNoWordCut("Enregistrer comme waypoint")
+        assertNoWordCut("Copier les coordonnées")
+    }
+
+    /** Every line of [text] ends between two words, and nothing is left out of the lines shown. */
+    private fun assertNoWordCut(text: String) {
+        val node = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+        val results = ArrayList<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val layout = results.single()
+        val lines = (0 until layout.lineCount).map { text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+        assertFalse(layout.hasVisualOverflow, "« $text » does not fit: $lines, ${layout.size} in ${node.size}")
+        for (line in 0 until layout.lineCount - 1) {
+            val end = layout.getLineEnd(line)
+            assertTrue(text[end - 1] == ' ' || text[end] == ' ', "« $text » cut at « ${text.substring(0, end)} »")
+        }
+    }
 
     /** The text lies inside the screen: its bottom above the bottom of the screen. */
     private fun assertWhole(text: String) {
