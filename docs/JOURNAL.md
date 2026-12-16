@@ -30,7 +30,8 @@
   - utilisé par `BarPanel`, donc par chaque `ToolPanel` réductible (Imprimer à l'échelle, Mesure, Dessin, Soleil et vue), et par les huit panneaux qui se réduisent eux-mêmes : Légende, Réseau affiché, Zones affichées, Zone du calque, Conditions d'affichage, Enregistrer une zone, Effacer une zone, Direction de la photo (ce dernier n'a rien à garder aujourd'hui) ;
   - défaut de la réunion : la réduction des douze panneaux (réponse 9 a, 0.4.1211) sur des contenus qui gardent leur propre état ; le motif `BarPanel(showContent = …)` vient du relief (`e52ab52f`), où « Soleil et vue » perdrait de même son défilement : pour information au § 5, point 25 ;
   - rien de visible ne change : mêmes écrans, mêmes gestes ; seul l'état retrouvé à la réouverture, comme la réponse 9 a le demande ;
-  - rapport : introduction, § 3.24, § 5 (point 25), § 2, § 6 et dernière ligne.
+  - rapport : introduction, § 3.24, § 5 (points 25 et 26), § 2, § 6 et dernière ligne ;
+  - run « CI » 764 du premier push (`43b2b1ba`) rouge : `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` (`:data`, test du relief `9fd21b52`, réuni dans la 0.4.1214) a échoué par une « ConcurrentModificationException » dans `HashMap.merge` : le compteur de lectures du test, un `HashMap`, est rempli par deux calculs d'ombre à la fois ; corrigé dans le test seul (`d8ee98a1`), par les deux lignes que le relief a mises dans `ea577c65` (`ConcurrentHashMap`), reprises telles quelles ; les sources de test ne comptent pas dans l'empreinte : version inchangée.
 - **Décisions (ADR)** : aucune.
 - **Tests / vérifications** :
   - 9 tests nouveaux, rouges avec le code d'avant, verts après :
@@ -50,8 +51,9 @@
     | `:engine` | 24, dont `EngineParityTest` 16 (à jour ; moteur natif inchangé) | 0 |
 
   - `CI=true ./gradlew help` : vert ;
-  - CI : le run et le contrôle sur émulateur sont sur la dernière ligne du rapport.
-- **Problèmes / dette technique** : aucun d'une seule branche à corriger ; pour information au relief (§ 5, point 25), le défilement de « Soleil et vue » réduit puis rouvert dans sa branche seule.
+  - après la correction du test du relief : `:data` (567, 1 sauté) vert ; `ReliefTilesTest` (10) vert trois fois de suite (`--rerun`), au plus deux ombres calculées à la fois ; `./gradlew spotlessApply` seul (rien à remettre en forme), `./gradlew check assembleDebug` (vert, à jour, version inchangée) et `CI=true ./gradlew help` : verts ;
+  - CI : le run 764 du premier push, rouge, au rapport (§ 3.24, § 6) ; le run vert et le contrôle sur émulateur sont sur la dernière ligne du rapport.
+- **Problèmes / dette technique** : aucun d'une seule branche à corriger ; pour information au relief : le défilement de « Soleil et vue » réduit puis rouvert dans sa branche seule (§ 5, point 25), et son test instable, déjà corrigé dans `ea577c65` (§ 5, point 26).
 - **Prochaine étape recommandée** : les réponses aux questions 12 à 15 (10e page), puis « Refais la version d'essai » : la pente `d9456738`, le relief `ea577c65` (conflits attendus sur `MapController.kt` et `ReliefTiles.kt`) et ce qui sera vert d'ici là. À l'essai de cette version : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande ; « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert ; au thème clair et sombre, texte × 1 et × 1,3.
 
 ## 2026-12-16 — Version d'essai P41 (0.4.1214) — [P41] Correctif du relief (mémoire bornée pour le calcul des ombres) et « Sans réseau » 525b7adb réunis par-dessus la 0.4.1213 ; l'image de « Ombre du soleil » n'est plus abandonnée quand « Soleil et vue » montre une autre heure (Claude, session cloud « version d'essai »)

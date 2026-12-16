@@ -1441,6 +1441,17 @@ Tests : 9 nouveaux, chacun rouge avec le code d'avant, vert après. La liste dé
 | `PanelFoldTest` « Zone du calque opens again with the search typed » | Zone du calque | la recherche « ita » perdue |
 | `PanelFoldTest` « Effacer une zone opens again with its maps unfolded where they were scrolled » | Effacer une zone | ses cartes revenues en haut |
 
+**Run 764 rouge : un test du relief instable, corrigé dans le test (`d8ee98a1`).** Le premier push (`43b2b1ba`)
+a échoué dans `:data`, sur un test que la 0.4.1214 a réuni avec le correctif du relief (`9fd21b52`) :
+`ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce`, « java.util.ConcurrentModificationException » dans
+`HashMap.merge`. Le compteur de lectures du test (`reads`, un `HashMap`) est rempli par l'échantillonneur, que ce test
+appelle depuis deux calculs d'ombre à la fois ; deux écritures simultanées le cassent quand les fils se croisent. Le
+code de l'application n'y est pour rien, et la correction du ⌄ non plus (`:app` seul). Le relief a déjà corrigé ce
+test dans sa branche (`ea577c65`, pas encore réuni) : la version d'essai reprend ses deux lignes telles quelles
+(`ConcurrentHashMap`), sans rien d'autre de ce commit, pour que la prochaine réunion du relief les prenne sans
+conflit (fusion à blanc vérifiée). Les sources de test ne comptent pas dans l'empreinte : la version reste 0.4.1215.
+Pour information au relief, § 5, point 26.
+
 **Pas une nouvelle version d'essai.** Aucune branche n'est réunie de nouveau : les neuf restent aux commits de la
 0.4.1214 (§ 3.23). Le numéro 0.4.1215 vient de l'empreinte des sources : le code change, et la CI refuse des sources
 qui ne correspondent pas à `version.properties`. Relevé à 05:40 UTC, pour la prochaine version d'essai, après les
@@ -1872,6 +1883,11 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     l'échelle » à l'essai 19 (§ 3.24). La version d'essai le corrige dans `BarPanel` (`FoldableContent`,
     `5a638134`), pour tous les panneaux. Rien à faire dans la branche ; si elle change `BarPanel` ou `ToolPanel`,
     la réunion suivante gardera `FoldableContent`.
+26. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour information : son test
+    `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` (`9fd21b52`) a fait échouer le run 764 de la version d'essai
+    (`ConcurrentModificationException` dans `HashMap.merge` : le compteur de lectures rempli par deux calculs d'ombre
+    à la fois, § 3.24). Sa branche l'a déjà corrigé (`ea577c65`, `ConcurrentHashMap`) ; la version d'essai a repris
+    ces deux lignes telles quelles (`d8ee98a1`). Rien à faire.
 
 ## 6. Vérifications
 
@@ -2444,6 +2460,13 @@ Version 0.4.1215 (⌄ des panneaux, § 3.24 ; aucune branche réunie de nouveau)
   | `:engine` | 24, dont `EngineParityTest` 16 (à jour ; moteur natif inchangé) | 0 | 0 |
 
 - `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- premier push (`43b2b1ba`) : run « CI » n° 764 (49729947130) **rouge** dans `:data` :
+  `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce`, « java.util.ConcurrentModificationException » dans
+  `HashMap.merge` (§ 3.24) ; corrigé dans le test (`d8ee98a1`, les deux lignes de `ea577c65`) ;
+- après cette correction : `:data` (567, 1 sauté) vert ; `ReliefTilesTest` (10) vert trois fois de suite
+  (`--rerun`), au plus deux ombres calculées à la fois ; `./gradlew spotlessApply` seul : rien à remettre en forme ;
+  `./gradlew check assembleDebug` : vert, à jour, version inchangée (le test est hors de l'empreinte) ;
+  `CI=true ./gradlew help` : vert ;
 - pas d'émulateur dans la session cloud : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande,
   et « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert, reviennent à l'essai de la session maître.
 
