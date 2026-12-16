@@ -3073,7 +3073,7 @@ fun MapScreen(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = if (framing) 0.dp else barDp + 12.dp)
-                            .onSizeChanged { toolPanelHeight = it.height }
+                            .onHeightForChrome { toolPanelHeight = it }
                             .onGloballyPositioned { toolPanelTop = it.boundsInRoot().top.roundToInt() }
                     if (drawUi.active && drawUi.chooseSegment == null) {
                         DrawBar(
@@ -3661,7 +3661,7 @@ private fun BoxScope.ConditionsPanelLayer(
     val name =
         sources.firstOrNull { it.id == layer.sourceId }?.name
             ?: stringResource(R.string.layers_missing_source, layer.sourceId)
-    val panelModifier = place.onSizeChanged { onHeight(it.height) }
+    val panelModifier = place.onHeightForChrome(onHeight)
     // « Zone du calque » in place of the panel (P41.2.3): ← comes back to it.
     var zoneOpen by rememberSaveable(layer.id) { mutableStateOf(false) }
     // Each reduced to its band (question 9 of the test version), until closed; « Zone du calque » opens unfolded.
@@ -4462,7 +4462,7 @@ private fun BoxScope.LegendLayer(
         facts = facts,
         onClose = onClose,
         actions = risk.actions,
-        modifier = place.onSizeChanged { onHeight(it.height) },
+        modifier = place.onHeightForChrome(onHeight),
         fold = fold,
     )
 }
@@ -4480,7 +4480,7 @@ private fun BoxScope.DataSettingsLayer(
     controller: MapController,
     onHeight: (Int) -> Unit,
 ) {
-    val panelModifier = place.onSizeChanged { onHeight(it.height) }
+    val panelModifier = place.onHeightForChrome(onHeight)
     // Reduced to its band (question 9 of the test version), until closed.
     var folded by rememberSaveable(layer.id) { mutableStateOf(false) }
     val fold = PanelFold(folded, { folded = it })

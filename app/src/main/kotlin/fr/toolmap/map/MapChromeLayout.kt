@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -341,6 +343,21 @@ internal fun MapTopParts(
 
 /** The gap between two chips of the top right corner (the recording, the « Légende » pill), that of the boxes. */
 private val TOP_PARTS_GAP = 6.dp
+
+
+/**
+ * [onSizeChanged] for the height of a panel that [MapBottomChrome] reads in its `lift`: the change reaches the credits
+ * and the buttons of the right in the same layout pass. A state written while measuring is seen by the layouts that
+ * read it only once the change is applied, at the next image; applied here, the chrome is placed again in this pass.
+ * Without it, a panel open that grows (« Réseau mobile » when the network at the centre arrives, after a change of
+ * theme) covered the credits for that image, held 2,6 to 6 s while the new map was set up (essai de la 0.4.1214,
+ * D2 bis).
+ */
+fun Modifier.onHeightForChrome(onHeight: (Int) -> Unit): Modifier =
+    onSizeChanged {
+        onHeight(it.height)
+        Snapshot.sendApplyNotifications()
+    }
 
 /**
  * The bottom of the map: the bar in the left corner with the credits above it, the buttons of the right (zoom, base

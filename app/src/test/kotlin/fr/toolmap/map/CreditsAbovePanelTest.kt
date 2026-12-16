@@ -56,6 +56,69 @@ class CreditsAbovePanelTest {
         assertTrue(credits.overlaps(panel), "credits $credits clear of the panel $panel")
     }
 
+    @Test
+    fun `the credits stand above the panel in the image it grows in`() {
+        // Essai de la 0.4.1214 (D2 bis): after a change of theme, « Réseau mobile » open, what the panel says arrives
+        // later (the network at the centre, the ARCEP notice) and makes it taller; the credits must follow at once.
+        val (credits, panel) = grownImage(forChrome = true)
+        assertTrue(credits.bottom <= panel.top, "credits $credits under the panel $panel")
+    }
+
+    @Test
+    fun `with a plain onSizeChanged the credits followed the panel that grows one image late`() {
+        val (credits, panel) = grownImage(forChrome = false)
+        assertTrue(credits.overlaps(panel), "credits $credits clear of the panel $panel")
+    }
+
+    /** The bounds of the credits and of the panel in the image where the open panel grows, the clock stopped after. */
+    private fun grownImage(forChrome: Boolean): Pair<Rect, Rect> {
+        var tall by mutableStateOf(false)
+        var credits: Rect? = null
+        var panel: Rect? = null
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                var panelHeight by remember { mutableIntStateOf(0) }
+                val density = LocalDensity.current
+                Box(Modifier.size(400.dp, 800.dp)) {
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
+                        MapBottomChrome(
+                            attribution = {
+                                Box(Modifier.size(200.dp, 16.dp).onGloballyPositioned { credits = it.boundsInRoot() })
+                            },
+                            bar = { Box(Modifier.size(376.dp, BAR)) },
+                            end = { },
+                            lift = { with(density) { panelHeight.toDp() } + PANEL_GAP },
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(12.dp)
+                            .padding(bottom = BAR + PANEL_GAP)
+                            .then(
+                                if (forChrome) {
+                                    Modifier.onHeightForChrome { panelHeight = it }
+                                } else {
+                                    Modifier.onSizeChanged { panelHeight = it.height }
+                                },
+                            ).onGloballyPositioned { panel = it.boundsInRoot() },
+                    ) {
+                        // The content of the panel, which grows when its facts arrive.
+                        Box(Modifier.size(376.dp, if (tall) 360.dp else 300.dp))
+                    }
+                }
+            }
+        }
+        repeat(3) { rule.mainClock.advanceTimeByFrame() }
+        rule.runOnUiThread {
+            tall = true
+            Snapshot.sendApplyNotifications()
+        }
+        rule.mainClock.advanceTimeByFrame()
+        return rule.runOnUiThread { checkNotNull(credits) to checkNotNull(panel) }
+    }
+
     /** The bounds of the credits and of the panel in the image where the panel opens, the clock stopped after it. */
     private fun firstImage(readWhenPlaced: Boolean): Pair<Rect, Rect> {
         var open by mutableStateOf(false)
