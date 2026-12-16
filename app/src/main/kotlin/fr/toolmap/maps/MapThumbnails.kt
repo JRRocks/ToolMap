@@ -93,7 +93,7 @@ class MapThumbnails
             zoom: Int,
         ): Bitmap? {
             val url = thumbnailUrl(source, lon, lat, zoom, System.currentTimeMillis()) ?: return null
-            client.newCall(thumbnailRequest(source, url)).execute().use { response ->
+            client.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) return null
                 val bytes = response.body?.bytes() ?: return null
                 return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
@@ -108,21 +108,6 @@ class MapThumbnails
             const val DEFAULT_LAT = 48.85
         }
     }
-
-/**
- * The request of the picture of [source] at [url]. That of the shadow of the sun is marked as a picture
- * ([ReliefTiles.PICTURE_HEADER]): the shadow of now is drawn even while « Soleil et vue » shows another time, when the
- * tiles of the map for now are given up (essai 19 of 2026-12-16).
- */
-internal fun thumbnailRequest(
-    source: TileSource,
-    url: HttpUrl,
-): Request =
-    Request
-        .Builder()
-        .url(url)
-        .apply { if (source.id == ReliefTiles.SHADOW_SOURCE_ID) header(ReliefTiles.PICTURE_HEADER, "1") }
-        .build()
 
 /**
  * The address of the tile of [source] at ([lon], [lat]) and [zoom], for its picture. The shadow of the sun (relief spec

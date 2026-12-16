@@ -42,17 +42,4 @@ class ThumbnailUrlTest {
         // 2025-12-09 23:00 UTC: the sun is down at Chamonix.
         assertNull(thumbnailUrl(shadow, lon, lat, 12, noon + 11 * 3_600_000L - 3 * 60_000L))
     }
-
-    /**
-     * The picture of the shadow is asked as a picture: drawn even while « Soleil et vue » shows another time, when the
-     * tiles of the map for now are given up (essai 19 of 2026-12-16; `ReliefInterceptorTest` in `:data`).
-     */
-    @Test
-    fun `the picture of the shadow is asked as a picture, that of a map as before`() {
-        val url = assertNotNull(thumbnailUrl(shadow, lon, lat, 12, noon))
-        assertEquals("1", thumbnailRequest(shadow, url).header(ReliefTiles.PICTURE_HEADER))
-        val osm = TileSource(id = "osm", name = "OSM")
-        val plain = thumbnailRequest(osm, assertNotNull(thumbnailUrl(osm, lon, lat, 12, noon)))
-        assertNull(plain.header(ReliefTiles.PICTURE_HEADER))
-    }
 }
