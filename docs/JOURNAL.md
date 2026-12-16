@@ -20,6 +20,47 @@
 
 ---
 
+## 2026-12-16 — P41, suite 47 : arrêt des sessions parallèles, point de reprise pour une seule session (Claude, session maître sur le poste)
+
+**Demande de l'utilisateur** (16/12/2026) : « Wrap up tout les sous session, nous allons passer à 1 seul session. Ne fini pas les projets, écrit juste ou chaqu'un en est. avant que je ferme toute les sous-sessions ».
+
+**Fait** : les dix sessions cloud ont reçu l'ordre d'arrêt. Chacune doit commiter ce qui compile, ajouter une section « État à l'arrêt (16/12/2026) » à la fin de son rapport (`docs/previews/p41-<sujet>/rapport.md` de sa branche), pousser avec `[skip ci]`, puis s'arrêter. Une session cloud ne peut pas répondre : la section n'existe que si la session l'a écrite avant d'être fermée. La surveillance des branches et la collecte des APK du poste sont arrêtées. Aucun émulateur ne tourne.
+
+**Où en est chaque branche** (dernier commit relevé à 10:30, toutes privées par `.conception-privee` ; rien de publié) :
+
+| Fonction | Branche `claude/…` | Dernier commit, version | État |
+|---|---|---|---|
+| Version d'essai (réunion des neuf) | `determined-bell-eysbyw` | `18da71f4`, 0.4.1218 (code `d909515f`, CI 786 verte) | Version intermédiaire. Contient le favori « Couverture » (P41.12.11, ADR-170), P41.5.4, la correction des crédits derrière « Réseau mobile » (D2) et « Sans réseau » jusqu'à `e685b9b6`. **La version complète n'est pas faite.** Branches à vérifier ou réunir : couverture `49c50369`, pente `59b3de28`, relief `7b81899e`/`0931253c`, et les autres d'après la liste de son rapport. Correction d'un test de sauvegarde (défaut du test, antérieur à P41) à reporter sur `main` (§ 5, point 30 de son rapport). |
+| Pente, avalanche, zone et saison | `modest-albattani-z1ltvt` | `59b3de28`, 0.4.453, CI verte | Tout codé. Défauts de l'essai 19 corrigés. Reste : comparer `rendus/73-code-zone-mots-clair.png` avec l'émulateur (P41.1.3 et P41.1.5 restent « en cours »). Pente 23 (bulletins des autres pays) remise à plus tard par l'utilisateur. Bandeaux du risque non vus faute de bulletin réel (clé Météo-France à saisir par l'utilisateur sur son téléphone). |
+| Couverture mobile et faune | `epic-cannon-mlnbm6` | `49c50369`, 0.4.543, CI 49749641494 verte | Tout codé, sauf trois points bloqués : 1) calcul du réseau et cartes ARCEP inutilisables tant que les releases `donnees-anfr-<date>` et `donnees-arcep-<trimestre>` ne sont pas publiées sur le dépôt public (**accord de l'utilisateur demandé le 16/12, sans réponse**) ; 2) étalonnage sur l'ARCEP (P41.12.9), serveurs injoignables depuis le cloud ; 3) gain de vitesse non mesuré sur émulateur. Les zones de quiétude marchent. |
+| Soleil, ombre du relief, vue d'ici | `loving-wright-hqyz7u` | `0931253c`, 0.4.636 (code `7b81899e`, CI 49734563605) | Tout codé, Soleil 23 A compris. `ea577c65` garde l'ombre précédente pendant la lecture, ce qui rend obsolètes le `followsMap` de la version d'essai (`13f3515e`) et son test `thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` à la réunion. Raccords laissés à la version d'essai : P41.4.4/4.5, P41.4.6, P41.5.4. |
+| Demi-tour, même chemin, veilleur | `charming-albattani-nkz5by` | `854132a2`, 0.4.723 (code `cbb9c535`) | Prêt. Le veilleur ne s'essaie que sur deux téléphones du même groupe (décision de l'utilisateur) : liste d'essai dans son rapport. Corrections de la version publique (distance figée sur la fiche d'un waypoint, compteur après une coupure du GPS) : n'entrent dans une version publique qu'avec le feu vert. |
+| SMS, position reçue, radios LoRa | `sleepy-edison-ss1iyy` | `7a917cff`, 0.4.834 (code `e685b9b6`) | Prêt, trois défauts de l'essai 20 corrigés. Radio LoRa codée sans radio réelle (ADR-202, ADR-203) ; matériel d'essai dans son rapport § 38 (deux T1000-E « for MeshCore », micrologiciel Companion Bluetooth 1.15+). Un membre jamais croisé s'affiche « ? » quand il n'est entendu que par la radio. |
+| Photos des waypoints, bibliothèque | `brave-lamport-0fusmm` | `b19588de`, 0.4.927 (code `49998a9`, CI 49740357676) | Prêt : P41.14, P41.15, variante d de « Aller vers ce point », Waypoints 29 à 33 a, bouton « Nouveau ». |
+| Mode nuit rouge, tuto guidé | `amazing-wright-zbaqpk` | `eacd3bd9`, 0.4.1010 (code `c0c90cc`) | Prêt. Le tour s'affiche sans ses six images : elles attendent une publication (release `tuto-1`) soumise à l'accord de l'utilisateur. |
+| Mise à jour, APK léger, documentation | `eager-fermi-sh7zkz` | `c930c11f`, 0.4.1113 (code `76cd661`, déjà dans la 0.4.1213) | Prêt. Les APK par processeur dans les versions publiques attendent le feu vert. |
+| Baromètre | `laughing-babbage-4z941r` | `d52e49f6`, 0.4.306 | Fini, réuni dans la version d'essai. Reste l'essai sur le téléphone. |
+
+**Plages réservées** : chaque branche a sa centaine de versions (0.4.3xx à 0.4.12xx) et sa plage d'ADR ; la version publique suivante devra passer au-dessus de 0.4.1218.
+
+**Livré à l'utilisateur** : `ToolMap-debug-0.4.1214.apk` (APK de debug) dans le Drive « APK debug » (suite 46). La 0.4.1218 n'a pas été essayée sur l'émulateur du poste ni livrée.
+
+**Décisions en attente de l'utilisateur** :
+- publication des données ANFR et ARCEP (couverture) ;
+- publication des six images du tour (release `tuto-1`) ;
+- APK par processeur dans les versions publiques ;
+- toute version publique au-delà de 0.4.292.
+
+**Pour la session unique qui reprend** :
+1. Lire la section « État à l'arrêt (16/12/2026) » à la fin du rapport de chaque branche, si la session l'a écrite. Sinon, se fier au tableau ci-dessus et au dernier « Code prêt pour l'essai » du rapport.
+2. Partir de `claude/determined-bell-eysbyw` (0.4.1218). Y réunir ce qui manque de chaque branche, en retirant le `followsMap` rendu obsolète par le relief.
+3. `spotlessApply` seul, puis `check assembleDebug`, CI verte, essai complet sur l'émulateur (clair, sombre, police 1,3), puis livraison de l'APK de debug sur le Drive avec la liste « ce qui a changé depuis la 0.4.1214 ». Méthode du 2026-12-16 : pas de question avant une version ; les choix par défaut sont marqués dans la liste.
+
+**Hors P41** : la session locale « Marketing de ToolMap » a rendu son rapport (transmis le 16/12) et peut être fermée.
+
+**Versions** : rien de publié. Dernière version publique : 0.4.292.
+
+**Prochaine étape recommandée** : réunir les neuf branches dans une version complète, l'essayer sur l'émulateur et la livrer.
 ## 2026-12-16 — P41, suite 46 : essai 20 de la 0.4.1214, livrée sur le Drive ; sessions prêtes (Claude, session maître sur le poste)
 
 **Objectif** : essayer la version d'essai 0.4.1214 et la livrer pour le téléphone ; suivre les sessions qui codent jusqu'au bout.
