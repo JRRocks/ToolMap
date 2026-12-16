@@ -45,6 +45,12 @@ code (§ 3.20). La 0.4.1212 répond à l'essai de la 0.4.1209 par la session ma�
 - le lecteur AQX n'écrit plus de lignes répétées dans le journal ;
 - le « 3 » d'un massif qui bougeait est couvert par la pente.
 
+La 0.4.1213 réunit, à la demande de la session maître, la pente (`019f5fad` : l'avertissement des bandeaux entier au
+texte agrandi), la mise à jour (`b98ab49f` : un test réparé, rien de visible) et « Sans réseau » (`1dc05e66` : la
+feuille « Position reçue » à pleine hauteur et ses tuiles égales, le turquoise plus foncé du thème clair, le point
+reçu jamais sous les pastilles). Elle corrige deux défauts de leur réunion : la feuille « Position reçue » qui ne
+s'ouvrait plus, et un test de cette feuille qui échouait dans la suite réunie (§ 3.22).
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -1176,6 +1182,110 @@ Test `AqxParserFeaturesTest` (3, nouveau) :
 Avec l'ancien `AqxParser`, ce test échoue sur exactement les deux lieux de l'essai. `SafeSaxTest` (3) et
 `AqxParserTest` (17) restent verts.
 
+### 3.22 Pente, mise à jour et « Sans réseau » réunis ; deux défauts de la réunion corrigés (0.4.1213)
+
+Messages de la session maître. Le 2026-12-15, « Contenu de la version d'essai 0.4.1212 » :
+
+> « 1. Reprends « Sans réseau » e6ac4b6 (0.4.829). Essai 18 : ses trois corrections de l'essai 16 fonctionnent, et
+> l'échelle d'arrivée est stable pour un même lien (la remarque R2 de l'essai 17 ne se reproduit pas). Deux petits
+> défauts sont renvoyés à sa session (point reçu à moitié sous les pastilles à 360 dp avec la carte « Ouvrir par
+> défaut », déjà là avant ; contraste du lien de l'exemple d'alerte en thème clair) : ce ne sont pas des régressions.
+> 2. Reprends la pente 019f5fad (0.4.450) : la ligne grise de l'avertissement entière sur trois lignes au texte × 1,3
+> […]. 3. Reprends la mise à jour 76cd6613 et son rapport b98ab49f (test OperationScreensTest réparé ; rien de
+> visible). […] Vérifie la CI verte de chaque commit avant de le réunir, comme d'habitude […]. »
+
+Puis : « Ce que je t'ai demandé dans mon message précédent (« Sans réseau » e6ac4b6, pente 019f5fad, mise à jour
+76cd6613 et b98ab49f) va donc dans la 0.4.1213, par-dessus la 0.4.1212. Le reste de ce message vaut tel quel. »
+
+Le 2026-12-16 : « Prends 1dc05e66 à la place de e6ac4b6 si ce run finit vert ; sinon garde e6ac4b6 et dis-le dans ton
+rapport. Le reste de la 0.4.1213 ne change pas (pente 019f5fad, mise à jour 76cd6613 et b98ab49f). » Le run 756 de
+`1dc05e66` a fini vert à 00:31 UTC, contrôle sur émulateur compris : `1dc05e66` est réuni, et `e6ac4b6a` avec lui,
+puisqu'il le contient.
+
+**Commits réunis** (dans cet ordre, par-dessus `41d75ead` ; CI verte de chaque commit vérifiée par
+`gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Dans la 0.4.1212 | Réuni dans la 0.4.1213 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| pente (`modest-albattani`) | `50e823a7` | `019f5fad` : la ligne grise des bandeaux (« … Une pente sans couleur n'est pas sûre. ») n'est plus coupée à deux lignes, comme l'aperçu validé `66-B-ouvert-sombre-13` (`RiskBanner.kt`, `BannerHideTest`) | 753 | `91b2dd78` | `version.properties`, journal |
+| mise à jour (`eager-fermi`) | `a9d29530` | `b98ab49f` (rapport, « code prêt pour l'essai »), qui contient `76cd6613` (`OperationScreensTest` : « le rythme des positions sans course entre les deux horloges ») ; rien de visible | 731, 735 | `6fd5ed5d` | `OperationScreensTest` |
+| « Sans réseau » (`sleepy-edison`) | `dd4a05fe` | `bee9660e` (rapport § 34) : `bcab17a6` (zoom dans une bande étroite, feuille à pleine hauteur, tuiles égales), `270d65bd` (trace de la feuille dans le logcat, `ToolMapSheet`, rien à l'écran), `1d9524a8` (feuille à pleine hauteur sans annulation, hauteur donnée à la carte, icônes alignées), `e6ac4b6a` (turquoise plus foncé en thème clair, réponse B) | 744 | `1b12232e` | `MainActivity`, `MapController`, `PanelParts`, `ReceivedSheets`, `version.properties`, journal |
+| « Sans réseau » | (ligne précédente) | `1dc05e66` : le point reçu jamais sous les pastilles (au milieu de la bande libre dès que 48 dp y tiennent, sinon à droite des pastilles), le lien de l'exemple d'alerte à 4,55:1 en thème clair (#107875), la garde de la feuille qui compte la barre de navigation, la liste recadrée quand les pastilles se posent ; puis son rapport `7b1d100b` (§ 35, `[skip ci]`) | 756 | `eb0fb276`, `c997789f` | `version.properties`, journal |
+
+Les deux tuiles de la feuille « Position reçue » ont maintenant la même hauteur, icônes sur une ligne, comme
+`n12-5.png` de « Sans réseau ». Au texte agrandi, le bandeau du risque garde son avertissement entier : il prend une
+ligne de plus là où la ligne grise était coupée, et laisse d'autant moins de place au panneau de la carte (question 14,
+qui ne change pas).
+
+**Conflits et choix.**
+
+- `OperationScreensTest` (mise à jour) : trois branches ont rendu ce test stable, chacune à sa façon. Deux étaient déjà
+  réunies (l'horloge de l'écran avancée d'un coup, `SETTLE_IDLE_MS`, puis une boucle de 3 s en temps réel,
+  `SETTLE_WAIT_MS`) ; la mise à jour ajoute `settleViews()` et l'attente d'un état (« Membre 7 has the new rhythm »,
+  puis « … is told of the new rhythm »). Les trois sont gardées, dans cet ordre : aucune ne défait les autres.
+- « Sans réseau » `bee9660e`, quatre fichiers de code, les deux côtés entiers :
+  - `MainActivity` : le tuto guidé (interface), puis la trace de la feuille (`SheetTrace`, « Sans réseau ») ; le thème
+    du mode nuit rouge passe toujours à `ToolMapTheme` ;
+  - `MapController` : les champs des photos et des antennes, avec `receivedStrong` de « Sans réseau » ;
+    `showReceived(geoJson, strong)` sur le style de la carte de la version d'essai (`liveStyle`) ; au rechargement du
+    style, les positions reçues puis les antennes ; `fitBoundsBetween` tel que « Sans réseau » l'a réécrit (zoom de
+    `MapShift`, fusionné sans conflit) ;
+  - `PanelParts` (`ActionTile`) : un seul `modifier`, qui sert aux deux (l'interface y met la place de la tuile pour le
+    tuto guidé, « Sans réseau » sa hauteur dans une rangée de tuiles égales), et `alignTop` de « Sans réseau » ;
+  - `ReceivedSheets` : la feuille garde l'enveloppe du mode nuit rouge (`fr.toolmap.ui.theme.ModalBottomSheet`) ;
+    `SheetState` et `SheetValue` ajoutés pour la garde de la feuille.
+
+**Défaut de la réunion, corrigé (`bfa831bb`) : la feuille « Position reçue » ne s'ouvrait plus.** Après la fusion de
+`bee9660e`, neuf des treize tests de la feuille (`ReceivedOverlayTest`, `ReceivedSheetHeightTest`) échouaient : « Asking
+for intrinsic measurements of SubcomposeLayout layouts is not supported ». Sur le téléphone, la feuille aurait planté à
+son ouverture. Aucune des deux branches ne l'avait seule :
+
+- « Sans réseau » rend ses deux tuiles aussi hautes l'une que l'autre en demandant leur hauteur avant la mise en page
+  (`ActionTiles(Modifier.height(IntrinsicSize.Min))`, `1d9524a8`) ;
+- l'interface dessine le nom d'une tuile dans un `BoxWithConstraints` pour l'ajuster à sa largeur sans couper un mot
+  (`TileLabel`, `edabc4e1`), et un `BoxWithConstraints` ne sait pas donner sa hauteur avant la mise en page.
+
+Correction : le nom se place comme avant (même `BoxWithConstraints`, même style ajusté), dans une mise en page qui
+répond aux questions de taille en mesurant le texte dans le style qu'il aura à cette largeur (`TileLabelPolicy`). Rien
+ne change à l'écran.
+
+Test `TileLabelIntrinsicTest` (2, nouveau ; Robolectric, 360 dp) : une rangée de tuiles naturelles et la même rangée
+sous `IntrinsicSize.Min`, où chaque tuile prend la hauteur de la rangée :
+- au texte × 1,3, « Enregistrer comme waypoint » et « Copier les coordonnées » sur deux lignes : les deux tuiles ont la
+  hauteur de la plus haute ;
+- au texte × 2, sur 160 dp, « Verrouiller » rapetissé pour tenir : la hauteur donnée est celle du texte rapetissé.
+
+Avec l'ancien nom, ce test échoue sur ses deux cas avec la même erreur. Les quatre autres `IntrinsicSize` de
+l'application n'ont sous eux ni `BoxWithConstraints` ni autre `SubcomposeLayout` : le défaut ne se reproduit pas
+ailleurs. Ce sont les boutons « Mode » de « Réseau affiché », les onglets et la rangée « Viser B ici » de « Soleil et
+vue », et « Scanner un code » et « Coller un lien » du partage.
+
+**Défaut de la suite de tests réunie, corrigé dans le test (`7a023ff6`).** Dans `./gradlew check`, un seul test
+échouait : « the sheet grown by the distance once open still shows its last row » (`ReceivedSheetHeightTest`, « Sans
+réseau », `1d9524a8`). La position revient après l'ouverture de la feuille, et la ligne « … depuis votre position » doit
+s'y ajouter. Le test passait en série ciblée et dans les runs de sa branche (744, 756) ; dans la suite complète de
+`:app`, il a échoué trois fois sur quatre.
+
+Cause, relevée dans la JVM même où il échoue, par une sonde placée après l'écriture :
+- tous les tests de `:app` tournent dans une seule JVM, et Compose y garde un répartiteur statique
+  (`AndroidUiDispatcher.Main`) qui transmet les écritures faites hors d'un instantané (`GlobalSnapshotManager`) ;
+- un test plus tôt le laisse bloqué : un passage est prévu (`scheduledTrampolineDispatch=true`), mais Robolectric a
+  vidé la file du fil principal entre deux tests, et ce passage ne vient jamais (`sent=true`, une tâche en file) ;
+- l'écriture du test, `from.value = …`, n'est alors plus transmise. Les deux cas voisins écrivent pendant que la
+  feuille s'anime encore, et les images de l'animation appliquent l'écriture. Le cas « once open » écrit quand tout est
+  posé : la feuille ne voit jamais la position ;
+- le blocage dépend du moment où un test précédent écrit : l'échec n'est pas systématique.
+
+Correction, dans le test seul : la position est écrite dans `Snapshot.withMutableSnapshot`, appliquée aussitôt, sans
+passer par ce répartiteur. Rien ne change dans l'application : sur un téléphone, la file du fil principal n'est jamais
+vidée ainsi. Vérifié :
+- l'état bloqué reproduit dans deux tests jetables, non gardés : avec l'ancienne écriture, la ligne « depuis votre
+  position » reste introuvable ; avec la nouvelle, elle est là ;
+- avec la correction, toute la suite de `:app` : verte.
+
+Seule la suite réunie montre ce défaut : il est corrigé ici et signalé à « Sans réseau » (§ 5, point 23), dont le test
+garde la même fragilité.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -1549,7 +1659,35 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
 20. **Mise à jour** (`claude/eager-fermi-sh7zkz`), pour la session maître : `76cd6613` (test `OperationScreensTest`
     réparé, « le rythme des positions sans course entre les deux horloges ») et son rapport `b98ab49f` (« code prêt
     pour l'essai ») ne sont pas dans la version d'essai, qui garde `a9d29530` : ils n'étaient pas dans la liste de la
-    0.4.1211. Sans effet visible ; à reprendre quand vous le direz.
+    0.4.1211. Sans effet visible ; à reprendre quand vous le direz. **0.4.1213** : réunis (§ 3.22) ; les deux façons
+    d'attendre déjà réunies dans ce test sont gardées avant la sienne.
+21. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`), vu en lisant le code, pas essayé : `bcab17a6`
+    (« zoom dans une bande étroite… ») a retiré de `MapController.fitBoundsBetween` le bloc qui arrêtait le suivi au
+    cadrage d'une position reçue. Ce bloc venait de `dd4a05fe` (rapport de la branche, § 32 : « le cadrage d'une
+    position reçue arrête le suivi, comme un glissé de la carte mais sans le retour automatique »). Le message du
+    commit n'en dit rien, la documentation de la fonction le décrit toujours (« A camera that follows the position
+    stops following it, as after a drag but without the relock »), et `1dc05e66` ne le remet pas. En « Suivi », la
+    position qui arrive après le cadrage peut donc de nouveau ramener la carte sur l'utilisateur, ce que le § 32 de la
+    branche voulait éviter. Si le retrait est voulu (la cause de l'échelle du monde était la bande étroite, § 33 de la
+    branche), il reste à corriger la documentation ; sinon, à remettre le bloc. Non corrigé ici : code d'une seule
+    branche.
+22. **Session maître**, pour information : en thème clair, la version d'essai a maintenant trois turquoises plus foncés
+    que celui du thème, chacun venu d'une réponse ou d'une correction de sa branche :
+    - #0B5B57 : texte et crayon de la pastille de valeur (`ValuePill`, couleur `accentText` du thème ; pente, réponse
+      « Pente 34 » b) ;
+    - #107A76 : pastilles et marqueurs numérotés, lien du SMS (couleur `strongAccent` du thème ; « Sans réseau »,
+      réponse « Sans réseau 26 » B) ;
+    - #107875 : lien de l'exemple d'alerte, pour 4,55:1 sur le gris de son encadré (constante de
+      `SmsAlertSettingsCard` ; « Sans réseau », `1dc05e66`).
+
+    Le thème sombre n'en a qu'un, #5CC9C2. Rien à corriger ici ; s'il faut n'en garder qu'un, c'est une question pour
+    l'utilisateur.
+23. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`), pour information : son test « the sheet grown
+    by the distance once open » (`ReceivedSheetHeightTest`, `1d9524a8`) dépend du répartiteur que Compose partage
+    entre les tests d'une même JVM (§ 3.22). Il passe dans sa branche, mais a échoué trois fois sur quatre dans la suite
+    réunie. La version d'essai l'a corrigé dans le test (`7a023ff6` : la position écrite dans
+    `Snapshot.withMutableSnapshot`) ; la même ligne dans sa branche lui éviterait le même échec à la réunion pour la
+    version publique.
 
 ## 6. Vérifications
 
@@ -1974,5 +2112,49 @@ Version 0.4.1212 sur GitHub :
 - Artefacts : `toolmap-debug-apk` n° 16942379378, `emulator-check` n° 16943297965.
 - Ce contrôle ne fait ni changement de thème ni changement de taille du texte, l'écran ouvert. D1, D2 et R1 reviennent
   donc à l'essai de la session maître.
+
+Version 0.4.1213 (pente, mise à jour et « Sans réseau » réunis, § 3.22), en local :
+
+- CI verte de chaque commit vérifiée avant sa fusion : pente `019f5fad` (run 753), mise à jour `76cd6613`
+  (run 731) et `b98ab49f` (run 735), « Sans réseau » `e6ac4b6a` (run 744), puis `1dc05e66` (run 756, vert à
+  00:31 UTC) ; `bee9660e` et `7b1d100b` sont des rapports (`[skip ci]`) ;
+- tests ciblés après la fusion de « Sans réseau » `bee9660e` : `ReceivedOverlayTest` et `ReceivedSheetHeightTest`
+  rouges (9 sur 13, « Asking for intrinsic measurements of SubcomposeLayout layouts is not supported »), puis verts
+  après la correction `bfa831bb`, avec `TileLabelIntrinsicTest` (2, nouveau) et `OpenByDefaultTest` (5, 1 sauté) ;
+- témoin : avec l'ancien nom de tuile, `TileLabelIntrinsicTest` échoue sur ses deux cas, avec la même erreur ;
+- série large avant `1dc05e66` : 117 tests (8 de `:core`, 109 de `:app`), aucun échec, 24 rendus sautés ;
+- après la fusion de `1dc05e66`, tous verts :
+  - `MapShiftTest` (6), `CenterPointTest` (6), `CentreInsetsTest` (3), `CreditsAbovePanelTest` (2),
+    `MapCameraRecreateTest` (3), `MapChromeLayoutTest` (13) ;
+  - la feuille : `TileLabelIntrinsicTest` (2), `OpenByDefaultTest` (5, 1 sauté), `ReceivedOverlayTest` (6),
+    `ReceivedSheetHeightTest` (7) ;
+  - le partage et l'alerte : `SharePositionScreenTest` (2), `SharePositionRenderTest` (2, sautés),
+    `SmsAlertSettingsTest` (7, 3 sautés), `LightTurquoiseRenderTest` (4, sautés) ;
+  - `LightBackgroundsTest` (2), `SilentFailureTest` (2) ;
+- `./gradlew check` complet, avant la correction du test : un seul échec, « the sheet grown by the distance once open
+  still shows its last row » (`ReceivedSheetHeightTest`) ; trois relances de toute la suite de `:app` sans la
+  correction : rouge, vert, rouge ;
+- sonde dans la JVM où il échoue : `GlobalSnapshotManager.sent=true`, `scheduledTrampolineDispatch=true`,
+  `scheduledFrameDispatch=true`, une tâche en file jamais passée, dès le premier cas de la classe ;
+- deux tests jetables, non gardés, reproduisent l'état bloqué : écriture nue, ligne « depuis votre position »
+  introuvable ; écriture dans `Snapshot.withMutableSnapshot`, ligne trouvée ;
+- avec la correction `7a023ff6`, toute la suite de `:app` : verte ;
+- `./gradlew spotlessApply` seul : rien à remettre en forme ;
+- `./gradlew check assembleDebug` : **vert** en 9 min 13 s (« version 0.4.1212 → 0.4.1213 »), aucun échec, lint
+  vert, APK `ToolMap-debug-0.4.1213.apk` :
+
+  | Module | Tests | Sautés | Nouveaux |
+  |---|---|---|---|
+  | `:core` | 1924 | 4 | 4 |
+  | `:app` | 1237 | 346 | 12 |
+  | `:data` | 564 | 1 | 0 |
+  | `:p2p` | 35 | 3 | 0 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 | 0 |
+
+- les nouveaux : `MapShiftTest` 4 (`:core`) ; `ReceivedSheetHeightTest` 5, `LightTurquoiseRenderTest` 4 (rendus,
+  sautés), `TileLabelIntrinsicTest` 2, `BannerHideTest` 1 (`:app`) ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- pas d'émulateur dans la session cloud : la feuille, l'avertissement du bandeau au texte × 1,3, le turquoise et le
+  point reçu à 360 dp reviennent à l'essai de la session maître.
 
 Code prêt pour l'essai : version 0.4.1212, commit 42d82a91, run « CI » n° 755 vert (contrôle sur émulateur compris).

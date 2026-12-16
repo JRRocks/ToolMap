@@ -20,6 +20,69 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1213) — [P41] Pente, mise à jour et « Sans réseau » réunis par-dessus la 0.4.1212 ; deux défauts de la réunion corrigés, dont la feuille « Position reçue » qui ne s'ouvrait plus (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `41d75ead` (0.4.1212 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : messages de la session maître, mot pour mot au rapport, § 3.22 :
+  - 2026-12-15, « Contenu de la version d'essai 0.4.1212 » : « Reprends « Sans réseau » e6ac4b6 (0.4.829) […] Reprends la pente 019f5fad (0.4.450) […] Reprends la mise à jour 76cd6613 et son rapport b98ab49f (test OperationScreensTest réparé ; rien de visible) […] Vérifie la CI verte de chaque commit avant de le réunir » ;
+  - 2026-12-15, ensuite : « Ce que je t'ai demandé dans mon message précédent […] va donc dans la 0.4.1213, par-dessus la 0.4.1212. Le reste de ce message vaut tel quel. » ;
+  - 2026-12-16 : « Prends 1dc05e66 à la place de e6ac4b6 si ce run finit vert ; sinon garde e6ac4b6 et dis-le dans ton rapport. »
+- **Copies** (CI verte de chaque commit vérifiée avant sa fusion par `gh api …/actions/runs?head_sha=…`) :
+  - pente `019f5fad` (run 753) : fusion `91b2dd78` ;
+  - mise à jour `b98ab49f` (son rapport, run 735), qui contient `76cd6613` (run 731) : fusion `6fd5ed5d` ;
+  - « Sans réseau » `bee9660e` (son rapport, `[skip ci]`), qui contient `e6ac4b6a` (run 744) : fusion `1b12232e` ; puis, comme la session maître l'a demandé, `1dc05e66` (run 756, vert à 00:31 UTC) à la place de `e6ac4b6a`, et son rapport `7b1d100b` (`[skip ci]`) : fusions `eb0fb276` et `c997789f` ;
+  - les six autres branches sont au commit réuni ou à son rapport (relevé à 00:43 UTC) ;
+  - `conception/groupes-hierarchiques` n'a de nouveau que des entrées de journal de la session maître : pas réunies, comme avant.
+- **Réalisé** :
+  - fusions ; conflits :
+    - `version.properties` : le nôtre ; journal : les deux côtés ;
+    - `OperationScreensTest` : les trois façons d'attendre que l'écran se pose sont gardées, dans l'ordre ;
+    - « Sans réseau » `bee9660e` : `MainActivity`, `MapController`, `PanelParts`, `ReceivedSheets`, les deux côtés entiers ;
+    - « Sans réseau » `1dc05e66` : journal et `version.properties` seulement ; `7b1d100b` : aucun ;
+    - le détail et les choix sont au rapport, § 3.22 ;
+  - défaut de la réunion, corrigé (`bfa831bb`) :
+    - la feuille « Position reçue » ne s'ouvrait plus : 9 tests de la feuille rouges, « Asking for intrinsic measurements of SubcomposeLayout layouts is not supported » ;
+    - cause : « Sans réseau » rend ses deux tuiles aussi hautes l'une que l'autre (`IntrinsicSize.Min`, `1d9524a8`) ; l'interface dessine le nom d'une tuile dans un `BoxWithConstraints` (`edabc4e1`), qui ne sait pas donner sa hauteur avant la mise en page ;
+    - correction : le nom se place comme avant et donne sa hauteur en mesurant son texte dans le style qu'il aura à cette largeur (`TileLabelPolicy`, `PanelParts.kt`) ;
+    - les quatre autres `IntrinsicSize` de l'application (couverture, relief deux fois, partage) n'ont pas de tel composant sous eux ;
+  - défaut de la suite de tests réunie, corrigé dans le test seul (`7a023ff6`) :
+    - « the sheet grown by the distance once open » (`ReceivedSheetHeightTest`, « Sans réseau ») échouait dans la suite complète (trois fois sur quatre sans la correction), vert en série ciblée et dans les runs de sa branche (744, 756) ;
+    - cause, relevée dans la JVM même où il échoue : un test plus tôt laisse bloqué le répartiteur que Compose partage entre tous les tests de la JVM (`AndroidUiDispatcher.Main`, passage prévu alors que Robolectric a vidé la file du fil principal entre deux tests) ; l'écriture `from.value = …` du test, faite hors d'un instantané, n'est alors plus appliquée quand la feuille est déjà posée ;
+    - correction : l'écriture dans `Snapshot.withMutableSnapshot`, appliquée aussitôt ; rien ne change dans l'application ;
+  - rapport : § 3.22, points 20 à 23 du § 5, introduction, § 2, § 6 et dernière ligne.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - tests ciblés après la fusion de « Sans réseau » `bee9660e` : `ReceivedOverlayTest` et `ReceivedSheetHeightTest` rouges (9 sur 13), puis verts après la correction, avec `TileLabelIntrinsicTest` (2, nouveau) et `OpenByDefaultTest` (5, 1 sauté) ;
+  - témoin : avec l'ancien nom de tuile, `TileLabelIntrinsicTest` échoue sur ses deux cas, avec la même erreur ;
+  - après la fusion de `1dc05e66` : `MapShiftTest` (6), `LightTurquoiseRenderTest` (4, rendus sautés), `SmsAlertSettingsTest` (7, 3 sautés), la feuille (`ReceivedOverlayTest` 6, `ReceivedSheetHeightTest` 7, `OpenByDefaultTest` 5 dont 1 sauté), `MapChromeLayoutTest` (13), `CreditsAbovePanelTest` (2), `CentreInsetsTest` (3), `MapCameraRecreateTest` (3) : verts ;
+  - `./gradlew check` complet avant la correction du test : un seul échec, « once open » ; trois relances de toute la suite de `:app` : rouge, vert (une sonde placée avant l'écriture), rouge (la sonde après l'écriture) : le blocage dépend du moment ;
+  - la sonde, dans la JVM où il échoue : `GlobalSnapshotManager.sent=true`, `scheduledTrampolineDispatch=true`, `scheduledFrameDispatch=true`, une tâche en file jamais passée, dès le premier cas de la classe ;
+  - l'état bloqué reproduit dans deux tests jetables, non gardés : ancienne écriture, ligne « depuis votre position » introuvable ; nouvelle, ligne trouvée ;
+  - avec la correction, toute la suite de `:app` : verte ;
+  - `./gradlew spotlessApply` seul : rien à remettre en forme ;
+  - `./gradlew check assembleDebug` : vert en 9 min 13 s (« version 0.4.1212 → 0.4.1213 »), aucun échec, lint vert, APK `ToolMap-debug-0.4.1213.apk` ; tests par module :
+
+    | Module | Tests | Sautés |
+    |---|---|---|
+    | `:core` | 1924 | 4 |
+    | `:app` | 1237 | 346 |
+    | `:data` | 564 | 1 |
+    | `:p2p` | 35 | 3 |
+    | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+  - tests nouveaux depuis la 0.4.1212 : `MapShiftTest` 4 (`:core`) ; `ReceivedSheetHeightTest` 5, `LightTurquoiseRenderTest` 4 (rendus, sautés), `TileLabelIntrinsicTest` 2, `BannerHideTest` 1 (`:app`) ;
+  - `CI=true ./gradlew help` : vert ;
+  - CI : le run et le contrôle sur émulateur sont sur la dernière ligne du rapport.
+- **Problèmes / dette technique** : constats d'une seule branche, au rapport (§ 5, points 21 à 23) :
+  - « Sans réseau » : `bcab17a6` a retiré l'arrêt du suivi au cadrage d'une position reçue, que la documentation de `fitBoundsBetween` décrit encore (lu dans le code, pas essayé) ; son test « once open » dépend du répartiteur partagé : la même ligne que `7a023ff6` dans sa branche l'en rendrait indépendant ;
+  - pour information : trois turquoises plus foncés en thème clair, #0B5B57 (pente, `accentText`), #107A76 (« Sans réseau », `strongAccent`) et #107875 (« Sans réseau », lien de l'exemple d'alerte).
+- **Prochaine étape recommandée** : essai de la 0.4.1213 par la session maître :
+  - la feuille « Position reçue » qui s'ouvre, ses deux tuiles égales, au texte × 1 et × 1,3 ;
+  - l'avertissement gris du bandeau du risque entier au texte × 1,3 ;
+  - le turquoise plus foncé en thème clair ;
+  - à 360 dp avec la carte « Ouvrir par défaut », le point reçu au milieu de la bande libre (texte × 1) ou à droite des pastilles (texte × 1,3).
+
+  Ensuite : les réponses aux questions 12 à 15.
+
 ## 2026-12-15 — Version d'essai P41 (0.4.1212) — [P41] Après l'essai de la 0.4.1209 : crédits au-dessus de la feuille ouverte dès la première image, carte d'un écran refait sans glissement, lecteur AQX sans lignes répétées (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `14bb6a72` (0.4.1211 et ses documents) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : message de la session maître du 2026-12-15 après l'essai de la 0.4.1209 (`c40633cf`) sur l'émulateur (son essai 17) : la version est conforme et part sur le Drive (« Je la mets sur le Drive pour l'utilisateur. »). Vérifié par la session maître : mise à jour par-dessus la 0.4.1207, données gardées ; `smoke.sh` vert ; remarques 1 et 5 réglées ; panneaux au-dessus de la barre ; ni plantage, ni ANR, ni « UNEXPECTED ». Quatre points, mot pour mot au rapport, § 3.21 :
