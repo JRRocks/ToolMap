@@ -216,6 +216,9 @@ private fun fullSheetState(
     LaunchedEffect(windowHeight) { if (windowHeight > 0) SheetTrace.log("sheet.window", "h=$windowHeight") }
     val windowNow by rememberUpdatedState(windowHeight)
     val heightNow by rememberUpdatedState(height)
+    val bottomNow by rememberUpdatedState(bottom)
+    // Once for a content and a window: a guard that misjudged the full height never sends the sheet up in a loop.
+    var raisedFor by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     LaunchedEffect(state) {
         snapshotFlow { state.isAnimationRunning to state.currentValue }
             .filter { !it.first }
@@ -224,14 +227,20 @@ private fun fullSheetState(
                     catchExpected("received.sheet.offset", IllegalStateException::class) { state.requireOffset() }
                         .getOrNull()
                         ?.toInt()
-                val expected = windowNow - heightNow - handlePx
+                // The sheet's window reaches under the navigation bar, which the sheet pads (24 dp seen on the emulator).
+                val expected = windowNow - heightNow - handlePx - bottomNow
                 SheetTrace.log(
                     "sheet.settled",
-                    "state=$value offset=$offset expected=$expected window=$windowNow content=$heightNow handle=$handlePx",
+                    "state=$value offset=$offset expected=$expected window=$windowNow content=$heightNow " +
+                        "handle=$handlePx bottom=$bottomNow",
                 )
                 // Stopped lower than its full height while open: up again.
                 val low = offset != null && heightNow > 0 && windowNow > 0 && offset > expected + SETTLE_SLACK_PX
-                if (value == SheetValue.Expanded && low) reexpand("settled-low:${offset!! - expected}")
+                val sizes = heightNow to windowNow
+                if (value == SheetValue.Expanded && low && raisedFor != sizes) {
+                    raisedFor = sizes
+                    reexpand("settled-low:${offset!! - expected}")
+                }
             }
     }
     return state
