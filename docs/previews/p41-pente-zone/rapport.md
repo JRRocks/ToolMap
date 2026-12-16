@@ -3354,3 +3354,81 @@ Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « P
 attachés à la carte, mots entiers dans « Zone du calque » : commits « [P41.1.7] Chiffres des massifs attachés à la carte
 quand elle glisse », « [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit » et « [P41.2.3]
 « appliqué tout de suite » sous les boutons quand la place manque »), thème sombre et texte à 1,3 et 2.
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur (« Wrap up tout les sous session, nous allons passer à 1 seul session. Ne fini pas
+les projets, écrit juste ou chaqu'un en est. »), transmis par la session principale. Aucun travail n'était en cours au
+moment de l'arrêt : l'arbre de travail était propre, rien n'est laissé hors commit.
+
+**Dernier commit de code et sa CI.** `59b3de28` « [P41.2.3] « appliqué tout de suite » sous les boutons quand la place
+manque » (version 0.4.453), branche `claude/modest-albattani-z1ltvt`. CI run 49736305486 **verte**, contrôle sur
+émulateur compris (« OK: ToolMap started, in front, no crash, no ANR », moteur natif aux commandes, APK de release puis
+de debug). APK de debug : artefact `toolmap-debug-apk` (id 16971853081) de ce run. Le commit de cette section ne touche
+qu'à ce rapport, poussé avec [skip ci].
+
+**Fini et vérifié** (tests, `./gradlew check assembleDebug`, CI verte avec contrôle sur émulateur) :
+
+- P41.1.1, P41.1.2, P41.1.4, P41.1.6, P41.1.7 (et ses sous-tâches), P41.1.8 (et ses sous-tâches) : ✅ au plan.
+- P41.2.1 à P41.2.4 : ✅ au plan.
+- Réponses « Pente 22 » à « Pente 36 » codées ; « Pente 37 » A codée comme choix par défaut (§ 73).
+- Retours des essais de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212, dont les deux défauts de l'essai 19 :
+  chiffres des massifs attachés à la carte (`d9456738`, § 71) et mots entiers dans « Zone du calque » (`45fd812d`,
+  `59b3de28`, § 72 et § 73).
+
+**Codé, non clos au plan** :
+
+- P41.1.3 (panneau Pente / Orientation, fiche, menu rapide) et P41.1.5 (Réglages ▸ Avalanche, clé) : 🔄. Le code est
+  fini et testé ; leurs critères demandent la capture de l'émulateur comparée aux aperçus, à faire par la session qui
+  reprend.
+- P41.1 et P41.2 (lignes mères) : 🔄 tant que P41.1.3 et P41.1.5 ne sont pas closes.
+
+**Commencé et non fini** : rien.
+
+**Reste à faire** :
+
+1. Comparer sur l'émulateur la feuille « Zone du calque » au rendu du code `rendus/73-code-zone-mots-clair.png`
+   (411 dp × 1, 320 dp × 1,3, 260 dp × 1,3, 320 dp × 2) et à la colonne A de `rendus/72-zone-mots-clair.png`. La
+   police de l'émulateur est plus large (≈ 30 %) que celle des tests Robolectric : la note peut y passer sous les
+   boutons dès 320 dp × 1,3, ce qui est voulu.
+2. Revérifier sur l'émulateur la case « 3 » d'un massif avec le panneau « Itinéraire » ouvert (≤ 2 dp, essai 19).
+3. Comparaisons d'écrans de P41.1.3 et P41.1.5, puis passer ces lignes, P41.1 et P41.2 à ✅.
+4. La place de la pastille « Légende » en haut à droite (réponse « Pente 35 ») : passe d'abord par un aperçu ; la
+   pastille n'existe pas dans cette branche (elle vient de la réunion des branches P41).
+5. « Pente 23 » (bulletins des autres pays, CAAML v6) : **remise à plus tard** par l'utilisateur ; ligne P41.1.9 sortie
+   du plan, idée dans `docs/idees-futur.md`. Ne pas la coder.
+6. Écart signalé, non traité : au texte 2 fois plus grand, d'autres écrans peuvent encore couper des mots ; seules les
+   feuilles de cette branche ont des tests à × 1,3 et × 2.
+
+**Bloqué, et pourquoi** :
+
+- **Clé Météo-France** : aucun vrai bulletin n'a pu être lu. Les hôtes de Météo-France et de data.gouv.fr sont fermés
+  aux sessions cloud, et la clé de l'utilisateur ne se demande pas dans une conversation (brief). Le lecteur du
+  bulletin (P41.1.4) suit les noms de la spec § 5.1, relevés dans des lecteurs libres. À vérifier sur le premier vrai
+  bulletin, avec la clé saisie par l'utilisateur dans Réglages ▸ Avalanche : un nom qui ne correspond pas se verra tout
+  de suite (bulletin signalé illisible, ticket automatique sans rien de privé). « Rando Hiver » ne suit le bulletin
+  qu'avec une clé.
+- Sans clé, sur l'émulateur : bulletin d'essai (APK de debug seulement) :
+  `adb shell dumpsys activity fr.toolmap/.MainActivity avalanche-trial` (§ 59).
+
+**Pièges pour reprendre** :
+
+- `.conception-privee` reste à la racine : la branche ne publie rien (aucune release). Ne pousser ni sur `main` ni sur
+  `conception/groupes-hierarchiques` ; identité `JRRocks <314636139+JRRocks@users.noreply.github.com>`.
+- Version : `./gradlew spotlessApply` **seul**, puis `./gradlew check assembleDebug`, puis `CI=true ./gradlew -q help`
+  avant de pousser. L'empreinte couvre app, core, data, p2p, engine **et `docs/JOURNAL.md`** : écrire le journal avant
+  le dernier build. Ce rapport et les autres docs ne sont pas dans l'empreinte.
+- Un push annule le run CI précédent de la branche (run de `d9456738` annulé, couvert par celui de `45fd812d`).
+- Robolectric : `DarkLargeText.largeText()` fait un `assumeTrue` sur `-Ptoolmap.renders` : sans lui le test est
+  **sauté**, pas vert. Pour une vraie assertion au texte agrandi : `RuntimeEnvironment.setFontScale(x)`. Ordre des
+  qualificatifs : `w320dp-h640dp-night-xhdpi` (night avant la densité). Rendus : `-Ptoolmap.renders=<dossier>`.
+- Android agrandit les petites tailles plus que les grandes (texte × 2) : une règle de trois sur les sp ne suffit pas,
+  il faut mesurer (cf. `ZoneTabs`).
+- `TextLayoutResult.didOverflowWidth` est vrai à tort pour un texte centré : mesurer `getLineRight - getLineLeft`.
+- `MassifLabels` : la grille de 5 dp doit rester attachée à l'origine Mercator (`gridOrigin`) ; sinon les chiffres
+  sautent quand la carte glisse sous un panneau.
+- Les messages vers la session principale échouaient : le canal était ce rapport.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 37 » (37 par défaut),
+retours des essais jusqu'à la version d'essai 0.4.1212 ; dernier commit de code `59b3de28`, CI verte ; arrêt le
+16/12/2026, rien en cours.
