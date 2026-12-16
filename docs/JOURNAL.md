@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-16 — Session de codage P41 pente — [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger le point 2 de l'essai de la version d'essai 0.4.1212 : des mots coupés dans « Zone du calque » à 320 dp et au texte 1,3 fois plus grand.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la marge des noms des onglets Pays, Massif et Croquis passe de 16 à 4 dp : ils restent entiers, sans changer l'aspect à la taille normale. La note « appliqué tout de suite » demande une autre disposition : question « Pente 37 » avec l'état actuel et deux corrections (aperçus `rendus/72-zone-mots-*`), rapport § 72.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneSheetTest` « on a narrow screen with a larger text no word is cut » (320 dp, × 1,3) et « the names of the tabs stay whole on a still narrower screen » (260 dp, × 1,3) : en échec avec le code d'avant, verts avec la correction ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : au texte 2 fois plus grand, « Croquis » reste coupé à 320 dp (signalé dans la question).
+- **Prochaine étape recommandée** : coder la réponse « Pente 37 ».
+
+---
+
 ## 2026-12-16 — Session de codage P41 pente — [P41.1.7] Chiffres des massifs attachés à la carte quand elle glisse
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : corriger le point 1 de l'essai de la version d'essai 0.4.1212 (session principale) : la case d'un massif se décalait de 9,1 dp sur son massif quand le panneau « Itinéraire » était ouvert.

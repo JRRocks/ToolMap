@@ -3243,3 +3243,32 @@ doit rester à 2 dp au plus de sa place. Avec le code d'avant, le test échoue :
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 », retours de l'essai
 de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212 (chiffres des massifs qui restent sur leur massif quand la carte
 glisse, commit « [P41.1.7] Chiffres des massifs attachés à la carte quand elle glisse »), thème sombre et texte à 1,3.
+
+## 72. Code, 2026-12-16 : mots coupés dans « Zone du calque » (essai de la version d'essai 0.4.1212)
+
+Retour de la session principale (essai sur l'émulateur, run 19, point 2) : à 320 dp et au texte 1,3 fois plus grand,
+en thème clair et sombre, des mots de « Zone du calque » sont coupés sur deux lignes : la note « appliqu / é tout / de
+suite » à droite de Dedans | Dehors, et les onglets « Massi / f » et « Croqu / is ».
+
+**Onglets : corrigés.** Un onglet Material met 16 dp de marge de chaque côté de son nom : à 320 dp, il reste trop peu de
+place pour « Massif » et « Croquis » dans un tiers de la largeur. La marge passe à 4 dp ; le nom reste centré dans
+son onglet. À la taille normale, les noms bougent de moins d'un demi-dp : l'aspect de l'aperçu validé ne change pas.
+Tests (`ZoneSheetTest`) : « on a narrow screen with a larger text no word is cut » (320 dp, × 1,3) et « the names of
+the tabs stay whole on a still narrower screen » (260 dp, × 1,3, une marge pour la police de l'émulateur, plus large
+que celle des tests). Avec le code d'avant, les deux échouent (« Croqui / s », puis « Mas / sif » et « Croq / uis ») ;
+avec la correction, ils passent. Le test à 411 dp reste vert.
+
+**Note « appliqué tout de suite » : question.** La garder entière demande de la mettre sous les boutons quand elle ne
+tient pas à côté : c'est une autre disposition que l'aperçu validé. Je n'ai donc rien changé et je pose la question
+« Pente 37 » (`questions.md`), avec l'état actuel et deux corrections : `rendus/72-zone-mots-clair.png` et
+`rendus/72-zone-mots-sombre.png`. Le code de A et de B est prêt de mon côté ; il sera poussé avec la réponse.
+
+**Le titre « Zone du ca… » coupé par le ⌄** est déjà une question de la version d'essai : je n'y ai pas touché.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 36 », retours de l'essai
+de 0.4.434 et des versions d'essai 0.4.1201 à 0.4.1212 (noms des onglets de « Zone du calque » entiers, commit
+« [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit »), thème sombre et texte à 1,3. La note
+« appliqué tout de suite » attend la réponse « Pente 37 ».
+
+Question pour l'utilisateur : « Pente 37 » (`questions.md`) : sur un écran étroit au texte agrandi, « appliqué tout de
+suite » passe-t-elle sous Dedans | Dehors seulement quand elle ne tient pas à côté (A, recommandé), ou toujours (B) ?

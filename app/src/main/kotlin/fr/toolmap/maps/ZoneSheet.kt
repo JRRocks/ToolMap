@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -87,6 +88,7 @@ import fr.toolmap.ui.theme.toolMap
 private val SHEET_MAX_HEIGHT = 440.dp
 private val SEGMENT_WIDTH = 184.dp
 private const val INDICATOR_SHARE = 0.56f
+private val TAB_TEXT_PADDING = 4.dp
 
 /**
  * « Zone du calque » (P41.2.3, spec § 6.1, previews `12-zone-pays`, `12-zone-massif` and `13-zone-forme`): it takes the
@@ -265,20 +267,23 @@ private fun ZoneTabs(
                     ZoneKind.MASSIF -> R.string.zone_tab_massifs
                     ZoneKind.FORM -> R.string.zone_tab_forms
                 }
+            // The name takes the width of its tab, less 4 dp on each side, and not the 16 dp of a Material tab:
+            // « Croquis » stays whole on a screen of 320 dp with a larger text (essai de la version d'essai 0.4.1212).
             Tab(
                 selected = kind == selected,
                 onClick = { onSelect(kind) },
                 modifier = Modifier.height(42.dp),
                 selectedContentColor = on,
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                text = {
-                    Text(
-                        stringResource(label),
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.5.sp),
-                        fontWeight = FontWeight.Medium,
-                    )
-                },
-            )
+            ) {
+                Text(
+                    stringResource(label),
+                    modifier = Modifier.padding(horizontal = TAB_TEXT_PADDING),
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.5.sp),
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

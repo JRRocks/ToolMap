@@ -609,3 +609,24 @@ Mot pour mot, telles que la session principale me les a transmises, et ce que ch
 - « Pente 36. titre du bandeau à votre taille de texte : a, sur deux lignes » : déjà ainsi ; rien ne change.
 
 Toutes les questions ont maintenant leur réponse.
+
+## Question 37, après l'essai de la version d'essai 0.4.1212 (2026-12-16)
+
+**37. « Zone du calque » sur un écran étroit au texte agrandi : où va « appliqué tout de suite » quand la place
+manque ?** Images `72-zone-mots-clair` et `72-zone-mots-sombre` (colonnes : aujourd'hui, A, B ; lignes : 411 dp
+× 1,0, 320 dp × 1,3, 260 dp × 1,3 et 320 dp × 2,0). Aujourd'hui, la note se met à droite de Dedans | Dehors, dans la
+place qui reste. Sur l'émulateur, à 320 dp et au texte 1,3 fois plus grand, cette place est trop étroite : la note est
+coupée au milieu d'un mot (« appliqu / é tout / de suite »). La police des images est un peu plus étroite que celle de
+l'émulateur : la coupure y apparaît plus loin, à 260 dp. Les noms des onglets (« Massi / f », « Croqu / is ») ne sont
+déjà plus coupés : leur marge est réduite, sans rien changer à l'aspect (rapport, § 72).
+
+- **A. Sous les boutons s'il le faut** (recommandé) : la note reste à droite de Dedans | Dehors quand son mot le plus
+  long y tient, comme dans l'aperçu validé ; sinon elle passe sur la ligne suivante, sous les boutons, alignée à
+  gauche. À 411 dp, rien ne change.
+- **B. Toujours sous les boutons** : la note est sous Dedans | Dehors sur tous les écrans, à 411 dp aussi.
+
+Dans les deux cas, Dedans et Dehors gardent leur largeur ; ils s'élargissent seulement quand leur nom ne tient plus
+(texte 2 fois plus grand), pour ne pas le couper.
+
+**Au texte 2 fois plus grand, à 320 dp, le nom de l'onglet « Croquis » reste coupé (« Croqui »), dans les deux choix
+comme aujourd'hui** : il faudrait des onglets plus petits ou défilants, à voir à part si vous le souhaitez.

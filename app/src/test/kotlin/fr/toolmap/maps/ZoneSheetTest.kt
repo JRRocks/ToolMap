@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -29,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import fr.toolmap.DarkLargeText
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RangeLogic
@@ -44,12 +47,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * « Zone du calque » (P41.2.3, previews `12-zone-pays`, `12-zone-massif`, `13-zone-forme`): Dedans | Dehors, the three
@@ -265,6 +270,60 @@ class ZoneSheetTest {
         assertEquals(1, opened)
         rule.onNodeWithContentDescription("Retirer la condition Zone").performClick()
         assertEquals(listOf<ZoneCondition?>(null), zones)
+    }
+
+    /**
+     * No word is cut over two lines, on a screen of 320 dp with the text 1.3 times larger (essai de la version d'essai
+     * 0.4.1212 : « appliqu / é tout / de suite », « Massi / f », « Croqu / is »), nor at 411 dp.
+     */
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun `on a narrow screen with a larger text no word is cut`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        render("zone-320-13.png")
+        assertNoWordCut()
+    }
+
+    /**
+     * The names of the tabs keep a margin: whole at 260 dp with the text 1.3 times larger, for a phone whose font is
+     * wider than that of these tests (the emulator cut « Massi / f » at 320 dp).
+     */
+    @Test
+    @Config(qualifiers = "w260dp-h560dp-xhdpi")
+    fun `the names of the tabs stay whole on a still narrower screen`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        assertNoWordCut(only = setOf("Pays", "Massif", "Croquis"))
+    }
+
+    @Test
+    fun `at 411 dp no word is cut`() {
+        sheet(ZoneCondition(ZoneKind.MASSIF, listOf("FR-03")))
+        assertNoWordCut()
+    }
+
+    /** Every text of the sheet ([only] those, if given) breaks its lines between words only. */
+    private fun assertNoWordCut(only: Set<String>? = null) {
+        val cut = mutableListOf<String>()
+        for (node in rule.onAllNodes(
+            SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            for (layout in layouts) {
+                val text = layout.layoutInput.text.text
+                if (only != null && text !in only) continue
+                for (line in 0 until layout.lineCount - 1) {
+                    val end = layout.getLineEnd(line)
+                    if (end in 1 until text.length && text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit()) {
+                        cut += "${text.substring(0, end)} / ${text.substring(end)}"
+                    }
+                }
+            }
+        }
+        assertTrue(cut.isEmpty(), "words cut: $cut")
     }
 
     /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
