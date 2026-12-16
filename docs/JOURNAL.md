@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1217) — [P41] Le dernier soleil derrière les crêtes pour l'heure de demi-tour (P41.6.8) ; radio LoRa et couverture réunies ; « Ouvrir avec » en nuit rouge (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `eeb8527e` (0.4.1216) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : méthode de la 0.4.1216 (messages de la session maître, rapport § 3.25) : réunir chaque branche prête, coder les raccords que seule la version d'essai peut faire (P41.6.8), corriger les défauts de la réunion avec un test ; message de la session maître sur l'essai de la 0.4.1214 (D2, R1), mot pour mot au rapport, § 3.26.
+- **Copies** (relevé à 08:10 UTC) : comme dans l'entrée de la 0.4.1216, sauf :
+
+  | Fonction | Branche | Commit réuni | Run vert du code |
+  |---|---|---|---|
+  | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `0c8bdefa` (nouveau, rapport ; code `fca4a978`, radio LoRa) | 778 |
+  | couverture et zones de quiétude | `claude/epic-cannon-mlnbm6` | `49c50369` (nouveau, rapport ; code `f2864ce5`) | 779 |
+
+  Les sept autres branches n'ont rien de nouveau depuis la 0.4.1216.
+- **Réalisé** :
+  - P41.6.8 (`fe471d46`) : `ArrivalTerrain` (`:core`) et `ArrivalHorizon` (`app`) ; l'horizon du point d'arrivée lu une fois par point, hors du fil principal ; `TurnaroundOuting.update` et `preview` prennent `terrainAt` (point d'arrivée, jour de l'arrivée) ; sans altitudes, le coucher, dit ; altitudes partielles, relues toutes les 5 min (choix par défaut) ;
+  - défaut de la réunion (`d7cd730f`) : « Ouvrir avec » des fiches, en nuit rouge, dit son message au bas de l'écran (`LocalScreenMessage`), jamais par un `Toast` ;
+  - « Sans réseau » `0c8bdefa` réuni (`ba18ed7e`) et couverture `49c50369` réunie (`7f2c6436`) : conflits au rapport, § 3.26 ; page du partage : blocs du veilleur puis carte de la radio (choix par défaut) ;
+  - D2 (crédits derrière « Réseau mobile » après un changement de thème) noté pour la version complète ; une piste pour R1 (marge d'avant gardée tant que le panneau d'un outil n'est pas placé) ;
+  - rapport : introduction, § 3.26, § 7, dernière ligne ; PLAN : P41.6.8.
+- **Tests** : `ArrivalTerrainTest` (4) ; `TurnaroundReliefTest` (5, rouges sans le raccord : 3 sur 4) ; `SearchScreenTest` nuit rouge (rouge avant : un `Toast`) ; tests des parties réunies (182, 26 sautés, 0 échec) ; `./gradlew spotlessApply` seul, `./gradlew check assembleDebug` et `CI=true ./gradlew help` : résultats au rapport, § 6.
+- **Prochaine étape recommandée** : la CI de ce commit ; puis le favori « Couverture » (P41.12.11, ADR qui remplace l'ADR-069 sur le nombre de favoris fournis, « Zones enregistrées » de « Hors ligne… ») et la vérification de P41.5.4 sur P41.12.4 ; D2 avec un test pour la version complète.
+
 ## 2026-12-16 — Version d'essai P41 (0.4.1216) — [P41] Changement de méthode : choix par défaut de la 10e page codés (« Légende » au coin en haut à droite, + et − sous elle, titres des bandes qui rapetissent), un seul turquoise fort ; relief, pente, mise à jour, « Sans réseau », interface, sortie et photos réunis ; « Altitudes (soleil, vue) » cochée avec « Heure de demi-tour » (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `711f6dc5` (0.4.1215, run 765 vert) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.25 : changement de méthode demandé par l'utilisateur (« code jusqu'à la fin […] Délivre moi une version debuggable avec la liste de ce qui a été fait/changer ») ; chaque question ouverte prend la recommandation, codée ; réunir chaque branche dès que son rapport dit « Code prêt pour l'essai » et que sa CI est verte ; raccords du relief P41.4.4 à P41.4.6 et P41.5.4 à la réunion.

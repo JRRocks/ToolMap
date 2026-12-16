@@ -69,6 +69,11 @@ carte, « Zone du calque » sur un écran étroit), et les rapports de la mise �
 raccord P41.4.6 du relief ; elle réunit aussi l'interface (rapport), la sortie (« Suivre cette trace » sur la
 trace en cours) et les photos (« Ouvrir avec » d'un waypoint, avec le guidage) (§ 3.25). Ce qui a changé pour l'utilisateur depuis la 0.4.1209 : § 7.
 
+La 0.4.1217 donne à l'heure de demi-tour le dernier soleil derrière les crêtes (P41.6.8, raccord de la sortie et du
+relief), réunit la radio LoRa de « Sans réseau » et la couverture (calcul du réseau dans les Téléchargements, réseau
+au point central, membre sans réseau), et corrige un défaut de la réunion : « Ouvrir avec » d'une fiche, en nuit
+rouge, dit son message au bas de l'écran (§ 3.26).
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -1662,6 +1667,109 @@ Test : `TurquoiseTest` (4), rouge avant (4,44:1 sur le gris des encadrés ; le l
   `525b7adb`, déjà réuni ;
 - baromètre `d52e49f6` : réuni depuis la 0.4.1206, rapport « Code prêt » ; pas encore de liste « Pour l'utilisateur ».
 
+### 3.26 Le dernier soleil pour l'heure de demi-tour ; radio LoRa et couverture réunies (0.4.1217)
+
+La 0.4.1217 est une version intermédiaire, sur la même méthode que la 0.4.1216 (§ 3.25) : les branches prêtes
+réunies, les raccords que seule la version d'essai peut faire, un défaut de la réunion corrigé.
+
+**Branches réunies** (relevé à 08:10 UTC ; « Code prêt » du rapport de chaque branche et CI verte de son code) :
+
+| Branche | Avant (0.4.1216) | Réuni dans la 0.4.1217 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| « Sans réseau » (`claude/sleepy-edison-ss1iyy`) | `7d864593` | `0c8bdefa` (rapport ; code `fca4a978` : radio LoRa MeshCore reliée au partage et ses écrans, P41.11.2 à P41.11.6) | 778 | `ba18ed7e` | manifeste (autorisation de la mise à jour et autorisations Bluetooth gardées toutes) ; service du partage (type de premier plan `location` de la position d'une sortie et `connectedDevice` de la radio gardés ensemble : `foregroundTypes(located, radio = …)`) ; état et modèle du partage (sorties du veilleur et radio) ; textes ; page du partage ; `MeasureViewModelTest` (l'attente de la fermeture de l'outil était déjà là) ; documents des deux côtés |
+| couverture (`claude/epic-cannon-mlnbm6`) | `f694642c` | `49c50369` (rapport ; code `f2864ce5` : P41.12.6 fini, P41.12.8, P41.12.10, secteur de rayons de P41.12.3) | 779 (`093b1737`, qui contient `f2864ce5`) ; 782 du rapport en cours | `7f2c6436` | voir plus bas |
+
+Conflits de la couverture :
+- `ZoneDownloadWorker` : la version d'essai avait sorti l'appel de `finish` du `try` pour lancer ensuite les bulletins
+  des massifs (pente) ; la couverture y avait mis l'étape « Calcul du réseau mobile ». Les deux sont gardés : le
+  calcul du réseau suit les tuiles, sous son propre `try` (un arrêt pendant le calcul met la zone en pause, comme
+  pendant les tuiles, ce que faisait la branche), puis `finish`, puis les bulletins ;
+- `CenterQuickMenu` : la ligne du réseau au point central se place sous la ligne de l'altitude et de la pente
+  (« 1844 m · pente 5° S · relief »), comme dans l'aperçu de la couverture (05-point-central-ligne) ; son menu passe
+  par l'enveloppe `DropdownMenu` de `ui/theme` (nuit rouge, ADR-221), pas par celui de Material ; `CenterNetworkTest`
+  suit la signature réunie du menu (pente, plus de « Partager »), sans rien changer à ce qu'il vérifie ;
+- `PanelParts` : la ligne d'alerte des données trop vieilles (`warning`) et les paramètres de la version d'essai
+  (`subtitleOneLine`, `switchEnd`, `subtitleColor`, `modifier` du tuto) gardés tous ;
+- Stockage : la purge par zone (photos) et les « Données ouvertes » (couverture), dans le modèle et dans ses tests ;
+- page et modèle du partage : sorties du veilleur, alerte par SMS, radio LoRa et « Dernière position sans réseau
+  (calcul) » gardés tous ; `DownloadScreen` et `DownloadFixture` : « Effacer ses tuiles » et la ligne du réseau.
+
+**Deux cartes au même endroit de la page du partage (choix par défaut).** Sous « Envoyer une alerte au groupe », la
+sortie met les blocs « Vous veillez sur … » (spec de la sortie : « sous Envoyer une alerte au groupe », image 22) et
+« Sans réseau » la carte « Radio LoRa reliée » (aperçu i1-5). Les deux sont gardés : d'abord les blocs du veilleur,
+puis la carte de la radio. Raison : la veille porte sur la sécurité d'une personne et sa place est écrite dans la spec
+validée ; la carte de la radio n'existe que si une radio est associée. Autre arrangement possible : la radio d'abord.
+
+**P41.6.8 fait : l'heure de demi-tour prend le dernier soleil derrière les crêtes** (`fe471d46`). La sortie attendait
+le calcul d'horizon du relief, que seule la version d'essai réunit (§ 3.25) :
+- `ArrivalTerrain` (`:core`, `fr.toolmap.core.sortie`) traduit l'horizon du point d'arrivée en `TerrainSunInfo` pour un
+  jour : rien de lu près du point (ni le sol, ni la première bande de 3 km dans aucune direction) : `Missing`, donc le
+  coucher du soleil, dit partout (choix 15 A de la sortie) ; sinon le dernier soleil de `TerrainSun.lastDirectSun`, et
+  la distance lue (`reachKm`) quand l'horizon n'est pas complet là où passe le soleil (« relief pris en compte
+  jusqu'à 12 km ») ;
+- `TurnaroundOuting.update` et `preview` prennent `terrainAt`, appelé pour le point d'arrivée et le jour de l'arrivée
+  prévue qu'ils calculent déjà (une sortie qui passe minuit vise le soleil du lendemain) ;
+- `ArrivalHorizon` (`app`, `navigate`) lit l'horizon (`Horizon.of` sur les tuiles d'altitude, `ReliefSampler` de
+  Hilt) une fois par point d'arrivée, hors du fil principal ; le point qui bouge de moins de 100 m (feuille de départ
+  qui suit la position) garde le sien. Quand il arrive, l'heure se recalcule aussitôt, sans attendre les 30 s. Tant
+  que rien n'est lu, il réessaie au recalcul suivant (30 s, spec de la sortie § 2.3 : « les altitudes arrivent
+  pendant la sortie ») ; quand une partie seulement est lue, toutes les 5 minutes (**choix par défaut** : une zone
+  enregistrée est plus petite que les 60 km lus, l'horizon n'y est donc jamais complet ; relire ses ≈ 60 tuiles
+  toutes les 30 s pendant toute une sortie coûterait de la batterie et remplirait le journal de « tuile
+  d'altitude manquante ») ; un horizon lu moins loin que le précédent (réseau perdu) ne le remplace pas ;
+- « Aller vers » et sa feuille de départ, et le retour (« Retour au départ »), ont chacun le leur ;
+- sans altitudes : `Problems.expected("sortie.limit.relief", …)`, journal seulement, jamais de ticket.
+
+Tests : `ArrivalTerrainTest` (4, `:core` : sans relief, horizon complet, altitudes manquantes au-delà de 12 km à
+l'ouest, jour de l'arrivée) ; `TurnaroundReliefTest` (5 : avec le relief, feuille de départ et bande sur le dernier
+soleil, horizon lu une seule fois ; sans altitudes ou sans relief, le coucher et `NO_RELIEF` ; jusqu'à 12 km, la
+distance dite ; altitudes arrivées pendant la sortie, l'heure change aussitôt ; rien de lu, nouvel essai au recalcul
+suivant et pas avant), rouges sans le raccord (3 sur 4 des premiers : « expected LAST_SUN but was SUNSET »), verts
+après ; `TurnaroundControllerTest` (4), `TurnaroundOutingTest` (4), `TurnaroundTextsTest` (8) inchangés et verts.
+
+**Défaut de la réunion corrigé : « Ouvrir avec » des fiches en nuit rouge** (`d7cd730f`). `rememberPointGuide()`
+(photos) montrait un `Toast` quand aucune application ne sait ouvrir une position ; le système le dessine hors du rouge
+(spec du mode nuit rouge § 3.4, où le `Toast` du point central avait été remplacé, pendant le rouge, par le message de
+bas d'écran). Pendant le rouge, le message passe maintenant par le bas d'écran de l'écran qui montre la fiche : la
+carte (fiche d'un waypoint), la recherche, et la page du partage ou la carte pour la fiche d'un membre
+(`LocalScreenMessage`). Hors du rouge, rien ne change (le `Toast`). Test : `SearchScreenTest` « during the red night,
+Ouvrir avec without an app says it at the foot of the screen, never in a Toast », rouge avant (un `Toast`), vert
+après.
+
+**Message de la session maître sur l'essai de la 0.4.1214 (run 20)** :
+
+> Essai de la 0.4.1214 sur l'émulateur (run 20) : aucun plantage, aucune régression contre la 0.4.1209 ; je la livre à
+> l'utilisateur. […] Un point pour toi, D2, réduit mais encore là, mesuré cette fois avec un processeur graphique sain :
+> feuille « Réseau mobile » ouverte, après chaque changement de thème (3 fois sur 3), les crédits passent derrière le
+> coin bas de la feuille de ≈ 2,6 à 6 s, puis s'effacent avant 10 s (au run 19 : encore là à 15 s). Attendu : au-dessus
+> de la feuille dès la première image dessinée. À corriger dans la version complète, avec un test.
+> Remarque non reproduite : une fois sur deux essais, en passant en sombre, la carte s'est dessinée ≈ 90 dp plus bas
+> pendant au moins 20 s […]. Si tu vois une cause possible dans le recadrage après recréation (R1), note-la dans ton
+> rapport.
+
+- **D2, encore** : noté pour la version complète (pas dans la 0.4.1217). À la lecture du code, le placement des
+  crédits lit déjà la hauteur des panneaux dans la passe où ils sont mesurés (§ 3.21) ; ce qui reste lu à la
+  composition, donc en retard après une recréation : la hauteur de la barre (`barHeight`, pour le bas du panneau),
+  le haut des pastilles (`topChromeBottom`, pour le plafond des crédits et la hauteur la plus grande du panneau) et la
+  place du panneau (`mapPanelTop`). Le plafond explique sans doute l'effacement avant 10 s ; la place des crédits de
+  2,6 à 6 s n'est pas encore expliquée. La correction viendra avec un test qui refait l'écran, panneau du réseau ouvert,
+  et regarde la première image.
+- **R1, carte ≈ 90 dp plus bas, une piste** : la marge du centre d'avant la recréation (`keptInsets`) est donnée à la
+  caméra tant que le panneau de l'outil qui décale le centre n'est pas mesuré (`roomMeasured` faux). Si, après la
+  recréation, cet outil reste actif mais que son panneau n'est pas placé (couvert par un panneau de la barre, ou
+  ouvert dans un autre état), `toolPanelTop` reste à 0 et la marge d'avant reste appliquée sans fin. Une marge du haut
+  de la hauteur des pastilles, sans la marge du bas qui allait avec, ferait justement descendre la carte de quelques
+  dizaines de dp. À vérifier avec la version complète : quel outil était ouvert à ce moment.
+
+**Ce qui attend** (relevé à 08:10 UTC) :
+- le favori « Couverture » (P41.12.11, spec des calques § 3.7, écran validé le 2026-12-12) : la couverture le laisse
+  à la réunion (« À faire après la réunion des branches par la session maître ») ; il demande un ADR qui remplace
+  l'ADR-069 sur le nombre de favoris fournis, et le renommage « Couverture » → « Zones enregistrées » de « Hors
+  ligne… » (choix 18 a). Prochaine version ;
+- P41.5.4 : P41.12.4 est maintenant « Code prêt » dans la couverture ; les critères (l'union vaut le maximum des
+  dégagements, coût pour 10 antennes à 20 km) se vérifient dans la prochaine version ;
+- pente, relief, sortie, photos, interface, mise à jour, baromètre : rien de nouveau depuis la 0.4.1216.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -2730,9 +2838,31 @@ P41.4.6, § 3.25), en local :
   pastille « Légende » au coin, + et − sous elle et les titres des bandes ont été comparés aux aperçus dessinés par
   des rendus du code (Robolectric), identiques au pixel sauf l'écart corrigé par `ShrinkToFit` (§ 3.25).
 
+Version 0.4.1217 (dernier soleil pour l'heure de demi-tour, radio LoRa et couverture réunies, § 3.26), en local :
+
+- tests nouveaux : `ArrivalTerrainTest` (4), `TurnaroundReliefTest` (5 ; avec le raccord remplacé par « sans
+  altitudes », 3 sur 4 en échec : « expected LAST_SUN but was SUNSET »), `SearchScreenTest` « Ouvrir avec » en nuit
+  rouge (+ 1 ; rouge avant la correction : un `Toast` montré) ; tous verts après ;
+- après la réunion de « Sans réseau » et de la couverture : 182 tests des paquets touchés (centre de la carte,
+  stockage, téléchargement, partage, radio, données, mesure), 26 rendus sautés, 0 échec ;
+- `./gradlew spotlessApply` seul ;
+- `./gradlew check assembleDebug` : **vert** en 8 min 21 s (« version 0.4.1216 → 0.4.1217 »), lint vert, moteur natif
+  compilé, APK `ToolMap-debug-0.4.1217.apk` :
+
+  | Module | Tests | Sautés |
+  |---|---|---|
+  | `:core` | 1953 | 4 |
+  | `:app` | 1310 | 346 |
+  | `:data` | 566 | 1 |
+  | `:p2p` | 35 | 3 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+- `CI=true ./gradlew help` : vert ;
+- pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne.
+
 ## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
 
-Ce que vous verrez ou pourrez essayer sur votre téléphone avec la version d'essai 0.4.1216, par rapport à la 0.4.1209.
+Ce que vous verrez ou pourrez essayer sur votre téléphone avec la version d'essai 0.4.1217, par rapport à la 0.4.1209.
 Une ligne marquée « (choix par défaut) » a été décidée sans votre réponse, sur la recommandation de la session qui
 l'a codée : c'est elle qu'il faut regarder en premier. Les listes complètes de chaque fonction sont dans le rapport de
 sa session (« Pour l'utilisateur : ce qui a changé »).
@@ -2794,6 +2924,15 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - Quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés, l'encart le dit et propose
   « Réessayer ».
 - Le nom d'une zone s'écrit en entier ; le titre des fiches de « Cartes et calques » passe sur deux lignes au plus.
+- Téléchargements : une zone enregistrée avec le réseau mobile a une étape de plus, « Calcul du réseau mobile ».
+- « Zones affichées » et « Réseau affiché » : des données trop anciennes ont leur date en rouge et « Mettre à jour »
+  (choix par défaut) ; Stockage : une ligne « Données ouvertes » (choix par défaut).
+- Menu du point central, calque « Réseau mobile » affiché : « Free : bon · tous les réseaux : bon ▾ », « Réseau le
+  plus proche », « Tous les opérateurs ici », ou « Calculer ici » là où rien n'est calculé.
+- Partage : « Dernière position sans réseau (calcul) » sous un membre silencieux, là où le calcul dit qu'aucun
+  réseau ne passe (choix par défaut).
+- Le fichier des antennes et les cartes de l'ARCEP ne sont pas encore publiés (ils le seront avec votre accord) :
+  d'ici là, « Calculer ici » dit « … n'a pas pu être téléchargé ».
 
 **Demi-tour, même chemin, veilleur**
 - Le réglage « Réinitialiser les statistiques du segment » dit ce qui se passe après une pause ; une coupure du GPS ne
@@ -2801,8 +2940,11 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - Pendant le retour, la feuille « Heure de demi-tour » ne montre plus qu'une ligne, « Retour au départ ».
 - « Suivre cette trace » sur la trace en cours d'enregistrement lance aussi « Retour au départ », et l'arrivée n'est
   plus annoncée dès le départ (choix par défaut).
-- L'heure de demi-tour se calcule encore sur le coucher du soleil, et la feuille le dit : le dernier soleil derrière
-  les crêtes viendra dans une prochaine version d'essai.
+- L'heure de demi-tour vise le dernier soleil derrière les crêtes au point d'arrivée, lu sur les altitudes autour de
+  lui (jusqu'à 60 km) ; sans altitudes, le coucher du soleil, et la feuille le dit ; avec une partie seulement, la
+  feuille dit jusqu'où le relief est pris en compte.
+- Les altitudes retrouvées pendant la sortie (réseau revenu) : l'heure passe au dernier soleil aussitôt ; quand une
+  partie seulement est lue, elle est relue toutes les 5 minutes (choix par défaut).
 
 **SMS, position reçue, radios LoRa**
 - La feuille « Position reçue » s'ouvre à pleine hauteur, avec des tuiles de même taille et des icônes alignées.
@@ -2810,6 +2952,14 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
   pastilles.
 - Ce cadrage arrête le suivi de votre position, comme un glissé de la carte.
 - En thème clair, les pastilles numérotées, les marqueurs de la carte et le lien du SMS sont d'un turquoise plus foncé.
+- Réglages du partage ▸ « Sans réseau » ▸ « Radio LoRa (MeshCore) » : associer une radio MeshCore en Bluetooth, sa page
+  (état, batterie, canal du groupe, radios entendues, rythme d'envoi, « Oublier cette radio »).
+- Votre position part aussi par la radio, sans relais, toutes les 2 min si vous avez bougé de plus de 25 m, au moins
+  toutes les 10 min ; l'alerte au groupe part aussi par les relais (plusieurs choix par défaut : voir le rapport de
+  « Sans réseau »).
+- Page du partage : la carte « Radio LoRa reliée », sous les blocs « Vous veillez sur … » quand il y en a (choix par
+  défaut) ; un membre entendu par la radio est « Par la radio ».
+- Il faut deux radios et leur micrologiciel pour l'essayer : la liste est dans le rapport de « Sans réseau ».
 
 **Photos des waypoints**
 - « Nouveau waypoint » : avec un texte agrandi, les boutons se placent l'un sous l'autre.
@@ -2822,9 +2972,11 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - « Ouvrir avec » du centre de la carte ne change pas : il montre le point, sans guidage (choix par défaut).
 - « Ouvrir avec » aussi dans le menu ⋮ d'un membre du groupe et d'un résultat de recherche (choix par défaut).
 - Avec TalkBack, le bouton « Nouveau » replié en (+) se lit « Nouveau » (choix par défaut).
+- En nuit rouge, « Ouvrir avec » sans application de cartes le dit au bas de l'écran, en rouge, au lieu d'un message
+  du système.
 
 **Mode nuit rouge, tuto guidé ; mise à jour ; baromètre**
 - Rien de nouveau à voir depuis la 0.4.1209 : leurs sessions ont fini leur code avant elle. Leurs listes complètes
   sont dans leurs rapports.
 
-Version d'essai 0.4.1216 : CI en cours.
+Version d'essai 0.4.1217 : CI en cours.
