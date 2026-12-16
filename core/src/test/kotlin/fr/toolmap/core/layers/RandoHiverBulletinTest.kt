@@ -50,14 +50,15 @@ class RandoHiverBulletinTest {
     fun `the list shows Rando Hiver following the bulletin only while the bulletins are set`() {
         assertSame(list, Favorites.followingBulletins(list, bulletins = false))
         val shown = Favorites.followingBulletins(list, bulletins = true)
-        assertEquals(listOf(Workspaces.randoEte, following), shown)
+        // « Couverture » (ADR-170) has neither IGN Pentes nor SnowBase Map: shown as shipped.
+        assertEquals(listOf(Workspaces.randoEte, following, Workspaces.couverture), shown)
     }
 
     @Test
     fun `the user's version of Rando Hiver keeps what the user saved`() {
         val mine = winter.copy(name = "Mon hiver")
         val shown = Favorites.followingBulletins(Favorites.list(emptySet(), mapOf(mine.id to mine), emptyList()), true)
-        assertEquals(mine, shown.last())
+        assertEquals(mine, shown.single { it.id == winter.id })
     }
 
     @Test

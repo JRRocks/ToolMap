@@ -119,7 +119,8 @@ class ShareFavoritesTest {
             )
         }
         rule.onNodeWithText("Partager des favoris").assertExists()
-        rule.onNodeWithText("1 coché sur 4").assertExists()
+        // The three favourites shipped (ADR-170) and the one of the test.
+        rule.onNodeWithText("1 coché sur 5").assertExists()
         rule.onNodeWithText("Sortie neige.toolmap").assertExists()
         rule.onNodeWithText("1 favori · 1 carte ajoutée", substring = true).assertExists()
         rule.onNodeWithText("2 cartes · 1 ajoutée · clé").assertExists()

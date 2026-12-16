@@ -53,8 +53,9 @@ class RandoHiverPanelTest {
     private fun applyRandoHiver(bulletins: Boolean) {
         if (bulletins) fixture.settings.update { it.copy(avalanche = it.avalanche.copy(enabled = true, apiKey = KEY)) }
         val wanted = if (bulletins) Workspaces.randoHiverWithBulletin else Workspaces.randoHiver
-        rule.waitUntil(WAIT_MS) { fixture.vm.favorites.value.last() == wanted }
-        rule.runOnIdle { fixture.vm.applyWorkspace(fixture.vm.favorites.value.last()) }
+        // « Rando Hiver » is the second favourite shipped, before « Couverture » (ADR-170).
+        rule.waitUntil(WAIT_MS) { fixture.vm.favorites.value.any { it == wanted } }
+        rule.runOnIdle { fixture.vm.applyWorkspace(fixture.vm.favorites.value.first { it.id == wanted.id }) }
     }
 
     private fun panel() {
