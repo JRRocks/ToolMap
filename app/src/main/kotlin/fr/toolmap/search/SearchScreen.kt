@@ -40,10 +40,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +66,7 @@ import fr.toolmap.core.track.Geodesy
 import fr.toolmap.data.search.GeocodeFailure
 import fr.toolmap.data.search.ProviderFailure
 import fr.toolmap.draw.RouteIcons
+import fr.toolmap.map.LocalScreenMessage
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.rememberPointGuide
 import fr.toolmap.maps.MapsIcons
@@ -77,6 +80,7 @@ import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
 import fr.toolmap.waypoints.WaypointDialog
+import kotlinx.coroutines.launch
 
 /**
  * Search for a place: the user's own items and a typed position appear as the text changes, the geocoders answer when
@@ -97,6 +101,7 @@ fun SearchScreen(
     val center by vm.center.collectAsStateWithLifecycle()
     val here by vm.here.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val messageScope = rememberCoroutineScope()
     val resources = LocalResources.current
     val focus = remember { FocusRequester() }
     LaunchedEffect(vm) {
@@ -139,36 +144,39 @@ fun SearchScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-            OutlinedTextField(
-                value = ui.query,
-                onValueChange = vm::onQueryChange,
-                label = { Text(stringResource(R.string.search_label)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (ui.query.isNotEmpty()) {
-                        IconButton(onClick = { vm.onQueryChange("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
+        // « Ouvrir avec » of a result: its message here during the red night, never a `Toast` (red night § 3.4).
+        CompositionLocalProvider(LocalScreenMessage provides { m -> messageScope.launch { snackbar.showSnackbar(m) } }) {
+            Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = ui.query,
+                    onValueChange = vm::onQueryChange,
+                    label = { Text(stringResource(R.string.search_label)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (ui.query.isNotEmpty()) {
+                            IconButton(onClick = { vm.onQueryChange("") }) {
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
+                            }
                         }
-                    }
-                },
-                singleLine = true,
-                shape = MaterialTheme.shapes.small,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { vm.submit() }),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
-            )
-            if (ui.searching) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Notices(ui, onRetry = vm::submit)
-            if (ui.here.isNotEmpty()) {
-                GroupCaption(stringResource(R.string.search_section_here))
-                ResultGroup(ui.here, center, here, onShow, onGoTo, onSave)
+                    },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.small,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { vm.submit() }),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
+                )
+                if (ui.searching) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Notices(ui, onRetry = vm::submit)
+                if (ui.here.isNotEmpty()) {
+                    GroupCaption(stringResource(R.string.search_section_here))
+                    ResultGroup(ui.here, center, here, onShow, onGoTo, onSave)
+                }
+                if (ui.online.isNotEmpty()) {
+                    GroupCaption(stringResource(R.string.search_section_online))
+                    ResultGroup(ui.online, center, here, onShow, onGoTo, onSave)
+                }
+                Credits(ui)
             }
-            if (ui.online.isNotEmpty()) {
-                GroupCaption(stringResource(R.string.search_section_online))
-                ResultGroup(ui.online, center, here, onShow, onGoTo, onSave)
-            }
-            Credits(ui)
         }
     }
 }

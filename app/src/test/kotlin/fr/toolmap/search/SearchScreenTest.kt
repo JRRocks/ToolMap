@@ -1,6 +1,7 @@
 package fr.toolmap.search
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -14,6 +15,9 @@ import fr.toolmap.core.search.SearchSource
 import fr.toolmap.data.search.GeocodeFailure
 import fr.toolmap.data.search.GeocodeOutcome
 import fr.toolmap.data.search.ProviderFailure
+import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.settings.NightKind
+import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.theme.ToolMapTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -109,6 +113,25 @@ class SearchScreenTest {
             "Aucune application ne sait ouvrir une position sur ce téléphone.",
             ShadowToast.getTextOfLatestToast(),
         )
+    }
+
+    @Test
+    fun `during the red night, « Ouvrir avec » without an app says it at the foot of the screen, never in a Toast`() {
+        val red = AppSettings().let { it.copy(maps = it.maps.copy(nightMode = true, nightKind = NightKind.RED)) }
+        rule.setContent {
+            ToolMapTheme {
+                CompositionLocalProvider(LocalAppSettings provides red) {
+                    SearchScreen(vm = samples.vm, onBack = {}, onShow = {}, onGoTo = {})
+                }
+            }
+        }
+        type("Barraux")
+        rule.onAllNodesWithContentDescription("Actions")[0].performClick()
+        rule.onNodeWithText("Ouvrir avec").performClick()
+        rule.waitForIdle()
+        // The system draws a Toast out of the red (red night § 3.4): the message of the screen instead.
+        assertEquals(0, ShadowToast.shownToastCount())
+        rule.onNodeWithText("Aucune application ne sait ouvrir une position sur ce téléphone.").assertExists()
     }
 
     @Test

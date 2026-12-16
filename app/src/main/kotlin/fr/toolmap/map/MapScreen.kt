@@ -52,6 +52,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -164,6 +165,7 @@ import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
+import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.settings.BearingFormat
@@ -347,6 +349,13 @@ import fr.toolmap.update.UpdatesDialog
 import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.weather.PressureAlertBanner
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.ln
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -358,14 +367,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.ln
-import kotlin.math.roundToInt
-import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 
 /** The main screen: the map and its controls (position, compass, scale, layers, menu). */
 @Composable
@@ -1513,7 +1514,7 @@ fun MapScreen(
     val pointCopiedText = stringResource(R.string.point_copied)
     val pointChooserTitle = stringResource(R.string.point_open_title)
     val pointNoAppMessage = stringResource(R.string.point_open_none)
-    val openGuided = rememberPointGuide()
+    val openGuided = rememberPointGuide { message -> scope.launch { snackbar.showSnackbar(message) } }
     LaunchedEffect(pointMenuAllowed) {
         if (!pointMenuAllowed) pointMenu = false
     }
@@ -3484,30 +3485,32 @@ fun MapScreen(
                     share.select(null)
                 } else {
                     val fix = member.fix
-                    MemberSheet(
-                        member = member,
-                        state = PeerState.of(member, System.currentTimeMillis(), serverUp(shareUi)),
-                        onShowOnMap =
-                            fix?.let { f ->
-                                {
-                                    share.select(null)
-                                    controller.fitBounds(f.lat, f.lon, f.lat, f.lon)
-                                }
+                    CompositionLocalProvider(LocalScreenMessage provides { m -> scope.launch { snackbar.showSnackbar(m) } }) {
+                        MemberSheet(
+                            member = member,
+                            state = PeerState.of(member, System.currentTimeMillis(), serverUp(shareUi)),
+                            onShowOnMap =
+                                fix?.let { f ->
+                                    {
+                                        share.select(null)
+                                        controller.fitBounds(f.lat, f.lon, f.lat, f.lon)
+                                    }
+                                },
+                            onGoTo =
+                                fix?.takeIf { !member.isSelf }?.let { f ->
+                                    {
+                                        share.select(null)
+                                        navigation.setTarget(NavTarget(f.lat, f.lon, member.name))
+                                    }
+                                },
+                            onSaveTrail = {
+                                share.saveTrail(member)
+                                share.select(null)
                             },
-                        onGoTo =
-                            fix?.takeIf { !member.isSelf }?.let { f ->
-                                {
-                                    share.select(null)
-                                    navigation.setTarget(NavTarget(f.lat, f.lon, member.name))
-                                }
-                            },
-                        onSaveTrail = {
-                            share.saveTrail(member)
-                            share.select(null)
-                        },
-                        onRemove = { share.removeMember(member.id) },
-                        onDismiss = { share.select(null) },
-                    )
+                            onRemove = { share.removeMember(member.id) },
+                            onDismiss = { share.select(null) },
+                        )
+                    }
                 }
             }
             importPreview?.let { preview ->

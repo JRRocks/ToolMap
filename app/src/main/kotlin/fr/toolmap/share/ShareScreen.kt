@@ -63,6 +63,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -114,6 +115,7 @@ import fr.toolmap.core.settings.ValueEntry
 import fr.toolmap.core.sms.SmsAlertCancel
 import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.draw.RouteIcons
+import fr.toolmap.map.LocalScreenMessage
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.operation.ShareOperationEntry
@@ -140,12 +142,12 @@ import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private fun problemText(problem: ShareProblem): Int =
     when (problem) {
@@ -512,21 +514,23 @@ fun ShareScreen(
             openMember = null
         } else {
             val fix = member.fix
-            MemberSheet(
-                member = member,
-                state = PeerState.of(member, nowMs(), serverUp(ui)),
-                onShowOnMap = fix?.let { f -> { onShowOnMap(f.lat, f.lon) } },
-                onGoTo = fix?.takeIf { !member.isSelf }?.let { f -> { onGoTo(f.lat, f.lon, member.name) } },
-                onSaveTrail = {
-                    vm.saveTrail(member)
-                    openMember = null
-                },
-                onRemove = {
-                    vm.removeMember(member.id)
-                    openMember = null
-                },
-                onDismiss = { openMember = null },
-            )
+            CompositionLocalProvider(LocalScreenMessage provides { m -> scope.launch { snackbar.showSnackbar(m) } }) {
+                MemberSheet(
+                    member = member,
+                    state = PeerState.of(member, nowMs(), serverUp(ui)),
+                    onShowOnMap = fix?.let { f -> { onShowOnMap(f.lat, f.lon) } },
+                    onGoTo = fix?.takeIf { !member.isSelf }?.let { f -> { onGoTo(f.lat, f.lon, member.name) } },
+                    onSaveTrail = {
+                        vm.saveTrail(member)
+                        openMember = null
+                    },
+                    onRemove = {
+                        vm.removeMember(member.id)
+                        openMember = null
+                    },
+                    onDismiss = { openMember = null },
+                )
+            }
         }
     }
 }

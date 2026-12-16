@@ -10,6 +10,7 @@ import android.os.Parcelable
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import fr.toolmap.MainActivity
@@ -107,15 +108,24 @@ fun openPoint(
  * when no app can (Waypoints 30 a).
  */
 @Composable
-fun rememberPointGuide(): (Double, Double) -> Unit {
+fun rememberPointGuide(showMessage: ((String) -> Unit)? = null): (Double, Double) -> Unit {
     val context = LocalContext.current
     val app = LocalAppSettings.current.pointApp
     val title = stringResource(R.string.point_open_title)
     val none = stringResource(R.string.point_open_none)
-    return remember(context, app, title, none) {
-        { lat, lon -> openPoint(context, lat, lon, app, title, none, guide = true) }
+    // During the red night, the message of the screen rather than a `Toast` (red night § 3.4), as at the centre point.
+    val red = LocalAppSettings.current.maps.redNight
+    val inApp = if (red) showMessage ?: LocalScreenMessage.current else null
+    return remember(context, app, title, none, inApp) {
+        { lat, lon -> openPoint(context, lat, lon, app, title, none, inApp, guide = true) }
     }
 }
+
+/**
+ * The message at the bottom of the screen that shows a sheet with « Ouvrir avec » (its snackbar); `null` where there
+ * is none. Read during the red night only, where a `Toast` would be drawn out of the red (red night § 3.4).
+ */
+val LocalScreenMessage = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 /** The intent that opens the position in [app], or in the apps that open `geo:` links when [app] is null. */
 private fun pointIntent(
