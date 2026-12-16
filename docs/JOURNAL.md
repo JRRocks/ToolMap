@@ -20,6 +20,58 @@
 
 ---
 
+## 2026-12-16 — P41, suite 44 : « Sans réseau » 1dc05e66 et 525b7adb, versions d'essai 0.4.1213 et 0.4.1214, essai 19 (plantage de la lecture ▶ corrigé), essai 20 lancé (Claude, session maître sur le poste)
+
+**Objectif** : reprendre les corrections de « Sans réseau », faire corriger le plantage trouvé par l'essai 19, lire l'essai 19 et lancer l'essai de la 0.4.1214.
+
+**« Sans réseau »** :
+- `1dc05e66` (0.4.830, CI verte, rapport § 35) : C2-a (le point reçu reste dans la place libre, ou à droite des pastilles s'il reste au moins 48 dp) et C7-a (lien de l'exemple d'alerte en #107875, 4,55:1) ;
+- `525b7adb` (0.4.831, CI verte, rapport § 36) : le suivi de la position s'arrête de nouveau quand la carte cadre un point reçu (`stopFollowingForFrame`, test `FramingFollowTest` rouge puis vert), et correction d'un test instable ; rien de visible.
+
+**Version d'essai 0.4.1213** (`d3a69d46`, run « CI » 757 vert, rapport § 3.22) :
+- réunis : pente `019f5fad`, mise à jour `b98ab49f` et `76cd6613`, « Sans réseau » `bee9660e` et `1dc05e66` ;
+- défaut de fusion trouvé et corrigé par la version d'essai (`bfa831bb`) : la fiche « Position reçue » plantait à l'ouverture ; test qui échoue avec l'ancien code ;
+- gardé pour la 11e page : les trois turquoises du thème clair (#0B5B57, #107A76, #107875), à garder ou à unifier.
+
+**Plantage trouvé par l'essai 19** (vérifié dans le journal de l'émulateur par la session maître) : pendant la lecture ▶ de « Soleil et vue », `OutOfMemoryError` dans `ShadowSweep.tile` ← `ReliefTiles.shadow`, tas de 192 Mo. Pas de livraison sur le Drive d'une version qui plante (SOCLE § 5) ; la question posée à l'utilisateur est devenue sans objet.
+- Relief `9fd21b52` (0.4.633, CI verte, rapport § 46) : deux ombres calculées à la fois au plus ; un calcul annulé, ou pour une heure que la carte ne montre plus, s'arrête sans calculer ; pic du test 187 Mo pour un tas limité à 192 Mo (plus de 512 Mo avant).
+
+**Version d'essai 0.4.1214** (`4d3196ca`, run « CI » 760 vert, rapport § 3.23) : la 0.4.1213, plus relief `9fd21b52`, « Sans réseau » `525b7adb`, et une correction de la version d'essai (`13f3515e`) : la vignette de « Ombre du soleil » dans « Cartes » ne s'abandonne plus quand Soleil montre une autre heure.
+
+**Essai 19** (0.4.1212, `42d82a91`, émulateur sans fenêtre) : « A : défauts ». Rien de ce qui existait dans la 0.4.1209 n'a régressé.
+- **Conforme** :
+  - mise à jour par-dessus la 0.4.1209, données gardées ; `smoke.sh` vert ;
+  - 8 B (sous-titre de « Traces et waypoints »), 10 A (panneaux et + −) ;
+  - pente : 34 B, 32 B, 35 B (bandeau rangé, aussi après thème et redémarrage), chiffres jamais sous un panneau ;
+  - D1 (case contre l'épingle, 0,0 dp) et R3 (0 ligne AQX de la 0.4.1212) corrigés ;
+  - relief : Soleil 19 à 22 ; couverture : Couches 29 à 33 ; sortie ; photos : Waypoints 24 B ;
+  - « La carte suit » en deux rangées à 360 dp × 1,3 : conforme à la règle validée (deux rangées dès que les quatre mots ne tiennent plus). L'attente « une rangée » de la consigne de l'essai était fausse.
+- **Défauts**, transmis aux sessions :
+  - relief : le plantage ci-dessus ; l'ombre absente pendant la lecture (08:15 à 08:45, revient ≈ 5 s après ‖) ; remarque, « ✓ Ligne de vue » sur deux lignes à 411 dp × 1,3 ;
+  - version d'essai : le ⌄ de « Imprimer à l'échelle » perd le défilement, et « Enregistrer une zone » revient avec « Données » repliée ;
+  - pente : la case « 3 » décalée de 9,1 dp avec le panneau Dessin ouvert (2 dp au plus attendus) ; des mots coupés en deux dans « Zone du calque » à 320 dp × 1,3 (déjà dans la 0.4.1209) ;
+  - photos : le bouton « Nouveau » de la liste des waypoints sans texte d'accessibilité (déjà dans la 0.4.1209).
+- D2 (crédits derrière le bas de la feuille « Réseau mobile », 3 fois sur 3 à 15 s) : vu avec le processeur graphique de l'émulateur dégradé depuis 03:52 (ANR du fil de rendu dans `qemu_pipe_read`, ≈ 5 s par image) ; R1 non mesurable pour la même raison. Les deux sont remesurés à l'essai 20 avant d'être transmis.
+- Après le plantage, un envoi de rapport (ProblemUpload) était programmé : réseau coupé, application désinstallée hors ligne, l'envoi n'est jamais parti.
+- Mémoire du poste : pic à 91,2 % pendant ≈ 15 s, sans coupure. Fin : application désinstallée, réglages remis, émulateur arrêté, `adb devices` vide.
+- Planches vues par la session maître : S3a, S3c, S3d, S4d.
+
+**Essai 20 lancé** : la 0.4.1214.
+- mise à jour par-dessus la 0.4.1209, puis `smoke.sh` ;
+- la lecture ▶ pendant 60 s, tas relevé toutes les 2 s, à deux zooms et à 360 dp × 1,3 ; l'ombre suit au pas de 5 minutes ; ⌄ pendant la lecture ; vignette de « Ombre du soleil » ;
+- « Sans réseau » : fiche « Position reçue » depuis chaque entrée, C2-a, C7-a, garde de la feuille, suivi arrêté par le cadrage ;
+- pente : ligne d'avertissement entière ;
+- D2 et R1 remesurés ; les défauts de l'essai 19 encore là ou non ;
+- journaux.
+- Nouveau dans la consigne : l'émulateur se redémarre (deux fois au plus) si son processeur graphique se dégrade.
+
+**Versions** : rien de publié. La dernière version publique reste 0.4.292. Sur le Drive « APK debug » : 0.4.1209.
+
+**Prochaine étape recommandée** :
+- lire l'essai 20 ; sans plantage ni régression, mettre la 0.4.1214 sur le Drive et en donner le lien ;
+- renvoyer chaque défaut à sa session ;
+- transmettre les réponses de la 10e page mot pour mot, puis demander la version d'essai suivante avec les corrections ci-dessus ;
+- 11e page : les trois turquoises du thème clair.
 ## 2026-12-16 — P41, suite 43 : essai 18 (« Sans réseau » e6ac4b6), 10e page complétée, 0.4.1211 prête et essai 19 lancé (Claude, session maître sur le poste)
 
 **Objectif** : lire l'essai de « Sans réseau » et décider de sa reprise ; poser à l'utilisateur les questions de la pastille « Légende » en haut à droite ; essayer la version d'essai 0.4.1211.
