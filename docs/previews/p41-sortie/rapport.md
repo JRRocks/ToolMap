@@ -1682,3 +1682,43 @@ APK à installer : l'APK de debug du run 49735392922 (artefact `toolmap-debug-ap
 Le détail des étapes et des variantes (refus, changement d'heure, redémarrage, mode avion) est au § 32.
 
 Code prêt pour l'essai : P41.6.1 à P41.6.7, P41.7.0 à P41.7.3, P41.8.1 à P41.8.6 (cbb9c535)
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026, transmis par la session maître : rien n'est commencé après le § 43. La branche est propre, sans travail en cours hors commit.
+
+**Fini et vérifié** (tests JVM et Robolectric, `./gradlew check assembleDebug` vert, CI verte avec le contrôle sur émulateur) :
+- **P41.6.1 à P41.6.7** : allure apprise, calculs de l'heure de demi-tour, bande, bandeau, notifications, feuille « Heure de demi-tour », Réglages ▸ Alertes. Essayées par la session maître sur l'émulateur, défauts corrigés (§ 35 à § 42).
+- **P41.7.0 à P41.7.3** : « Revenir par le même chemin », un seul chemin du retour (`ReturnWay`), culs-de-sac retirés, suivi de la trace en cours. P41.7.0 n'a pas encore été essayé sur l'émulateur.
+- **P41.8.1 à P41.8.6** : trame `OUTING`, « Confier ma sortie », alarme du veilleur, « Que faire », relance des autres membres, position toutes les 5 min. Vérifiés seulement sur la JVM et par les rendus : aucun essai sur un appareil.
+
+**Commencé et non fini** : rien.
+
+**Reste à faire** :
+- **Essai sur l'émulateur** des derniers commits par la session maître : 5c7b89f3, ab89af89 et cbb9c535 (P41.7.0).
+- **P41.8.7, essai du veilleur sur deux téléphones** du même groupe, par l'utilisateur : la marche à suivre courte est au § 43, le détail et les variantes au § 32. Points à relever :
+  - l'alarme après une nuit écran éteint, avec l'économiseur du fabricant ;
+  - la sonnerie en mode silencieux et en « Ne pas déranger » ;
+  - les autorisations d'Android 14 et plus ;
+  - la batterie ;
+  - le vrai serveur de coordination.
+- **P41.7.0** : vérifier sur l'émulateur que le « Arrivé » à 45 % après « Sens inverse » ne revient pas (non reproduit sur la JVM).
+
+**Bloqué** :
+- **P41.6.8, l'horizon du point d'arrivée** : il demande P41.4 et P41.4.6 de la session relief (`Horizon.of`, `TerrainSun.lastDirectSun`, la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone »), sur une autre branche que cette session ne pouvait pas fusionner. En attendant, l'heure se calcule sur le coucher du soleil, et la feuille le dit.
+
+**Limites connues, gardées** (§ 31) :
+- « Je m'en occupe » touché par un autre membre s'affiche au nom du veilleur : la trame n'a qu'une moitié pour la veille.
+- Si Android ferme ToolMap, la position toutes les 5 min ne reprend qu'à la réouverture : ToolMap n'a pas le droit de position « toujours ».
+
+**Dernier commit de code** : cbb9c535 (0.4.723), CI 49735392922 verte, contrôle sur émulateur compris (2 fois « OK: ToolMap started »). L'APK de debug est dans l'artefact `toolmap-debug-apk` de ce run. Les commits suivants ne touchent que le rapport (`[skip ci]`).
+
+**Pièges pour reprendre** :
+- Branche `claude/charming-albattani-nkz5by`, partie de `claude/gifted-bell-dgm6e5`. Garder `.conception-privee`. Plage de versions 0.4.700 à 0.4.799 et d'ADR 190 à 199 (aucun ADR écrit).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug`. Écrire le journal avant le dernier build (la version monte d'elle-même), puis vérifier par `CI=true ./gradlew help`.
+- Tests : `export LC_ALL=C.UTF-8 LANG=C.UTF-8`, sinon les textes accentués échouent.
+- Rendus : `./gradlew :app:testDebugUnitTest --tests '*OutingSceneRenderTest.code*' -Ptoolmap.renders=<dossier>`. Un fichier `theme.txt` contenant « dark 1.3 » dans ce dossier donne le thème sombre avec le texte à 1,3.
+- La CI annule le run précédent de la branche (`cancel-in-progress`) : attendre la fin d'une CI avant de pousser du code ; les commits du rapport seul se poussent en `[skip ci]`.
+- Le moteur des alertes attend maintenant qu'on se soit éloigné de plus de 30 m de la fin avant d'annoncer une arrivée (`AlertEngine.awayFromEnd`).
+- Le chemin du retour se mesure à un seul endroit : `ReturnWay` dans `:core`. Le menu Position, l'heure de demi-tour, « Confier ma sortie » et la ligne suivie doivent continuer à passer par lui.
+- Les essais du veilleur n'envoient jamais rien au vrai serveur de coordination : les tests passent par un faux transport.
