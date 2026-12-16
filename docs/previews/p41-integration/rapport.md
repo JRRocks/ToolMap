@@ -3117,3 +3117,84 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
   sont dans leurs rapports.
 
 Version d'essai 0.4.1218 prête pour l'essai : commit `d909515f`, run « CI » n° 786 vert (contrôle sur émulateur compris).
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur, transmis par la session maître : « Wrap up tout les sous session, nous allons passer
+à 1 seul session. Ne fini pas les projets, écrit juste ou chaqu'un en est. » Rien de nouveau n'est commencé ; la
+version complète n'est pas faite. Aucun travail en cours hors commit : l'arbre de travail est propre.
+
+**Dernier commit de code et sa CI** : `d909515f`, version **0.4.1218**, run « CI » n° 786 **vert**, contrôle sur
+émulateur compris (APK de debug, artefact `toolmap-debug-apk` n° 16987116494, effacé au prochain run d'une autre
+branche). Puis `18da71f4` (rapport et journal, `[skip ci]`) et le commit de cette section (`[skip ci]`). Aucune
+release : `.conception-privee` est à la racine.
+
+**Réuni dans la 0.4.1218** (relevé à l'arrêt, `git merge-base --is-ancestor`) :
+
+| Fonction | Branche | Dernier commit de la branche | Dans la 0.4.1218 |
+|---|---|---|---|
+| pente, avalanche, zone, saison | `claude/modest-albattani-z1ltvt` | `59b3de28` | oui (avec d9456738 et 45fd812d) |
+| baromètre | `claude/laughing-babbage-4z941r` | `d52e49f6` | oui |
+| couverture, zones de quiétude | `claude/epic-cannon-mlnbm6` | `49c50369` | oui (code `f2864ce5`) |
+| soleil, ombre du relief, vue d'ici | `claude/loving-wright-hqyz7u` | `0931253c` | oui (`7b81899e` compris) |
+| demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `854132a2` | oui |
+| SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `7a917cff` | jusqu'à `e685b9b6` ; **pas** `7a917cff`, qui ne change que son rapport (§ 39, `[skip ci]`) : rien de code ne manque |
+| photos des waypoints | `claude/brave-lamport-0fusmm` | `b19588de` | oui |
+| nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | `eacd3bd9` | oui |
+| mise à jour, APK plus léger | `claude/eager-fermi-sh7zkz` | `c930c11f` | oui |
+
+`claude/peaceful-brahmagupta-xv1a4h` (abandonnée) n'a jamais été réunie.
+
+**Raccords faits dans la version d'essai** (pas dans les branches) : légende commune ; panneaux au-dessus de la barre ;
+P41.4.4 à P41.4.6 (ombre du soleil dans la pile) ; P41.6.8 (dernier soleil du relief pour l'heure de demi-tour) ;
+favori fourni « Couverture » (P41.12.11, ADR-170) et « Zones enregistrées » ; vérification de P41.5.4
+(`CoverageUnionTest`) ; D2 et D2 bis (crédits au-dessus des panneaux) ; défauts de réunion décrits aux § 3.1 à § 3.27.
+
+**Commencé et non fini** : rien dans cette branche. Dans les branches, d'après leurs rapports :
+- couverture : P41.12.9 (calage du mode Calculé sur les cartes de l'ARCEP, données injoignables en session cloud) ;
+  P41.12.2 et P41.12.7 : fichier des antennes (`donnees-anfr-<date>`) et cartes de l'ARCEP (`donnees-arcep-<trimestre>`)
+  **à publier seulement avec l'accord de l'utilisateur** (ADR-124, ADR-173) : sans eux, le réseau mobile, et donc le
+  favori « Couverture », ne montre rien de calculé ;
+- interface : les six images du tour guidé attendent l'accord de l'utilisateur ;
+- « Sans réseau » : radio LoRa jamais essayée avec une vraie radio (deux radios MeshCore nécessaires) ;
+- relief : P41.5.3 attendait une capture de l'émulateur à l'essai.
+
+**Ce qui reste pour la version complète** :
+1. relever la dernière ligne du rapport de chaque branche (toutes disent « Code prêt pour l'essai », la pente et la
+   couverture un peu plus haut dans le rapport) et réunir tout commit de code nouveau, CI verte ;
+2. un nouvel essai sur l'émulateur par la session qui reprend : favori « Couverture », « Réseau mobile » ouvert puis
+   changement de thème (D2 bis), position reçue à la police 2,0, R1 (carte ≈ 90 dp plus bas après un changement de
+   thème, non reproduit, piste au § 3.26) ;
+3. un numéro nouveau (0.4.1219 et suivants), puis la liste « Pour l'utilisateur : ce qui a changé depuis la 0.4.1209 »
+   par fonction (§ 7, déjà tenue à jour jusqu'à la 0.4.1218) et la dernière ligne « Version complète prête pour
+   l'essai : 0.4.… ».
+
+**À reporter sur `main`** : la correction de `BackupViewModelTest` (`d909515f`, § 5 point 30) : `previewShown()`
+attend l'aperçu **et** `busy == null` avant `confirm()` (quatre tests) ; code d'avant P41, il échoue au hasard sur une
+machine chargée. Aussi, pour information (§ 3.27) : deux suppressions de favoris au même instant peuvent perdre l'une
+des deux dans `hidden-builtins.txt` (`WorkspaceStore.delete`, code d'avant P41, invisible dans l'interface).
+
+**Pièges pour reprendre** :
+- `version.properties` : plage de la version d'essai 0.4.1200 et suivantes ; à chaque réunion, prendre **la nôtre**
+  (`ours`). Lancer `./gradlew spotlessApply` **seul**, puis `./gradlew check assembleDebug`, puis `CI=true ./gradlew
+  help` avant de pousser. Les tests et `docs/` ne changent pas l'empreinte : un commit de tests seuls garde le numéro.
+- Réunions : `merge` seulement (jamais de rebase ni de push forcé), `git rerere` activé, style `zdiff3`. Une
+  résolution « les deux » peut couper une fonction en deux : relire la fin des blocs. Documents : les deux côtés ;
+  plages d'ADR distinctes.
+- Ne jamais pousser sur les neuf branches, ni sur `main`, ni sur `conception/groupes-hierarchiques`.
+- Un push sur la branche annule le run en cours de la même branche : attendre la fin d'un run avant le push suivant.
+  L'étape « Delete old artifacts » efface l'artefact des autres runs : la dernière ligne du rapport donne le seul qui
+  reste.
+- Les hauteurs de panneaux lues par les crédits passent par `Modifier.onHeightForChrome` (`MapChromeLayout.kt`) :
+  un nouveau panneau de la carte doit l'utiliser, pas `onSizeChanged`, sinon D2 bis revient.
+- Un test qui compte les favoris fournis compte maintenant **trois** (« Rando été », « Rando Hiver », « Couverture »).
+- Nuit rouge : les fenêtres Compose passent par les enveloppes de `ui/theme` (ADR-221) ; un message de l'application
+  passe par `LocalScreenMessage`, jamais par un `Toast`.
+- Moteur natif : rien n'a changé dans `:engine` depuis la réunion ; `EngineParityTest` 16 sur 16.
+- Les journaux de build locaux montrent des refus du proxy pour `tiles.toolmap.local` : c'est l'hôte fictif des
+  tests, sans conséquence.
+- Messages de cette session vers la session maître refusés (session sur l'ordinateur de l'utilisateur) : tout est
+  dans ce rapport et dans `docs/JOURNAL.md`.
+- Commits : identité `JRRocks <314636139+JRRocks@users.noreply.github.com>`, préfixe `[P41]` ; rien de privé.
+
+Arrêt : version d'essai 0.4.1218 (commit `d909515f`, run « CI » n° 786 vert), version complète non faite.
