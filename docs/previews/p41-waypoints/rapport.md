@@ -2080,4 +2080,73 @@ Le guidage (26 a) : Waze reçoit déjà son lien de guidage ; Google Maps recevr
 - **Waypoints 33**, « Ouvrir avec » du membre du groupe et du résultat de recherche : a) **dans leur menu ⋮**
   (`18-membre-d-*`) ; b) en tuile ou en bouton à côté de « Aller vers ».
 
-Question pour l'utilisateur : variante d de « Aller vers ce point » (`img/18-*.png`, « Ouvrir avec » à la place de « Modifier », « Modifier » en tête du menu ⋮) : Waypoints 29 la tuile dit « Ouvrir avec » (recommandée) ou « Ouvrir dans Waze » ; 30 sans application, la tuile reste avec le message (recommandée) ou disparaît ; 31 le centre de la carte garde le point (recommandée) ou donne le guidage ; 32 Google Maps à pied (recommandée) ou en voiture ; 33 « Ouvrir avec » du membre et de la recherche dans leur menu ⋮ (recommandée) ou à côté de « Aller vers ». Waypoints 24 b est codée (0d51147, CI 49641581084 verte sur f7ccb2d).
+### Nouvelle méthode du 16 décembre : tout est codé
+
+L'utilisateur, le 2026-12-16 (transmis par la session maître) : « Changement du plan de travail, arrête de me posé
+systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant par tout les procédés classique
+jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de ce qui a été fait/changer. Je
+testerai sur mon téléphone et t'indiquerai les changements à faire ». Les questions ouvertes prennent la
+recommandation : V3 a (variante d), Waypoints 29 a à 33 a.
+
+Codé dans 78724ce (0.4.926), puis 49998a9 (0.4.927) pour la CI :
+
+- **Fiche d'un waypoint** (variante d, `img/18-d-*.png`) : tuile « Ouvrir avec » à la place de « Modifier » ;
+  « Modifier » en tête du menu ⋮ (Modifier, Partager, Exporter, Masquer, Supprimer). La tuile dit toujours « Ouvrir
+  avec » (29 a) et reste sans application installée (30 a).
+- **« Ouvrir avec »** (ADR-211) : l'application de Réglages ▸ Carte ▸ « Ouvrir les positions avec » s'ouvre
+  directement (27 c) ; sinon la liste du téléphone. Waze reçoit son lien de guidage, Google Maps son lien de
+  navigation à pied (26 a, 32 a), les autres le point. Dans la liste du téléphone, Waze et Google Maps n'apparaissent
+  qu'une fois, avec le guidage. Sans application : le message du point central (30 a). Le centre de la carte garde le
+  point (31 a). Le manifeste déclare Google Maps et son lien, sinon Android 11 et plus ne le laisserait pas voir.
+- **Membre du groupe** : « Ouvrir avec » dans son menu ⋮, au-dessus de « Retirer du groupe », avec sa dernière
+  position (33 a). **Résultat de recherche** : « Ouvrir avec » dans son menu ⋮, sous « Aller vers » (33 a).
+- **Bouton « Nouveau »** de la liste « Traces et waypoints » : replié en (+), il se lit « Nouveau » (TalkBack ne lisait
+  rien, essai de la 0.4.1212). Rien de visible ne change.
+- **CI** : le run 49736224377 (78724ce) a échoué sans défaut du code : caches expirés, Maven Central a répondu 429 au
+  jar Android de Robolectric. Robolectric prend maintenant le miroir de Google, comme Gradle (ADR-212) ; vérifié en
+  vidant son dossier dans la session.
+
+Tests, chacun échoue sans sa correction : `PointLinksTest` (liens), `PointAppsTest` (application retenue, liste sans
+doublon, message, centre inchangé), `TracksScreensTest` (tuile et menu de la fiche), `ShareScreensTest` (menu d'un
+membre), `SearchScreenTest` (menu d'un résultat), `LibraryCreateRenderTest` (bouton replié). `./gradlew check
+assembleDebug` vert.
+
+À voir sur un téléphone seulement : le guidage de Waze et de Google Maps (l'émulateur n'a pas Waze, et Google Maps n'y
+est pas connecté).
+
+La fiche « Position reçue » (session « Sans réseau ») prendra le même appel : `rememberPointGuide()` de
+`map/PointApps.kt`, une tuile « Ouvrir avec » à côté de ses autres tuiles.
+
+## Pour l'utilisateur : ce qui a changé
+
+Ce que vous verrez sur votre téléphone, depuis la version d'avant ces travaux :
+
+- Fiche d'un waypoint : une bande de photos sous le nom ; sans photo, une tuile « Photo ».
+- Ajouter une photo à un waypoint : prendre une photo avec l'appareil du téléphone, ou en choisir dans la galerie.
+- « Direction de la photo » : la direction de la prise de vue, lue à la boussole, dans la photo, ou réglée à la main ;
+  « Garder la direction ».
+- Carte : une petite pastille sur les waypoints qui ont des photos, et un cône dans la direction de chaque photo.
+- Visionneuse : les photos en grand, en les faisant glisser de l'une à l'autre.
+- La carte glisse au-dessus de la fiche d'un waypoint : le point reste visible.
+- « Partager » et « Exporter » un waypoint : avec ses photos (fichier KMZ) ou sans.
+- Groupe : la photo part avec le point envoyé au groupe ; « Garder » garde aussi la photo.
+- Sauvegarde et restauration : les photos des waypoints sont dedans.
+- « Traces et waypoints » : bouton « Nouveau » pour créer un waypoint (à votre position ou au centre de la carte), une
+  trace, un itinéraire ou un dossier ; « Créer dans ce dossier… » depuis le menu d'un dossier.
+- « Stockage hors ligne » : « Effacer une zone… » efface les tuiles d'un cadre que vous tracez sur la carte.
+- « Téléchargements » : « Effacer ses tuiles » d'une zone terminée.
+- Grand texte : les sous-titres des feuilles de photos et de partage se lisent en entier ; dans « Nouveau waypoint »,
+  les boutons passent l'un sous l'autre quand ils ne tiennent pas sur une ligne.
+- Les feuilles « Partager » et « Ajouter une photo » s'ouvrent en entier, plus rien sous la barre de gestes.
+- « Nouveau waypoint » : la précision affichée est celle de la carte (± 5 m), plus des valeurs qui changent.
+- Fiche d'un waypoint : « Ouvrir avec » à la place de « Modifier » ; « Modifier » est en tête du menu ⋮.
+- « Ouvrir avec » d'un waypoint ouvre l'application choisie dans Réglages ▸ Carte ▸ « Ouvrir les positions avec », ou
+  vous laisse choisir ; Waze et Google Maps démarrent le guidage jusqu'au point.
+- Google Maps guide à pied (choix par défaut).
+- La tuile dit « Ouvrir avec » même quand une application est choisie dans les réglages (choix par défaut).
+- Sans application de cartes sur le téléphone, la tuile reste et un message le dit (choix par défaut).
+- « Ouvrir avec » du centre de la carte ne change pas : il montre le point, sans guidage (choix par défaut).
+- « Ouvrir avec » aussi dans le menu ⋮ d'un membre du groupe et d'un résultat de recherche (choix par défaut).
+- Avec TalkBack, le bouton « Nouveau » replié en (+) se lit « Nouveau » (choix par défaut).
+
+Code prêt pour l'essai : P41.14 et P41.15, variante d de « Aller vers ce point », Waypoints 29 a à 33 a, bouton « Nouveau » (49998a9, 0.4.927).
