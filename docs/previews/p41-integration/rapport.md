@@ -61,6 +61,13 @@ La 0.4.1215 n'est pas une nouvelle version d'essai : aucune branche n'y est réu
 l'empreinte des sources. Elle corrige, à la demande de la session maître après l'essai 19, le ⌄ des panneaux : un
 panneau réduit puis rouvert revient tel qu'il était, au même défilement, avec les mêmes parties dépliées (§ 3.24).
 
+La 0.4.1216 suit le changement de méthode demandé par l'utilisateur le 2026-12-16 : plus de question, chaque question
+ouverte prend la recommandation, codée. Elle code les choix par défaut de la 10e page (la pastille « Légende » au coin
+en haut à droite, + et − sous elle, les titres des bandes qui rapetissent) et un seul turquoise fort en thème clair ;
+elle réunit le relief (l'ombre gardée pendant la lecture ▶, Soleil 23 A), la pente (chiffres des massifs attachés à la
+carte, « Zone du calque » sur un écran étroit), et les rapports de la mise à jour et de « Sans réseau » ; elle fait le
+raccord P41.4.6 du relief (§ 3.25). Ce qui a changé pour l'utilisateur depuis la 0.4.1209 : § 7.
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -1463,6 +1470,159 @@ réponses de la 10e page (CI de chaque commit à vérifier avant de le réunir, 
   paramètre `followsMap` de `13f3515e`, § 3.23), en plus du journal et de `version.properties` ;
 - « Sans réseau » `7d864593` : un rapport (`[skip ci]`).
 
+### 3.25 Nouvelle méthode : les choix par défaut codés ; relief, pente, mise à jour, « Sans réseau » et interface réunis (0.4.1216)
+
+Message de la session maître, le 2026-12-16 :
+
+> « Changement de méthode, demandé par l'utilisateur le 2026-12-16. Ses mots exacts : « Changement du plan de
+> travail, arrête de me posé systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant
+> par tout les procédés classique jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de
+> ce qui a été fait/changer. Je testerai sur mon téléphone et t'indiquerai les changements à faire »
+>
+> Pour toi, dès maintenant :
+> 1. Code tout ce qui reste de tes tâches, jusqu'au bout, sans attendre de réponse de l'utilisateur.
+> 2. Chaque question ouverte (dans ton rapport ou sur une page de choix) prend ta recommandation, et tu la codes. Plus
+>    de question à l'utilisateur, plus d'aperçu à faire valider avant de coder. Ce qui a déjà été validé reste tel
+>    quel.
+> 3. Le procédé habituel ne change pas : pour chaque correction, un test qui échoue puis passe ; ./gradlew check vert ;
+>    CI verte, contrôle sur émulateur compris ; rapport à jour. Je passe ensuite le tout sur l'émulateur du poste et je
+>    te renvoie les défauts.
+> 4. Ajoute à la fin de ton rapport une section « Pour l'utilisateur : ce qui a changé » : en français courant, une
+>    ligne par chose qu'il verra ou pourra essayer sur son téléphone, sans code. Marque « (choix par défaut) » chaque
+>    point décidé par ta recommandation, pour qu'il sache quoi regarder.
+> 5. Toujours rien de public : ta branche reste privée, aucune release, aucune donnée publiée sur le dépôt public sans
+>    l'accord de l'utilisateur.
+> 6. Quand tout est fini, la dernière ligne de ton rapport dit « Code prêt pour l'essai : … ».
+>
+> Pour la version d'essai en particulier :
+> - Tes questions de la 10e page prennent tes recommandations : V1 a (pastille « Légende » au coin en haut à droite,
+>   comme dessinée) ; 12 a (+ et − à côté des boîtes, sous la pastille) ; 13 a (pastille sous les boîtes, à droite,
+>   quand elle ne tient pas à côté) ; 14 a (garder ainsi : le ✕ du bandeau le range dans la pastille) ; 15 a (le titre
+>   rapetisse juste ce qu'il faut pour tenir sur sa ligne). Les trois turquoises du thème clair (ton § 5, point 22) :
+>   ta recommandation.
+> - Réunis chaque branche dès que son rapport dit « Code prêt pour l'essai » et que sa CI est verte, sans attendre mon
+>   signal. Le relief ea577c65 est prêt dès maintenant (rapport § 47). Selon ce rapport, followsMap (ton commit
+>   13f3515e) et le test thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows n'ont plus d'objet : retire-les en
+>   réunissant. Prends la pente (d9456738, 45fd812d) quand son rapport dira « Code prêt », puis les autres sessions à
+>   mesure.
+> - Quand les neuf fonctions sont prêtes […], construis la version complète, CI verte. Écris ensuite dans ton rapport
+>   la liste « Pour l'utilisateur : ce qui a changé depuis la 0.4.1209 », réunie à partir des rapports des sessions,
+>   une section par fonction, avec les « (choix par défaut) » […]. La dernière ligne de ton rapport dit alors
+>   « Version complète prête pour l'essai : 0.4.… ».
+> - Une version intermédiaire que tu veux faire essayer avant : même dernière ligne, avec « Version d'essai … prête ». »
+
+Puis, le même jour :
+
+> « Relief prêt : 7b81899e (0.4.636, CI 49734563605 verte, rapport § 48, « Code prêt pour l'essai »), Soleil 23 A
+> codé, plus aucune question ouverte. Selon son rapport, trois raccords se font seulement à la réunion, donc chez toi :
+> - P41.4.4 et P41.4.5 : « Ombre du soleil » dans la pile des calques, le catalogue et le favori « Couverture » (ses
+>   pièces sont prêtes) ;
+> - P41.4.6 : la case « Altitudes (soleil, vue) » cochée aussi avec « Heure de demi-tour » (avec la branche de la
+>   sortie) ;
+> - P41.5.4 : dépend de P41.12.
+> Fais-les en réunissant, avec les tests habituels, et mets-les dans la liste « Pour l'utilisateur ». »
+
+La 0.4.1216 est une version intermédiaire : elle réunit les branches prêtes à 07:15 UTC, avec les choix par défaut et
+les raccords. La couverture, la sortie et les photos codent encore ce qui leur reste (§ 3.25, « Ce qui attend »).
+
+**Commits réunis** (dans cet ordre, par-dessus `711f6dc5`, la 0.4.1215 ; CI verte de chaque commit vérifiée par
+`gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Avant (0.4.1215) | Réuni dans la 0.4.1216 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| relief (`loving-wright`) | `de50e127` (`9fd21b52`) | `cf9f9e90` : `ea577c65` (l'ombre gardée jusqu'à la suivante, `ShadowSwap`) et son rapport § 47 (`[skip ci]`) | 762 | `7cbc5bec` | `MapController.kt`, journal, `version.properties` |
+| mise à jour (`eager-fermi`) | `b98ab49f` | `c930c11f` : rapport, choix par défaut et « Pour l'utilisateur » (documents seuls) | 767 | `6c0a92be` | `version.properties` |
+| « Sans réseau » (`sleepy-edison`) | `525b7adb` | `7d864593` : rapport § 36, « Code prêt pour l'essai » (documents seuls, `[skip ci]`) | 759 (`525b7adb`) | `f8e07b17` | aucun |
+| relief (`loving-wright`) | `cf9f9e90` | `0931253c` : `7b81899e` (rangée du jour resserrée, Soleil 23 A) et son rapport § 48 (`[skip ci]`) | 768 | `e0d0613b` | journal, `version.properties` |
+| pente (`modest-albattani`) | `019f5fad` | `59b3de28` : `d9456738` (chiffres des massifs attachés à la carte quand elle glisse), `45fd812d` (noms des onglets de « Zone du calque » entiers sur un écran étroit), `59b3de28` (« appliqué tout de suite » sous Dedans \| Dehors quand la place manque) | 763, 772 (le 761 de `d9456738` annulé par le push suivant) | `a1cd7d7b` | `ZoneSheet.kt`, journal, `version.properties` |
+INTERFACE_ROW
+
+**Le relief `ea577c65` et `followsMap`.** Avec `ea577c65`, une ombre demandée pour une autre heure que celle que la
+carte montre n'est plus abandonnée : `ReliefTiles` n'a plus `show` ni `giveUpIfStale`. Pendant la lecture ▶, la carte
+garde l'ombre de l'heure d'avant jusqu'à ce que celle de l'heure suivante soit chargée (`ShadowSwap`, `ReliefLayers`
+et `MapController` : deux calques d'ombre, le nouveau chargé à une opacité de 0,01, montré quand la carte est au
+repos). L'image de « Ombre du soleil » dans « Cartes disponibles » ne peut donc plus être abandonnée : le paramètre
+`followsMap` (`13f3515e`, § 3.23), l'en-tête `ReliefTiles.PICTURE_HEADER`, `thumbnailRequest` et les deux tests qui
+les vérifiaient sont retirés (`9569a210`, `git revert` de `13f3515e`, sans conflit). Le run 764 rouge de la 0.4.1215
+venait d'un test que `ea577c65` corrigeait déjà ; la version d'essai en avait repris les deux lignes (`d8ee98a1`) :
+la fusion les retrouve telles quelles.
+
+Conflit de la fusion du relief (`7cbc5bec`) : `MapController.attach`, où « Sans réseau » (`525b7adb`) pose ses
+écouteurs de la carte (les fantômes du cadrage, retirés quand la carte est au repos) et le relief les siens (l'ombre
+suivante montrée quand ses tuiles sont chargées). Les quatre écouteurs sont gardés, chacun avec son propre état ;
+`revealShadow` lit le style par `liveStyle`, la règle de la version d'essai (une carte refaite pendant la lecture ne
+garde pas un style mort).
+
+Conflit de la fusion de la pente (`a1cd7d7b`) : `LayerZoneSheet` (`ZoneSheet.kt`), où la version d'essai a mis le
+contenu sous la bande dans `FoldableContent` (⌄, réponse 9 a, § 3.24) et où la pente a remplacé la rangée
+Dedans | Dehors écrite sur place par `InsideRow` (`59b3de28`). Le contenu réductible de la version d'essai est gardé,
+avec `InsideRow` à la place de l'ancienne rangée ; le reste du contenu est le même des deux côtés.
+
+**Les choix par défaut de la 10e page** (`2253c32d`, recommandations du § 4 ; rendus du code comparés aux aperçus
+dessinés, identiques au pixel sauf le titre des bandes à × 1,3, voir plus bas) :
+
+| Question | Choix par défaut | Ce que fait le code |
+|---|---|---|
+| V1 et 12 | a | La pastille « Légende » passe au coin en haut à droite, sur la ligne de la première boîte, comme dessinée (`img/legende-haut-droite-carte-proposee.jpg`) ; sous la pastille d'enregistrement quand elle est là, alignée à droite. Un panneau de la carte ouvert, + et − (la boussole, ⇄) restent à côté des boîtes, sous ce qui est au coin (`ChromePlacement.endRoom`) : le panneau perd 42 dp au texte × 1 et 46 dp au texte × 1,3 |
+| 13 | a | Quand la pastille ne tient pas à côté des boîtes (320 dp ; degrés, minutes, secondes sur 360 dp au texte × 1,3), elle passe sous elles, à droite, comme la pastille d'enregistrement |
+| 14 | a | Rien ne change : le ✕ du bandeau du risque le range dans la pastille « Légende » et rend la place au panneau |
+| 15 | a | Le titre d'une bande à ⌄ rapetisse juste ce qu'il faut pour tenir sur sa ligne, jamais plus grand que la taille choisie dans Android ; un titre qui tient garde sa taille |
+
+`MapTopParts` (`MapChromeLayout.kt`) reprend du `MapScreen` la disposition du haut de la carte (boîtes, panneaux,
+coin) pour qu'elle se teste avec les vrais composants. Tests nouveaux, rouges avec la disposition d'avant (7 sur 10),
+verts après : `LegendCornerTest` (7 : la pastille au coin sur la ligne des boîtes, 411 dp et 360 dp × 1,3 ; sous la
+pastille d'enregistrement ; sous les boîtes à droite sur 320 dp et en d° m′ s″ ; + et − sous la pastille, panneau
+ouvert ; rien au coin), `BandTitleTest` (3 : « Enregistrer une zone » entier sur 320 dp × 1,3, à plus de 90 % de sa
+place, bande de même hauteur ; un titre court garde sa taille ; sans ⌄, « … »).
+
+**Défaut trouvé en comparant le code aux aperçus, corrigé (`03c4bc88`) : le titre qui tient rapetissait un peu.** À
+× 1,3, les titres des bandes à ⌄ sortaient environ 1 % plus petits que dans l'aperçu, même quand ils tenaient
+(« Conditions d'affichage » sur 411 dp). La réduction de Compose (`TextAutoSize.StepBased`) compte ses pas depuis la
+plus petite taille, en pixels ; avec les grandes tailles de texte d'Android 14, mises à l'échelle moins qu'en
+proportion, son dernier pas tombe un peu sous la taille choisie. `ShrinkToFit` (`ui/ShrinkToFit.kt`) garde la taille
+du style quand le texte tient, sinon descend par pas de 0,25 sp depuis elle, jusqu'à 6 sp (« … » en dessous). Il sert
+aussi aux chiffres de « Traces et waypoints » (réponse 8 b), qui tenaient déjà aux tailles essayées. Tests :
+`BandTitleTest` « a title that holds keeps the size chosen in Android, whatever the text size » (7 tailles de texte,
+de × 0,85 à × 2) rouge avant (× 1,3 : 146,5 px au lieu de 148,5), vert après ; `TopBarSubtitleTest`, la même
+vérification pour les chiffres. Rendus refaits : la bande de « Conditions d'affichage » sur 411 dp × 1,3 est de nouveau
+identique à l'aperçu.
+
+**Les trois turquoises du thème clair** (§ 5, point 22 ; `e2af12b3`, choix par défaut) : il en reste deux.
+- #0B5B57 reste celui du texte des puces choisies, que reprend la pastille de valeur (réponse « Pente 34 » b, validée :
+  « texte et crayon foncés ») ;
+- le turquoise fort des chiffres blancs sur disque et des liens passe de #107A76 à #107875 (vert −2, bleu −1 : la
+  différence ne se voit pas) : 5,30:1 sur blanc, 4,55:1 sur le gris des encadrés ; le lien de l'exemple d'alerte par
+  SMS, qui avait son propre turquoise pour ce gris, prend celui du thème ;
+- thème sombre inchangé (#5CC9C2).
+
+Test : `TurquoiseTest` (4), rouge avant (4,44:1 sur le gris des encadrés ; le lien d'une autre couleur), vert après.
+
+**Raccords du relief** (message de la session maître, rapport du relief § 48) :
+- **P41.4.6, fait (`312d84d0`)** : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » est cochée d'office
+  aussi quand « Heure de demi-tour » est allumée (choix 17 A de la sortie : son dernier soleil derrière les crêtes lit
+  ces altitudes hors ligne ; spec de la sortie, spec du relief § 9), et reste décochable. Test :
+  `MapsViewModelTest` « Altitudes soleil vue is checked too while the turnaround time is on, and can still be
+  unchecked », rouge avant (« checked with the turnaround time »), vert après ;
+- **P41.4.4 et P41.4.5, déjà faits pour la pile et le catalogue** (0.4.1206, § 3.14 : ligne « Ombre du soleil » au
+  catalogue dans « Données ouvertes », l'ombre de maintenant dans la pile au pas de 5 minutes, « Altitudes manquantes
+  ici » de la légende, image de la ligne). **Reste le favori « Couverture »** : il n'existe encore dans aucun fichier
+  de code (P41.12.11, tâche de la couverture, qui code encore). Quand il arrivera, la version d'essai y mettra
+  l'ombre du soleil (source `relief-shadow`), et la pile lui donnera d'elle-même l'ombre de maintenant ;
+- **P41.5.4, attend P41.12** : la couverture calcule déjà le réseau sur la brique d'horizon du relief, avec sa propre
+  hauteur d'antenne et sa réfraction radio (`RadioHorizon`, `CoverageScan` : chaque calque garde le meilleur écart
+  des antennes qui l'atteignent). Le stockage par antenne et le moteur natif sont encore à faire dans sa branche
+  (P41.12.4). À la réunion de sa version prête, la version d'essai vérifiera les critères de P41.5.4 (l'union vaut le
+  maximum des dégagements ; coût mesuré pour 10 antennes à 20 km) et ajoutera ce qui manque.
+
+**Ce qui attend** (relevé à 07:15 UTC) :
+- couverture `b4dead7d` : « Calcul du réseau mobile » dans les Téléchargements, âge des données, « Données
+  ouvertes » du Stockage ; run 773 en cours, rapport pas encore « Code prêt » ;
+- sortie `cbb9c535` : « Suivre la trace en cours » (retour au départ, plus d'arrivée annoncée au premier point) ; run
+  770 en cours, rapport pas encore « Code prêt » ;
+- photos `49998a9b` : « Ouvrir avec » une autre application dans la fiche du waypoint ; le run 771 de `78724ced` était
+  rouge, le 775 est en cours ; son rapport finit par une question (variante d) ;
+- baromètre `d52e49f6` : réuni depuis la 0.4.1206, rapport « Code prêt » ; pas encore de liste « Pour l'utilisateur ».
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -2491,4 +2651,89 @@ Version 0.4.1215 (⌄ des panneaux, § 3.24 ; aucune branche réunie de nouveau)
 - pas d'émulateur dans la session cloud : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande,
   et « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert, reviennent à l'essai de la session maître.
 
-Code prêt pour l'essai : version 0.4.1214, commit 4d3196ca, run « CI » n° 760 vert (contrôle sur émulateur compris).
+VERIF1216
+
+## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
+
+Ce que vous verrez ou pourrez essayer sur votre téléphone avec la version d'essai 0.4.1216, par rapport à la 0.4.1209.
+Une ligne marquée « (choix par défaut) » a été décidée sans votre réponse, sur la recommandation de la session qui
+l'a codée : c'est elle qu'il faut regarder en premier. Les listes complètes de chaque fonction sont dans le rapport de
+sa session (« Pour l'utilisateur : ce qui a changé »).
+
+**Partout sur la carte (version d'essai)**
+- La pastille « Légende » est au coin en haut à droite, sur la ligne de la position, comme dans l'aperçu (choix par
+  défaut).
+- Avec l'enregistrement d'une trace, elle se met sous la pastille de l'enregistrement (choix par défaut).
+- Sur un écran étroit, ou avec la position en degrés, minutes, secondes et un texte agrandi, elle passe sous la
+  position, toujours à droite (choix par défaut).
+- Un panneau de la carte ouvert, + et − (et la boussole) restent à côté de la position, sous la pastille « Légende »
+  (choix par défaut).
+- Le bandeau du risque d'avalanche et un panneau ouverts ensemble sur un petit écran : le ✕ du bandeau le range dans
+  la pastille « Légende » et rend la place au panneau, comme aujourd'hui (choix par défaut).
+- Le titre d'un panneau qui ne tient pas sur sa ligne avec un texte agrandi rapetisse juste ce qu'il faut, au lieu de
+  finir par « … » ; un titre qui tient garde sa taille (choix par défaut).
+- Le ⌄ d'un panneau, à côté du ✕, le réduit à sa bande de titre sans le fermer ; un toucher sur la bande, ou ⌃, le
+  rouvre tel qu'il était (même endroit dans la liste, mêmes parties dépliées, même recherche). Cela vaut pour les
+  douze panneaux de la carte.
+- Aucun panneau ne passe plus sous les pastilles du haut, même sur un petit écran avec un texte agrandi : le panneau
+  rapetisse, et + et − se placent à côté des pastilles quand il y a la place.
+- « La carte suit » (panneau « Positionnement ») : les quatre boutons ne sont plus coupés avec un texte agrandi ; ils
+  passent sur deux rangées quand les mots ne tiennent plus sur une.
+- « Traces et waypoints » : les nombres sous le titre rapetissent pour rester sur une ligne.
+- En thème clair, un seul turquoise foncé pour les chiffres dans les ronds et les liens (choix par défaut) ; la
+  pastille de valeur (« dès 35° ») garde son vert foncé.
+- Les crédits des cartes restent au-dessus d'une feuille ouverte, dès son ouverture.
+- Après un changement de thème ou de taille du texte, la carte reste où elle était, sans glisser.
+
+**Pente, avalanche, zone et saison**
+- Sous les barres d'altitude et de pente, « centre 1854 m » passe sous le repère quand la place manque.
+- La pastille de valeur (« toutes », « dès 35° ») est en vert foncé en thème clair, texte et crayon compris.
+- Le ✕ du bandeau du risque le range dans la pastille « Légende ».
+- Avec un texte agrandi, l'avertissement du bandeau n'est plus coupé.
+- Les chiffres des massifs restent sur leur massif quand la carte glisse pour un outil (Itinéraire, Mesure, Soleil et
+  vue).
+- « Zone du calque » : sur un écran étroit avec un texte agrandi, « appliqué tout de suite » passe sous Dedans |
+  Dehors au lieu d'être coupé (choix par défaut).
+- « Zone du calque » : avec un texte deux fois plus grand, les noms des onglets Pays, Massif, Croquis sont un peu
+  réduits pour rester entiers (choix par défaut).
+
+**Soleil, ombre du relief, vue d'ici**
+- ▶ fait défiler la journée dans « Soleil et vue », une minute par seconde ; ‖ l'arrête ; il s'arrête seul au coucher.
+- Pendant le défilement, l'ombre de l'heure d'avant reste à l'écran jusqu'à ce que la suivante soit prête : la carte ne
+  se vide plus entre deux pas, et le téléphone ne manque plus de mémoire.
+- « Maintenant » devient un bouton rond ↻.
+- Les directions du soleil s'écrivent avec les lettres de l'application (SSW, SW, W…).
+- Une heure dorée cachée par le relief s'écrit en gris foncé avec « caché ».
+- La date entière ne recouvre plus les flèches ‹ › sur un petit écran ; sous le curseur, « 24:00 » cède la place à
+  l'heure du coucher.
+- La rangée du jour est un peu plus serrée : ▶ a la taille des flèches, et « 30 septembre » tient sur un petit écran
+  avec un texte agrandi (choix par défaut).
+- « Enregistrer une zone » : la case « Altitudes (soleil, vue) » est cochée aussi quand « Heure de demi-tour » est
+  allumée, et reste décochable.
+
+**Couverture mobile et zones de quiétude**
+- La barre des mois d'une zone de quiétude est en vert foncé, lettres blanches.
+- Le bord du bouton de l'opérateur est plus visible.
+- Quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés, l'encart le dit et propose
+  « Réessayer ».
+- Le nom d'une zone s'écrit en entier ; le titre des fiches de « Cartes et calques » passe sur deux lignes au plus.
+
+**Demi-tour, même chemin, veilleur**
+- Le texte du réglage dit ce qui se passe après une pause.
+- Pendant le retour, la feuille propose « Retour au départ ».
+
+**SMS, position reçue, radios LoRa**
+- La feuille « Position reçue » s'ouvre à pleine hauteur, avec des tuiles de même taille et des icônes alignées.
+- La carte cadre la position reçue dans la place laissée par la feuille ; le point reçu n'est jamais sous les
+  pastilles.
+- Ce cadrage arrête le suivi de votre position, comme un glissé de la carte.
+- En thème clair, les pastilles numérotées, les marqueurs de la carte et le lien du SMS sont d'un turquoise plus foncé.
+
+**Photos des waypoints**
+- « Nouveau waypoint » : avec un texte agrandi, les boutons se placent l'un sous l'autre.
+
+**Mode nuit rouge, tuto guidé ; mise à jour ; baromètre**
+- Rien de nouveau à voir depuis la 0.4.1209 : leurs sessions ont fini leur code avant elle. Leurs listes complètes
+  sont dans leurs rapports.
+
+LASTLINE

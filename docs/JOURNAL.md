@@ -20,6 +20,39 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1216) — [P41] Changement de méthode : choix par défaut de la 10e page codés (« Légende » au coin en haut à droite, + et − sous elle, titres des bandes qui rapetissent), un seul turquoise fort ; relief, pente, mise à jour et « Sans réseau » réunis ; « Altitudes (soleil, vue) » cochée avec « Heure de demi-tour » (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `711f6dc5` (0.4.1215, run 765 vert) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.25 : changement de méthode demandé par l'utilisateur (« code jusqu'à la fin […] Délivre moi une version debuggable avec la liste de ce qui a été fait/changer ») ; chaque question ouverte prend la recommandation, codée ; réunir chaque branche dès que son rapport dit « Code prêt pour l'essai » et que sa CI est verte ; raccords du relief P41.4.4 à P41.4.6 et P41.5.4 à la réunion.
+- **Copies** (relevé à 07:40 UTC ; commit de chaque branche réuni, CI verte de son code vérifiée) :
+
+  | Fonction | Branche | Commit réuni | Run vert du code |
+  |---|---|---|---|
+  | pente, avalanche, zone et saison | `claude/modest-albattani-z1ltvt` | `59b3de28` (nouveau) | 772 |
+  | baromètre | `claude/laughing-babbage-4z941r` | `d52e49f6` (inchangé) | — (déjà réuni) |
+  | couverture et zones de quiétude | `claude/epic-cannon-mlnbm6` | `f694642c` (inchangé ; `b4dead7d` et `49a3f67c` pas annoncés prêts) | — |
+  | soleil, ombre, vue d'ici | `claude/loving-wright-hqyz7u` | `0931253c` (nouveau ; code `7b81899e`) | 762, 768 |
+  | demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `25b18505` (inchangé ; `cbb9c535` vert, pas annoncé prêt) | — |
+  | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `7d864593` (nouveau, documents ; code `525b7adb`) | 759 |
+  | photos des waypoints | `claude/brave-lamport-0fusmm` | `3530c1ea` (inchangé ; le rapport finit par une question) | — |
+  | mode nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | INTERFACE_JOURNAL | — |
+  | mise à jour, APK plus léger | `claude/eager-fermi-sh7zkz` | `c930c11f` (nouveau, documents) | 767 |
+
+  `conception/groupes-hierarchiques` : rien de nouveau à réunir.
+- **Réalisé** :
+  - `followsMap` et son test retirés (`9569a210`, `git revert` de `13f3515e`) : sans objet depuis `ea577c65` ;
+  - relief `cf9f9e90` (`ea577c65`) réuni (`7cbc5bec`), conflit de `MapController.attach` : les écouteurs de « Sans réseau » et du relief gardés tous ;
+  - choix par défaut V1 a, 12 a, 13 a, 14 a, 15 a (`2253c32d`) : `MapTopParts` et `ChromePlacement.endRoom` (`MapChromeLayout.kt`), la pastille « Légende » au coin en haut à droite, + et − sous elle, sous les boîtes à droite quand elle n'y tient pas ; titres des bandes à ⌄ qui rapetissent ;
+  - choix par défaut du point 22 (`e2af12b3`) : un seul turquoise fort en thème clair, #107875 ;
+  - défaut trouvé en comparant le code aux aperçus (`03c4bc88`) : à × 1,3, un titre de bande qui tient sortait 1 % plus petit (pas de `TextAutoSize.StepBased` comptés depuis la plus petite taille, en pixels) ; `ShrinkToFit` (`ui/ShrinkToFit.kt`) garde la taille du style quand le texte tient, sinon descend par pas de 0,25 sp ; utilisé aussi par le sous-titre de « Traces et waypoints » ;
+  - mise à jour `c930c11f` (`6c0a92be`), « Sans réseau » `7d864593` (`f8e07b17`), relief `0931253c` (`e0d0613b`, Soleil 23 A) et pente `59b3de28` (`a1cd7d7b`, conflit de `ZoneSheet.kt` : `InsideRow` de la pente dans le `FoldableContent` de la version d'essai) réunis ;
+  - P41.4.6 (`312d84d0`) : « Altitudes (soleil, vue) » d'« Enregistrer une zone » cochée aussi quand « Heure de demi-tour » est allumée (choix 17 A de la sortie), décochable ;
+  - P41.4.4 et P41.4.5 : pile et catalogue faits depuis la 0.4.1206 ; le favori « Couverture » n'existe pas encore (P41.12.11, couverture) : § 5, point 27 ; P41.5.4 attend P41.12.4 ;
+  - rapport : introduction, § 3.25, § 4 (choix par défaut des questions 12 à 15), § 5 (points 22, 24, 27), § 6, § 7 « Pour l'utilisateur : ce qui a changé depuis la 0.4.1209 », dernière ligne.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+TESTS
+- **Prochaine étape recommandée** : la session maître passe la 0.4.1216 sur l'émulateur du poste ; la version d'essai réunit chaque branche dès que son rapport dit « Code prêt pour l'essai » (couverture, sortie, photos, « Sans réseau » P41.11) ; à la réunion de la couverture, le favori « Couverture » avec l'ombre du soleil (P41.4.4) et les critères de P41.5.4 ; quand les neuf fonctions sont prêtes, la version complète.
+
 ## 2026-12-16 — Version d'essai P41 (0.4.1215) — [P41] ⌄ des panneaux : un panneau réduit puis rouvert revient tel qu'il était (même défilement, mêmes parties dépliées, même recherche) ; aucune branche réunie de nouveau (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `aebeb8c0` (0.4.1214 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : message de la session maître du 2026-12-16, mot pour mot au rapport, § 3.24 : « Essai de la 0.4.1212 sur l'émulateur (run 19) : deux défauts du ⌄ des panneaux (réponse 9 a), à corriger sur ta branche pour la prochaine version d'essai. 1. « Imprimer à l'échelle » : défilé dans le panneau, replié par ⌄ puis rouvert (par la bande ou par ⌃), il revient en haut. […] 2. « Enregistrer une zone » : sa partie « Données » dépliée, replié puis rouvert, il revient avec « Données » repliée […]. Pour chacun : un test qui échoue avec le code actuel puis passe, la correction, CI verte. Rien de visible ne change par rapport à l'aperçu validé : pas d'aperçu. Ne refais pas la version d'essai pour autant : elle attend toujours les réponses de la 10e page, et ces corrections y entreront. »
