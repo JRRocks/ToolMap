@@ -27,7 +27,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * « Recherche » since P29.10 (« Équerre »): the field and its cross, the state in cards under it (« Réessayer » when a
@@ -96,6 +98,16 @@ class SearchScreenTest {
         rule.onAllNodesWithText("Voir sur la carte").assertCountEquals(1)
         rule.onAllNodesWithText("Aller vers").assertCountEquals(1)
         rule.onAllNodesWithText("Enregistrer comme waypoint").assertCountEquals(0)
+        // « Ouvrir avec » under « Aller vers » (Waypoints 33 a); no app on this phone: the message of the centre point.
+        val go = rule.onNodeWithText("Aller vers").fetchSemanticsNode().boundsInRoot
+        val open = rule.onNodeWithText("Ouvrir avec").fetchSemanticsNode().boundsInRoot
+        assertTrue(go.bottom <= open.top, "« Ouvrir avec » under « Aller vers »: $go, $open")
+        rule.onNodeWithText("Ouvrir avec").performClick()
+        rule.waitForIdle()
+        assertEquals(
+            "Aucune application ne sait ouvrir une position sur ce téléphone.",
+            ShadowToast.getTextOfLatestToast(),
+        )
     }
 
     @Test

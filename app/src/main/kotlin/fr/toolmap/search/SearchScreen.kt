@@ -64,6 +64,8 @@ import fr.toolmap.core.track.Geodesy
 import fr.toolmap.data.search.GeocodeFailure
 import fr.toolmap.data.search.ProviderFailure
 import fr.toolmap.draw.RouteIcons
+import fr.toolmap.map.MenuIcons
+import fr.toolmap.map.rememberPointGuide
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.GroupBlock
@@ -276,6 +278,7 @@ private fun ResultRow(
 ) {
     val fmt = LocalFormats.current
     var menu by remember { mutableStateOf(false) }
+    val openGuided = rememberPointGuide()
     val title =
         if (result.source == SearchSource.COORDINATES) fmt.position(result.lat, result.lon).text else result.title
     val kind =
@@ -369,6 +372,15 @@ private fun ResultRow(
                     onClick = {
                         menu = false
                         onGoTo(result)
+                    },
+                )
+                // « Ouvrir avec » (Waypoints 33 a): the place to another app, with the guidance.
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.point_open_with)) },
+                    leadingIcon = { Icon(MenuIcons.OpenWith, contentDescription = null) },
+                    onClick = {
+                        menu = false
+                        openGuided(result.lat, result.lon)
                     },
                 )
                 if (result.source != SearchSource.LIBRARY) {

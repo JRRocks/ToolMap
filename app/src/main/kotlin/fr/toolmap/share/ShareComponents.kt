@@ -66,6 +66,7 @@ import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.map.ActionTile
 import fr.toolmap.map.ActionTiles
+import fr.toolmap.map.rememberPointGuide
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.p2p.QrCodes
 import fr.toolmap.p2p.QrMatrix
@@ -247,6 +248,7 @@ fun MemberSheet(
     val fix = member.fix
     var menu by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
+    val openGuided = rememberPointGuide()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
@@ -277,6 +279,16 @@ fun MemberSheet(
                             )
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            // « Ouvrir avec » (Waypoints 33 a): its last position to another app, with the guidance.
+                            if (fix != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.point_open_with)) },
+                                    onClick = {
+                                        menu = false
+                                        openGuided(fix.lat, fix.lon)
+                                    },
+                                )
+                            }
                             DropdownMenuItem(
                                 text = {
                                     Text(stringResource(R.string.share_remove), color = MaterialTheme.colorScheme.error)

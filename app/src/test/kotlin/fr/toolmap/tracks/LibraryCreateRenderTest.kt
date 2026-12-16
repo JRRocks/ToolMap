@@ -10,9 +10,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -85,6 +87,16 @@ class LibraryCreateRenderTest {
         rule.onRoot().performTouchInput { swipeUp() }
         rule.waitForIdle()
         save(out, "library-new-folded")
+    }
+
+    /** Folded into (+), the button is still read « Nouveau » (run 19 of the trial of 0.4.1212: TalkBack read nothing). */
+    @Test
+    fun `the folded button is read Nouveau`() {
+        showLibrary(more = 8)
+        rule.onAllNodesWithContentDescription("Nouveau", useUnmergedTree = true).assertCountEquals(0)
+        rule.onRoot().performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Nouveau", useUnmergedTree = true).assertExists()
     }
 
     @Test

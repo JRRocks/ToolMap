@@ -40,6 +40,12 @@
             <data android:scheme="geo" />
         </intent>
         <package android:name="com.waze" />
+        <!-- Google Maps and its guidance link, for « Ouvrir avec » of the sheets (Waypoints 26 a, ADR-211). -->
+        <package android:name="com.google.android.apps.maps" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="google.navigation" />
+        </intent>
         <!-- BRouter: routing of the computed routes through its service (P19, ADR-064). -->
         <package android:name="btools.routingapp" />
     </queries>
