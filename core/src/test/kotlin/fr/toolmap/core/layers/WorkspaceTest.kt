@@ -1,5 +1,8 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.avalanche.RiskLayer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -194,12 +197,36 @@ class WorkspaceTest {
     }
 
     @Test
-    fun `the shipped favorites are Rando été and Rando Hiver, built in with layers and distinct ids`() {
+    fun `the shipped favorites are Rando été, Rando Hiver and Couverture, built in with layers and distinct ids`() {
         val all = Workspaces.builtin
         assertTrue(all.all { it.isBuiltin && it.layers.isNotEmpty() })
         assertEquals(all.size, all.map { it.id }.toSet().size)
-        // ADR-069: only the author's two setups are shipped; ADR-107 renamed them under their first ids.
-        assertEquals(listOf("Rando été", "Rando Hiver"), all.map { it.name })
-        assertEquals(listOf("builtin-rando-multizoom", "builtin-sortie-ski"), all.map { it.id })
+        // ADR-107 renamed the author's two setups under their first ids; ADR-170 adds « Couverture » after them.
+        assertEquals(listOf("Rando été", "Rando Hiver", "Couverture"), all.map { it.name })
+        assertEquals(listOf("builtin-rando-multizoom", "builtin-sortie-ski", "builtin-couverture"), all.map { it.id })
+    }
+
+    @Test
+    fun `Couverture stacks OpenStreetMap, the network in Produit, the risk, the quiet zones and the sun shadow`() {
+        // Spec calques-donnees.md § 3.7, ADR-170: from the bottom of the stack up, the order it starts with.
+        val couverture = Workspaces.couverture
+        assertEquals(
+            listOf("osm", DataSet.NETWORK.sourceId, RiskLayer.SOURCE_ID, DataSet.QUIET_ZONES.sourceId, "relief-shadow"),
+            couverture.layers.map { it.sourceId },
+        )
+        assertEquals(DataLegend.SUN_SOURCE_ID, couverture.layers.last().sourceId)
+        couverture.layers.forEach { layer ->
+            assertTrue(layer.visible)
+            assertEquals(1f, layer.opacity)
+            // The settings the table gives are the defaults of each layer: nothing written in the favorite.
+            assertEquals(null, layer.dataParams)
+            assertEquals(null, layer.displayMinZoom)
+            assertEquals(null, layer.displayMinElevation)
+            assertEquals(if (layer.sourceId == DataSet.NETWORK.sourceId) BlendMode.MULTIPLY else BlendMode.NORMAL, layer.blend)
+        }
+        // Applied, it gives the five layers in that order, the network as a layer just added from the catalogue.
+        val stack = couverture.toStack { true }.stack
+        assertEquals(couverture.layers.map { it.sourceId }, stack.layers.map { it.sourceId })
+        assertEquals(BlendMode.MULTIPLY, stack.layers[1].blend)
     }
 }

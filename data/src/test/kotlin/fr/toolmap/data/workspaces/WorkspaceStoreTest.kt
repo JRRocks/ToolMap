@@ -75,13 +75,13 @@ class WorkspaceStoreTest {
         val store = WorkspaceStore(dir)
         val mine = Workspaces.randoEte.copy(layers = Workspaces.randoEte.layers.dropLast(1))
         store.save(mine)
-        assertEquals(listOf(mine, Workspaces.randoHiver), store.favorites.value)
+        assertEquals(listOf(mine, Workspaces.randoHiver, Workspaces.couverture), store.favorites.value)
         assertTrue(store.workspaces.value.isEmpty())
         val reopened = WorkspaceStore(dir)
-        assertEquals(listOf(mine, Workspaces.randoHiver), reopened.favorites.value)
+        assertEquals(listOf(mine, Workspaces.randoHiver, Workspaces.couverture), reopened.favorites.value)
         // Deleted, then shown again: still the user's version.
         reopened.delete(mine.id)
-        assertEquals(listOf(Workspaces.randoHiver), reopened.favorites.value)
+        assertEquals(listOf(Workspaces.randoHiver, Workspaces.couverture), reopened.favorites.value)
         reopened.unhide(mine.id)
         assertEquals(mine, reopened.favorites.value.first())
         reopened.restoreOriginal(mine.id)
@@ -94,10 +94,14 @@ class WorkspaceStoreTest {
     fun `with the bulletins set, Rando Hiver as shipped follows them and the user's version does not`() {
         val store = WorkspaceStore(dir)
         store.setBulletins(true)
-        assertEquals(listOf(Workspaces.randoEte, Workspaces.randoHiverWithBulletin), store.favorites.value)
+        // « Couverture » has neither IGN Pentes nor SnowBase Map: it stays as shipped (ADR-170).
+        assertEquals(
+            listOf(Workspaces.randoEte, Workspaces.randoHiverWithBulletin, Workspaces.couverture),
+            store.favorites.value,
+        )
         val mine = Workspaces.randoHiver.copy(name = "Mon hiver")
         store.save(mine)
-        assertEquals(mine, store.favorites.value.last())
+        assertEquals(mine, store.favorites.value[1])
         store.restoreOriginal(mine.id)
         store.setBulletins(false)
         assertEquals(Workspaces.builtin, store.favorites.value)

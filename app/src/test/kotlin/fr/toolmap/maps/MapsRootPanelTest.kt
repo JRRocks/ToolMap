@@ -422,7 +422,9 @@ class MapsRootPanelTest {
         rule.onNodeWithText("Tuiles stockées sur ce téléphone").assertExists()
         rule.onNodeWithText("Du dessus vers le dessous").assertDoesNotExist()
         val switch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
-        rule.onNode(switch and hasText("Couverture")).assertIsOff()
+        rule.onNode(switch and hasText("Zones enregistrées")).assertIsOff()
+        // « Couverture » names the favourite shipped since ADR-170 (choice 18 a).
+        rule.onNode(switch and hasText("Couverture")).assertDoesNotExist()
         rule.onNode(switch and hasText("Mode hors ligne")).assertIsOff().performClick()
         rule.waitForIdle()
         assertTrue(fixture.vm.offline.value)

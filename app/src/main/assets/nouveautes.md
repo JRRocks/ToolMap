@@ -2,6 +2,9 @@
 <!-- Une ligne courte par changement que l'utilisateur voit ou peut faire : un émoji, puis des mots simples.
      Quatre lignes au plus par date. Rien pour un changement invisible. Règles : docs/specs/app-update.md § 3.5. -->
 
+## 2026-12-16
+- 🗺️ Favori « Couverture » : réseau, avalanche, faune et soleil
+
 ## 2026-12-14
 - 🗺️ Risque d'avalanche sur la carte : à activer dans Réglages ▸ Avalanche
 - 🗺️ Conditions d'affichage : pente, versant, pays, massif ou saison

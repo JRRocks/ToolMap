@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.source.BuiltinSources
 import fr.toolmap.core.state.WorkState
@@ -183,7 +184,8 @@ class LayerZoomTest {
 
     @Test
     fun `the preset only uses sources of the built-in catalogue`() {
-        val ids = BuiltinSources.load().map { it.id }.toSet()
+        // The catalogue as SourceRepository builds it: the AQX sources and the data layers (« Couverture », ADR-170).
+        val ids = (BuiltinSources.load() + DataLayers.sources).map { it.id }.toSet()
         assertTrue(Workspaces.builtin.flatMap { w -> w.layers.map { it.sourceId } }.all { it in ids })
     }
 }

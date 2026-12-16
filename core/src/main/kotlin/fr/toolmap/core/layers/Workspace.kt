@@ -1,5 +1,8 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.zone.ZoneCondition
@@ -287,6 +290,28 @@ object Workspaces {
                 },
         )
 
+    /**
+     * « Couverture », the third favorite shipped (ADR-170, spec `calques-donnees.md` § 3.7): every data layer of the
+     * app over OpenStreetMap, in the order the stack starts with, from the bottom up: the mobile network in « Produit »,
+     * the avalanche risk, the quiet zones for wildlife, the sun shadow of the relief above them all. Each layer keeps
+     * the settings it starts with (Auto, the SIM card's operator, calls and SMS; slopes of 30° and more; the current
+     * month, every practice, no alert; the shadow of now). A data layer added to the app is added here (ADR-170,
+     * point 2).
+     */
+    val couverture =
+        Workspace(
+            id = "${Workspace.BUILTIN_PREFIX}couverture",
+            name = "Couverture",
+            layers =
+                listOf(
+                    WorkspaceLayer("osm"),
+                    WorkspaceLayer(DataSet.NETWORK.sourceId, blend = BlendMode.MULTIPLY),
+                    WorkspaceLayer(RiskLayer.SOURCE_ID),
+                    WorkspaceLayer(DataSet.QUIET_ZONES.sourceId),
+                    WorkspaceLayer(DataLegend.SUN_SOURCE_ID),
+                ),
+        )
+
     /** Id of the built-in multi-zoom map that [randoEte] showed until it became a stack of maps (ADR-063). */
     const val RETIRED_RANDO_SOURCE = "RANDO_ZOOM_GROUP"
 
@@ -310,8 +335,8 @@ object Workspaces {
         return LayerStack(layers)
     }
 
-    /** Favorites shown first in the "Maps and layers" panel (ADR-069: only these two). */
-    val builtin: List<Workspace> = listOf(randoEte, randoHiver)
+    /** Favorites shown first in the "Maps and layers" panel (ADR-170: these three, « Couverture » last). */
+    val builtin: List<Workspace> = listOf(randoEte, randoHiver, couverture)
 }
 
 object WorkspaceCodec {

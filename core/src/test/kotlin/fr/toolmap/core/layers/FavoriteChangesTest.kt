@@ -93,8 +93,11 @@ class FavoriteChangesTest {
         val mine = Workspace(rando.id, rando.name, rando.layers.dropLast(1))
         val saved = Workspace("ws-1", "Chartreuse", listOf(WorkspaceLayer("osm")))
         val list = Favorites.list(hidden = setOf(winter.id), overrides = mapOf(mine.id to mine), saved = listOf(saved))
-        assertEquals(listOf(mine, saved), list)
-        assertEquals(listOf(rando, winter, saved), Favorites.list(emptySet(), emptyMap(), listOf(saved)))
+        assertEquals(listOf(mine, Workspaces.couverture, saved), list)
+        assertEquals(
+            listOf(rando, winter, Workspaces.couverture, saved),
+            Favorites.list(emptySet(), emptyMap(), listOf(saved)),
+        )
         assertTrue(Favorites.isOverridden(mine))
         assertFalse(Favorites.isOverridden(rando))
         assertFalse(Favorites.isOverridden(saved))
