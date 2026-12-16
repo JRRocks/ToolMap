@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -559,6 +560,7 @@ class MapController(
         chromeTop: Int = top,
         boxesRight: Int = 0,
     ) {
+        stopFollowingForFrame()
         val m = map ?: return
         val view = mapView ?: return
         if (view.width <= 0 || view.height <= 0) return
@@ -605,6 +607,26 @@ class MapController(
                 ).zoom(zoom).bearing(bearing).build(),
             ),
         )
+    }
+
+    /**
+     * A received position is framed (dd4a05f, rapport § 32): the camera stops following the position, as after a drag but
+     * without the relock, so that the next fix does not take the map back to the user; the position button follows again.
+     */
+    private fun stopFollowingForFrame() {
+        if (!locationOn || locationMode == LocationMode.FREE) return
+        followMode = locationMode
+        relockHandler.removeCallbacks(relock)
+        relockArmed = false
+        map?.locationComponent?.cameraMode = CameraMode.NONE
+        locationMode = LocationMode.FREE
+    }
+
+    /** Tests: the position shown and followed in [mode], as after the position button, without a map. */
+    @VisibleForTesting
+    internal fun assumeFollowing(mode: LocationMode) {
+        locationOn = true
+        locationMode = mode
     }
 
     /**
