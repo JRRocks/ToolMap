@@ -20,6 +20,37 @@
 
 ---
 
+## 2026-12-16 — P41, suite 46 : essai 20 de la 0.4.1214, livrée sur le Drive ; sessions prêtes (Claude, session maître sur le poste)
+
+**Objectif** : essayer la version d'essai 0.4.1214 et la livrer pour le téléphone ; suivre les sessions qui codent jusqu'au bout.
+
+**Essai 20** (0.4.1214, `4d3196ca`, émulateur sans fenêtre) : « A : défauts », aucun plantage, aucun ANR, aucune ligne UNEXPECTED, aucun ProblemUpload, **aucune régression contre la 0.4.1209**.
+- **Conforme** :
+  - mise à jour par-dessus la 0.4.1209, données gardées ; `smoke.sh` vert ;
+  - plantage de l'essai 19 corrigé : 5 lectures ▶ dont une de 240 s, tas Java ≤ 133 Mo pour 192, sans montée avec la durée ;
+  - ⌄ pendant la lecture ; vignette de « Ombre du soleil » ;
+  - « Sans réseau » : fiche « Position reçue » depuis les quatre entrées, tuiles égales ; couleurs (#107875 à 4,55:1) ; liste recadrée ; suivi arrêté par le cadrage ;
+  - pente : ligne grise de l'avertissement entière ;
+  - non cassé : panneaux au-dessus de la barre, onglets de « Soleil et vue », D1, pastille « Légende » ;
+  - journaux : 0 ligne AQX de la 0.4.1214.
+- **Défauts**, transmis :
+  - « Sans réseau » : au premier lien à 360 dp × 1,3, le point reçu sous les pastilles (105 dp trop à gauche) ; garde de la feuille de signe inversé au premier lien (+63 / +72 px) ; « waypoint » coupé à la police 2,0 (déjà dans la 0.4.1209) ;
+  - version d'essai : D2 réduit (crédits derrière le coin de la feuille de ≈ 2,6 à 6 s après un changement de thème, partis à 10 s) ;
+  - relief : à la toute première lecture, la carte sans ombre 11 s ; ensuite l'ombre disparaît 0,5 à 2,3 s à chaque pas (corrigé depuis par `ea577c65`, l'ombre précédente gardée) ;
+  - les défauts de l'essai 19 sont encore là, comme prévu : corrigés sur les branches.
+- R1 non mesurable (carte non dessinée hors réseau dans les captures rapides). Mémoire du poste : pic à 84,1 %.
+
+**Livraison** : `ToolMap-debug-0.4.1214.apk` (APK de debug) dans le dossier Drive « APK debug », empreinte SHA-256 identique à celle de l'artefact de la CI ; lien donné à l'utilisateur avec la liste de ce qui a changé depuis la 0.4.1209.
+
+**Sessions** (méthode du 2026-12-16) : prêtes, avec leur section « Pour l'utilisateur » : mise à jour (`c930c11f`), nuit rouge et tuto (`eacd3bd9`), relief (`7b81899e`, Soleil 23 A), photos des waypoints (`c8a9c847`), sortie (`cbb9c535`), pente (`59b3de28`), « Sans réseau » (`fca4a978`, radio LoRa codée sans radio réelle). Reste : la couverture. Le tour du tuto s'affiche sans ses six images, qui attendent une publication soumise à l'accord de l'utilisateur. La version d'essai réunit les branches prêtes (0.4.1216 en préparation).
+
+**Hors P41** : rapport « Faire connaître ToolMap » d'une session locale de recherche, transmis à l'utilisateur ; aucun fichier du dépôt touché.
+
+**Versions** : rien de publié. Dernière version publique : 0.4.292. Sur le Drive « APK debug » : 0.4.1214.
+
+**Prochaine étape recommandée** :
+- attendre la couverture, puis la version complète de la version d'essai ;
+- l'essayer en entier sur l'émulateur, puis la livrer avec la liste de ce qui a changé.
 ## 2026-12-16 — P41, suite 45 : changement de méthode, coder jusqu'au bout sans question (Claude, session maître sur le poste)
 
 **Objectif** : appliquer la demande de l'utilisateur du 2026-12-16.
