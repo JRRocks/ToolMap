@@ -2088,3 +2088,37 @@ Essai 19 de la session maître : `OutOfMemoryError` dans `ShadowSweep.tile` (par
 - CI GitHub run 49698846557 (commit 9fd21b52) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16956450889) de ce run, version 0.4.633.
 
 Code prêt pour l'essai : P41.4.5, mémoire bornée pendant la lecture ▶ (9fd21b52)
+
+## 47. Essai 19 : l'ombre pendant la lecture ▶, l'onglet « Ligne de vue » à 411 dp ×1,3 (2026-12-16)
+
+1. **Ombre absente pendant la lecture** (0.4.1212 : de 08:15 à 08:45 aucune ombre, revenue ≈ 5 s après ‖ ; vers midi
+   la carte se vide à 12:06, 12:15 et 12:20).
+   - **9fd21b52 ne gardait pas l'ombre précédente affichée.** À chaque nouvelle heure, `ReliefLayers` retirait la
+     couche de l'ombre et sa source, puis ajoutait celles de la nouvelle heure : la carte restait vide le temps du
+     calcul. Pire, sur un appareil lent, 9fd21b52 abandonnait les tuiles d'une heure dépassée : si un écran prenait plus
+     de 5 s, l'ombre pouvait ne plus revenir de toute la lecture.
+   - **Correction** (`ShadowSwap`, `ReliefLayers`, `MapController`) : deux couches pour l'ombre. La nouvelle heure se
+     charge dans la seconde, presque transparente (opacité 0,01 : MapLibre ne charge aucune tuile d'une couche
+     d'opacité 0), juste au-dessus de l'ombre affichée. Quand la carte est au repos, toutes ses tuiles chargées, elle
+     passe en pleine opacité et l'ancienne est retirée. Une heure plus récente arrivée pendant le chargement attend
+     son tour, puis se charge à son tour : sur un appareil rapide, l'ombre change à chaque pas ; sur un appareil lent,
+     elle saute des pas mais la carte n'est jamais vide. Deux ombres au plus sont demandées au serveur de tuiles.
+   - `ReliefTiles.show` et l'abandon d'une heure dépassée sont retirés : ils auraient troué la couche en chargement.
+     Restent deux calculs à la fois au plus (mémoire bornée, § 46) et l'arrêt d'un appel que MapLibre annule (tuile
+     sortie de l'écran, couche retirée). **Pour la réunion dans la version d'essai** : le paramètre `followsMap`
+     (commit 13f3515e) et le test `thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` n'ont plus d'objet ; aucune
+     demande n'est plus abandonnée pour son heure.
+   - Rien d'autre de visible ne change : l'ombre suit au pas de 5 minutes (Soleil 18 a), sans carte vide entre deux pas.
+   - Tests : `ShadowSwapTest` (nouveau) : pendant une lecture lente (repos tous les 3 pas), une ombre est toujours
+     dessinée et elle avance (0, 5, 15, 30, 45 min) ; pendant une lecture rapide, chaque pas ; deux couches au plus ;
+     retour à l'heure affichée ; plus d'ombre. Ces règles n'existaient pas dans l'ancien code (la couche était retirée
+     à chaque heure), le test ne peut donc pas tourner contre lui. À vérifier au run 20 sur l'émulateur.
+   - Au passage : `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` (§ 46) a échoué une fois en local par
+     `ConcurrentModificationException` : le relevé des tuiles lues du test n'était pas sûr entre deux calculs
+     simultanés. Corrigé (`ConcurrentHashMap`).
+2. **« ✓ Ligne de vue » sur deux lignes à 411 dp ×1,3** (rangée de 48 à 53,3 dp, texte entier) : conforme. Au § 35,
+   l'utilisateur a demandé qu'en texte agrandi ces libellés passent sur deux lignes plutôt que d'être coupés, et le § 41
+   (rendu `img/code-15-segments-heures.png`) garde les trois segments à la même hauteur. Les aperçus validés en taille
+   normale montrent une ligne, ce qui reste vrai à ×1,0. Sur une ligne à ×1,3, il faudrait environ 145 dp au segment
+   (✓, écart, texte, marges) pour environ 126 dp disponibles : ce serait un autre aspect (segments inégaux ou texte plus
+   petit). Rien changé.

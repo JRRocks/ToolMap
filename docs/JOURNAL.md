@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-16 — Session code-p41-relief (23) — [P41.4.5] L'ombre reste affichée jusqu'à ce que la suivante soit prête
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : essai 19 (0.4.1212) de la session maître : pendant la lecture ▶, la carte restait sans ombre de 08:15 à 08:45 et se vidait vers midi. Réponse Soleil 18 a : l'ombre suit au pas de 5 minutes.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Cause : à chaque nouvelle heure, `ReliefLayers` retirait la couche de l'ombre et sa source avant d'ajouter celles de la nouvelle heure : la carte restait vide le temps du calcul. 9fd21b52 n'y changeait rien et l'aggravait sur un appareil lent : les tuiles d'une heure dépassée étaient abandonnées, l'ombre pouvait ne jamais revenir pendant la lecture.
+  - `ShadowSwap` (nouveau, `:app`) et `ReliefLayers` : deux couches pour l'ombre. La nouvelle heure se charge dans la seconde, presque transparente (MapLibre ne charge pas les tuiles d'une couche d'opacité 0), au-dessus de l'ombre affichée ; quand la carte est au repos, toutes les tuiles chargées, elle prend sa place. Une heure plus récente pendant le chargement attend son tour : sur un appareil lent, la lecture saute des pas au lieu de vider la carte ; deux ombres au plus sont demandées.
+  - `ReliefTiles.show` et l'abandon d'une heure dépassée sont retirés (ils auraient laissé des trous dans la couche en chargement) ; restent deux calculs à la fois au plus et l'arrêt d'un appel annulé par MapLibre.
+  - Onglet « ✓ Ligne de vue » sur deux lignes à 411 dp ×1,3 : conforme (rapport § 35 et § 41), rien changé.
+- **Aperçus** : aucun nouveau : l'ombre suit au pas de 5 minutes comme validé (Soleil 18 a), sans carte vide entre deux pas.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ShadowSwapTest` (nouveau, 6 tests) : une ombre toujours dessinée pendant une lecture lente, chaque pas pendant une lecture rapide, deux couches au plus, retour à l'heure affichée, aucune ombre.
+  - `ReliefTilesTest.aShadowOfATimeNoLongerShownIsGivenUp` retiré avec `show`.
+  - `ReliefTilesTest` : le relevé des tuiles lues est maintenant sûr entre fils (`ConcurrentHashMap`) : deux calculs à la fois l'écrivaient, `ConcurrentModificationException` vue une fois dans `aPlaybackComputesFewShadowsAtOnce` (test instable de 9fd21b52, cause corrigée).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la question Soleil 23 (rapport § 45) reste ouverte. Le paramètre `followsMap` de la version d'essai 0.4.1214 (commit 13f3515e) n'a plus d'objet sans `show` : à retirer en réunissant.
+- **Prochaine étape recommandée** : l'essai de la lecture sur l'émulateur (une ombre à chaque pas, jamais de carte vide ; mémoire) ; la réponse Soleil 23.
+
 ## 2026-12-16 — Session code-p41-relief (22) — [P41.4.5] La lecture de l'heure garde une mémoire bornée
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger le manque de mémoire (OutOfMemoryError dans `ShadowSweep.tile`) vu pendant la lecture ▶ à l'essai 19 de la session maître (tas Java jusqu'à 228 Mo pour une limite de 192 Mo).

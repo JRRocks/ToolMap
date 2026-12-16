@@ -48,6 +48,13 @@ object ReliefLayers {
     private const val MARKS_SOURCE = "tm-relief-marks"
     private const val RADIUS_SOURCE = "tm-relief-radius"
     private const val SHADOW_LAYER = "tm-relief-shadow-layer"
+
+    /** The second layer of the shadow, for the new time while its tiles load ([ShadowSwap]). */
+    private const val SHADOW_SOURCE_B = "tm-relief-shadow-b"
+    private const val SHADOW_LAYER_B = "tm-relief-shadow-layer-b"
+
+    /** Drawn but not seen: MapLibre loads the tiles of a raster layer only when its opacity is above 0. */
+    private const val FAINT_OPACITY = 0.01f
     private const val VIEW_LAYER = "tm-relief-view-layer"
     private const val NIGHT_LAYER = "tm-relief-night"
     private const val CIRCLE_LAYER = "tm-relief-circle"
@@ -74,16 +81,24 @@ object ReliefLayers {
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val OBSTACLE_RED = 0xFFD2643C.toInt()
 
-    /** Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). */
+    /**
+     * Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). The
+     * shadow goes through [swap]: a new time keeps the old shadow drawn until the new one is loaded ([idle]).
+     */
     fun show(
         style: Style,
         overlay: ReliefOverlay,
         previous: ReliefOverlay?,
         mapping: ZoomMapping,
+        swap: ShadowSwap,
     ) {
         val rebuild = previous == null
+        if (rebuild) {
+            swap.reset()
+            for (slot in 0..1) removeShadow(style, slot)
+        }
         if (rebuild || overlay.shadowTemplate != previous.shadowTemplate) {
-            raster(style, SHADOW_LAYER, SHADOW_SOURCE, overlay.shadowTemplate, mapping)
+            apply(style, swap.want(overlay.shadowTemplate), mapping)
         }
         if (rebuild || overlay.viewTemplate != previous.viewTemplate) {
             raster(style, VIEW_LAYER, VIEW_SOURCE, overlay.viewTemplate, mapping)
@@ -101,6 +116,59 @@ object ReliefLayers {
         marks(style, overlay.marksGeoJson, overlay.radiusGeoJson)
     }
 
+    /** The map is idle, every tile loaded: the shadow loading takes the place of the one drawn. */
+    fun idle(
+        style: Style,
+        mapping: ZoomMapping,
+        swap: ShadowSwap,
+    ) {
+        apply(style, swap.idle(), mapping)
+    }
+
+    private fun apply(
+        style: Style,
+        steps: List<ShadowSwap.Step>,
+        mapping: ZoomMapping,
+    ) {
+        for (step in steps) {
+            when (step) {
+                is ShadowSwap.Step.Remove -> {
+                    removeShadow(style, step.layer.slot)
+                }
+
+                is ShadowSwap.Step.Reveal -> {
+                    style.getLayer(shadowLayer(step.layer.slot))?.setProperties(PropertyFactory.rasterOpacity(1f))
+                }
+
+                is ShadowSwap.Step.Add -> {
+                    val slot = step.layer.slot
+                    removeShadow(style, slot)
+                    addRaster(style, shadowSource(slot), step.layer.template, mapping)
+                    val layer =
+                        RasterLayer(shadowLayer(slot), shadowSource(slot)).withProperties(
+                            PropertyFactory.rasterFadeDuration(0f),
+                            PropertyFactory.rasterOpacity(if (step.faint) FAINT_OPACITY else 1f),
+                        )
+                    // Right above the shadow drawn, which it replaces once loaded.
+                    val other = shadowLayer(1 - slot)
+                    if (style.getLayer(other) != null) style.addLayerAbove(layer, other) else below(style, layer)
+                }
+            }
+        }
+    }
+
+    private fun shadowLayer(slot: Int): String = if (slot == 0) SHADOW_LAYER else SHADOW_LAYER_B
+
+    private fun shadowSource(slot: Int): String = if (slot == 0) SHADOW_SOURCE else SHADOW_SOURCE_B
+
+    private fun removeShadow(
+        style: Style,
+        slot: Int,
+    ) {
+        style.removeLayer(shadowLayer(slot))
+        style.removeSource(shadowSource(slot))
+    }
+
     private fun raster(
         style: Style,
         layerId: String,
@@ -111,11 +179,20 @@ object ReliefLayers {
         style.removeLayer(layerId)
         style.removeSource(sourceId)
         if (template == null) return
+        addRaster(style, sourceId, template, mapping)
+        below(style, RasterLayer(layerId, sourceId).withProperties(PropertyFactory.rasterFadeDuration(0f)))
+    }
+
+    private fun addRaster(
+        style: Style,
+        sourceId: String,
+        template: String,
+        mapping: ZoomMapping,
+    ) {
         val tileSet = TileSet(TILEJSON_VERSION, template)
         tileSet.setMinZoom(MIN_ZOOM)
         tileSet.setMaxZoom(MAX_ZOOM)
         style.addSource(RasterSource(sourceId, tileSet, mapping.declaredTileSize(TILE_PIXELS)))
-        below(style, RasterLayer(layerId, sourceId).withProperties(PropertyFactory.rasterFadeDuration(0f)))
     }
 
     private fun marks(
@@ -198,7 +275,7 @@ object ReliefLayers {
     ) {
         val over =
             when (layer.id) {
-                SHADOW_LAYER -> listOf(VIEW_LAYER, NIGHT_LAYER, TrackOverlay.CASING_LAYER)
+                SHADOW_LAYER, SHADOW_LAYER_B -> listOf(VIEW_LAYER, NIGHT_LAYER, TrackOverlay.CASING_LAYER)
                 VIEW_LAYER -> listOf(NIGHT_LAYER, TrackOverlay.CASING_LAYER)
                 else -> listOf(TrackOverlay.CASING_LAYER)
             }
