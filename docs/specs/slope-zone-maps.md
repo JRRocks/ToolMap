@@ -317,9 +317,11 @@ des 3). Un massif sans bulletin valable (gris) n'a pas de chiffre. La case va au
 bord, dans la partie de l'écran que ni le haut (pastilles, bientôt le bandeau), ni + − ⇄ (et les boutons de zoom à
 gauche s'ils y sont), ni la barre ne couvrent, à 6 dp des bords ; à égalité (massif allongé), le plus près du milieu
 de cette partie ; pas de chiffre quand moins d'un disque de 30 dp du massif y est libre (`MassifLabels`, la règle du
-générateur de l'aperçu, sur une grille de 5 dp et une distance de chanfrein). Recalculé quand la caméra s'arrête,
-quand les bulletins changent et quand le haut ou le bas de l'écran change ; couche de symboles `RiskLabelLayers`,
-sous les traces et les points.
+générateur de l'aperçu, sur une grille de 5 dp et une distance de chanfrein). La grille est attachée à la carte, pas à
+l'écran (2026-12-16, essai de la version d'essai 0.4.1212) : quand la carte glisse sous l'écran (centre déplacé pour le
+panneau d'un outil, petit déplacement), le chiffre d'un massif tout entier à l'écran reste à sa place sur la carte.
+Recalculé quand la caméra s'arrête, quand les bulletins changent et quand le haut ou le bas de l'écran change ; couche
+de symboles `RiskLabelLayers`, sous les traces et les points.
 
 **Codé (P41.1.7.4.3, 2026-12-13)** : le bandeau (`RiskBanner`) se place dans la colonne des panneaux du haut, sous
 les pastilles (8 dp), sur toute la largeur de leurs marges, quand la couche de risque est affichée et que le massif
@@ -994,7 +996,12 @@ Retenu (réponse a) : pays, massifs et zones de Croquis (B, pays et massifs seul
 calque »** à la place du panneau (← revient aux conditions, ✕ ferme) ; elle s'applique tout de suite, comme le
 panneau : pas d'Annuler / OK.
 
-- En haut, **Dedans | Dehors** (« appliqué tout de suite ») : « Seulement en Suisse » ou « Partout sauf en Suisse ».
+- En haut, **Dedans | Dehors** (« appliqué tout de suite ») : « Seulement en Suisse » ou « Partout sauf en Suisse ». La note « appliqué tout de suite » est à droite des
+  boutons quand son mot le plus long y tient ; sinon elle passe sous eux, alignée à gauche (écran étroit, texte agrandi ;
+  réponse « Pente 37 », A, choix par défaut du 2026-12-16). Dedans et Dehors gardent leur largeur et s'élargissent
+  seulement quand leur nom ne tient plus. Les noms des onglets Pays, Massif et Croquis ne sont jamais coupés : 4 dp de
+  marge de chaque côté, et, quand un nom ne tient toujours pas dans son tiers (texte 2 fois plus grand), les trois noms
+  sont juste assez réduits pour tenir.
 - Onglet **Pays** : « Rechercher un pays », cases à cocher (plusieurs pays possibles) ; en bas « Contours des pays :
   © contributeurs OpenStreetMap (ODbL) », la forme que l'application écrit déjà (`strings.xml`).
 - Onglet **Massif** : « Rechercher un massif », massifs des bulletins groupés par service (« France · Météo-France » ;

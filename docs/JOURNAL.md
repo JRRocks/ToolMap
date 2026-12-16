@@ -1930,6 +1930,41 @@
 - **Tests / vérifications** : `./gradlew :core:test --tests '*DataLayersTest*' :data:testDebugUnitTest --tests '*DataTileInterceptorTest*'` vert (réglages aller-retour et échappés, opérateur de la carte SIM, sources sans serveur, groupe juste avant « Autres cartes », crédits du bas vers le haut, sections de la légende dans l'ordre de la pile, calque caché sans section, pas de pastille sans calque de données, réglages dans l'adresse, dans une bande et dans une recette de fusion, ancienne recette de 15 champs lue, favoris gardant les réglages, tuile dessinée non stockée, 404 sans données, hors zoom et hors ligne sans dessin). `SourceRepositoryTest` attend désormais le catalogue suivi des deux calques de données. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL ; en session cloud, locale `C.UTF-8` nécessaire au rapport HTML des tests aux noms accentués, et Robolectric tiré du miroir Google de Maven Central). Contrôle sur émulateur : run CI de ce commit (rapport).
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
+## 2026-12-16 — Session de codage P41 pente — [P41.2.3] « appliqué tout de suite » sous les boutons quand la place manque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : nouvelle méthode demandée par l'utilisateur le 2026-12-16 (coder jusqu'au bout, une question ouverte prend la recommandation) : coder « Pente 37 » A et finir les mots coupés de « Zone du calque ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la note « appliqué tout de suite » reste à droite de Dedans | Dehors quand son mot le plus long y tient, sinon passe sous les boutons (choix par défaut, aperçu `rendus/72-zone-mots-clair.png`, colonne A) ; Dedans et Dehors s'élargissent seulement quand leur nom ne tient plus ; au texte 2 fois plus grand, les noms des onglets sont juste assez réduits pour tenir (choix par défaut). Capture du code : `rendus/73-code-zone-mots-clair.png`. Rapport § 73 et section « Pour l'utilisateur : ce qui a changé » ; spécification ; réponse notée dans `questions.md`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : CI du commit 45fd812d (run 49729842136) verte, contrôle sur émulateur compris ; `ZoneSheetTest` : « the note goes under the buttons when it does not fit beside them » et « with a text twice larger no word is cut and every tab is seen whole » en échec avec le code d'avant, verts avec la correction ; « at 411 dp the note stays beside the buttons » vert ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai par la session principale sur l'émulateur, puis par l'utilisateur sur son téléphone.
+
+---
+
+## 2026-12-16 — Session de codage P41 pente — [P41.2.3] Noms des onglets de « Zone du calque » entiers sur un écran étroit
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger le point 2 de l'essai de la version d'essai 0.4.1212 : des mots coupés dans « Zone du calque » à 320 dp et au texte 1,3 fois plus grand.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la marge des noms des onglets Pays, Massif et Croquis passe de 16 à 4 dp : ils restent entiers, sans changer l'aspect à la taille normale. La note « appliqué tout de suite » demande une autre disposition : question « Pente 37 » avec l'état actuel et deux corrections (aperçus `rendus/72-zone-mots-*`), rapport § 72.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneSheetTest` « on a narrow screen with a larger text no word is cut » (320 dp, × 1,3) et « the names of the tabs stay whole on a still narrower screen » (260 dp, × 1,3) : en échec avec le code d'avant, verts avec la correction ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : au texte 2 fois plus grand, « Croquis » reste coupé à 320 dp (signalé dans la question).
+- **Prochaine étape recommandée** : coder la réponse « Pente 37 ».
+
+---
+
+## 2026-12-16 — Session de codage P41 pente — [P41.1.7] Chiffres des massifs attachés à la carte quand elle glisse
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger le point 1 de l'essai de la version d'essai 0.4.1212 (session principale) : la case d'un massif se décalait de 9,1 dp sur son massif quand le panneau « Itinéraire » était ouvert.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : la grille de 5 dp de la recherche de la place des cases (`MassifLabels`) est attachée à la carte, et non plus à l'écran. Quand le centre de la carte glisse pour le panneau d'un outil, ses points restent les mêmes points du massif : la case ne bouge plus. Spécification et rapport § 71.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `MassifLabelsTest` « a number stays on its massif when the map slides under the screen » (massifs réels des Alpes, 18 glissements) : 6,7 dp avec le code d'avant (échec), 0,0 dp sur 36 mesures avec la correction ; tests de `MassifLabels` verts ; `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : point 2 de l'essai, mots coupés dans « Zone du calque » à 320 dp × 1,3.
+
+---
 
 ## 2026-12-15 — Session de codage P41 pente — [P41.1.7] Avertissement du bandeau entier au texte agrandi
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée, après 50e823a.

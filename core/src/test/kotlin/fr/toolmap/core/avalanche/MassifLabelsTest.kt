@@ -78,6 +78,105 @@ class MassifLabelsTest {
         assertEquals(MassifLabels.EMPTY_GEOJSON, MassifLabels.geoJson(emptyList()))
     }
 
+    /**
+     * The map slides under the screen (the centre moved for the panel of a tool, a small pan): each number stays on the
+     * same point of its massif, within 2 dp (essai de la version d'essai 0.4.1212 : 9,1 dp with the panel « Itinéraire »).
+     * The real massifs of the Alps at about 1:1 190 000, a screen of 411 × 800 dp at 2.625 px per dp.
+     */
+    @Test
+    fun `a number stays on its massif when the map slides under the screen`() {
+        val density = 2.625f
+        val width = 411f * density
+        val height = 800f * density
+        // About 189 m per dp: 1 px is this many degrees of longitude, and as many of Mercator ordinate.
+        val degreesPerPx = 189.0 / density / 111_320.0
+        val levels = MassifMap.FRANCE.massifs.associate { it.number to 3 }
+
+        fun screen(
+            dxPx: Double,
+            dyPx: Double,
+        ): MassifLabels.Screen {
+            val west = 5.85 + dxPx * degreesPerPx
+            val top = mercatorY(45.35) - dyPx * degreesPerPx
+
+            fun corner(
+                x: Double,
+                y: Double,
+            ) = doubleArrayOf(west + x * degreesPerPx, latitude(top - y * degreesPerPx))
+            return MassifLabels.Screen(
+                width,
+                height,
+                corner(0.0, 0.0),
+                corner(width.toDouble(), 0.0),
+                corner(0.0, height.toDouble()),
+            )
+        }
+
+        // The place of a point in px of the map at rest.
+        fun onMap(
+            lon: Double,
+            lat: Double,
+        ) = (lon - 5.85) / degreesPerPx to (mercatorY(45.35) - mercatorY(lat)) / degreesPerPx
+
+        fun onMap(label: MassifLabels.Label) = onMap(label.lon, label.lat)
+
+        // The massif inside both the screen at rest and the screen slid by (dx, dy) px.
+        fun wholly(
+            massif: Massif,
+            dxPx: Double,
+            dyPx: Double,
+        ): Boolean {
+            val (x0, y0) = onMap(massif.west / MassifMap.MICRO, massif.north / MassifMap.MICRO)
+            val (x1, y1) = onMap(massif.east / MassifMap.MICRO, massif.south / MassifMap.MICRO)
+            return minOf(x0, x0 - dxPx) >= 0 && maxOf(x1, x1 - dxPx) <= width &&
+                minOf(y0, y0 - dyPx) >= 0 && maxOf(y1, y1 - dyPx) <= height
+        }
+        val free = MassifLabels.Free(0f, 0f, width, height)
+        val rest =
+            MassifLabels.place(MassifMap.FRANCE, levels, screen(0.0, 0.0), free, density).associateBy {
+                it.massif
+            }
+        val whole = MassifMap.FRANCE.massifs.count { it.number in rest && wholly(it, 0.0, 0.0) }
+        assertTrue(whole >= 2, "massifs wholly on the screen: $whole")
+        var worst = 0.0
+        var checked = 0
+        for (dy in listOf(1.3, 2.9, 7.6, 11.2, 23.7, -4.4)) {
+            for (dx in listOf(0.0, 1.7, -3.1)) {
+                val slid = screen(dx * density, dy * density)
+                for (label in MassifLabels.place(MassifMap.FRANCE, levels, slid, free, density)) {
+                    val before = rest[label.massif] ?: continue
+                    // Only the massifs wholly on both screens: a slide that cuts one off may move its number.
+                    if (!wholly(
+                            MassifMap.FRANCE.massifs.first {
+                                it.number == label.massif
+                            },
+                            dx * density,
+                            dy * density,
+                        )
+                    ) {
+                        continue
+                    }
+                    val (x0, y0) = onMap(before)
+                    val (x1, y1) = onMap(label)
+                    checked++
+                    worst = maxOf(worst, kotlin.math.hypot(x1 - x0, y1 - y0) / density)
+                }
+            }
+        }
+        assertTrue(worst <= 2.0, "a number moved $worst dp on its massif")
+        assertTrue(checked > 0, "no massif checked")
+    }
+
+    private fun mercatorY(lat: Double) =
+        Math.toDegrees(
+            kotlin.math.ln(
+                kotlin.math.tan(Math.PI / 4 + Math.toRadians(lat) / 2),
+            ),
+        )
+
+    private fun latitude(mercatorY: Double) =
+        Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.toRadians(mercatorY))))
+
     @Test
     fun `chamfer distance grows inward from the border`() {
         val zones = IntArray(25) { 1 }
