@@ -807,20 +807,14 @@ class MapsViewModel
                 ui.dataRows
                     .filter { it.checked && ui.dataFigures[it.set] != DataAreaFigures.TooWide }
                     .map { it.set }
+            // The network is computed (or its ARCEP maps fetched) by the download, after the tiles: the step « Calcul du
+            // réseau mobile » of « Téléchargements » (spec § 6).
             queue.start(
                 request(ui.selection, checked, ui.maxZoom, name, ui.corridor).copy(
-                    dataSets =
-                        sets.map {
-                            it.key
-                        },
+                    dataSets = sets.map { it.key },
+                    networkArcep = ui.dataRows.firstOrNull { it.set == DataSet.NETWORK }?.arcep == true,
                 ),
             )
-            if (DataSet.NETWORK in sets) {
-                // Computed or fetched now, in the background of the application (one work at a time, spec § 6).
-                val box = ui.dataBox
-                val arcep = ui.dataRows.firstOrNull { it.set == DataSet.NETWORK }?.arcep == true
-                if (arcep) networkWork.downloadArcep(box) else networkWork.computeHere(box)
-            }
             if (DataSet.QUIET_ZONES in sets) {
                 // Already asked by the figures, unless the service did not answer then.
                 val box = ui.dataBox

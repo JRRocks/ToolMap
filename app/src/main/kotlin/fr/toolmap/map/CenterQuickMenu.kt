@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -18,7 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.DropdownMenuItem
+import fr.toolmap.ui.theme.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,10 +46,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.geo.CoordinateFormat
 import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.terrain.AspectRose
 import fr.toolmap.core.terrain.TerrainPoint
+import fr.toolmap.core.network.CoverageClass
+import fr.toolmap.datalayers.DataLayerIcons
+import fr.toolmap.datalayers.operatorName
+import fr.toolmap.download.formatBytes
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.toolMap
 import fr.toolmap.waypoints.FormatButton
@@ -71,6 +80,8 @@ fun CenterQuickMenu(
     onRelief: () -> Unit,
     onCopy: (String) -> Unit,
     onOpenWith: () -> Unit,
+    /** The line of the network (P41.12.8, spec § 4.8), when the layer is in the stack. */
+    network: CenterNetwork? = null,
 ) {
     val fmt = LocalFormats.current
     var system by remember { mutableStateOf(fmt.coordinates) }
@@ -143,6 +154,7 @@ fun CenterQuickMenu(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (network != null) NetworkLine(network, lat, lon)
                 }
                 MenuRow(stringResource(R.string.point_target), icon = MenuIcons.Target, onClick = onTarget)
                 MenuRow(stringResource(R.string.point_waypoint), icon = MenuIcons.AddLocation, onClick = onWaypoint)
@@ -227,3 +239,153 @@ private fun slopeText(point: TerrainPoint): String {
         stringResource(R.string.point_slope_aspect, point.slope, Navigation.POINTS[index])
     }
 }
+/** What the network line of the centre point reads (P41.12.8): the classes of the computed levels under it. */
+data class CenterNetworkFacts(
+    /** The operator shown by the layer (chosen, else that of the SIM card). */
+    val operator: NetworkParams.Operator,
+    /** The class of each operator and of « tous les réseaux » here, `null` where nothing was computed. */
+    val classes: Map<NetworkParams.Operator, CoverageClass?>,
+) {
+    val computed: Boolean get() = classes[operator] != null
+}
+
+/** The network line of the centre point and its options (P41.12.8, aperçus 05-point-central-ligne, -options). */
+class CenterNetwork(
+    val facts: suspend (lat: Double, lon: Double) -> CenterNetworkFacts,
+    /** The elevations « Calculer ici » fetches, for « ≈ 4,4 Mo ». */
+    val computeBytes: Long,
+    /** Offline or a computation under way: « Calculer ici » is greyed. */
+    val computeEnabled: Boolean,
+    /** Goes up when levels were computed: the line reads them again. */
+    val generation: Long,
+    val onNearest: () -> Unit,
+    val onCompute: () -> Unit,
+    val onSettings: () -> Unit,
+)
+
+@Composable
+private fun NetworkLine(
+    network: CenterNetwork,
+    lat: Double,
+    lon: Double,
+) {
+    val facts by produceState<CenterNetworkFacts?>(null, lat, lon, network.generation) {
+        value = network.facts(lat, lon)
+    }
+    var options by remember { mutableStateOf(false) }
+    var everyOperator by remember { mutableStateOf(false) }
+    val known = facts ?: return
+    Box {
+        Column(Modifier.clickable(role = Role.Button) { options = true }) {
+            val lines =
+                when {
+                    !known.computed -> {
+                        listOf(stringResource(R.string.network_compute_title))
+                    }
+
+                    everyOperator -> {
+                        NetworkParams.Operator.entries
+                            .filter { it != NetworkParams.Operator.ALL }
+                            .map { operatorName(it) + " : " + className(known.classes[it]) }
+                    }
+
+                    known.operator == NetworkParams.Operator.ALL -> {
+                        listOf(operatorName(known.operator) + " : " + className(known.classes[known.operator]))
+                    }
+
+                    else -> {
+                        listOf(
+                            operatorName(known.operator) + " : " + className(known.classes[known.operator]) + " · " +
+                                operatorName(NetworkParams.Operator.ALL) + " : " +
+                                className(known.classes[NetworkParams.Operator.ALL]),
+                        )
+                    }
+                }
+            lines.forEachIndexed { i, text ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (i == 0) {
+                        Icon(DataLayerIcons.Antenna, contentDescription = null, modifier = Modifier.size(18.dp))
+                    } else {
+                        Spacer(Modifier.width(18.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (i == 0) {
+                        Icon(
+                            Icons.Filled.ArrowDropDown,
+                            contentDescription = stringResource(R.string.center_network_options),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+        DropdownMenu(expanded = options, onDismissRequest = { options = false }) {
+            fun close(action: () -> Unit): () -> Unit =
+                {
+                    options = false
+                    action()
+                }
+            if (known.computed) {
+                OptionItem(
+                    MenuIcons.Navigation,
+                    stringResource(R.string.center_network_nearest),
+                    onClick = close(network.onNearest),
+                )
+                OptionItem(
+                    MenuIcons.Bars,
+                    stringResource(R.string.center_network_all),
+                    onClick =
+                        close {
+                            everyOperator =
+                                true
+                        },
+                )
+            } else {
+                OptionItem(
+                    MenuIcons.Calculate,
+                    stringResource(R.string.center_network_compute, formatBytes(network.computeBytes)),
+                    enabled = network.computeEnabled,
+                    onClick = close(network.onCompute),
+                )
+            }
+            OptionItem(
+                MenuIcons.Tune,
+                stringResource(R.string.center_network_settings),
+                onClick = close(network.onSettings),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OptionItem(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        enabled = enabled,
+        onClick = onClick,
+    )
+}
+
+/** « bon », « moyen », « faible », « aucun » (the words of the legend). */
+@Composable
+private fun className(cls: CoverageClass?): String =
+    stringResource(
+        when (cls) {
+            CoverageClass.GOOD -> R.string.network_class_good
+            CoverageClass.FAIR -> R.string.network_class_medium
+            CoverageClass.WEAK -> R.string.network_class_weak
+            CoverageClass.NONE, null -> R.string.network_class_none
+        },
+    )

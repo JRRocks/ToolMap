@@ -1,14 +1,17 @@
 package fr.toolmap.map
 
+import android.database.sqlite.SQLiteException
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
@@ -22,6 +25,8 @@ import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
 import fr.toolmap.core.network.AntennaSite
 import fr.toolmap.core.network.CoverageScan
+import fr.toolmap.core.network.CoverageTile
+import fr.toolmap.core.network.NetworkAtPoint
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.quiet.QuietLook
@@ -245,8 +250,27 @@ class MapViewModel
             lon: Double,
         ): Pair<Map<Int, String>, Long?> =
             withContext(Dispatchers.IO) {
-                quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+                // A base that cannot be read leaves the row without its date (the reason goes to the log).
+                catchExpected("donnees.quietude.lecture", SQLiteException::class) {
+                    quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+                }.getOrDefault(emptyMap<Int, String>() to null)
             }
+
+        /** The quiet zones stored in the cell under ([lat], [lon]): « Aucune zone ici » when 0 (spec § 3.5). */
+        suspend fun quietZonesHere(
+            lat: Double,
+            lon: Double,
+        ): Int? =
+            withContext(Dispatchers.IO) {
+                catchExpected("donnees.quietude.lecture", SQLiteException::class) {
+                    quietZones.zonesIn(DataGrid.boxOf(DataGrid.cellAt(lon, lat))).size
+                }.getOrNull()
+            }
+
+        /** « Mettre à jour » of the quiet zones (spec § 6): the cells of [area] asked again now. */
+        fun updateQuietZones(area: LonLatBox) {
+            viewModelScope.launch(Dispatchers.IO) { quietZones.refresh(area, QuietZones.MAX_AREA_CELLS, force = true) }
+        }
 
         /**
          * What the network layer has at ([lat], [lon]) (spec § 4.1): computed levels, an ARCEP map, and the dates of
@@ -265,6 +289,40 @@ class MapViewModel
                     antennasDate = networkLevels.fileDate() ?: antennas.fileDate(),
                     arcepDate = arcep.index()?.date,
                 )
+            }
+
+        /**
+         * The network line of the centre point (P41.12.8, spec § 4.8): the class of each operator under ([lat], [lon]),
+         * for the use of [params], [operator] being the one the layer shows.
+         */
+        suspend fun centerNetwork(
+            lat: Double,
+            lon: Double,
+            params: DataParams,
+            operator: NetworkParams.Operator,
+        ): CenterNetworkFacts =
+            withContext(Dispatchers.IO) {
+                val use = NetworkParams.use(params)
+                CenterNetworkFacts(
+                    operator,
+                    NetworkParams.Operator.entries.associateWith {
+                        NetworkAtPoint.classAt(lon, lat, it, use, networkLevels::get)
+                    },
+                )
+            }
+
+        /** « Réseau le plus proche » (P41.12.8): the nearest cell where [operator] reaches « moyen », 5 km at most. */
+        suspend fun nearestNetwork(
+            lat: Double,
+            lon: Double,
+            params: DataParams,
+            operator: NetworkParams.Operator,
+        ): NetworkAtPoint.Found? =
+            withContext(Dispatchers.Default) {
+                val read = HashMap<Long, CoverageTile?>()
+                NetworkAtPoint.nearest(lon, lat, operator, NetworkParams.use(params), { x, y ->
+                    read.getOrPut((x.toLong() shl 32) or (y.toLong() and 0xFFFF_FFFFL)) { networkLevels.get(x, y) }
+                })
             }
 
         /** The supports of the ANFR in [area] (P41.12.5), kept for the sheet of the one tapped. */

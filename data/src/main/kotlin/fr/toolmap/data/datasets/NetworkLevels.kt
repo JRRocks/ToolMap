@@ -26,7 +26,7 @@ class NetworkLevelStore(
     private fun fileOf(
         x: Int,
         y: Int,
-    ) = File(root, "${CoverageScan.ZOOM}/$x/$y.niv")
+    ) = File(root, "${CoverageScan.ZOOM}/$x/$y$SUFFIX")
 
     fun has(
         x: Int,
@@ -83,9 +83,30 @@ class NetworkLevelStore(
 
     fun bytes(): Long = root.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
+    /**
+     * Forgets the tiles written before [before] that [keep] does not hold (spec § 3.3, choix par défaut): computed out
+     * of a saved zone, levels are a cache, like the quiet zones; those of a removed zone go after the same delay, so
+     * that « Annuler » of the removal finds them. Returns how many were forgotten.
+     */
+    fun purge(
+        before: Long,
+        keep: (x: Int, y: Int) -> Boolean,
+    ): Int {
+        var forgotten = 0
+        for (column in File(root, "${CoverageScan.ZOOM}").listFiles().orEmpty()) {
+            val x = column.name.toIntOrNull() ?: continue
+            for (file in column.listFiles().orEmpty()) {
+                val y = file.name.removeSuffix(SUFFIX).takeIf { file.name.endsWith(SUFFIX) }?.toIntOrNull() ?: continue
+                if (file.lastModified() < before && !keep(x, y) && file.delete()) forgotten++
+            }
+        }
+        return forgotten
+    }
+
     private companion object {
         const val FOLDER = "reseau"
         const val DATE = "date.txt"
+        const val SUFFIX = ".niv"
     }
 }
 

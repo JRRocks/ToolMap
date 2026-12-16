@@ -321,6 +321,11 @@
   <string name="storage_purged">Tuiles effacées</string>
   <string name="storage_purged_count">Tuiles effacées : %1$d</string>
   <string name="storage_map_deleted">Carte supprimée</string>
+  <string name="storage_open_data">Données ouvertes</string>
+  <string name="storage_open_data_quiet">Zones de quiétude de la faune</string>
+  <string name="storage_open_data_network">Réseau mobile</string>
+  <string name="storage_open_data_updated">Données ouvertes à jour</string>
+  <string name="storage_open_data_partial">Données ouvertes : une partie n\'a pas pu être téléchargée</string>
   <string name="storage_error">Opération impossible : %1$s</string>
   <string name="storage_error_not_mbtiles">Ce fichier n\'est pas un MBTiles valide.</string>
   <string name="storage_error_format">Seules les cartes raster (PNG, JPEG, WebP) sont prises en charge.</string>
@@ -473,6 +478,15 @@
   <string name="point_target">Définir comme cible</string>
   <string name="point_waypoint">Créer un waypoint…</string>
   <string name="point_measure">Mesurer depuis ici</string>
+  <!-- The network line of the centre point (P41.12.8, spec § 4.8) -->
+  <string name="center_network_options">Options du réseau</string>
+  <string name="center_network_nearest">Réseau le plus proche</string>
+  <string name="center_network_all">Tous les opérateurs ici</string>
+  <string name="center_network_settings">Réseau affiché…</string>
+  <string name="center_network_compute">Calculer ici · ≈\u00A0%1$s</string>
+  <string name="center_network_target">Réseau %1$s moyen</string>
+  <string name="center_network_here">%1$s : %2$s ici</string>
+  <string name="center_network_none">Pas de réseau %1$s moyen à moins de 5\u00A0km</string>
   <string name="point_relief">Soleil et vue d\'ici</string>
   <string name="point_copy">Copier</string>
   <string name="point_share">Partager ce point</string>
@@ -1276,6 +1290,7 @@
   <string name="share_peer_online">En ligne</string>
   <string name="share_peer_paired">Appairé, pas encore de nouvelles</string>
   <string name="share_peer_lost_sync">Synchronisation perdue</string>
+  <string name="share_member_no_network">Dernière position sans réseau (calcul)</string>
   <string name="share_peer_offline">Hors ligne</string>
   <string name="share_peer_unpaired">Non appairé</string>
   <string name="share_peer_radio">Par la radio</string>
@@ -2084,6 +2099,22 @@
   <string name="sa_data_quiet_none">Aucune zone ici · Biodiv\'Sports du %1$s</string>
   <string name="sa_data_computing">Biodiv\'Sports · calcul…</string>
   <string name="sa_data_too_wide">Zone trop étendue pour Biodiv\'Sports : zones non gardées</string>
+  <!-- « Calcul du réseau mobile », the step of a zone in « Téléchargements » (P41.12.6, spec § 6) -->
+  <string name="download_network_waiting">Calcul du réseau mobile : après les cartes</string>
+  <string name="download_network_starting">Calcul du réseau mobile…</string>
+  <string name="download_network_running">Calcul du réseau mobile · %1$d sur %2$d</string>
+  <string name="download_network_done">Réseau mobile calculé</string>
+  <string name="download_network_failed_antennas">Réseau mobile pas calculé : le fichier des antennes n\'a pas pu être téléchargé.</string>
+  <string name="download_network_failed">Calcul du réseau mobile interrompu.</string>
+  <string name="download_network_arcep_waiting">Cartes de l\'ARCEP : après les cartes</string>
+  <string name="download_network_arcep_running">Cartes de l\'ARCEP : téléchargement…</string>
+  <string name="download_network_arcep_done">Cartes de l\'ARCEP enregistrées</string>
+  <string name="download_network_failed_arcep">Les cartes de l\'ARCEP n\'ont pas pu être téléchargées.</string>
+  <!-- The age of the open data (spec § 6): past 3 months (network) or 6 months (quiet zones) -->
+  <string name="data_age">%1$s · il y a %2$d mois</string>
+  <string name="data_update">Mettre à jour</string>
+  <string name="quiet_no_data_offline">Pas de données ici : enregistrez la zone</string>
+  <string name="quiet_none_here">Aucune zone ici · Biodiv\'Sports du %1$s</string>
   <!-- Data not found (choice Couches 32 a) -->
   <string name="network_failure_antennas">Le fichier des antennes n\'a pas pu être téléchargé. Réessayez plus tard.</string>
   <string name="network_failure_arcep">Les cartes de l\'ARCEP n\'ont pas pu être téléchargées. Réessayez plus tard.</string>

@@ -61,6 +61,9 @@ import fr.toolmap.data.storage.ImportTarget
 import fr.toolmap.data.storage.PackageException
 import fr.toolmap.data.storage.SourceUsage
 import fr.toolmap.data.storage.StorageManager
+import fr.toolmap.datalayers.DataLayerIcons
+import fr.toolmap.datalayers.OpenDataFigures
+import fr.toolmap.datalayers.date
 import fr.toolmap.download.formatBytes
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.ui.GroupBlock
@@ -72,6 +75,8 @@ import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
+import java.time.Instant
+import java.time.ZoneId
 
 private const val PURGE_AFTER_DAYS = 30
 private const val MIME_BINARY = "application/octet-stream"
@@ -104,6 +109,7 @@ fun StorageScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val sources by vm.sources.collectAsStateWithLifecycle()
+    val offline by vm.offline.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var exportingId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<Confirm?>(null) }
@@ -204,6 +210,16 @@ fun StorageScreen(
                                     onDeleteMap = { confirm = Confirm.DeleteMap(usage) },
                                 )
                             }
+                        },
+                )
+            }
+            if (!state.openData.isEmpty) {
+                // The data of the data layers kept with the zones (spec § 6, aperçu 21-stockage-donnees).
+                GroupBlock(
+                    modifier = Modifier.padding(top = 16.dp),
+                    rows =
+                        listOf {
+                            OpenDataRow(state.openData, enabled = !state.busy && !offline, vm::updateOpenData)
                         },
                 )
             }
@@ -398,6 +414,67 @@ private fun UsageRow(
     }
 }
 
+/**
+ * « Données ouvertes » (P41.12.6, spec § 6): the weight and date of each data set, and « Mettre à jour », which asks
+ * the data of the saved zones again (greyed offline).
+ */
+@Composable
+private fun OpenDataRow(
+    figures: OpenDataFigures,
+    enabled: Boolean,
+    onUpdate: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            DataLayerIcons.Database,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = 16.dp),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.storage_open_data), style = MaterialTheme.typography.bodyLarge)
+            val lines =
+                buildList {
+                    if (figures.quietBytes > 0) {
+                        val day =
+                            figures.quietTime?.let {
+                                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                            }
+                        add(
+                            listOfNotNull(
+                                stringResource(R.string.storage_open_data_quiet),
+                                formatBytes(figures.quietBytes),
+                                day?.let { stringResource(R.string.quiet_source, date(it)) },
+                            ).joinToString(" · "),
+                        )
+                    }
+                    if (figures.networkBytes > 0) {
+                        add(
+                            listOfNotNull(
+                                stringResource(R.string.storage_open_data_network),
+                                formatBytes(figures.networkBytes),
+                                figures.antennasDate?.let {
+                                    stringResource(R.string.network_summary_antennas, date(it))
+                                },
+                            ).joinToString(" · "),
+                        )
+                    }
+                }
+            Text(
+                lines.joinToString("\n"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        OutlinedButton(onClick = onUpdate, enabled = enabled, modifier = Modifier.padding(start = 8.dp)) {
+            Text(stringResource(R.string.data_update))
+        }
+    }
+}
+
 private val GAUGE_MIN_PART = 8.dp
 private val GAUGE_GAP = 2.dp
 
@@ -532,6 +609,12 @@ private fun messageText(message: StorageMessage): String =
 
         StorageMessage.MapDeleted -> {
             stringResource(R.string.storage_map_deleted)
+        }
+
+        is StorageMessage.OpenDataUpdated -> {
+            stringResource(
+                if (message.complete) R.string.storage_open_data_updated else R.string.storage_open_data_partial,
+            )
         }
 
         is StorageMessage.Failed -> {

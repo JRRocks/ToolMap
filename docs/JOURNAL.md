@@ -883,6 +883,86 @@
 - **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 32).
 - **Problèmes / dette technique** : aucun nouveau.
 - **Prochaine étape recommandée** : la session maître repasse ces écrans en thème sombre sur l'émulateur.
+## 2026-12-16 — Session 140 (codage `p41-couches`, suite) — [P41.12.3] Secteur de rayons d'une antenne lointaine
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `58f0cf40`. Commit de cette entrée.
+- **Objectif** : le secteur du relief (réuni le 2026-12-14) dans le calcul du réseau (spec § 4.3, point 3).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : une antenne hors de la tuile calculée ne lit plus que les rayons qui la traversent (l'arc entre les
+  coins de la tuile, une marge d'un rayon de chaque côté) : le calcul d'une zone va plus vite, les niveaux sont les
+  mêmes au bit près. Rien ne change à l'écran.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `CoverageScanTest` (antenne à 6 km derrière une crête : mêmes niveaux avec et sans
+  secteur ; arc d'une boîte vue de l'est et à cheval sur le nord) ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : le gain de temps n'est pas mesuré sur l'émulateur (pas d'émulateur en session
+  cloud).
+- **Prochaine étape recommandée** : rapport, section « Pour l'utilisateur : ce qui a changé ».
+
+## 2026-12-16 — Session 139 (codage `p41-couches`, suite) — [P41.12.10] Membre silencieux sans réseau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `49a3f67c`. Commit de cette entrée.
+- **Objectif** : la mention « Dernière position sans réseau (calcul) » dans la liste des membres (choix 11 a,
+  aperçu 11-membre-sans-reseau).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : un membre qui n'est pas « En ligne » et dont la dernière position tombe dans une case « aucun » du
+  calcul pour tous les réseaux porte la mention en rouge, avec l'icône du réseau coupé ; le calcul se fait sur ce
+  téléphone avec les niveaux déjà calculés (rien n'est envoyé aux autres ; sans niveau calculé là, rien n'est dit).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkAtPointTest` (case « aucun », case couverte, rien de calculé),
+  `ShareScreensTest` (la mention pour le membre silencieux, pas pour celui en ligne) ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : rapport, section « Pour l'utilisateur : ce qui a changé ».
+
+## 2026-12-16 — Session 138 (codage `p41-couches`, suite) — [P41.12.8] Le réseau au point central
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b4dead7d`. Commit de cette entrée.
+- **Objectif** : la ligne du réseau dans le menu du point central et ses options (aperçus validés 05, note 10).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - quand le calque « Réseau mobile » est dessiné, le bloc du haut du menu du point central gagne la ligne « Free :
+    bon · tous les réseaux : bon ▾ » (opérateur montré par le calque, puis tous les réseaux) ;
+  - ses options : « Réseau le plus proche » (case la plus proche où l'opérateur passe « moyen » ou mieux, à 5 km au
+    plus, à partir du point central ; elle devient la cible d'« Aller vers », nommée « Réseau Free moyen » ; déjà
+    « moyen » ici : « Free : bon ici » ; rien : « Pas de réseau Free moyen à moins de 5 km »), « Tous les opérateurs
+    ici » (une ligne par opérateur jusqu'à la fermeture du menu), « Réseau affiché… » ;
+  - pas encore calculé : « Réseau pas encore calculé ici ▾ », options « Calculer ici · ≈ 4,4 Mo » (grisé hors ligne)
+    et « Réseau affiché… » ;
+  - la ligne lit les niveaux calculés ; en mode Carte ARCEP, elle dit ce que dit le calcul (choix par défaut).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkAtPointTest` (classe de la case, case la plus proche, 5 km), `CenterNetworkTest`
+  (ligne, options, actions, pas calculé, hors ligne ; rendus `code-05-*` conformes aux aperçus 05) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.10, membre silencieux.
+
+## 2026-12-16 — Session 137 (codage `p41-couches`, suite) — [P41.12.6] Calcul du réseau mobile dans les Téléchargements, âge des données et Stockage
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `f694642c`. Commit de cette entrée.
+- **Objectif** : finir P41.12.6 sans attendre de réponse (méthode du 16/12/2026 : chaque question ouverte prend la
+  recommandation, marquée « choix par défaut » dans le rapport).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - « Téléchargements » : une zone qui garde le réseau montre l'étape « Calcul du réseau mobile » (en attente, en
+    cours « 1 sur 3 », fait, ou l'échec en rouge) ; le calcul (ou les cartes de l'ARCEP) se fait après les tuiles,
+    dans le travail du téléchargement, plus au moment d'« Enregistrer » ;
+  - âge des données : au-delà de 6 mois pour les zones de quiétude et de 3 mois pour le réseau, la date passe en rouge
+    avec « il y a N mois » et « Mettre à jour » remplace le chevron dans « Zones affichées » et « Réseau affiché »
+    (grisé hors ligne) ; hors ligne sans données, « Pas de données ici : enregistrez la zone » ; en ligne, une case
+    vide dit « Aucune zone ici · Biodiv'Sports du … » ;
+  - « Stockage » : une ligne « Données ouvertes » (poids et date de chaque jeu) et « Mettre à jour » (zones de
+    quiétude des zones enregistrées redemandées, réseau recalculé si le fichier des antennes a changé) ;
+  - niveaux du réseau calculés hors d'une zone enregistrée : un cache de 7 jours, comme les zones de quiétude (ceux
+    d'une zone supprimée partent après le même délai, « Annuler » les retrouve ; choix par défaut).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `DataAgeTest`, `NetworkLevelsTest` (cache des niveaux), `NetworkWorkTest`,
+  `DownloadScreenTest` (étape du réseau), `DataAgeRowTest` (âge, « Mettre à jour », hors ligne), `StorageScreenTest`
+  (ligne « Données ouvertes ») ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : le poids d'une base SQLite compte aussi son journal (`-wal`) : sans lui, une base
+  qui vient d'être écrite pesait 0 ; une base des zones de quiétude illisible ne fait plus tomber la ligne « Zones
+  affichées » (vu par `DataAgeRowTest`, dossier effacé pendant une lecture : `Problems.expected`, ligne sans date).
+- **Prochaine étape recommandée** : P41.12.8, menu du point central (ligne du réseau).
 
 ## 2026-12-15 — Session 136 (codage `p41-couches`, suite) — [P41.12.6] Réponses Couches 29 à 33
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9a1fe973`. Commit de cette entrée.

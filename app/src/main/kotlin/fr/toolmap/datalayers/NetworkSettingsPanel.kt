@@ -427,6 +427,8 @@ fun networkSummary(
     params: DataParams,
     sim: NetworkParams.Operator,
     facts: NetworkFacts,
+    /** Without the date of the antennas: too old, it is said apart, in red (spec § 6). */
+    withDate: Boolean = true,
 ): String {
     val mode = NetworkParams.mode(params)
     val modeWord =
@@ -467,8 +469,9 @@ fun networkSummary(
             },
         )
     val first = listOf(modeWord, here, operatorName(operator), use).joinToString(" · ")
-    return facts.antennasDate?.let { first + "\n" + stringResource(R.string.network_summary_antennas, date(it)) }
-        ?: first
+    return facts.antennasDate?.takeIf { withDate }?.let {
+        first + "\n" + stringResource(R.string.network_summary_antennas, date(it))
+    } ?: first
 }
 
 private const val HALF = 0.5f

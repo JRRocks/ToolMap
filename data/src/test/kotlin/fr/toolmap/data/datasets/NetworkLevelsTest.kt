@@ -75,4 +75,22 @@ class NetworkLevelsTest {
         assertNull(store.get(3, 4))
         assertTrue(!file.exists())
     }
+
+    @Test
+    fun `levels out of the saved zones are forgotten after the delay, those of a zone are kept`() {
+        val store = NetworkLevelStore(folder.root)
+        val old = 1_000_000L
+        for ((x, y) in listOf(3 to 4, 5 to 6, 7 to 8)) {
+            val file = File(folder.root, "reseau/12/$x/$y.niv")
+            file.parentFile.mkdirs()
+            file.writeBytes(ByteArray(30) { 1 })
+            file.setLastModified(if (x == 7) old * 10 else old)
+        }
+        // 3/4 kept by a zone, 5/6 old and out of every zone, 7/8 recent.
+        val forgotten = store.purge(before = old * 5) { x, y -> x == 3 && y == 4 }
+        assertEquals(1, forgotten)
+        assertTrue(File(folder.root, "reseau/12/3/4.niv").exists())
+        assertTrue(!File(folder.root, "reseau/12/5/6.niv").exists())
+        assertTrue(File(folder.root, "reseau/12/7/8.niv").exists())
+    }
 }

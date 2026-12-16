@@ -499,6 +499,8 @@ internal fun MenuRow(
     switchEnd: Dp = 0.dp,
     /** The colour of the [subtitle] when it warns (a fast drop of the pressure, P41.3.5); grey otherwise. */
     subtitleColor: Color? = null,
+    /** A line under the [subtitle] in the error colour (data too old, spec § 6 of the data layers). */
+    warning: String? = null,
     /** Where the row stands for the tutorial (`tutorialTarget`, P41.17.3). */
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -565,6 +567,9 @@ internal fun MenuRow(
                         overflow = if (subtitleOneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
                 }
+            }
+            if (warning != null) {
+                Text(warning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
         if (switchOn != null) {

@@ -146,6 +146,55 @@ class DownloadFixture {
         )
     }
 
+    /** Two zones that keep the network (P41.12.6): one computing it, one whose antennas were not found. */
+    fun fillNetwork() {
+        jobs.save(
+            ZoneJob(
+                ZoneRequest(
+                    "reseau",
+                    "Argentière",
+                    listOf("osm"),
+                    0,
+                    16,
+                    zone,
+                    createdAtMillis = at("2026-12-15T10:00"),
+                    dataSets = listOf("reseau"),
+                ),
+                ZoneStatus.RUNNING,
+                ZoneProgress(total = 120, downloaded = 120, bytes = 2_000_000),
+                network =
+                    fr.toolmap.core.download.NetworkStep(
+                        fr.toolmap.core.download.NetworkStep.State.RUNNING,
+                        1,
+                        3,
+                    ),
+                updatedAtMillis = at("2026-12-15T10:00"),
+            ),
+        )
+        jobs.save(
+            ZoneJob(
+                ZoneRequest(
+                    "sans-antennes",
+                    "Le Tour",
+                    listOf("osm"),
+                    0,
+                    16,
+                    zone,
+                    createdAtMillis = at("2026-12-15T09:00"),
+                    dataSets = listOf("reseau"),
+                ),
+                ZoneStatus.DONE,
+                ZoneProgress(total = 80, downloaded = 80, bytes = 1_000_000),
+                network =
+                    fr.toolmap.core.download.NetworkStep(
+                        fr.toolmap.core.download.NetworkStep.State.FAILED,
+                        missing = "antennas",
+                    ),
+                updatedAtMillis = at("2026-12-15T09:00"),
+            ),
+        )
+    }
+
     fun close() {
         vm.stopTurningLooper()
         store.close()

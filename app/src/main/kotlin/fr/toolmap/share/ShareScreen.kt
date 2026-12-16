@@ -198,6 +198,7 @@ fun ShareScreen(
     val smsAlert by vm.smsAlert.collectAsStateWithLifecycle()
     val smsLine by vm.smsLine.collectAsStateWithLifecycle()
     val radio by vm.radio.collectAsStateWithLifecycle()
+    val withoutNetwork by vm.withoutNetwork.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
@@ -302,6 +303,7 @@ fun ShareScreen(
                 onProfile = { page = SharePage.PROFILE },
                 onMessages = { page = SharePage.MESSAGES },
                 onOpenMember = { openMember = it.id },
+                withoutNetwork = withoutNetwork,
                 onShowOnMap = onShowOnMap,
                 onAlertBack = { vm.recheckPhone() },
                 onOpenShare = { openShare = it.id },
@@ -657,6 +659,8 @@ internal fun MainPage(
     radioName: String? = null,
     onRadioRelays: () -> Unit = {},
     onRadioSettings: () -> Unit = {},
+    /** The members whose last position has no network, computed here (P41.12.10). */
+    withoutNetwork: Set<Long> = emptySet(),
 ) {
     var menu by remember { mutableStateOf(false) }
     Scaffold(
@@ -814,6 +818,7 @@ internal fun MainPage(
                                         MemberLine(
                                             member,
                                             PeerState.of(member, now, up),
+                                            noNetwork = member.id in withoutNetwork,
                                             onOpen = { onOpenMember(member) },
                                             // A member that only listens is not on the map (P22.3).
                                             onShowOnMap =
@@ -957,6 +962,7 @@ private fun NoGroup(hint: String? = null) {
 private fun MemberLine(
     member: MemberView,
     state: PeerState,
+    noNetwork: Boolean,
     onOpen: () -> Unit,
     onShowOnMap: (() -> Unit)?,
 ) {
@@ -985,6 +991,23 @@ private fun MemberLine(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // Silent where no network passes: why, probably (choice 11 a; aperçu 11-membre-sans-reseau).
+                if (noNetwork && state != PeerState.ONLINE) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            MenuIcons.SignalOff,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            stringResource(R.string.share_member_no_network),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    }
+                }
             }
             PeerStatusIcon(state)
         }

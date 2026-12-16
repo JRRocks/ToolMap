@@ -80,6 +80,29 @@ class CoverageScanTest {
     }
 
     @Test
+    fun `a far antenna reads only the rays towards the tile, with the same levels`() {
+        // 6 km west of the tile, behind a ridge: its sector is narrow, the levels the same as with every ray.
+        val far = AntennaSite(2, lat + 0.01, lon - 0.08, 30.0, "Loin", listOf(lte800(Operator.FREE)))
+        val ridge = { e: Double, n: Double -> if (e in -4_000.0..-3_800.0 && n > 0) 1_120.0 else 1_000.0 }
+        val relief = { ReliefGrid(SyntheticRelief(lat, lon, elevation = ridge)) }
+        val narrow = CoverageScan.scan(relief(), listOf(far), tileX, tileY, today)
+        val all = CoverageScan.scan(relief(), listOf(far), tileX, tileY, today, useSector = false)
+        for (layer in 0 until CoverageLayers.COUNT) {
+            assertTrue(narrow.levels[layer].contentEquals(all.levels[layer]), "layer $layer")
+        }
+        assertTrue(all.levels[CoverageLayers.index(Operator.FREE, Use.CALLS)].any { it.toInt() != 0 })
+    }
+
+    @Test
+    fun `the sector of a box seen from outside spans its corners`() {
+        val east = CoverageScan.sectorOf(1_000.0, 2_000.0, -500.0, 500.0)
+        assertTrue(east.contains(90.0) && east.contains(65.0) && !east.contains(0.0) && !east.contains(180.0))
+        // Across the north: from about 315° to 45°.
+        val north = CoverageScan.sectorOf(-1_000.0, 1_000.0, 1_000.0, 2_000.0)
+        assertTrue(north.contains(0.0) && north.contains(320.0) && north.contains(40.0) && !north.contains(90.0))
+    }
+
+    @Test
     fun `levels are kept by steps of 2 dB, 0 for none`() {
         assertEquals(10.0, CoverageScan.decode(CoverageScan.encode(10.4)))
         assertEquals(-20.0, CoverageScan.decode(CoverageScan.encode(-20.9)))

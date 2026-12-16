@@ -969,6 +969,37 @@ object MenuIcons {
         )
     }
 
+    /** A member silent where no network passes (P41.12.10). */
+    val SignalOff: ImageVector by lazy {
+        icon("SignalOff", "M21,1l-8.59,8.59L21,18.18V1zM4.77,4.5L3.5,5.77l6.36,6.36L1,21h17.73l2,2L22,21.73L4.77,4.5z")
+    }
+
+    /** « Réseau le plus proche » of the centre point (P41.12.8). */
+    val Navigation: ImageVector by lazy { icon("Navigation", "M12,2L4.5,20.29l0.71,0.71L12,18l6.79,3l0.71,-0.71z") }
+
+    /** « Tous les opérateurs ici » (P41.12.8). */
+    val Bars: ImageVector by lazy { icon("Bars", "M5,9.2h3V19H5V9.2zM10.6,5h2.8v14h-2.8V5zM16.2,13H19v6h-2.8V13z") }
+
+    /** « Réseau affiché… » (P41.12.8). */
+    val Tune: ImageVector by lazy {
+        icon(
+            "Tune",
+            "M3,17v2h6v-2H3zM3,5v2h10V5H3zm10,16v-2h8v-2h-8v-2h-2v6h2zM7,9v2H3v2h4v2h2V9H7zm14,4v-2H11v2h10z" +
+                "m-6,-4h2V7h4V5h-4V3h-2v6z",
+        )
+    }
+
+    /** « Calculer ici » (P41.12.8). */
+    val Calculate: ImageVector by lazy {
+        icon(
+            "Calculate",
+            "M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2,-0.9,2,-2V5C21,3.9,20.1,3,19,3z" +
+                "M13.03,7.06L14.09,6l1.41,1.41L16.91,6l1.06,1.06l-1.41,1.41l1.41,1.41l-1.06,1.06L15.5,9.54" +
+                "l-1.41,1.41l-1.06,-1.06l1.41,-1.41L13.03,7.06zM6.25,7.72h5v1.5h-5V7.72zM11.5,16h-2v2H8v-2H6" +
+                "v-1.5h2v-2h1.5v2h2V16zM18,17.25h-5v-1.5h5V17.25zM18,14.75h-5v-1.5h5V14.75z",
+        )
+    }
+
     private fun icon(
         name: String,
         pathData: String,

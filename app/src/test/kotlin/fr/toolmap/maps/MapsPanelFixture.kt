@@ -172,6 +172,7 @@ fun offlineNetworkWork(
         store = store,
         offline = offline,
         device = device,
+        jobs = ZoneJobStore(File(dir, "jobs")),
     )
 }
 
@@ -187,3 +188,12 @@ fun offlineQuietZones(dir: File): QuietZones =
             },
         isOffline = { true },
     )
+
+/** The open data of « Stockage » with nothing reached: the quiet zones and the network of [dir]. */
+fun offlineOpenData(
+    dir: File,
+    store: TileStore,
+): fr.toolmap.datalayers.OpenData {
+    val jobs = ZoneJobStore(File(dir, "jobs"))
+    return fr.toolmap.datalayers.OpenData(offlineQuietZones(dir), offlineNetworkWork(dir, store, OfflineMode()), jobs)
+}

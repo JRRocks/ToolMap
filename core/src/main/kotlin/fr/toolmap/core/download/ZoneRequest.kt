@@ -168,6 +168,8 @@ data class ZoneRequest(
     val dataSets: List<String> = emptyList(),
     /** More tiles around the zone (P41.4.6): the elevation tiles of « Soleil et vue ». */
     val margins: List<ZoneMargin> = emptyList(),
+    /** With the network kept ([dataSets]): its ARCEP maps rather than its computation (P41.12.6, spec § 6). */
+    val networkArcep: Boolean = false,
 ) {
     init {
         require(sourceIds.isNotEmpty() || margins.isNotEmpty()) { "no source selected" }
@@ -202,6 +204,22 @@ data class ZoneProgress(
     val fraction: Float get() = if (total == 0L) 1f else (processed.toFloat() / total).coerceIn(0f, 1f)
 }
 
+/**
+ * « Calcul du réseau mobile », the step of a zone after its tiles (P41.12.6, spec § 6): the network computed (or its
+ * ARCEP maps fetched) over the zone, [done] steps out of [total].
+ */
+@Serializable
+data class NetworkStep(
+    val state: State = State.WAITING,
+    val done: Int = 0,
+    val total: Int = 0,
+    /** What could not be fetched when it [State.FAILED]: `antennas` or `arcep`, `null` for any other cause. */
+    val missing: String? = null,
+) {
+    @Serializable
+    enum class State { WAITING, RUNNING, DONE, FAILED }
+}
+
 /** A job as persisted: the request, its status and the last progress. */
 @Serializable
 data class ZoneJob(
@@ -210,6 +228,8 @@ data class ZoneJob(
     val progress: ZoneProgress = ZoneProgress(),
     val message: String? = null,
     val updatedAtMillis: Long = 0L,
+    /** The network step, when the zone keeps the network (`null` otherwise). */
+    val network: NetworkStep? = null,
 )
 
 object ZoneJobCodec {

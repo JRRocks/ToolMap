@@ -16,6 +16,9 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.BuildConfig
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataArea
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.download.NetworkStep
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.core.download.ZoneProgress
 import fr.toolmap.core.download.ZoneStatus
@@ -26,6 +29,7 @@ import fr.toolmap.data.download.ZoneDownloader
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.download.ZoneResult
 import fr.toolmap.data.tiles.TileLocation
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.perf.MapPerfLog
 import fr.toolmap.storage.TileStorages
 import kotlinx.coroutines.CancellationException
@@ -38,6 +42,7 @@ interface DownloadEntryPoint {
     fun downloader(): ZoneDownloader
 
     fun bulletins(): RiskBulletins
+    fun networkWork(): NetworkWork
 }
 
 /**
@@ -100,11 +105,53 @@ class ZoneDownloadWorker(
                 throw e
             }
         if (BuildConfig.PERF_LOG) logTiming(result, (SystemClock.elapsedRealtimeNanos() - startNanos) / 1_000_000L)
+        // « Calcul du réseau mobile » after the tiles (P41.12.6): a stop during it pauses the zone, as during the tiles.
+        if (result is ZoneResult.Completed) {
+            current =
+                try {
+                    networkStep(jobs, current, entry.networkWork())
+                } catch (e: CancellationException) {
+                    jobs.update(current.copy(status = ZoneStatus.PAUSED, updatedAtMillis = System.currentTimeMillis()))
+                    throw e
+                }
+        }
         val outcome = finish(jobs, current, result, manager, notificationId)
         // The bulletins of the massifs of the zone, kept offline with it (spec P41, § 5.4): a few kilobytes. The zone
         // is already done: a stop here leaves it done, the bulletins come with the next round.
         if (result is ZoneResult.Completed) entry.bulletins().zone(job.request.shape)
         return outcome
+    }
+
+    /**
+     * « Calcul du réseau mobile » (P41.12.6, spec § 6): once the tiles are there, the network of the zone is computed
+     * (or its ARCEP maps fetched) when the zone keeps it; the step is shown in « Téléchargements ».
+     */
+    private suspend fun networkStep(
+        jobs: ZoneJobStore,
+        job: ZoneJob,
+        work: NetworkWork,
+    ): ZoneJob {
+        val request = job.request
+        if (DataSet.NETWORK.key !in request.dataSets || job.network?.state == NetworkStep.State.DONE) return job
+        var current = job.copy(network = NetworkStep(NetworkStep.State.RUNNING))
+        jobs.update(current)
+        val outcome =
+            work.forZone(DataArea.boxOf(request.shape), request.networkArcep) { done, total ->
+                current = current.copy(network = NetworkStep(NetworkStep.State.RUNNING, done, total))
+                jobs.update(current)
+            }
+        val step = current.network ?: NetworkStep()
+        current =
+            current.copy(
+                network =
+                    if (outcome.failed) {
+                        step.copy(state = NetworkStep.State.FAILED, missing = outcome.failure?.name?.lowercase())
+                    } else {
+                        step.copy(state = NetworkStep.State.DONE, done = step.total)
+                    },
+            )
+        jobs.update(current)
+        return current
     }
 
     private fun finish(

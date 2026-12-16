@@ -4,6 +4,7 @@ import fr.toolmap.core.relief.DistanceBands
 import fr.toolmap.core.relief.PolarViewshed
 import fr.toolmap.core.relief.Refraction
 import fr.toolmap.core.relief.ReliefGrid
+import fr.toolmap.core.relief.Sector
 import fr.toolmap.core.relief.Viewshed
 import kotlin.math.sqrt
 
@@ -27,6 +28,8 @@ object RadioHorizon {
         antennaM: Double,
         radiusM: Double,
         bands: DistanceBands = DistanceBands.VIEW,
+        /** Only the rays towards the tile computed (P41.12.3, spec § 4.3 point 3); `null`: all around. */
+        sector: Sector? = null,
     ): PolarViewshed =
         Viewshed.compute(
             relief,
@@ -37,6 +40,7 @@ object RadioHorizon {
             radiusM = radiusM,
             refraction = Refraction.RADIO,
             bands = bands,
+            sector = sector,
         )
 
     /**

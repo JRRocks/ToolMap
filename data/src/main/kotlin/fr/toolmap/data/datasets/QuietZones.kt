@@ -71,6 +71,8 @@ class QuietZones(
     fun refresh(
         area: LonLatBox,
         maxCells: Int = MAX_CELLS,
+        /** « Mettre à jour » of the user (spec § 6): every cell of [area] asked again now. */
+        force: Boolean = false,
     ): Int {
         if (isOffline() || !area.isValid) return 0
         val cells = DataGrid.cellsOf(area)
@@ -80,8 +82,8 @@ class QuietZones(
         val s = store()
         for (cell in cells) {
             val fetched = s.fetchedAt(cell)
-            if (fetched != null && time - fetched < DAY_MILLIS) continue
-            if ((failedAt[cell] ?: Long.MIN_VALUE) > time - RETRY_MILLIS) continue
+            if (!force && fetched != null && time - fetched < DAY_MILLIS) continue
+            if (!force && (failedAt[cell] ?: Long.MIN_VALUE) > time - RETRY_MILLIS) continue
             try {
                 s.putCell(cell, source.zonesOf(cell), time)
                 failedAt.remove(cell)
@@ -131,6 +133,12 @@ class QuietZones(
     ): Long? = store().fetchedAt(DataGrid.cellAt(lon, lat))
 
     fun practices(): List<QuietPractice> = store().practices()
+
+    /** What the zones weigh on the device (« Stockage », spec § 6). */
+    fun bytes(): Long = store().let { if (it.isEmpty()) 0L else it.bytes() }
+
+    /** The date of the data of the saved zones (« Stockage »): the oldest of [cells], `null` when one has none. */
+    fun dataTime(cells: Collection<DataCell>): Long? = if (cells.isEmpty()) null else store().dataTime(cells.toList())
 
     /**
      * What a zone to save over [area] keeps (« Enregistrer une zone », spec § 6): its zones and their weight, the date

@@ -58,6 +58,18 @@ class DownloadScreenTest {
     }
 
     @Test
+    fun `a zone that keeps the network shows the step Calcul du réseau mobile`() {
+        fixture.fillNetwork()
+        rule.setContent {
+            ToolMapTheme { DownloadScreen(vm = fixture.vm, onBack = {}, onSelectZone = { zoneAsked++ }) }
+        }
+        rule.onNodeWithText("Calcul du réseau mobile · 1 sur 3").assertExists()
+        rule
+            .onNodeWithText("Réseau mobile pas calculé : le fichier des antennes n'a pas pu être téléchargé.")
+            .assertExists()
+    }
+
+    @Test
     fun `paused and failed jobs are under En pause, the counts in French, no error count at zero`() {
         setContent()
         rule.onNodeWithText("${french(310)} / ${french(1_450)} tuiles", substring = true).assertExists()

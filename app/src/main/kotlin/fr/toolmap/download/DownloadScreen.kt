@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.download.NetworkStep
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoneStatus
@@ -333,6 +335,70 @@ private fun EraseTilesDialog(
     )
 }
 
+/**
+ * « Calcul du réseau mobile » (P41.12.6, spec § 6): the step of a zone that keeps the network, after its tiles; `null`
+ * for a zone without it.
+ */
+@Composable
+private fun networkLine(job: ZoneJob): String? {
+    val keeps = DataSet.NETWORK.key in job.request.dataSets
+    val step = job.network ?: return if (keeps && job.status != ZoneStatus.DONE) waitingNetwork(job) else null
+    val arcep = job.request.networkArcep
+    return when (step.state) {
+        NetworkStep.State.WAITING -> {
+            waitingNetwork(job)
+        }
+
+        NetworkStep.State.RUNNING -> {
+            when {
+                arcep -> stringResource(R.string.download_network_arcep_running)
+                step.total > 0 -> stringResource(R.string.download_network_running, step.done, step.total)
+                else -> stringResource(R.string.download_network_starting)
+            }
+        }
+
+        NetworkStep.State.DONE -> {
+            stringResource(if (arcep) R.string.download_network_arcep_done else R.string.download_network_done)
+        }
+
+        NetworkStep.State.FAILED -> {
+            stringResource(
+                when (step.missing) {
+                    "antennas" -> R.string.download_network_failed_antennas
+                    "arcep" -> R.string.download_network_failed_arcep
+                    else -> R.string.download_network_failed
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun waitingNetwork(job: ZoneJob): String =
+    stringResource(
+        if (job.request.networkArcep) R.string.download_network_arcep_waiting else R.string.download_network_waiting,
+    )
+
+/** The network line in the colour of its state: red when it failed. */
+@Composable
+private fun NetworkLine(
+    job: ZoneJob,
+    modifier: Modifier = Modifier,
+) {
+    val text = networkLine(job) ?: return
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color =
+            if (job.network?.state == NetworkStep.State.FAILED) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        modifier = modifier,
+    )
+}
+
 /** The job going, in large on the colour of the tiles: its map, its percentage, its bar, Pause and Retirer. */
 @Composable
 private fun GoingJob(
@@ -380,6 +446,7 @@ private fun GoingJob(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 8.dp),
         )
+        NetworkLine(job, Modifier.padding(top = 4.dp))
         job.message?.let {
             Text(
                 it,
@@ -501,6 +568,7 @@ private fun JobLine(
                 style = MaterialTheme.typography.bodySmall,
                 color = muted,
             )
+            NetworkLine(job, Modifier.padding(top = 2.dp))
             if (job.status != ZoneStatus.DONE && job.status != ZoneStatus.FAILED) {
                 LinearProgressIndicator(
                     progress = { job.progress.fraction },

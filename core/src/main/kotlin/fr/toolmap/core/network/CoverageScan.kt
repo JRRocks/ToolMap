@@ -5,8 +5,10 @@ import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.relief.DistanceBands
 import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefMath
+import fr.toolmap.core.relief.Sector
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
@@ -130,6 +132,29 @@ object CoverageScan {
     }
 
     /**
+     * The directions, seen from the antenna (at 0, 0), of the box [eastMin]..[eastMax] × [northMin]..[northMax] that
+     * does not hold it: the arc between its corners, less than 180°.
+     */
+    fun sectorOf(
+        eastMin: Double,
+        eastMax: Double,
+        northMin: Double,
+        northMax: Double,
+    ): Sector {
+        val centre = Math.toDegrees(atan2((eastMin + eastMax) / 2, (northMin + northMax) / 2))
+        var low = 0.0
+        var high = 0.0
+        for (e in doubleArrayOf(eastMin, eastMax)) {
+            for (n in doubleArrayOf(northMin, northMax)) {
+                val offset = ((Math.toDegrees(atan2(e, n)) - centre + 540.0) % 360.0) - 180.0
+                low = min(low, offset)
+                high = max(high, offset)
+            }
+        }
+        return Sector(centre + low, centre + high)
+    }
+
+    /**
      * The levels of the tile ([x], [y]) of [ZOOM] from [sites], on [relief]; only the first [size] × [size] cells
      * from its north-west corner (the whole tile by default). An operator whose antennas start after [today] is left
      * out (spec § 4.2: the antennas in service).
@@ -142,6 +167,8 @@ object CoverageScan {
         today: LocalDate,
         size: Int = SIZE,
         bands: DistanceBands = BANDS,
+        /** Only the rays that cross the tile (spec § 4.3, point 3): 3 to 10 times less work for a far antenna. */
+        useSector: Boolean = true,
     ): CoverageTile {
         val n = size * size
         val best = DoubleArray(CoverageLayers.COUNT * n) { Double.NEGATIVE_INFINITY }
@@ -185,7 +212,15 @@ object CoverageScan {
             val farN = max(abs(north0), abs(north1))
             val radius = min(range, sqrt(farE * farE + farN * farN) + mpp)
             val antennaM = site.heightMeters ?: RadioModel.DEFAULT_SUPPORT_HEIGHT_M
-            val horizon = RadioHorizon.of(relief, site.lat, site.lon, antennaM, radius, bands)
+            // Out of the tile, the antenna reads only the rays towards it.
+            val half = mpp / 2
+            val sector =
+                if (!useSector || (nearE == 0.0 && nearN == 0.0)) {
+                    null
+                } else {
+                    sectorOf(east0 - half, east1 + half, north1 - half, north0 + half)
+                }
+            val horizon = RadioHorizon.of(relief, site.lat, site.lon, antennaM, radius, bands, sector)
             val antennaAlt = horizon.eyeAltitudeM
             if (antennaAlt.isNaN()) continue
             RadioHorizon.shadowsReference(horizon, grounds, size, east0, north0, mpp, angles, obstacles)

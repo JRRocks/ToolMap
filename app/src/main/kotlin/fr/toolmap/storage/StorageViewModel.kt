@@ -20,6 +20,8 @@ import fr.toolmap.data.storage.SourceUsage
 import fr.toolmap.data.storage.StagedPackage
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.TileLocation
+import fr.toolmap.datalayers.OpenData
+import fr.toolmap.datalayers.OpenDataFigures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +62,11 @@ sealed interface StorageMessage {
 
     data object MapDeleted : StorageMessage
 
+    /** « Mettre à jour » of the open data (spec § 6): [complete] when nothing was missing. */
+    data class OpenDataUpdated(
+        val complete: Boolean,
+    ) : StorageMessage
+
     data class Refused(
         val reason: PackageException.Reason,
         val detail: String,
@@ -77,6 +84,8 @@ data class StorageUiState(
     val spaceFree: Long = 0L,
     val busy: Boolean = false,
     val pendingImport: PendingImport? = null,
+    /** The « Données ouvertes » line (P41.12.6, spec § 6): hidden while [OpenDataFigures.isEmpty]. */
+    val openData: OpenDataFigures = OpenDataFigures(),
     val message: StorageMessage? = null,
 )
 
@@ -88,10 +97,14 @@ class StorageViewModel
         private val manager: StorageManager,
         private val repository: SourceRepository,
         purges: TilePurgeScheduler,
+        private val openData: OpenData,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(StorageUiState())
         val state: StateFlow<StorageUiState> = mutableState.asStateFlow()
         val sources: StateFlow<List<TileSource>> = repository.sources
+
+        /** Offline, « Mettre à jour » of the open data is greyed. */
+        val offline: StateFlow<Boolean> = openData.offline
 
         private var staged: StagedPackage? = null
 
@@ -126,6 +139,9 @@ class StorageViewModel
             val cutoff = System.currentTimeMillis() - days * MILLIS_PER_DAY
             StorageMessage.PurgedTiles(manager.purgeOlderThan(sourceId, cutoff))
         }
+
+        /** Asks the open data of the saved zones again (spec § 6). */
+        fun updateOpenData() = launchBusy { StorageMessage.OpenDataUpdated(openData.update()) }
 
         fun deleteLocalMap(sourceId: String) =
             launchBusy {
@@ -220,10 +236,12 @@ class StorageViewModel
                         val dir = TileLocation(context.filesDir).active().takeIf { it.exists() } ?: context.filesDir
                         catchExpected("storage.space", IllegalArgumentException::class) { StatFs(dir.path) }.getOrNull()
                     }
+                val open = withContext(Dispatchers.IO) { openData.figures() }
                 mutableState.update {
                     it.copy(
                         busy = false,
                         usages = usages,
+                        openData = open,
                         spaceTotal = stat?.totalBytes ?: 0L,
                         spaceFree = stat?.availableBytes ?: 0L,
                         message = message ?: it.message,

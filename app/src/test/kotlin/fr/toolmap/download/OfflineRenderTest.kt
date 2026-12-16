@@ -29,6 +29,7 @@ import fr.toolmap.data.tiles.StoredTile
 import fr.toolmap.data.tiles.TileKey
 import fr.toolmap.maps.MapsPanelFixture
 import fr.toolmap.maps.SaveAreaPanel
+import fr.toolmap.maps.offlineOpenData
 import fr.toolmap.storage.StorageScreen
 import fr.toolmap.storage.StorageViewModel
 import fr.toolmap.storage.TilePurgeScheduler
@@ -275,6 +276,7 @@ class OfflineRenderTest {
                 StorageManager(store, fixture.repository),
                 fixture.repository,
                 TilePurgeScheduler { error("no WorkManager") },
+                offlineOpenData(File(fixture.root, "datasets"), store),
             )
         closing += {
             vm.stopTurningLooper()
