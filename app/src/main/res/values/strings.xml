@@ -1181,6 +1181,7 @@
   <string name="share_peer_online">En ligne</string>
   <string name="share_peer_paired">Appairé, pas encore de nouvelles</string>
   <string name="share_peer_lost_sync">Synchronisation perdue</string>
+  <string name="share_member_no_network">Dernière position sans réseau (calcul)</string>
   <string name="share_peer_offline">Hors ligne</string>
   <string name="share_peer_unpaired">Non appairé</string>
   <string name="share_server_none">Liaison directe entre téléphones</string>

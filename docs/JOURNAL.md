@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-16 — Session 139 (codage `p41-couches`, suite) — [P41.12.10] Membre silencieux sans réseau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `49a3f67c`. Commit de cette entrée.
+- **Objectif** : la mention « Dernière position sans réseau (calcul) » dans la liste des membres (choix 11 a,
+  aperçu 11-membre-sans-reseau).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : un membre qui n'est pas « En ligne » et dont la dernière position tombe dans une case « aucun » du
+  calcul pour tous les réseaux porte la mention en rouge, avec l'icône du réseau coupé ; le calcul se fait sur ce
+  téléphone avec les niveaux déjà calculés (rien n'est envoyé aux autres ; sans niveau calculé là, rien n'est dit).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkAtPointTest` (case « aucun », case couverte, rien de calculé),
+  `ShareScreensTest` (la mention pour le membre silencieux, pas pour celui en ligne) ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : rapport, section « Pour l'utilisateur : ce qui a changé ».
+
 ## 2026-12-16 — Session 138 (codage `p41-couches`, suite) — [P41.12.8] Le réseau au point central
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b4dead7d`. Commit de cette entrée.
 - **Objectif** : la ligne du réseau dans le menu du point central et ses options (aperçus validés 05, note 10).

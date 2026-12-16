@@ -886,6 +886,11 @@ object MenuIcons {
         )
     }
 
+    /** A member silent where no network passes (P41.12.10). */
+    val SignalOff: ImageVector by lazy {
+        icon("SignalOff", "M21,1l-8.59,8.59L21,18.18V1zM4.77,4.5L3.5,5.77l6.36,6.36L1,21h17.73l2,2L22,21.73L4.77,4.5z")
+    }
+
     /** « Réseau le plus proche » of the centre point (P41.12.8). */
     val Navigation: ImageVector by lazy { icon("Navigation", "M12,2L4.5,20.29l0.71,0.71L12,18l6.79,3l0.71,-0.71z") }
 

@@ -42,6 +42,7 @@ class ShareScreensTest {
     private fun main(
         inGroup: Boolean,
         ui: ShareUi = ShareSamples.ui(now, inGroup),
+        withoutNetwork: Set<Long> = emptySet(),
     ) {
         rule.setContent {
             ToolMapTheme {
@@ -64,10 +65,18 @@ class ShareScreensTest {
                         onOpenMember = { calls += "member ${it.name}" },
                         onShowOnMap = { _, _ -> calls += "map" },
                         onAlertBack = {},
+                        withoutNetwork = withoutNetwork,
                     )
                 }
             }
         }
+    }
+
+    @Test
+    fun `a silent member whose last position has no network says so, one online does not`() {
+        // Galaxy A54 is online, Galaxy S23 silent for 4 minutes: both last seen where no network passes.
+        main(inGroup = true, withoutNetwork = setOf(2L, 3L))
+        rule.onAllNodesWithText("Dernière position sans réseau (calcul)").assertCountEquals(1)
     }
 
     @Test

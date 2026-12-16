@@ -105,4 +105,14 @@ object NetworkAtPoint {
         val m = (y + 0.5) / (CoverageScan.SIZE.toDouble() * (1L shl zoom))
         return Found(n * 360.0 - 180.0, Math.toDegrees(atan(sinh(PI * (1 - 2 * m)))), d)
     }
+
+    /**
+     * Whether ([lon], [lat]) lies where no network passes, computed for « tous les réseaux » (P41.12.10, choice 11 a):
+     * the last position of a silent member there says why it is silent. `false` where nothing was computed.
+     */
+    fun withoutNetwork(
+        lon: Double,
+        lat: Double,
+        read: (Int, Int) -> CoverageTile?,
+    ): Boolean = classAt(lon, lat, NetworkParams.Operator.ALL, NetworkParams.Use.CALLS, read) == CoverageClass.NONE
 }

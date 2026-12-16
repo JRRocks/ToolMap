@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.R
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.network.NetworkAtPoint
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.GroupPoint
 import fr.toolmap.core.p2p.MemberLook
@@ -20,10 +21,13 @@ import fr.toolmap.core.sketch.SketchStroke
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.datasets.NetworkLevelStore
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
 import fr.toolmap.tracks.MapRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -38,9 +42,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** What the map layer needs of the group: the two GeoJSON documents. */
@@ -80,8 +86,26 @@ class ShareViewModel
         private val tracks: TrackRepository,
         private val sketches: SketchRepository,
         @ApplicationContext private val context: Context,
+        private val networkLevels: NetworkLevelStore,
     ) : ViewModel() {
         val ui: StateFlow<ShareUi> = controller.state
+
+        /**
+         * The members whose last position lies where no network passes, computed on this phone (P41.12.10, choice
+         * 11 a): « Dernière position sans réseau (calcul) ». Nothing is sent to the others.
+         */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val withoutNetwork: StateFlow<Set<Long>> =
+            controller.state
+                .map { u -> u.others.mapNotNull { m -> m.fix?.let { Triple(m.id, it.lon, it.lat) } } }
+                .distinctUntilChanged()
+                .mapLatest { fixes ->
+                    withContext(Dispatchers.IO) {
+                        fixes
+                            .filter { (_, lon, lat) -> NetworkAtPoint.withoutNetwork(lon, lat, networkLevels::get) }
+                            .mapTo(HashSet()) { it.first }
+                    }
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptySet())
 
         private val mutableSelected = MutableStateFlow<Long?>(null)
 

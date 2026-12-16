@@ -63,4 +63,16 @@ class NetworkAtPointTest {
         )
         assertNull(NetworkAtPoint.nearest(lon, lat, Operator.FREE, Use.CALLS, read, maxMeters = perCell))
     }
+
+    @Test
+    fun aSilentMemberIsWithoutNetworkOnlyWhereNoNetworkIsComputed() {
+        val all = CoverageLayers.index(Operator.ALL, Use.CALLS)
+        val levels = Array(CoverageLayers.COUNT) { ByteArray(CoverageScan.SIZE * CoverageScan.SIZE) }
+        val none = CoverageTile(tx, ty, CoverageScan.SIZE, levels)
+        assertTrue(NetworkAtPoint.withoutNetwork(lon, lat) { x, y -> if (x == tx && y == ty) none else null })
+        levels[all].fill(CoverageScan.encode(-5.0))
+        assertEquals(false, NetworkAtPoint.withoutNetwork(lon, lat) { x, y -> if (x == tx && y == ty) none else null })
+        // Nothing computed: nothing is said.
+        assertEquals(false, NetworkAtPoint.withoutNetwork(lon, lat) { _, _ -> null })
+    }
 }
