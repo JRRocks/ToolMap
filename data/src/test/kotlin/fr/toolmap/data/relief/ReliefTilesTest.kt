@@ -4,12 +4,18 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.core.relief.ShadowSweep
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -181,5 +187,77 @@ class ReliefTilesTest {
                 assertTrue(seen >= inDisc * 0.99, "tile $dx,$dy: $seen of $inDisc seen")
             }
         }
+    }
+
+    /**
+     * The playback (essai 19 of 2026-12-16, OutOfMemoryError in `ShadowSweep.tile`): each step of 5 minutes asks a
+     * screen of tiles at a new position of the sun, from up to 64 calls of OkHttp at once, while the tiles of the
+     * steps before are still computing. Only a few shadows are computed at once, whatever the length of the playback.
+     */
+    @Test
+    fun aPlaybackComputesFewShadowsAtOnce() {
+        val inside = AtomicInteger()
+        val peak = AtomicInteger()
+        val counted =
+            ReliefSampler { z, x, y ->
+                peak.accumulateAndGet(inside.incrementAndGet(), ::maxOf)
+                try {
+                    Thread.sleep(2)
+                    mountains.tile(z, x, y)
+                } finally {
+                    inside.decrementAndGet()
+                }
+            }
+        val pool = Executors.newFixedThreadPool(OKHTTP_CALLS)
+        val runtime = Runtime.getRuntime()
+        System.gc()
+        val base = runtime.totalMemory() - runtime.freeMemory()
+        val heapPeak = AtomicLong()
+        val sampling = AtomicBoolean(true)
+        val sampler =
+            Thread {
+                while (sampling.get()) {
+                    heapPeak.accumulateAndGet(runtime.totalMemory() - runtime.freeMemory() - base, ::maxOf)
+                    Thread.sleep(1)
+                }
+            }.apply { start() }
+        val calls = ArrayList<java.util.concurrent.Future<*>>()
+        for (step in 0 until STEPS) {
+            // The sun low, as at the end of the day: the longest sweeps (1,25° of azimuth each 5 minutes).
+            val sun = SunParam.of(230.0 + step * 1.25, 6.0)
+            for (t in 0 until SCREEN_TILES) {
+                calls += pool.submit { tiles.shadow(13, x13 + t % 4, y13 + t / 4, sun, counted) }
+            }
+            Thread.sleep(STEP_MS)
+        }
+        calls.forEach { it.get() }
+        pool.shutdown()
+        sampling.set(false)
+        sampler.join()
+        println("SHADOW-PLAYBACK peak sweeps at once ${peak.get()}, heap peak ${heapPeak.get() / 1_000_000} MB")
+        assertTrue(peak.get() <= ReliefTiles.SHADOWS_AT_ONCE, "${peak.get()} shadows computed at once")
+    }
+
+    /** A tile of a time the map no longer shows is not computed: the playback has moved on (essai 19, 2026-12-16). */
+    @Test
+    fun aShadowOfATimeNoLongerShownIsGivenUp() {
+        val old = SunParam.of(230.0, 6.0)
+        val now = SunParam.of(231.3, 5.8)
+        tiles.show(now)
+        val before = reads.size
+        // A failed call, not « nothing to draw »: MapLibre does not keep it for the address.
+        assertFailsWith<IOException> { tiles.shadow(13, x13, y13, old, mountains) }
+        assertEquals(before, reads.size, "Nothing read for a time no longer shown")
+        assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, now, mountains))
+        // No shadow shown (another tab, the tool closed): every tile asked is drawn.
+        tiles.show(null)
+        assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, old, mountains))
+    }
+
+    private companion object {
+        const val OKHTTP_CALLS = 64
+        const val STEPS = 10
+        const val SCREEN_TILES = 16
+        const val STEP_MS = 50L
     }
 }

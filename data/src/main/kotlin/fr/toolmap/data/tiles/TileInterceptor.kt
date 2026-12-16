@@ -285,7 +285,7 @@ class TileInterceptor(
             if (key.sourceId == ReliefTiles.SHADOW_SOURCE_ID) {
                 val sun =
                     SunParam.parse(request.url.queryParameter("sun")) ?: return reply(request, 400, "malformed sun")
-                relief.shadow(key.z, key.x, key.y, sun, sampler)
+                relief.shadow(key.z, key.x, key.y, sun, sampler, isCancelled = { chain.call().isCanceled() })
             } else {
                 val param = ViewParam.parse(request.url) ?: return reply(request, 400, "malformed view")
                 relief.view(key.z, key.x, key.y, param, sampler)

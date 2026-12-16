@@ -2069,3 +2069,19 @@ Question pour l'utilisateur : Soleil 23. à 360 dp avec le texte ×1,3, « 30 se
 CI : run 49641746587 (commit 393729a), verte, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.4.5, Soleil 17 à 22 (393729a) ; à 360 dp ×1,3, « 30 septembre » reste coupé en attendant la réponse Soleil 23
+
+## 46. Manque de mémoire pendant la lecture ▶ : cause et correction (2026-12-16)
+
+Essai 19 de la session maître : `OutOfMemoryError` dans `ShadowSweep.tile` (par `ReliefTiles.shadow` et `TileInterceptor.reliefTile`) sur plusieurs fils « OkHttp Dispatcher » pendant la lecture ; tas Java relevé toutes les 2 s : 26, 26, 26, 228, 94, 139, 161, 113, 38, 188, 152 Mo pour une limite de 192 Mo.
+
+- **Cause** : chaque appel d'OkHttp (jusqu'à 64 à la fois) calculait sa propre ombre. Une ombre tient la grille de son balayage (plusieurs Mo quand le soleil est bas : portée jusqu'à 30 km) et les tuiles d'altitude décodées. La lecture demande un écran de tuiles à une nouvelle position du soleil toutes les 5 secondes, alors que les tuiles des pas d'avant se calculent encore : le nombre de calculs en cours, donc la mémoire, croissait sans borne avec la durée de la lecture. Une même tuile d'altitude pouvait aussi se calculer deux fois en parallèle.
+- **Correction** (`ReliefTiles.shadow`) :
+  - deux ombres au plus se calculent à la fois (`SHADOWS_AT_ONCE = 2`), les autres appels attendent leur tour ;
+  - un appel annulé par MapLibre (tuile sortie de l'écran) ou dont la position du soleil n'est plus celle de la carte (`ReliefTiles.show`, tenu à jour par `ReliefViewModel.publish` ; aucune quand l'onglet Soleil n'est pas affiché) abandonne sans rien calculer. L'abandon est un échec d'appel et non « rien à dessiner », pour que MapLibre ne garde pas une tuile vide à cette adresse ;
+  - après l'attente, le cache est relu : une ombre déjà calculée par un autre appel n'est pas refaite.
+- **Rien de visible ne change** : ▶, une minute par seconde, ombre au pas de 5 minutes. Pas d'aperçu.
+- **Mesures** (test `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` : 10 pas de lecture, 16 tuiles par pas au zoom 13, soleil bas à 6°, 64 appels à la fois) :
+  - avant la correction, la JVM de test (tas de 512 Mo) s'arrête sur `OutOfMemoryError: Java heap space` : le pic dépasse 512 Mo ;
+  - après la correction : 2 calculs à la fois au plus ; pic du tas relevé entre 276 et 320 Mo avec 512 Mo de tas (déchets pas encore ramassés compris, le ramasse-miettes n'ayant pas à se presser) ; avec un tas limité à 192 Mo comme sur l'émulateur de l'essai, le test passe, pic relevé 187 Mo, sans manque de mémoire.
+- Le test échoue avec l'ancien code (manque de mémoire) ; `aShadowOfATimeNoLongerShownIsGivenUp` vérifie l'abandon d'une tuile d'une heure qui n'est plus affichée.
+- À vérifier à l'essai : le tas pendant 20 s de lecture sur l'émulateur (même relevé que l'essai 19).
