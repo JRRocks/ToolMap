@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-16 — Session code-p41-relief (25) — Arrêt demandé par l'utilisateur : état de la branche
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` `[skip ci]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : arrêt de toutes les sous-sessions (demande de l'utilisateur du 16/12/2026, relayée par la session maître) : écrire où en est le travail, sans le finir.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** : rapport, section « État à l'arrêt (16/12/2026) » : fini et vérifié, reste à faire, raccords laissés à la version d'essai, blocages, pièges (dont `followsMap` devenu sans objet). Aucun travail en cours.
+- **Aperçus** : aucun.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : aucun code changé ; dernier commit de code 7b81899e, CI run 49734563605 verte.
+- **Problèmes / dette technique** : voir le rapport, « État à l'arrêt ».
+- **Prochaine étape recommandée** : reprise par la session unique à partir de cette branche et du rapport.
+
 ## 2026-12-16 — Session code-p41-relief (24) — [P41.4.5] Rangée du jour resserrée (Soleil 23 A), code mené au bout
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : nouvelle méthode demandée par l'utilisateur le 2026-12-16 (relayée par la session maître) : coder jusqu'au bout, chaque question ouverte prend la recommandation, une version debuggable avec la liste de ce qui a changé. Soleil 23 prend A.

@@ -2186,3 +2186,59 @@ Ouvrir l'outil : touchez un point de la carte, puis la ligne « Soleil et vue d'
 CI GitHub run 49734563605 (commit 7b81899e) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16971775232) de ce run, version 0.4.636.
 
 Code prêt pour l'essai : P41.4.5, P41.5.3, toute la branche p41-relief, rangée du jour resserrée et ombre gardée pendant la lecture (7b81899e)
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026 (« Wrap up tout les sous session, nous allons passer à 1 seul session »),
+relayé par la session maître. Aucun travail en cours : l'arbre de travail était propre à l'arrêt, rien n'est laissé hors
+d'un commit.
+
+**Fini et vérifié** (tests, `./gradlew check` vert, CI verte avec contrôle sur émulateur) :
+- P41.4.1 à P41.4.3, P41.5.1 et P41.5.2 (✅ au plan) : soleil, journée du soleil, horizon, balayage de l'ombre et champ
+  de vision dans `:core`, avec leurs équivalents Rust à parité au bit près (`EngineParityTest`), cache et tuiles dans
+  `:data` (`ReliefTiles`, `TileInterceptor`).
+- L'outil « Soleil et vue » (P41.4.5, P41.5.3) dans `:app` : onglets Soleil, Vue, Ligne de vue, fiche « Soleil ici »,
+  bande réduite, lecture ▶ (Soleil 17 à 23 codés), conforme aux aperçus validés et aux essais 1 à 19 de la session
+  maître. Liste pour l'utilisateur : § 48, « Pour l'utilisateur : ce qui a changé ».
+- Mémoire bornée pendant la lecture (9fd21b52, § 46) et ombre gardée jusqu'à la suivante (ea577c65, § 47).
+
+**Commencé, non fini** : rien de commencé dans le code. Au plan, P41.4.4, P41.4.5, P41.4.6 et P41.5.3 restent 🔄 pour les
+raccords et essais ci-dessous ; P41.5.4 reste ⬜.
+
+**Reste à faire** :
+- Raccords laissés à la version d'essai (§ 37, tableau, points a à d) : ligne « Ombre du soleil » au catalogue
+  (`builtin-sources.aqx`, groupe « Données ouvertes », `toolmap-computed:relief-shadow`) ; `StackToStyle` avec
+  `ReliefTiles.nowQuery` ; `rememberSunFacts` avec `ReliefTiles.missingAt` ; le favori « Couverture » (P41.12.11). La
+  version d'essai en a déjà réuni une partie (image du calque dans la liste des cartes, `PICTURE_HEADER`).
+- P41.4.6 : la case « Altitudes (soleil, vue) » cochée aussi avec « Heure de demi-tour » (branche `p41-sortie`), et
+  l'essai hors ligne sur l'émulateur.
+- P41.5.4 : avec P41.12 (autre session).
+- Essais à refaire sur l'émulateur puis le téléphone : lecture ▶ (une ombre à chaque pas, jamais de carte vide ;
+  mémoire pendant une minute), rangée du jour resserrée (360 et 411 dp, ×1,0 et ×1,3, clair et sombre).
+
+**Bloqué, et pourquoi** : les raccords ci-dessus demandent des pièces qui n'existent que sur d'autres branches (couches,
+avalanche, version d'essai, `p41-sortie`, P41.12) ; le brief de cette session interdisait toute fusion. Rien d'autre.
+
+**Dernier commit de code** : 7b81899e (version 0.4.636), CI run 49734563605 verte, contrôle sur émulateur compris ;
+APK de debug : artefact `toolmap-debug-apk` 16971775232 de ce run (la CI ne garde que le dernier du dépôt, il peut avoir
+disparu). Les commits suivants ne touchent que le rapport et le journal (`[skip ci]`).
+
+**Pièges pour reprendre** :
+- **`followsMap` de la version d'essai est obsolète** : ea577c65 a retiré `ReliefTiles.show` et l'abandon des tuiles
+  d'une heure que la carte ne montre plus. Plus aucune demande n'est abandonnée pour son heure, donc le paramètre
+  `followsMap` (commit 13f3515e de la version d'essai), le passage de `PICTURE_HEADER` à `shadow(…, followsMap = …)` et le
+  test `ReliefInterceptorTest.thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` n'ont plus d'objet : à retirer en
+  réunissant (le conflit sera dans `ReliefTiles.shadow` et `TileInterceptor.reliefTile`). Restent dans `shadow` : deux
+  calculs à la fois au plus (`SHADOWS_AT_ONCE`) et l'arrêt d'un appel annulé (`isCancelled`).
+- L'ombre de l'outil passe par `ShadowSwap` (deux couches, `tm-relief-shadow-layer` et `tm-relief-shadow-layer-b`) ; la
+  nouvelle couche se charge à l'opacité 0,01 (MapLibre ne charge rien à 0) et ne prend la place de l'ancienne qu'au repos
+  de la carte (`MapController`, `addOnDidBecomeIdleListener`). Un outil de test qui cherche « la » couche d'ombre doit
+  accepter les deux noms.
+- Les numéros de version de cette branche vont de 0.4.600 à 0.4.699 (dernier : 0.4.636), ADR-180 à ADR-189 (aucun
+  utilisé).
+- `.conception-privee` est gardé ; la branche reste privée, aucune release.
+- Après `spotlessApply`, vérifier `CI=true ./gradlew help` : le journal et le code entrent dans l'empreinte de version.
+- La rangée du jour est à 8 dp des bords alors que les segments au-dessus restent à 12 dp (`PANEL_INSET`) : c'est voulu
+  (variante A).
+
+Code prêt pour l'essai : P41.4.5, P41.5.3, toute la branche p41-relief, arrêtée le 16/12/2026 (7b81899e)
