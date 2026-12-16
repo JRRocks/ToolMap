@@ -37,6 +37,9 @@ class ArcepFiles(
 
     @Volatile private var parsed: Pair<String, ArcepIndex>? = null
 
+    /** What the maps weigh on the device (« Stockage », spec § 6). */
+    fun bytes(): Long = store().bytes()
+
     /** The index on the device, or `null` before the first download. */
     fun index(): ArcepIndex? {
         val s = store()

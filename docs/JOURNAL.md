@@ -20,6 +20,33 @@
 
 ---
 
+## 2026-12-16 — Session 137 (codage `p41-couches`, suite) — [P41.12.6] Calcul du réseau mobile dans les Téléchargements, âge des données et Stockage
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `f694642c`. Commit de cette entrée.
+- **Objectif** : finir P41.12.6 sans attendre de réponse (méthode du 16/12/2026 : chaque question ouverte prend la
+  recommandation, marquée « choix par défaut » dans le rapport).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - « Téléchargements » : une zone qui garde le réseau montre l'étape « Calcul du réseau mobile » (en attente, en
+    cours « 1 sur 3 », fait, ou l'échec en rouge) ; le calcul (ou les cartes de l'ARCEP) se fait après les tuiles,
+    dans le travail du téléchargement, plus au moment d'« Enregistrer » ;
+  - âge des données : au-delà de 6 mois pour les zones de quiétude et de 3 mois pour le réseau, la date passe en rouge
+    avec « il y a N mois » et « Mettre à jour » remplace le chevron dans « Zones affichées » et « Réseau affiché »
+    (grisé hors ligne) ; hors ligne sans données, « Pas de données ici : enregistrez la zone » ; en ligne, une case
+    vide dit « Aucune zone ici · Biodiv'Sports du … » ;
+  - « Stockage » : une ligne « Données ouvertes » (poids et date de chaque jeu) et « Mettre à jour » (zones de
+    quiétude des zones enregistrées redemandées, réseau recalculé si le fichier des antennes a changé) ;
+  - niveaux du réseau calculés hors d'une zone enregistrée : un cache de 7 jours, comme les zones de quiétude (ceux
+    d'une zone supprimée partent après le même délai, « Annuler » les retrouve ; choix par défaut).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `DataAgeTest`, `NetworkLevelsTest` (cache des niveaux), `NetworkWorkTest`,
+  `DownloadScreenTest` (étape du réseau), `DataAgeRowTest` (âge, « Mettre à jour », hors ligne), `StorageScreenTest`
+  (ligne « Données ouvertes ») ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : le poids d'une base SQLite compte aussi son journal (`-wal`) : sans lui, une base
+  qui vient d'être écrite pesait 0 ; une base des zones de quiétude illisible ne fait plus tomber la ligne « Zones
+  affichées » (vu par `DataAgeRowTest`, dossier effacé pendant une lecture : `Problems.expected`, ligne sans date).
+- **Prochaine étape recommandée** : P41.12.8, menu du point central (ligne du réseau).
+
 ## 2026-12-15 — Session 136 (codage `p41-couches`, suite) — [P41.12.6] Réponses Couches 29 à 33
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9a1fe973`. Commit de cette entrée.
 - **Objectif** : coder les réponses de l'utilisateur du 15/12/2026 (9e page), transmises par la session maître.

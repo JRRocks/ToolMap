@@ -343,6 +343,8 @@ internal fun MenuRow(
     stateText: String? = null,
     /** A dot before the [subtitle] (the red dot of a running recording, P29.5). */
     subtitleDot: Color? = null,
+    /** A line under the [subtitle] in the error colour (data too old, spec § 6 of the data layers). */
+    warning: String? = null,
     onClick: () -> Unit,
 ) {
     val color =
@@ -405,6 +407,9 @@ internal fun MenuRow(
                             },
                     )
                 }
+            }
+            if (warning != null) {
+                Text(warning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }
         if (switchOn != null) PanelSwitch(checked = switchOn) else trailing?.invoke()

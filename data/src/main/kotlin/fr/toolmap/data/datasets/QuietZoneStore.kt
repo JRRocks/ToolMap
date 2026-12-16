@@ -45,6 +45,9 @@ class QuietZoneStore(
         db.execSQL("CREATE TABLE IF NOT EXISTS practices (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
     }
 
+    /** True while no cell was ever asked: the file is there, but holds nothing. */
+    fun isEmpty(): Boolean = db.rawQuery("SELECT 1 FROM cells LIMIT 1", null).use { !it.moveToFirst() }
+
     /** When [cell] was asked to the service, or `null` when it never was. */
     fun fetchedAt(cell: DataCell): Long? =
         db
@@ -202,7 +205,7 @@ class QuietZoneStore(
     }
 
     /** The size of the base on the device, for « Stockage » (P41.12.6). */
-    fun bytes(): Long = if (file.exists()) file.length() else 0L
+    fun bytes(): Long = listOf(file, File(file.path + "-wal")).filter { it.isFile }.sumOf { it.length() }
 
     companion object {
         const val FILE = "quietude.db"

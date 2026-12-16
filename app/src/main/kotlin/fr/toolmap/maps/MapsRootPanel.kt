@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataAge
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
@@ -94,9 +95,11 @@ import fr.toolmap.map.PanelCaption
 import fr.toolmap.map.PanelChevron
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.FilledTonalButton
+import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** What the root panel can ask the map screen to do (screens it cannot open itself). */
@@ -479,11 +482,11 @@ private fun LayerSheetContent(
         dataRow =
             when (dataSet) {
                 DataSet.QUIET_ZONES -> {
-                    { QuietZonesRow(layer, vm) { maps.openDataSettings(layer.id) } }
+                    { QuietZonesRow(layer, vm, visibleArea) { maps.openDataSettings(layer.id) } }
                 }
 
                 DataSet.NETWORK -> {
-                    { NetworkRow(layer, vm) { maps.openDataSettings(layer.id) } }
+                    { NetworkRow(layer, vm, visibleArea) { maps.openDataSettings(layer.id) } }
                 }
 
                 else -> {
@@ -877,23 +880,65 @@ private fun SaveFavoriteDialog(
 private fun QuietZonesRow(
     layer: LayerConfig,
     vm: MapViewModel,
+    visibleArea: () -> LonLatBox?,
     onClick: () -> Unit,
 ) {
     val camera = vm.state.collectAsStateWithLifecycle().value.camera
     val generation by vm.quietZonesVersion.collectAsStateWithLifecycle()
+    val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
     val facts by produceState<Pair<Map<Int, String>, Long?>>(emptyMap<Int, String>() to null, generation, camera) {
         value = vm.quietFacts(camera.lat, camera.lon)
     }
+    val here by produceState<Int?>(null, generation, camera) { value = vm.quietZonesHere(camera.lat, camera.lon) }
     val practices = facts.first.map { (id, name) -> QuietPractice(id, name) }
     val summary = quietSummary(DataParams.parse(layer.dataParams), practices)
     val day = facts.second?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+    val today = LocalDate.now()
+    val old = day != null && DataAge.isOld(day, today, DataAge.QUIET_MONTHS)
+    val source =
+        when {
+            // Offline, a cell never asked is not a cell without zones (aperçu 21-hors-ligne-pas-de-donnees).
+            day == null -> if (offline) stringResource(R.string.quiet_no_data_offline) else null
+
+            old -> null
+
+            here == 0 -> stringResource(R.string.quiet_none_here, date(day))
+
+            else -> stringResource(R.string.quiet_source, date(day))
+        }
     MenuRow(
         label = stringResource(R.string.quiet_settings_title),
         icon = DataLayerIcons.Pets,
-        subtitle = day?.let { summary + "\n" + stringResource(R.string.quiet_source, date(it)) } ?: summary,
-        trailing = { PanelChevron() },
+        subtitle = source?.let { summary + "\n" + it } ?: summary,
+        // Past 6 months: the date in red with its age, and « Mettre à jour » (aperçu 21-mise-a-jour-6-mois).
+        warning =
+            day?.takeIf { old }?.let {
+                stringResource(
+                    R.string.data_age,
+                    stringResource(R.string.quiet_source, date(it)),
+                    DataAge.months(it, today),
+                )
+            },
+        trailing = {
+            if (old) {
+                UpdateButton(enabled = !offline) { visibleArea()?.let(vm::updateQuietZones) }
+            } else {
+                PanelChevron()
+            }
+        },
         onClick = onClick,
     )
+}
+
+/** « Mettre à jour » of a data layer whose data are too old (spec § 6), greyed offline. */
+@Composable
+private fun UpdateButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.padding(start = 8.dp)) {
+        Text(stringResource(R.string.data_update))
+    }
 }
 
 /** « Réseau affiché » of a mobile network [layer] (P41.12.5, aperçu 04-fiche-reseau-A): mode, here, operator, use. */
@@ -901,6 +946,7 @@ private fun QuietZonesRow(
 private fun NetworkRow(
     layer: LayerConfig,
     vm: MapViewModel,
+    visibleArea: () -> LonLatBox?,
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -908,11 +954,30 @@ private fun NetworkRow(
     val camera = vm.state.collectAsStateWithLifecycle().value.camera
     val generation = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
     val facts by produceState(NetworkFacts(), camera, generation) { value = vm.networkFacts(camera.lat, camera.lon) }
+    val work by vm.networkWork.state.collectAsStateWithLifecycle()
+    val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
+    val today = LocalDate.now()
+    // Past 3 months, the date of the antennas in red with its age, and « Mettre à jour » (spec § 6).
+    val old = facts.antennasDate?.takeIf { DataAge.isOld(it, today, DataAge.NETWORK_MONTHS) }
     MenuRow(
         label = stringResource(R.string.network_settings_title),
         icon = DataLayerIcons.Antenna,
-        subtitle = networkSummary(DataParams.parse(layer.dataParams), sim, facts),
-        trailing = { PanelChevron() },
+        subtitle = networkSummary(DataParams.parse(layer.dataParams), sim, facts, withDate = old == null),
+        warning =
+            old?.let {
+                stringResource(
+                    R.string.data_age,
+                    stringResource(R.string.network_summary_antennas, date(it)),
+                    DataAge.months(it, today),
+                )
+            },
+        trailing = {
+            if (old != null) {
+                UpdateButton(enabled = !offline && work.running == null) { visibleArea()?.let(vm.networkWork::update) }
+            } else {
+                PanelChevron()
+            }
+        },
         onClick = onClick,
     )
 }

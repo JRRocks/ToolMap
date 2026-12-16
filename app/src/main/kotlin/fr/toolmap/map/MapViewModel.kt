@@ -1,10 +1,12 @@
 package fr.toolmap.map
 
+import android.database.sqlite.SQLiteException
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
@@ -226,8 +228,27 @@ class MapViewModel
             lon: Double,
         ): Pair<Map<Int, String>, Long?> =
             withContext(Dispatchers.IO) {
-                quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+                // A base that cannot be read leaves the row without its date (the reason goes to the log).
+                catchExpected("donnees.quietude.lecture", SQLiteException::class) {
+                    quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+                }.getOrDefault(emptyMap<Int, String>() to null)
             }
+
+        /** The quiet zones stored in the cell under ([lat], [lon]): « Aucune zone ici » when 0 (spec § 3.5). */
+        suspend fun quietZonesHere(
+            lat: Double,
+            lon: Double,
+        ): Int? =
+            withContext(Dispatchers.IO) {
+                catchExpected("donnees.quietude.lecture", SQLiteException::class) {
+                    quietZones.zonesIn(DataGrid.boxOf(DataGrid.cellAt(lon, lat))).size
+                }.getOrNull()
+            }
+
+        /** « Mettre à jour » of the quiet zones (spec § 6): the cells of [area] asked again now. */
+        fun updateQuietZones(area: LonLatBox) {
+            viewModelScope.launch(Dispatchers.IO) { quietZones.refresh(area, QuietZones.MAX_AREA_CELLS, force = true) }
+        }
 
         /**
          * What the network layer has at ([lat], [lon]) (spec § 4.1): computed levels, an ARCEP map, and the dates of
