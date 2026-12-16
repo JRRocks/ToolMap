@@ -20,6 +20,40 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1215) — [P41] ⌄ des panneaux : un panneau réduit puis rouvert revient tel qu'il était (même défilement, mêmes parties dépliées, même recherche) ; aucune branche réunie de nouveau (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `aebeb8c0` (0.4.1214 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : message de la session maître du 2026-12-16, mot pour mot au rapport, § 3.24 : « Essai de la 0.4.1212 sur l'émulateur (run 19) : deux défauts du ⌄ des panneaux (réponse 9 a), à corriger sur ta branche pour la prochaine version d'essai. 1. « Imprimer à l'échelle » : défilé dans le panneau, replié par ⌄ puis rouvert (par la bande ou par ⌃), il revient en haut. […] 2. « Enregistrer une zone » : sa partie « Données » dépliée, replié puis rouvert, il revient avec « Données » repliée […]. Pour chacun : un test qui échoue avec le code actuel puis passe, la correction, CI verte. Rien de visible ne change par rapport à l'aperçu validé : pas d'aperçu. Ne refais pas la version d'essai pour autant : elle attend toujours les réponses de la 10e page, et ces corrections y entreront. »
+- **Copies** : aucune fusion ; les neuf branches restent aux commits de la 0.4.1214. Le numéro 0.4.1215 vient de l'empreinte des sources (le code change), pas d'une nouvelle réunion. Relevé à 05:40 UTC, pour la prochaine version d'essai : la pente `d9456738` (chiffres des massifs attachés à la carte quand elle glisse), le relief `ea577c65` (l'ombre gardée jusqu'à ce que celle de l'heure suivante soit prête ; fusion à blanc : conflits sur `MapController.kt` et `ReliefTiles.kt`, en plus du journal et de `version.properties`) et le rapport de « Sans réseau » `7d864593` sont nouveaux, pas réunis ; `conception/groupes-hierarchiques` n'a de nouveau que des documents de la session maître.
+- **Réalisé** :
+  - cause commune des deux défauts : le contenu d'un panneau réduit sort de la composition ; à la réouverture, son défilement (`rememberScrollState`) et ses parties dépliées (`rememberSaveable`) repartaient de zéro ;
+  - correction (`5a638134`) : `FoldableContent` (`PanelParts.kt`) garde ce que le contenu caché retient (`rememberSaveableStateHolder`) et le lui rend quand le panneau se rouvre ; sans mise en page à lui : le contenu reste posé par la colonne du panneau (`weight` compris) ;
+  - utilisé par `BarPanel`, donc par chaque `ToolPanel` réductible (Imprimer à l'échelle, Mesure, Dessin, Soleil et vue), et par les huit panneaux qui se réduisent eux-mêmes : Légende, Réseau affiché, Zones affichées, Zone du calque, Conditions d'affichage, Enregistrer une zone, Effacer une zone, Direction de la photo (ce dernier n'a rien à garder aujourd'hui) ;
+  - défaut de la réunion : la réduction des douze panneaux (réponse 9 a, 0.4.1211) sur des contenus qui gardent leur propre état ; le motif `BarPanel(showContent = …)` vient du relief (`e52ab52f`), où « Soleil et vue » perdrait de même son défilement : pour information au § 5, point 25 ;
+  - rien de visible ne change : mêmes écrans, mêmes gestes ; seul l'état retrouvé à la réouverture, comme la réponse 9 a le demande ;
+  - rapport : introduction, § 3.24, § 5 (point 25), § 2, § 6 et dernière ligne.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - 9 tests nouveaux, rouges avec le code d'avant, verts après :
+    - `PanelFoldTest` : « Imprimer à l'échelle » rouvert par ⌃ puis par sa bande au même défilement (« expected:<150.0> but was:<0.0> » avant) ; un panneau d'outil (`ToolPanel`) ; Légende, Réseau affiché, Zones affichées, Conditions d'affichage au même défilement ; Zone du calque avec sa recherche tapée (« ita » perdu avant) ; Effacer une zone avec ses cartes dépliées au même défilement ;
+    - `SaveAreaPanelTest` : « Données » et « Cartes » restent dépliées, les cartes au même défilement (« Biodiv'Sports · calcul… » absent avant) ;
+  - `PanelFoldTest` (15) et `SaveAreaPanelTest` (4) : verts ;
+  - tests de `:app` des paquets touchés (`datalayers`, `maps`, `print`, `relief`, `photos`, `map`, `download`) : 486 dans 75 classes, aucun échec, 99 rendus sautés ;
+  - `./gradlew spotlessApply` seul : rien à remettre en forme ;
+  - `./gradlew check assembleDebug` : vert en 6 min 30 s (« version 0.4.1214 → 0.4.1215 »), aucun échec, lint vert, APK `ToolMap-debug-0.4.1215.apk` ; tests par module :
+
+    | Module | Tests | Sautés |
+    |---|---|---|
+    | `:core` | 1924 (relancés : `SilentFailureTest` et `RegexPortabilityTest` lisent le code de l'application) | 4 |
+    | `:app` | 1248, dont 9 nouveaux | 346 |
+    | `:data` | 567 (à jour) | 1 |
+    | `:p2p` | 35 (à jour) | 3 |
+    | `:engine` | 24, dont `EngineParityTest` 16 (à jour ; moteur natif inchangé) | 0 |
+
+  - `CI=true ./gradlew help` : vert ;
+  - CI : le run et le contrôle sur émulateur sont sur la dernière ligne du rapport.
+- **Problèmes / dette technique** : aucun d'une seule branche à corriger ; pour information au relief (§ 5, point 25), le défilement de « Soleil et vue » réduit puis rouvert dans sa branche seule.
+- **Prochaine étape recommandée** : les réponses aux questions 12 à 15 (10e page), puis « Refais la version d'essai » : la pente `d9456738`, le relief `ea577c65` (conflits attendus sur `MapController.kt` et `ReliefTiles.kt`) et ce qui sera vert d'ici là. À l'essai de cette version : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande ; « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert ; au thème clair et sombre, texte × 1 et × 1,3.
+
 ## 2026-12-16 — Version d'essai P41 (0.4.1214) — [P41] Correctif du relief (mémoire bornée pour le calcul des ombres) et « Sans réseau » 525b7adb réunis par-dessus la 0.4.1213 ; l'image de « Ombre du soleil » n'est plus abandonnée quand « Soleil et vue » montre une autre heure (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `1dfed7b7` (0.4.1213 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.23 :

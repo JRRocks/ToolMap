@@ -57,6 +57,10 @@ calculent à la fois, contre le manque de mémoire de l'essai 19 pendant la lect
 leur réunion avec la version d'essai : l'image de « Ombre du soleil » dans « Cartes disponibles », abandonnée quand
 « Soleil et vue » montre une autre heure (§ 3.23).
 
+La 0.4.1215 n'est pas une nouvelle version d'essai : aucune branche n'y est réunie de nouveau, et son numéro vient de
+l'empreinte des sources. Elle corrige, à la demande de la session maître après l'essai 19, le ⌄ des panneaux : un
+panneau réduit puis rouvert revient tel qu'il était, au même défilement, avec les mêmes parties dépliées (§ 3.24).
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -1363,6 +1367,91 @@ Tests :
 `ReliefTiles.shadow` a donc dans la version d'essai un paramètre de plus que dans la branche du relief : signalé à
 la session du relief, pour information (§ 5, point 24).
 
+### 3.24 ⌄ des panneaux : rouverts tels qu'ils étaient (0.4.1215, sans nouvelle réunion)
+
+Message de la session maître, le 2026-12-16 :
+
+> « Essai de la 0.4.1212 sur l'émulateur (run 19) : deux défauts du ⌄ des panneaux (réponse 9 a), à corriger sur ta
+> branche pour la prochaine version d'essai.
+> 1. « Imprimer à l'échelle » : défilé dans le panneau, replié par ⌄ puis rouvert (par la bande ou par ⌃), il revient
+>    en haut. Le défilement est perdu (≈ 50 dp en clair ×1,0, ≈ 125 dp en sombre ×1,3).
+> 2. « Enregistrer une zone » : sa partie « Données » dépliée, replié puis rouvert, il revient avec « Données »
+>    repliée (panneau plus court de 318 px en clair, de 370 px en sombre).
+>
+> Attendu (9 a, ton rapport § 3.20) : le panneau rouvert tel qu'il était, même onglet, même défilement, mêmes parties
+> dépliées. Les six autres panneaux essayés reviennent bien : Légende, Réseau affiché, Conditions d'affichage, Zones
+> affichées, Soleil et vue (bande « Soleil · 08:30 » avec ‖ pendant la lecture), Mesure.
+>
+> Pour chacun : un test qui échoue avec le code actuel puis passe, la correction, CI verte. Rien de visible ne change
+> par rapport à l'aperçu validé : pas d'aperçu. Ne refais pas la version d'essai pour autant : elle attend toujours les
+> réponses de la 10e page, et ces corrections y entreront.
+>
+> Pour information, rien à faire :
+> - « La carte suit » passe en deux rangées à 360 dp ×1,3 : c'est la règle (deux rangées dès que les quatre mots ne
+>   tiennent plus).
+> - D2 a été revu, mais avec le processeur graphique de l'émulateur dégradé : je le remesure sur la 0.4.1214 avant de
+>   te l'envoyer.
+> - 8 B, 10 A, D1 et R3 sont conformes. »
+
+**La cause, commune aux deux.** Réduit, un panneau ne garde que sa bande : son contenu sort de la composition. Ce que
+le contenu retenait lui-même repartait donc de zéro à la réouverture :
+- « Imprimer à l'échelle » : son défilement, qui naît dans `BarPanel` (`rememberScrollState`, sous
+  `if (showContent)`) ; ses pages « Éléments de la feuille » et « Qualité et marges » de même ;
+- « Enregistrer une zone » : « Données » dépliée, que `SaveAreaData` retient lui-même (`rememberSaveable`), sous
+  `if (!folded)`. « Cartes » dépliée revenait bien, retenue hors du contenu, mais pas le défilement de ses cartes.
+
+Les six autres panneaux essayés revenaient bien parce que rien n'y avait défilé ou été déplié : leur contenu a le même
+motif (son défilement à lui, sous la condition), le défaut y restait caché. C'est un défaut de la réunion : la
+réduction des douze panneaux (réponse 9 a, 0.4.1211) posée sur des contenus qui gardent leur propre état. Le motif
+`BarPanel(showContent = …)` vient du relief (`e52ab52f`) : pour information au § 5, point 25.
+
+**Correction (`5a638134`).** `FoldableContent(folded) { … }` (`PanelParts.kt`) remplace la condition : le contenu
+caché d'un panneau réduit garde ce qu'il retient (défilement, parties dépliées, recherche tapée) dans un
+`rememberSaveableStateHolder`, le temps qu'il est caché, et le retrouve à la réouverture. Il n'a pas de mise en page à
+lui : le contenu reste posé par la colonne du panneau, `weight` compris. Il sert :
+- à `BarPanel`, donc à chaque `ToolPanel` réductible : « Imprimer à l'échelle » et ses deux pages, Mesure, Dessin,
+  « Soleil et vue » ;
+- aux huit panneaux qui se réduisent eux-mêmes : Légende, Réseau affiché, Zones affichées, Zone du calque, Conditions
+  d'affichage, Enregistrer une zone, Effacer une zone, Direction de la photo (rien à garder aujourd'hui, même règle
+  pour tous).
+
+L'onglet était déjà retenu hors du contenu (page de l'impression, onglets de « Soleil et vue » et de « Zone du
+calque ») : il revenait déjà.
+
+Ce qui ne change pas :
+- rien de visible : mêmes écrans, mêmes gestes, aucun texte ; seul l'état retrouvé à la réouverture, comme la réponse
+  9 a le demande ;
+- un panneau fermé par ✕ puis rouvert repart de zéro, comme avant : seul un panneau resté ouvert, réduit, garde son
+  état ;
+- seul un geste de l'utilisateur réduit un panneau (⌄ ou la bande), et un menu ou une fenêtre ouverts le bloquent :
+  aucun menu ne se rouvre avec le panneau.
+
+Tests : 9 nouveaux, chacun rouge avec le code d'avant, vert après. La liste défile comme sous le doigt (action
+« défiler » de l'accessibilité) ; sa position est lue avant la réduction et après la réouverture.
+
+| Test | Panneau | Avec le code d'avant |
+|---|---|---|
+| `PanelFoldTest` « Imprimer à l'échelle opens again where it was scrolled, by ⌃ as by its band » | Imprimer à l'échelle (défaut 1) | revenu en haut : « expected:<150.0> but was:<0.0> » |
+| `SaveAreaPanelTest` « reduced then opened again, Données and Cartes stay unfolded, the maps where they were scrolled » | Enregistrer une zone (défaut 2) | « Données » repliée : sa ligne « Biodiv'Sports · calcul… » absente |
+| `PanelFoldTest` « a tool panel opens again where it was scrolled » | `ToolPanel` (Mesure, Dessin, Soleil et vue) | revenu en haut |
+| `PanelFoldTest` « the legend opens again where it was scrolled » | Légende | revenu en haut |
+| `PanelFoldTest` « Réseau affiché opens again where it was scrolled » | Réseau affiché | revenu en haut |
+| `PanelFoldTest` « Zones affichées opens again where it was scrolled » | Zones affichées | revenu en haut |
+| `PanelFoldTest` « Conditions d'affichage opens again where it was scrolled » | Conditions d'affichage | revenu en haut |
+| `PanelFoldTest` « Zone du calque opens again with the search typed » | Zone du calque | la recherche « ita » perdue |
+| `PanelFoldTest` « Effacer une zone opens again with its maps unfolded where they were scrolled » | Effacer une zone | ses cartes revenues en haut |
+
+**Pas une nouvelle version d'essai.** Aucune branche n'est réunie de nouveau : les neuf restent aux commits de la
+0.4.1214 (§ 3.23). Le numéro 0.4.1215 vient de l'empreinte des sources : le code change, et la CI refuse des sources
+qui ne correspondent pas à `version.properties`. Relevé à 05:40 UTC, pour la prochaine version d'essai, après les
+réponses de la 10e page (CI de chaque commit à vérifier avant de le réunir, comme d'habitude) :
+- la pente `d9456738` (05:34 UTC) : les chiffres des massifs attachés à la carte quand elle glisse ; fusion à blanc :
+  conflits sur le journal et `version.properties` seulement ;
+- le relief `ea577c65` (05:39 UTC) : l'ombre gardée jusqu'à ce que celle de l'heure suivante soit prête ; fusion à
+  blanc : conflits sur `MapController.kt` (que `525b7adb` de « Sans réseau » change aussi) et `ReliefTiles.kt` (le
+  paramètre `followsMap` de `13f3515e`, § 3.23), en plus du journal et de `version.properties` ;
+- « Sans réseau » `7d864593` : un rapport (`[skip ci]`).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -1777,6 +1866,12 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     `ReliefTiles.shadow` y a un paramètre de plus, `followsMap` (`false` pour une demande qui porte l'en-tête
     `ReliefTiles.PICTURE_HEADER`), que `giveUpIfStale` prend en compte (`13f3515e`, § 3.23). Rien à faire dans la
     branche ; si elle change `shadow` ou `giveUpIfStale`, la réunion suivante gardera ce paramètre.
+25. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour information : dans sa branche,
+    `BarPanel(showContent = …)` (`e52ab52f`) retire de la composition le contenu de « Soleil et vue » réduit par ⌄ ;
+    quand ce contenu défile (petit écran, texte agrandi), il revient en haut à la réouverture, comme « Imprimer à
+    l'échelle » à l'essai 19 (§ 3.24). La version d'essai le corrige dans `BarPanel` (`FoldableContent`,
+    `5a638134`), pour tous les panneaux. Rien à faire dans la branche ; si elle change `BarPanel` ou `ToolPanel`,
+    la réunion suivante gardera `FoldableContent`.
 
 ## 6. Vérifications
 
@@ -2329,5 +2424,27 @@ Version 0.4.1214 sur GitHub :
 - Ce contrôle ne lance pas la lecture ▶ de « Soleil et vue » et ne suit pas la position : la mémoire pendant la
   lecture, le cadrage d'une position reçue en « Suivi » et l'image de « Ombre du soleil » l'outil ouvert reviennent à
   l'essai de la session maître.
+
+Version 0.4.1215 (⌄ des panneaux, § 3.24 ; aucune branche réunie de nouveau), en local :
+
+- les 9 tests nouveaux, rouges avec le code d'avant (`PanelFoldTest` : 8 sur 15 en échec ; `SaveAreaPanelTest` : 1 sur
+  4), verts après la correction `5a638134` ;
+- tests de `:app` des paquets touchés (`datalayers`, `maps`, `print`, `relief`, `photos`, `map`, `download`) : 486
+  dans 75 classes, aucun échec (99 rendus sautés) ;
+- `./gradlew spotlessApply` seul : rien à remettre en forme ;
+- `./gradlew check assembleDebug` : **vert** en 6 min 30 s (« version 0.4.1214 → 0.4.1215 »), aucun échec, lint
+  vert, APK `ToolMap-debug-0.4.1215.apk` :
+
+  | Module | Tests | Sautés | Nouveaux |
+  |---|---|---|---|
+  | `:core` | 1924 (relancés : `SilentFailureTest` et `RegexPortabilityTest` lisent le code de l'application) | 4 | 0 |
+  | `:app` | 1248 | 346 | 9 |
+  | `:data` | 567 (à jour, sources inchangées) | 1 | 0 |
+  | `:p2p` | 35 (à jour) | 3 | 0 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (à jour ; moteur natif inchangé) | 0 | 0 |
+
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- pas d'émulateur dans la session cloud : « Imprimer à l'échelle » défilé puis réduit, rouvert par ⌃ et par sa bande,
+  et « Enregistrer une zone » avec « Données » dépliée, réduit puis rouvert, reviennent à l'essai de la session maître.
 
 Code prêt pour l'essai : version 0.4.1214, commit 4d3196ca, run « CI » n° 760 vert (contrôle sur émulateur compris).
