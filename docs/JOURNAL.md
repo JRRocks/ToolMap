@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1218) — [P41] Favori fourni « Couverture » (P41.12.11) ; P41.5.4 vérifié ; D2 bis corrigé ; « Sans réseau » réuni (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `0d8df699` (0.4.1217) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : suite de la méthode de la 0.4.1216 (rapport § 3.25) : coder ce qui restait à la réunion (favori « Couverture », P41.5.4), corriger D2 bis avec un test (message de la session maître sur l'essai de la 0.4.1214, rapport § 3.26), réunir chaque branche prête.
+- **Copies** (relevé à 09:30 UTC) : comme dans l'entrée de la 0.4.1217, sauf :
+
+  | Fonction | Branche | Commit réuni | Run vert du code |
+  |---|---|---|---|
+  | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `e685b9b6` (nouveau : feuille de la position reçue à la police 2,0, recadrage, garde de la feuille) | 784 |
+
+  Les huit autres branches n'ont rien de nouveau depuis la 0.4.1217.
+- **Réalisé** :
+  - favori fourni « Couverture » (`65c23dee`, P41.12.11, ADR-170) : OpenStreetMap, réseau mobile en Produit, risque d'avalanche, zones de quiétude, ombre du soleil ; « Rétablir » ramène les trois ; « Zones enregistrées » dans « Hors ligne… » et dans l'aide (choix 18 a) ; `ui-index.md` ; une ligne de Nouveautés ;
+  - P41.5.4 vérifié (`84504b9f`) : union des antennes = meilleur des antennes seules, mât plus haut, 10 antennes à 20 km : 273 ms par tuile sur la machine de build ; résultats gardés par tuile, pas par antenne (choix par défaut) ;
+  - D2 bis (`07e333e0`) : la feuille ouverte qui grandit quand ses données arrivent couvrait les crédits jusqu'à l'image suivante, retenue après un changement de thème ; `onHeightForChrome` applique la hauteur dans la même passe ;
+  - « Sans réseau » `e685b9b6` réuni (`60cd3079`) : conflit de `PanelParts.kt` au rapport, § 3.27 ;
+  - rapport : introduction, § 3.27, § 6, § 7, dernière ligne ; PLAN : P41.12.11, P41.5.4.
+- **Tests** : `WorkspaceTest`, `CouvertureFavoriteTest` (3), `MapsRootPanelTest`, `WorkspaceStoreTest`, `FavoriteChangesTest`, `LayerZoomTest` ; `CoverageUnionTest` (3) ; `CreditsAbovePanelTest` (4 ; rouge avant la correction) ; paquets `map` et `datalayers` (213, 13 sautés, 0 échec), `received` et `FrameReceivedTest` après la réunion ; `./gradlew spotlessApply` seul, `./gradlew check assembleDebug` et `CI=true ./gradlew help` : résultats au rapport, § 6.
+- **Prochaine étape recommandée** : la CI de ce commit ; puis l'essai de la session maître (favori « Couverture », « Réseau mobile » ouvert et changement de thème, position reçue à la police 2,0) ; réunir chaque branche prête ; la version complète quand les neuf le sont.
+
 ## 2026-12-16 — Version d'essai P41 (0.4.1217) — [P41] Le dernier soleil derrière les crêtes pour l'heure de demi-tour (P41.6.8) ; radio LoRa et couverture réunies ; « Ouvrir avec » en nuit rouge (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `eeb8527e` (0.4.1216) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : méthode de la 0.4.1216 (messages de la session maître, rapport § 3.25) : réunir chaque branche prête, coder les raccords que seule la version d'essai peut faire (P41.6.8), corriger les défauts de la réunion avec un test ; message de la session maître sur l'essai de la 0.4.1214 (D2, R1), mot pour mot au rapport, § 3.26.

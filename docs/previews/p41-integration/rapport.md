@@ -74,6 +74,11 @@ relief), réunit la radio LoRa de « Sans réseau » et la couverture (calcul du
 au point central, membre sans réseau), et corrige un défaut de la réunion : « Ouvrir avec » d'une fiche, en nuit
 rouge, dit son message au bas de l'écran (§ 3.26).
 
+La 0.4.1218 ajoute le troisième favori fourni, « Couverture » (P41.12.11, ADR-170), avec « Zones enregistrées » dans
+« Hors ligne… » ; vérifie P41.5.4 (le relief pour le réseau mobile) sur la couverture réunie ; corrige D2 bis (crédits
+derrière « Réseau mobile » après un changement de thème) ; réunit la feuille de la position reçue de « Sans réseau »
+à la police 2,0 (§ 3.27).
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -129,18 +134,22 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 760 (artefact `toolmap-debug-apk` n° 16959771837,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49706704273/artifacts/16959771837`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1214.apk`), identifiant `fr.toolmap`, numéro de build 401214, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 783 de la 0.4.1217 (artefact `toolmap-debug-apk` n° 16980526456,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49753317168/artifacts/16980526456`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1217.apk`), identifiant `fr.toolmap`, numéro de build 401217 ; celui de la 0.4.1218 dès
+  que son run est vert (dernière ligne) ; signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
   « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
-  0.4.1213, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  0.4.1216, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
   rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669, 674, 684, 706, 729, 739, 743, 754, 755 et 757,
   0.4.1200, 0.4.1201, 0.4.1203 à 0.4.1207 et 0.4.1209 à 0.4.1213, ont été effacés par les runs suivants ; la 0.4.1202
-  n'a pas eu de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6.)
+  n'a pas eu de run à elle ; le run 737 de la 0.4.1208 a été annulé par le push de la 0.4.1209, qui la contient, § 6 ;
+  le run 760 de la 0.4.1214 et ceux d'après ont été effacés de même ; le run 781 de la 0.4.1216 a été annulé par le push
+  de la 0.4.1217, qui la contient. Run 783 de la 0.4.1217 : vert, contrôle sur émulateur compris, APK de debug et APK
+  de release lancés, moteur natif aux commandes, écran d'accueil et page du partage lus dans le journal du job.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
-  du run 760 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  du run 783 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
   suivant.
 - Depuis la 0.4.1206, le fichier au nom invalide sous Windows du § 5.1 n'est plus dans la version d'essai : le repli
   de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) n'y bute plus.
@@ -1770,6 +1779,83 @@ après.
   dégagements, coût pour 10 antennes à 20 km) se vérifient dans la prochaine version ;
 - pente, relief, sortie, photos, interface, mise à jour, baromètre : rien de nouveau depuis la 0.4.1216.
 
+### 3.27 Favori « Couverture », P41.5.4, D2 bis ; « Sans réseau » réuni (0.4.1218)
+
+**Ce qui est réuni** (relevé à 09:30 UTC) :
+
+| Branche | Avant (0.4.1217) | Réuni dans la 0.4.1218 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| `claude/sleepy-edison-ss1iyy` (« Sans réseau ») | `0c8bdefa` | `e685b9b6` (rapport : « Code prêt pour l'essai ») | 784 | `60cd3079` | `PanelParts.kt` : le nom des tuiles qui rapetisse pour tenir (version d'essai, `TileLabel`) prend aussi le nombre de lignes de la branche (trois pour « Enregistrer comme waypoint » à la police 2,0) ; journal (les deux) ; `version.properties` (la nôtre) |
+
+Les huit autres branches n'ont rien de nouveau de prêt : la pente `59b3de28` (corrections d9456738 et 45fd812d
+comprises), le relief `0931253c`, la couverture `49c50369`, la sortie `854132a2`, les photos `b19588de`, l'interface
+`eacd3bd9`, la mise à jour `c930c11f` et le baromètre `d52e49f6` sont déjà dans la 0.4.1217.
+
+**Favori fourni « Couverture »** (P41.12.11, `65c23dee`) : le code que la spec `calques-donnees.md` § 3.7 et
+l'ADR-170 (écrit par la session de la couverture, il remplace l'ADR-069 sur le nombre de favoris fournis) laissaient
+à la réunion, une fois les calques de la pente et du relief dans l'application.
+
+- `Workspaces.couverture` (id `builtin-couverture`), troisième de `Workspaces.builtin`, après « Rando été » et
+  « Rando Hiver ». Pile, du bas vers le haut, dans l'ordre de départ du tableau de la spec : OpenStreetMap, Réseau
+  mobile (fusion Produit, comme un calque ajouté du catalogue), Risque d'avalanche, Zones de quiétude de la faune,
+  Ombre du soleil. Chaque calque garde ses réglages de départ (rien n'est écrit dans le favori : Auto, opérateur de la
+  carte SIM, appels et SMS ; pentes de 30° et plus ; mois en cours, toutes les pratiques, alerte éteinte ; l'ombre de
+  maintenant), 100 %, tous les zooms.
+- Bulletins réglés : « Rando Hiver » suit le bulletin comme avant ; « Couverture » n'a ni IGN Pentes ni SnowBase Map
+  et reste tel qu'il est livré (le risque d'avalanche suit déjà le bulletin par lui-même).
+- « Rétablir » ramène les trois favoris fournis (`WorkspaceStore.restoreBuiltins`, inchangé).
+- « Hors ligne… » : l'interrupteur des zones enregistrées s'appelle « Zones enregistrées » (sous-titre inchangé) et
+  l'aide de « Cartes et calques » dit « Zones enregistrées, les montre sur la carte » (choix 18 a) ; index de
+  l'interface (`ui-index.md`, C4 et C8) mis à jour. Une ligne de Nouveautés.
+- Tests : `WorkspaceTest` (trois favoris, contenu et ordre de « Couverture », appliqué : cinq calques, le réseau en
+  Produit ; rouge sans le favori), `LayerZoomTest` (les sources des favoris sont celles du catalogue, calques de
+  données compris), `CouvertureFavoriteTest` (3, nouveau : puce après « Rando Hiver », « 5 cartes · favori fourni »,
+  appliqué, « Rétablir (2) » ramène les trois), `MapsRootPanelTest` (« Zones enregistrées », plus de « Couverture » dans
+  « Hors ligne… » ; rouge avec l'ancien nom), listes des favoris de `WorkspaceStoreTest` et `FavoriteChangesTest`.
+- Vu en passant, rien de visible : deux suppressions de favoris lancées au même instant (sans l'interface, qui n'en
+  fait qu'une à la fois) peuvent perdre l'une des deux dans `hidden-builtins.txt` ; le test les fait l'une après
+  l'autre. Code d'avant P41 (`WorkspaceStore.delete`), noté ici seulement.
+
+**P41.5.4, le relief pour le réseau mobile** (`84504b9f`) : la couverture calcule le réseau sur la brique d'horizon
+du relief (`RadioHorizon`, hauteur du mât et réfraction radio ; `CoverageScan`, meilleur écart des antennes). Les
+critères de la tâche du relief sont vérifiés sur la couverture réunie, par un test nouveau, `CoverageUnionTest` :
+
+- l'union de plusieurs antennes vaut, à chaque case et dans chacun des dix calques, le meilleur des antennes seules
+  (trois sites, deux crêtes, quatre systèmes ; des cases où les antennes ne disent pas la même chose) ; « Tous les
+  réseaux » vaut le meilleur des opérateurs ;
+- un mât de 60 m atteint des cases derrière la crête qu'un mât de 5 m n'atteint pas, et n'en perd aucune ;
+- coût de 10 antennes à 20 km pour une tuile de 256 × 256 cases (zoom 12) : **273 ms** sur la machine de build (JVM,
+  code Kotlin, après une première tuile de mise en route), 65 536 cases atteintes (`core/build/coverage-cost.txt`).
+- Résultats gardés par antenne (une ligne de la tâche du relief) : la couverture garde le meilleur par tuile et par
+  calque, pas par antenne ; l'union se refait en relisant les antennes, et le stockage reste celui de sa spec (§ 4.4,
+  13 Ko par tuile et par calque) (choix par défaut). Rien de visible ne change.
+
+**D2 bis, les crédits derrière « Réseau mobile »** (`07e333e0`) : la cause est trouvée et c'est un défaut de la
+version d'essai (le placement des crédits au-dessus des panneaux de la carte, § 3.12 et § 3.21), pas de la couverture.
+
+- Cause : la feuille « Réseau mobile » s'ouvre, puis grandit quand ce qu'elle dit arrive (le réseau au point central,
+  l'encart de l'ARCEP), lu hors du fil principal. Sa hauteur, écrite pendant la mesure (`onSizeChanged`), n'atteignait
+  le placement des crédits qu'à l'image suivante : la correction de la 0.4.1212 couvrait un panneau qui s'ouvre (le
+  bloc des crédits est alors recomposé), pas un panneau ouvert qui grandit. Après un changement de thème, cette image
+  suivante attend la mise en place de la nouvelle carte : 2,6 à 6 s, comme mesuré à l'essai. L'effacement avant 10 s
+  est celui, ordinaire, des crédits.
+- Correction : `Modifier.onHeightForChrome` (`MapChromeLayout.kt`) écrit la hauteur et applique le changement tout de
+  suite (`Snapshot.sendApplyNotifications`) : le bloc des crédits est replacé dans la même passe. Il remplace
+  `onSizeChanged` pour les quatre hauteurs que lit `lift` : panneau d'un outil, « Conditions d'affichage », « Réseau
+  affiché » et « Zones affichées », « Légende ». Mêmes places qu'avant, sans l'image de retard.
+- Test : `CreditsAbovePanelTest`, « the credits stand above the panel in the image it grows in » (panneau ouvert de
+  300 puis 360 px, horloge arrêtée) : rouge avant (« credits … 398 … under the panel … 360 … »), vert après ; le
+  comportement d'avant gardé en témoin. Paquets `map` et `datalayers` : 213 tests, 13 rendus sautés, 0 échec.
+- R1 (carte ≈ 90 dp plus bas, non reproduit) : rien de plus que la piste du § 3.26.
+
+**Pour l'utilisateur** : § 7 (« Couverture », « Zones enregistrées », la feuille de la position reçue à la police 2,0,
+les crédits au-dessus d'une feuille qui grandit).
+
+**Ce qui attend** :
+- le fichier des antennes et les cartes de l'ARCEP, à publier avec l'accord de l'utilisateur (P41.12.2, .7) : sans
+  eux, le réseau mobile du favori « Couverture » ne montre rien de calculé ;
+- P41.12.9 (calage du mode Calculé), dans la branche de la couverture.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -2860,9 +2946,32 @@ Version 0.4.1217 (dernier soleil pour l'heure de demi-tour, radio LoRa et couver
 - `CI=true ./gradlew help` : vert ;
 - pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne.
 
+Version 0.4.1218 (favori « Couverture », P41.5.4, D2 bis, « Sans réseau » réuni, § 3.27), en local :
+
+- tests nouveaux ou changés, rouges avant le code, verts après : `WorkspaceTest` (+ 1, et les trois favoris fournis),
+  `CouvertureFavoriteTest` (3), `MapsRootPanelTest` (« Zones enregistrées »), `CreditsAbovePanelTest` (+ 2 : panneau
+  qui grandit, et le comportement d'avant en témoin) ; `CoverageUnionTest` (3, vérification de P41.5.4, verts au
+  premier passage : le code de la couverture tenait déjà les critères) ;
+- `./gradlew spotlessApply` seul ;
+- `./gradlew check assembleDebug` : rouge au premier passage sur les tests qui comptaient deux favoris fournis
+  (`RandoHiverBulletinTest` 2, `RandoHiverPanelTest` 3, `ShareFavoritesTest` 1 : « 1 coché sur 4 ») ; mis à jour
+  pour trois (« 1 coché sur 5 », « Rando Hiver » cherché par son id et non plus en dernier), puis **vert** en 6 min 19 s
+  (« version 0.4.1217 → 0.4.1218 »), lint vert, moteur natif compilé, APK `ToolMap-debug-0.4.1218.apk` :
+
+  | Module | Tests | Sautés |
+  |---|---|---|
+  | `:core` | 1957 | 4 |
+  | `:app` | 1319 | 346 |
+  | `:data` | 566 | 1 |
+  | `:p2p` | 35 | 3 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+- `CI=true ./gradlew help` : vert ;
+- pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI » de la dernière ligne.
+
 ## 7. Pour l'utilisateur : ce qui a changé depuis la 0.4.1209
 
-Ce que vous verrez ou pourrez essayer sur votre téléphone avec la version d'essai 0.4.1217, par rapport à la 0.4.1209.
+Ce que vous verrez ou pourrez essayer sur votre téléphone avec la version d'essai 0.4.1218, par rapport à la 0.4.1209.
 Une ligne marquée « (choix par défaut) » a été décidée sans votre réponse, sur la recommandation de la session qui
 l'a codée : c'est elle qu'il faut regarder en premier. Les listes complètes de chaque fonction sont dans le rapport de
 sa session (« Pour l'utilisateur : ce qui a changé »).
@@ -2889,7 +2998,8 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - « Traces et waypoints » : les nombres sous le titre rapetissent pour rester sur une ligne.
 - En thème clair, un seul turquoise foncé pour les chiffres dans les ronds et les liens (choix par défaut) ; la
   pastille de valeur (« dès 35° ») garde son vert foncé.
-- Les crédits des cartes restent au-dessus d'une feuille ouverte, dès son ouverture.
+- Les crédits des cartes restent au-dessus d'une feuille ouverte, dès son ouverture, et quand elle grandit (après un
+  changement de thème, « Réseau mobile » ouvert, ils ne passent plus derrière son coin).
 - Après un changement de thème ou de taille du texte, la carte reste où elle était, sans glisser.
 
 **Pente, avalanche, zone et saison**
@@ -2919,6 +3029,11 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
   allumée, et reste décochable.
 
 **Couverture mobile et zones de quiétude**
+- « Cartes et calques » : un troisième favori fourni, « Couverture », après « Rando été » et « Rando Hiver » :
+  OpenStreetMap, le réseau mobile, le risque d'avalanche, les zones de quiétude et l'ombre du soleil, l'ombre au-dessus
+  de tout. « Rétablir » le ramène avec les deux autres.
+- « Hors ligne… » : l'interrupteur qui montre les zones enregistrées s'appelle « Zones enregistrées » (choix 18
+  a de la conception).
 - La barre des mois d'une zone de quiétude est en vert foncé, lettres blanches.
 - Le bord du bouton de l'opérateur est plus visible.
 - Quand le fichier des antennes ou les cartes de l'ARCEP n'ont pas pu être téléchargés, l'encart le dit et propose
@@ -2951,6 +3066,9 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - La carte cadre la position reçue dans la place laissée par la feuille ; le point reçu n'est jamais sous les
   pastilles.
 - Ce cadrage arrête le suivi de votre position, comme un glissé de la carte.
+- Avec un texte deux fois plus grand, les noms des tuiles de « Position reçue » ne sont plus coupés (trois lignes au
+  plus) ; sur un écran trop court, la feuille défile. Au premier lien ouvert avec la carte « Ouvrir par défaut », le
+  point reçu n'est plus sous les pastilles.
 - En thème clair, les pastilles numérotées, les marqueurs de la carte et le lien du SMS sont d'un turquoise plus foncé.
 - Réglages du partage ▸ « Sans réseau » ▸ « Radio LoRa (MeshCore) » : associer une radio MeshCore en Bluetooth, sa page
   (état, batterie, canal du groupe, radios entendues, rythme d'envoi, « Oublier cette radio »).
@@ -2979,4 +3097,4 @@ sa session (« Pour l'utilisateur : ce qui a changé »).
 - Rien de nouveau à voir depuis la 0.4.1209 : leurs sessions ont fini leur code avant elle. Leurs listes complètes
   sont dans leurs rapports.
 
-Version d'essai 0.4.1217 : CI en cours.
+Version d'essai 0.4.1218 : CI en cours.
