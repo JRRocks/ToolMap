@@ -2010,8 +2010,11 @@ mise en avant sans illustration.
 ### 34.3 Vérifications
 
 Rien n'est nouveau dans le code depuis b47f676 : vert en local et en CI, contrôle sur l'émulateur compris. Ce commit
-ne touche que le journal et le rapport ; le résultat de `./gradlew check assembleDebug` et de la CI est ajouté
-ci-dessous.
+ne touche que le journal et le rapport.
+
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : vert.
+- CI « CI » de c0c90cc (49734691984) : verte, contrôle sur l'émulateur compris. L'APK de debug de ce run est
+  l'artefact `toolmap-debug-apk` (16971162082). Aucune release : la branche reste privée.
 
 ## Pour l'utilisateur : ce qui a changé
 
@@ -2042,3 +2045,5 @@ Sur le téléphone :
   (« Verrouiller »…) se réduisent juste assez pour ne plus être coupés (choix par défaut).
 - **Grands textes encore** : « Changer » reste sur sa ligne dans la liste des pays, et les chiffres des pastilles du
   tour restent dans leur rond (choix par défaut).
+
+Code prêt pour l'essai : P41.16.1 à P41.16.5, P41.17.1 à P41.17.5 (sans les six images du tour, attendues avec votre accord), garde des fonds clairs ; liste ci-dessus (c0c90cc)
