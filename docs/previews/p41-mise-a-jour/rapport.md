@@ -1780,3 +1780,5 @@ qui demande qu'une version plus récente soit publiée (rien ne l'est depuis cet
 - 🧪 Dans la version de debug seulement, Menu ▸ Plus ▸ « Textes de la mise à jour » montre chaque bandeau, chaque
   fenêtre et chaque notification de la mise à jour, pour vérifier que les émojis s'affichent bien sur votre téléphone
   (essai R76).
+
+Code prêt pour l'essai : P41.18.1 à P41.18.12, P41.19.1, P41.19.2 (dernier code : 76cd661, version 0.4.1113)
