@@ -1,10 +1,13 @@
 package fr.toolmap.map
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
@@ -93,6 +96,30 @@ object ChromePlacement {
         endLeft: Int,
         gap: Int,
     ): Boolean = pillsRight <= 0 || pillsRight + gap <= endLeft
+
+    /** Where the buttons of the right may rise beside the pills of the top ([endRoom]). */
+    data class EndRoom(
+        /** The right of the pills they must clear to stand beside them, 0 without pills. */
+        val pillsRight: Int,
+        /** How high they may rise beside the pills. */
+        val roomTop: Int,
+    )
+
+    /**
+     * Where the buttons of the right may rise with a panel of the map open (question 10 of the test version, answer
+     * A): beside the boxes, which end at [boxesRight], and the panels of the top, at [panelsRight], when these leave
+     * them the width. What stands in the top right corner (the recording chip, the « Légende » pill), down to
+     * [cornerBottom], stays above them: they stand under it, [gap] lower (question 12, answer a by default,
+     * 2026-12-16: « + et − restent à côté des boîtes, sous la pastille »). With nothing in the corner, they rise to the
+     * top of the chrome ([chromeTop]).
+     */
+    fun endRoom(
+        boxesRight: Int,
+        panelsRight: Int,
+        cornerBottom: Int,
+        chromeTop: Int,
+        gap: Int,
+    ): EndRoom = EndRoom(max(boxesRight, panelsRight), if (cornerBottom > 0) cornerBottom + gap else chromeTop)
 
     /**
      * How high a panel of the map (« Légende », « Conditions d'affichage » and « Zone du calque », « Réseau affiché »,
@@ -275,6 +302,45 @@ fun MapTopChrome(
         }
     }
 }
+
+/**
+ * The parts of the top of the map as the map screen lays them out in [MapTopChrome]: [boxes] in the left corner (the
+ * info boxes, or the figures of a route); in the right one the [recording] chip, then the « Légende » pill
+ * ([legendPill]) under it, both on the right (« Pente 35 » : « mettre legend en haut à droite pour libérer de l'espace
+ * au centre de l'écran », question V1 of the test version, answer a by default, 2026-12-16); the [panels] (target,
+ * following...) beside them or below them. When the corner does not fit beside the boxes, it goes under them, still on
+ * the right, the rule of the recording chip (question 13, answer a by default). [boxesModifier] and [cornerModifier]
+ * go to the column of the boxes and to that of the corner, for their bounds.
+ */
+@Composable
+internal fun MapTopParts(
+    boxes: @Composable () -> Unit,
+    panels: @Composable () -> Unit,
+    recording: @Composable () -> Unit,
+    legendPill: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    boxesModifier: Modifier = Modifier,
+    cornerModifier: Modifier = Modifier,
+) {
+    MapTopChrome(
+        boxes = { Box(boxesModifier) { boxes() } },
+        panels = panels,
+        corner = {
+            Column(
+                cornerModifier,
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(TOP_PARTS_GAP),
+            ) {
+                recording()
+                legendPill?.invoke()
+            }
+        },
+        modifier = modifier,
+    )
+}
+
+/** The gap between two chips of the top right corner (the recording, the « Légende » pill), that of the boxes. */
+private val TOP_PARTS_GAP = 6.dp
 
 /**
  * The bottom of the map: the bar in the left corner with the credits above it, the buttons of the right (zoom, base

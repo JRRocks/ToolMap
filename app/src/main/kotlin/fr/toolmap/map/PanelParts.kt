@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -165,12 +166,22 @@ internal fun PanelBand(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f).padding(start = if (leading == null) 0.dp else 8.dp, end = 8.dp)) {
+            val titleStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp)
             Text(
                 shownTitle,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                style = titleStyle,
                 color = tm.onShell,
                 maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
+                // Beside « ? ⌄ ✕ », a title of one line too long for it gets smaller just enough to hold whole, never
+                // larger than the size chosen in Android (question 15 of the test version, answer a by default,
+                // 2026-12-16, like the numbers of « Traces et waypoints », answer 8 b); « … » below the smallest.
+                autoSize =
+                    if (fold != null && titleLines == 1) {
+                        TextAutoSize.StepBased(TITLE_SMALLEST, titleStyle.fontSize, TITLE_STEP)
+                    } else {
+                        null
+                    },
             )
             if (shownSubtitle != null) {
                 Text(
@@ -750,4 +761,8 @@ private val TEXT_MENU_PADDING = PaddingValues(start = 12.dp, end = 6.dp)
 private val ROW_HEIGHT = 56.dp
 private val TILE_HEIGHT = 70.dp
 private val BAND_HEIGHT = 56.dp
+
+/** The smallest size a title of a band goes down to, and the step it goes down by (those of answer 8 b). */
+private val TITLE_SMALLEST = 6.sp
+private val TITLE_STEP = 0.25.sp
 private const val DISABLED_ALPHA = 0.38f

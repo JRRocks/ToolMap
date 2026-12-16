@@ -691,7 +691,7 @@ fun MapScreen(
     var topChromeTop by remember { mutableIntStateOf(0) }
     var topBoxesRight by remember { mutableIntStateOf(0) }
     var topPanelsRight by remember { mutableIntStateOf(0) }
-    var topCornerRight by remember { mutableIntStateOf(0) }
+    var topCornerBottom by remember { mutableIntStateOf(0) }
     var endSize by remember { mutableStateOf(IntSize.Zero) }
     // Each stop of the camera, a slide of its centre included (a tool panel opened or closed): the numbers of the
     // massifs are placed again then, the target of the camera being the same.
@@ -1990,11 +1990,18 @@ fun MapScreen(
         remember(creditsMeasurer, creditsStyle, density) {
             creditsMeasurer.measure("©", creditsStyle, maxLines = 1).size.height + with(density) { 2.dp.roundToPx() }
         }
-    val pillsRight = maxOf(topBoxesRight, topPanelsRight, topCornerRight)
+    val endRoom =
+        ChromePlacement.endRoom(
+            boxesRight = topBoxesRight,
+            panelsRight = topPanelsRight,
+            cornerBottom = topCornerBottom,
+            chromeTop = topChromeTop,
+            gap = with(density) { 8.dp.roundToPx() },
+        )
     val chromeRight = rootSize.width - with(density) { (safe.calculateEndPadding(layoutDirection) + 12.dp).roundToPx() }
     val endBeside =
         ChromePlacement.endBesidePills(
-            pillsRight,
+            endRoom.pillsRight,
             chromeRight - endSize.width,
             with(density) {
                 8.dp.roundToPx()
@@ -2009,7 +2016,7 @@ fun MapScreen(
                 ChromePlacement
                     .mapPanelMaxHeight(
                         panelBottom = chromeBottom - barHeight - (12.dp + toolLift).roundToPx(),
-                        roomTop = topChromeTop,
+                        roomTop = endRoom.roomTop,
                         pillsBottom = topChromeBottom,
                         beside = endBeside,
                         endHeight = endSize.height,
@@ -2026,7 +2033,7 @@ fun MapScreen(
         mapPanelShown && mapPanelTop > 0 &&
             !ChromePlacement.endFitsAbovePanel(
                 panelTop = mapPanelTop,
-                roomTop = topChromeTop,
+                roomTop = endRoom.roomTop,
                 pillsBottom = topChromeBottom,
                 beside = endBeside,
                 endHeight = endSize.height,
@@ -2314,64 +2321,64 @@ fun MapScreen(
         BoxPart {
             Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
                 // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
-                MapTopChrome(
+                MapTopParts(
+                    boxesModifier = Modifier.onGloballyPositioned { topBoxesRight = it.rightIfShown() },
                     boxes = {
-                        Column(
-                            modifier = Modifier.onGloballyPositioned { topBoxesRight = it.rightIfShown() },
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            val route = drawUi.route
-                            if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
-                                // Variant A of P19: the length, climb and time of the route take the place of the boxes.
-                                RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
-                            } else if (appSettings.showCoordinates && !framing) {
-                                MapInfoBoxes(
-                                    camera = controller.liveCamera,
-                                    grid = gridPlan,
-                                    mapping = mapping,
-                                    baseMaxZoom = baseMaxZoom,
-                                    gps = altitudeStatus.takeIf { controller.locationOn },
-                                    satellites = satellites?.used,
-                                    targetMeters =
-                                        if (navTarget != null) {
-                                            goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
-                                                ?: navGuidance?.distanceMeters
-                                        } else {
-                                            null
+                        val route = drawUi.route
+                        if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
+                            // Variant A of P19: the length, climb and time of the route take the place of the boxes.
+                            RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
+                        } else if (appSettings.showCoordinates && !framing) {
+                            MapInfoBoxes(
+                                camera = controller.liveCamera,
+                                grid = gridPlan,
+                                mapping = mapping,
+                                baseMaxZoom = baseMaxZoom,
+                                gps = altitudeStatus.takeIf { controller.locationOn },
+                                satellites = satellites?.used,
+                                targetMeters =
+                                    if (navTarget != null) {
+                                        goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
+                                            ?: navGuidance?.distanceMeters
+                                    } else {
+                                        null
+                                    },
+                                heading = headingText,
+                                onAltitudeClick = { showAltitude = true },
+                                positionActions =
+                                    PositionBoxActions(
+                                        onCopy = { text ->
+                                            copyToClipboard(context, text)
+                                            scope.launch { snackbar.showSnackbar(pointCopiedText) }
                                         },
-                                    heading = headingText,
-                                    onAltitudeClick = { showAltitude = true },
-                                    positionActions =
-                                        PositionBoxActions(
-                                            onCopy = { text ->
-                                                copyToClipboard(context, text)
-                                                scope.launch { snackbar.showSnackbar(pointCopiedText) }
-                                            },
-                                            // « Partager ma position » (P41.9.3): the GPS position, not the centre shown.
-                                            onShare = { _ ->
-                                                sharePosition?.update(
-                                                    sharedFix(controller, altitudeStatus),
-                                                    locationOff = !controller.locationOn,
-                                                )
-                                                onOpenSharePosition()
-                                            },
-                                            onNextFormat = {
-                                                vm.updateSettings {
-                                                    it.copy(coordinates = nextCoordinateSystem(it.coordinates))
-                                                }
-                                            },
-                                        ),
-                                    modifier =
-                                        Modifier.onGloballyPositioned {
-                                            val end = it.boundsInRoot().bottomRight
-                                            infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
+                                        // « Partager ma position » (P41.9.3): the GPS position, not the centre shown.
+                                        onShare = { _ ->
+                                            sharePosition?.update(
+                                                sharedFix(controller, altitudeStatus),
+                                                locationOff = !controller.locationOn,
+                                            )
+                                            onOpenSharePosition()
                                         },
-                                )
-                            }
-                            // Under the boxes (or the figures of a route), one box more (P41.12, spec § 3.6).
-                            if (legendPill && !framing) LegendPill(onClick = { legendOpen = true })
+                                        onNextFormat = {
+                                            vm.updateSettings {
+                                                it.copy(coordinates = nextCoordinateSystem(it.coordinates))
+                                            }
+                                        },
+                                    ),
+                                modifier =
+                                    Modifier.onGloballyPositioned {
+                                        val end = it.boundsInRoot().bottomRight
+                                        infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
+                                    },
+                            )
                         }
                     },
+                    legendPill =
+                        if (legendPill && !framing) {
+                            { LegendPill(onClick = { legendOpen = true }) }
+                        } else {
+                            null
+                        },
                     panels = {
                         Column(
                             modifier = Modifier.onGloballyPositioned { topPanelsRight = it.rightIfShown() },
@@ -2475,16 +2482,15 @@ fun MapScreen(
                         }
                     },
                     // P29.1, « Pastilles »: the recording is a chip of the top right corner, its figures under a tap.
-                    corner = {
-                        Box(Modifier.onGloballyPositioned { topCornerRight = it.rightIfShown() }) {
-                            if (!framing) {
-                                RecordingChip(
-                                    ui = recordingUi,
-                                    onPause = recording::pause,
-                                    onResume = recording::resume,
-                                    onStop = recording::stop,
-                                )
-                            }
+                    cornerModifier = Modifier.onGloballyPositioned { topCornerBottom = it.bottomIfShown() },
+                    recording = {
+                        if (!framing) {
+                            RecordingChip(
+                                ui = recordingUi,
+                                onPause = recording::pause,
+                                onResume = recording::resume,
+                                onStop = recording::stop,
+                            )
                         }
                     },
                     modifier =
@@ -4118,6 +4124,10 @@ private val TOOL_PANEL_MIN_HEIGHT = 200.dp
 /** The right edge of a part of the top in the root, in pixels; 0 while it shows nothing. */
 private fun LayoutCoordinates.rightIfShown(): Int =
     if (size.width > 0 && size.height > 0) boundsInRoot().right.roundToInt() else 0
+
+/** The bottom edge of a part of the top in the root, in pixels; 0 while it shows nothing. */
+private fun LayoutCoordinates.bottomIfShown(): Int =
+    if (size.width > 0 && size.height > 0) boundsInRoot().bottom.roundToInt() else 0
 
 /** The least height of a panel of the map above the bar (that of the panels of the bar, [menuMaxHeight]). */
 private val MAP_PANEL_MIN_HEIGHT = 160.dp
