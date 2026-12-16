@@ -1782,3 +1782,68 @@ qui demande qu'une version plus récente soit publiée (rien ne l'est depuis cet
   (essai R76).
 
 Code prêt pour l'essai : P41.18.1 à P41.18.12, P41.19.1, P41.19.2 (dernier code : 76cd661, version 0.4.1113)
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026 (relayé par la session principale) : « Wrap up tout les sous session,
+nous allons passer à 1 seul session. Ne fini pas les projets, écrit juste ou chaqu'un en est. »
+
+**Branche** : `claude/eager-fermi-sh7zkz`, privée (`.conception-privee` gardé : la CI ne publie rien). `main` jamais
+touché. Version 0.4.1113.
+
+**Fini et vérifié** (`./gradlew check assembleDebug` vert, CI verte avec le contrôle sur émulateur, textes, fenêtres
+et notifications vus sur l'émulateur du poste par la session principale entre le 13 et le 15/12) :
+- P41.19.1 bibliothèques natives compressées (APK de debug 47 Mo) ; P41.19.2 R8 sans renommage (APK de release
+  34,3 Mo) ;
+- P41.18.1 à P41.18.7 et P41.18.9 à P41.18.12 : autorisation avant le téléchargement, reprise du téléchargement,
+  attente du réseau, installation sans confirmation ou retenue, « ToolMap est à jour » et bandeau, page
+  « Nouveautés », note de release et « Ce qui change », les trois états de « Mises à jour », versions qui ne vont pas
+  sur le téléphone, « Partager l'app » et « Envoyer ma version », écran de debug « Textes de la mise à jour »,
+  rapports `UPDATE` ;
+- les corrections des essais : canaux des notifications, attente qui remplace le téléchargement, « prête » avec la
+  montagne dans la barre d'état (réponses 13 a, 14 a), 12 dp avant l'interrupteur de « Rechercher au lancement » ;
+- tests réparés : `MeasureViewModelTest`, `OperationScreensTest` (« the rhythm of the positions… », 20 sur 20 sous
+  charge).
+
+**Commencé et non fini** : rien. Aucun travail en cours hors commit.
+
+**Reste à faire** (rien à coder) :
+- les essais sur téléphone : R76 (émojis, avant toute release) puis R77 à R84 de `docs/RECETTE.md` (P41.18.8,
+  P41.19.4) ;
+- le parcours réel d'une mise à jour (offre, téléchargement, coupure, installation, refus) : il faut une version plus
+  récente publiée, ce que cette branche privée ne fait pas ;
+- les tâches de `docs/PLAN.md` restent 🔄 tant que ces essais ne sont pas faits ;
+- le jour de la fusion vers `main` : retirer `.conception-privee` seulement avec l'accord de l'utilisateur (sinon rien
+  n'est publié).
+
+**Bloqué, et pourquoi** :
+- un APK par famille de processeurs sur les versions publiques : non codé. La tâche P41.19.3 a été retirée par la
+  réponse A à la question 7 (un APK pour tous) ; la reprendre change ce que la CI publie, donc attend le feu vert de
+  l'utilisateur pour une version publique ;
+- la vraie mise à jour : attend une version publique plus récente (même raison).
+
+**Dernier commit** : `c930c11f` (rapport, documentation seule), run « CI » 49733585493 vert. Dernier code : `76cd661`
+(test `OperationScreensTest`), run 49561427847 vert, contrôle sur émulateur compris. Dernier code de l'application :
+`9f652a1` (0.4.1113), run 49425957468 vert. Aucun artefact `toolmap-debug-apk` n'est plus attaché à ces runs (la CI
+ne garde que le dernier) : recompiler la branche (`tools/emulator/branch-check.sh`, et `-Ptoolmap.debuggable=true`
+pour un APK debuggable).
+
+**Pièges pour reprendre** :
+- `./gradlew spotlessApply` seul, avant `./gradlew check assembleDebug` ; puis `CI=true ./gradlew help` avant de
+  pousser (le numéro de version suit l'empreinte des sources) ;
+- `docs/JOURNAL.md` ne compte plus dans l'empreinte (ADR-232) : une retouche du journal seul ne change pas le numéro ;
+- Robolectric passe par le miroir de Google (`scripts/gradle-init/cloud-mirror.init.gradle`, à copier dans
+  `~/.gradle/init.d`) : sans lui, la CI sans cache a échoué une fois sur le téléchargement de son jar ;
+- un rendu d'écran en thème sombre et à police 1,3 : `./gradlew :app:testDebugUnitTest --tests '*UpdateRenderTest*'
+  -Ptoolmap.renders=<dossier>` ; pour la police, `RuntimeEnvironment.setFontScale` (un `LocalDensity` ne passe pas
+  dans les fenêtres) ;
+- les tests Robolectric qui attendent la démonstration du mode « Opération » mêlent deux horloges (fil principal de
+  Robolectric, temps réel de la salle simulée) : attendre un état, puis faire sauter l'horloge principale d'un coup,
+  jamais à petits pas mêlés de `Thread.sleep` ;
+- répéter un test : `--rerun`, sinon Gradle reprend le résultat précédent sans relancer ;
+- les petites icônes des notifications : flèche d'Android pour le téléchargement et l'attente, montagne
+  `ic_stat_toolmap` pour « prête » et « à jour » ; un canal créé ne change plus d'importance (d'où le canal
+  `app-update-ready`) ;
+- l'émulateur n'existe pas dans le conteneur cloud : les captures se font sur le poste.
+
+Code prêt pour l'essai : P41.18.1 à P41.18.12, P41.19.1, P41.19.2 (dernier code : 76cd661, version 0.4.1113)
