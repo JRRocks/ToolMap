@@ -40,6 +40,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +114,7 @@ internal fun BarPanel(
     ) {
         Column {
             header?.invoke()
-            if (showContent) {
+            FoldableContent(folded = !showContent) {
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content,
@@ -639,8 +640,9 @@ internal fun ToolPanel(
  * A panel of the bar reduced to its band to leave the map free (P41, aperçu 42, variant A, chosen on 2026-12-14 for
  * all the panels that let the map show): the chevron of the band, or a touch on the band once reduced, reduces or opens
  * it again; nothing changes on the map. Given to [PanelBand] (its « ? » and back arrow stay) or to [ToolPanel], with
- * `BarPanel(showContent = !folded)` around it. [title] and [subtitle] replace those of the band while it is reduced, to say
- * the state that matters (« Soleil · 10:30 »); null keeps the panel's own.
+ * `BarPanel(showContent = !folded)` around it; what it hides goes through [FoldableContent], which opens it again as it
+ * was. [title] and [subtitle] replace those of the band while it is reduced, to say the state that matters (« Soleil ·
+ * 10:30 »); null keeps the panel's own.
  */
 data class PanelFold(
     val folded: Boolean,
@@ -652,6 +654,26 @@ data class PanelFold(
     /** A button shown before the chevron while reduced (‖ of the playback of the Sun tab, P41.4.5). */
     val extra: (@Composable () -> Unit)? = null,
 )
+
+/**
+ * What [PanelFold] hides of a panel: shown while [folded] is false, and shown again as it was left, on the same tab, at
+ * the same scroll, with the same parts unfolded (question 9 of the test version, answer A; essai 19 of the 0.4.1212
+ * found « Imprimer à l'échelle » back at its top and « Données » of « Enregistrer une zone » folded again). Hidden, the
+ * [content] leaves the composition: what it keeps with `rememberSaveable` (its scroll by `rememberScrollState`, a part
+ * unfolded, a search typed) is held here meanwhile, instead of starting again. No layout of its own: the [content] is
+ * laid out by the panel's column, its `weight` included.
+ */
+@Composable
+internal fun FoldableContent(
+    folded: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val hidden = rememberSaveableStateHolder()
+    if (!folded) hidden.SaveableStateProvider(FOLDABLE_CONTENT, content)
+}
+
+/** The key of the content of a panel in its [rememberSaveableStateHolder]: one content per panel. */
+private const val FOLDABLE_CONTENT = "foldable-content"
 
 /** ⌄ to reduce, ⌃ to open again, on a light disc of the band (aperçu 42 A of the relief; question 9, 12 bands). */
 @Composable

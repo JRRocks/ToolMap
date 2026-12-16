@@ -78,6 +78,7 @@ import fr.toolmap.core.zone.CountryNames
 import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.core.zone.ZoneForm
 import fr.toolmap.core.zone.ZoneKind
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
 import fr.toolmap.sketch.SketchPatterns
@@ -154,7 +155,7 @@ fun LayerZoneSheet(
                     }
                 },
             )
-            if (fold?.folded != true) {
+            FoldableContent(fold?.folded == true) {
                 Row(
                     Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,

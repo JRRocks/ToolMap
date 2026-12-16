@@ -92,6 +92,7 @@ import fr.toolmap.datalayers.SaveAreaData
 import fr.toolmap.download.SourceEstimate
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
@@ -304,7 +305,7 @@ fun SaveAreaPanel(
                     }
                 }
             }
-            if (!folded) {
+            FoldableContent(folded) {
                 Weight(ui, figures?.freeBytes)
                 if (band != null) CorridorWidthRow(band.radiusMeters, maps::setCorridorRadius)
                 if (ui.sliderMax > 0) {

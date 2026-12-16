@@ -41,6 +41,7 @@ import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.data.avalanche.RiskBulletins
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.toolMap
@@ -144,7 +145,7 @@ fun LegendPanel(
                     }
                 },
             )
-            if (fold?.folded != true) {
+            FoldableContent(fold?.folded == true) {
                 Column(
                     Modifier
                         .heightIn(max = MAX_BODY)

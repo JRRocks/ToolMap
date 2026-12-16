@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.download.formatBytes
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
@@ -99,7 +100,7 @@ fun PurgeAreaPanel(
                     }
                 }
             }
-            if (!folded) {
+            FoldableContent(folded) {
                 PurgeWeight(ui, freeBytes)
                 ZoomsRow(ui, onZooms)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

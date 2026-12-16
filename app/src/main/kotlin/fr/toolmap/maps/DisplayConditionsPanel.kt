@@ -58,6 +58,7 @@ import fr.toolmap.core.terrain.SlopeBar
 import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.layers.RangeBar
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
 import fr.toolmap.settings.SettingsIcons
@@ -175,7 +176,7 @@ fun DisplayConditionsPanel(
                     }
                 },
             )
-            if (fold?.folded != true) {
+            FoldableContent(fold?.folded == true) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 8.dp)) {
                     val zoomSummary = zoomSummary(zoomMin, zoomMax)
                     val zoomLabel = stringResource(R.string.cond_section_zoom)

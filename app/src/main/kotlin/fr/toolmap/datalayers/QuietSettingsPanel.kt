@@ -41,6 +41,7 @@ import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.quiet.QuietPractice
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.DropdownMenu
@@ -87,7 +88,7 @@ fun QuietSettingsPanel(
                     }
                 },
             )
-            if (fold?.folded != true) {
+            FoldableContent(fold?.folded == true) {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

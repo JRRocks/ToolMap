@@ -3,6 +3,11 @@ package fr.toolmap.maps
 import android.app.Application
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
@@ -12,8 +17,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.track.TrackPoint
+import fr.toolmap.map.PanelFold
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.After
 import org.junit.Rule
@@ -22,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The sheet of « Enregistrer une zone » since P29.7 (« Poids »): the weight in large with the room left, the maximal
@@ -115,5 +124,49 @@ class SaveAreaPanelTest {
         await { fixture.maps.area.value?.estimating == false }
         rule.onNodeWithText("2\u00A0sur\u00A03", substring = true).assertExists()
         rule.onNodeWithText("Non cochée").assertExists()
+    }
+
+    @Test
+    fun `reduced then opened again, Données and Cartes stay unfolded, the maps where they were scrolled`() {
+        // Essai 19 of the 0.4.1212 (2026-12-16): « Données » unfolded came back folded (answer 9 a: as it was).
+        var folded by mutableStateOf(false)
+        val data = listOf(DataAreaRow(DataSet.QUIET_ZONES, "Zones de quiétude de la faune"))
+        val figures = mapOf(DataSet.QUIET_ZONES to DataAreaFigures.Computing)
+        fixture.maps.openSaveArea(ZoneShape.Rectangle(5.90, 45.40, 6.00, 45.50), 12, fixture.vm.state.value.stack)
+        rule.setContent {
+            ToolMapTheme {
+                val area by fixture.maps.area.collectAsState()
+                area?.let { ui ->
+                    SaveAreaPanel(
+                        ui = ui.copy(dataRows = data, dataFigures = figures),
+                        currentTileZoom = 12.0,
+                        maps = fixture.maps,
+                        onSave = {},
+                        onClose = {},
+                        onHelp = {},
+                        fold = PanelFold(folded, { folded = it }),
+                    )
+                }
+            }
+        }
+        await { fixture.maps.area.value?.estimating == false }
+        rule.onNodeWithText("Données").performClick()
+        rule.onNodeWithText("Biodiv'Sports · calcul…").assertExists()
+        rule.onNodeWithText("Cartes").performClick()
+        val list = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
+        fun scrolledNow() =
+            rule.onNode(list).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        rule.onNode(list).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 150f) }
+        rule.waitForIdle()
+        val scrolled = scrolledNow()
+        assertTrue(scrolled > 0f, "the maps are scrolled")
+        rule.onNodeWithContentDescription("Réduire le panneau").performClick()
+        rule.onAllNodesWithText("Données").assertCountEquals(0)
+        rule.onNodeWithContentDescription("Rouvrir le panneau").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Biodiv'Sports · calcul…").assertExists()
+        rule.onNodeWithText("Zooms 1 à 15 (sur 18)", substring = true).assertExists()
+        assertEquals(scrolled, scrolledNow(), "the maps where they were scrolled")
     }
 }

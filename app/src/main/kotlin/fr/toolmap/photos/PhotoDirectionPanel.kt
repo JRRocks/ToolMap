@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.track.WaypointPhoto
+import fr.toolmap.map.FoldableContent
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelFold
@@ -115,7 +116,7 @@ fun PhotoDirectionPanel(
                     }
                 }
             }
-            if (!folded) {
+            FoldableContent(folded) {
                 Row(
                     Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
