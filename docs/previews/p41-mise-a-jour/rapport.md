@@ -1732,3 +1732,53 @@ n'est pas touché ; rien ne change à l'écran.
 Run « CI » 49561427847 (76cd661) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : test `OperationScreensTest` réparé (76cd661), avec P41.18.7 (9f652a1), P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.9 à P41.18.12
+
+## 2026-12-16 — Nouvelle méthode : tout est codé, choix par défaut appliqués
+
+**Demande de l'utilisateur** (2026-12-16, relayée par la session principale), mot pour mot : « Changement du plan de
+travail, arrête de me posé systématiquement des questions pour une version de l'app, code jusqu'à la fin en passant
+par tout les procédés classique jusqu'aux tests par émulateur. Délivre moi une version debuggable avec la liste de ce
+qui a été fait/changer. Je testerai sur mon téléphone et t'indiquerai les changements à faire ».
+
+**Ce qui restait.** Rien à coder : toutes les tâches de P41.18 et P41.19 sont codées. P41.19.3 (un APK par famille de
+processeurs) avait été retirée par la réponse A à la question 7 ; rien n'est donc changé à ce que la CI publie. Les deux
+questions encore ouvertes prennent ma recommandation, qui était déjà ce que fait le code :
+- un téléphone dont le processeur ne convient à aucune version : pas de bandeau sur la carte, seulement la ligne « 📵 »
+  dans « Mises à jour » ;
+- les bandeaux de la carte avec une grande police : le bouton reste à droite, le titre passe sur plusieurs lignes.
+Ce qui reste ouvert ne se fait que sur le téléphone : R76 (émojis) à R84 de `docs/RECETTE.md`, et une vraie mise à jour,
+qui demande qu'une version plus récente soit publiée (rien ne l'est depuis cette branche privée).
+
+## Pour l'utilisateur : ce qui a changé
+
+- 🔓 La première fois qu'une mise à jour se télécharge, ToolMap demande d'abord, une seule fois, l'autorisation
+  d'installer des applications (« Ouvrir les réglages » ou « Plus tard »).
+- 📶 Si le réseau coupe pendant le téléchargement, une fenêtre le dit ; la suite se télécharge toute seule au retour du
+  réseau, à partir de là où elle s'était arrêtée, même ToolMap fermé.
+- ⏸️ Pendant la coupure, la notification « En attente du réseau » montre ce qui est déjà téléchargé, avec « Annuler ».
+- 📦 Sur Android 12 et plus, la mise à jour s'installe sans demander de confirmation.
+- 📦 Si vous enregistrez une trace, partagez votre position ou suivez un itinéraire, ToolMap ne s'installe pas tout de
+  suite : une fenêtre propose « Après l'enregistrement » (ou « Après le partage », « Après le guidage ») ou « Installer ».
+- 📦 Quand ToolMap n'est pas à l'écran, la notification « ToolMap … est prête » paraît, avec la montagne de ToolMap dans
+  la barre d'état, sans son.
+- ✅ Après l'installation, la notification « ToolMap est à jour » avec « Ouvrir », puis, à la réouverture, un bandeau
+  « 🎉 ToolMap … installée » avec « Nouveautés ».
+- 📰 « Nouveautés » est une page écrite pour vous, une ligne par changement, avec des dates en clair.
+- 🎁 Menu ▸ Plus ▸ « Mises à jour » montre « Ce qui change » dans la version proposée, et selon le cas « 🔎 Recherche de
+  la dernière version… », « 📡 GitHub ne répond pas » ou « ✅ C'est la dernière version ».
+- 📵 Une version qui demande un Android plus récent que celui du téléphone n'est pas proposée : un bandeau le dit sur la
+  carte, et « Mises à jour » dit que vous gardez votre version, qui marche toujours.
+- 📵 Si c'est le processeur du téléphone qui ne convient pas : pas de bandeau, seulement la ligne dans « Mises à jour »
+  (choix par défaut).
+- ⚠️ Si Android refuse une mise à jour, une fenêtre en dit la raison et quoi faire (par exemple, désinstaller après une
+  sauvegarde quand les signatures diffèrent).
+- 📱 « Partager l'app » dit pour quels téléphones est le lien (« Pour Android 8 ou plus ») ; sur un téléphone trop
+  ancien pour la dernière version, « Envoyer ma version » envoie l'application installée, par Quick Share ou Bluetooth.
+- 📦 L'application à télécharger pèse 34 Mo au lieu de 83 (la version de debug : 47 Mo).
+- 🔤 Avec une grande taille de texte, les bandeaux de la carte gardent leur bouton à droite : le titre passe sur
+  plusieurs lignes (choix par défaut).
+- 🧪 Dans la version de debug seulement, Menu ▸ Plus ▸ « Textes de la mise à jour » montre chaque bandeau, chaque
+  fenêtre et chaque notification de la mise à jour, pour vérifier que les émojis s'affichent bien sur votre téléphone
+  (essai R76).
+
+Code prêt pour l'essai : P41.18.1 à P41.18.12, P41.19.1, P41.19.2 (dernier code : 76cd661, version 0.4.1113)
