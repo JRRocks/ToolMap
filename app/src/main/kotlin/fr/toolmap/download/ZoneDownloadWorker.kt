@@ -42,6 +42,7 @@ interface DownloadEntryPoint {
     fun downloader(): ZoneDownloader
 
     fun bulletins(): RiskBulletins
+
     fun networkWork(): NetworkWork
 }
 

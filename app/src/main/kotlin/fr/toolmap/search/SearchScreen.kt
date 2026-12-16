@@ -145,7 +145,11 @@ fun SearchScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         // « Ouvrir avec » of a result: its message here during the red night, never a `Toast` (red night § 3.4).
-        CompositionLocalProvider(LocalScreenMessage provides { m -> messageScope.launch { snackbar.showSnackbar(m) } }) {
+        CompositionLocalProvider(
+            LocalScreenMessage provides { m ->
+                messageScope.launch { snackbar.showSnackbar(m) }
+            },
+        ) {
             Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = ui.query,
@@ -163,7 +167,11 @@ fun SearchScreen(
                     shape = MaterialTheme.shapes.small,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { vm.submit() }),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
+                    modifier =
+                        Modifier.fillMaxWidth().padding(
+                            horizontal = 16.dp,
+                            vertical = 8.dp,
+                        ).focusRequester(focus),
                 )
                 if (ui.searching) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Notices(ui, onRetry = vm::submit)

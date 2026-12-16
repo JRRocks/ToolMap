@@ -109,7 +109,8 @@ class TurnaroundReliefTest {
         assertEquals(LimitSource.LAST_SUN, preview.limit.source)
         assertNull(preview.limit.fallback)
         assertNull(preview.limit.reliefReachKm)
-        val sunset = assertNotNull(ReturnLimit.sunDay(LocalDate.of(2026, 12, 8), zone, points[0].lat, points[0].lon).sunset)
+        val sunset =
+            assertNotNull(ReturnLimit.sunDay(LocalDate.of(2026, 12, 8), zone, points[0].lat, points[0].lon).sunset)
         assertTrue(assertNotNull(preview.limit.time) < sunset - 60 * 60_000L)
 
         goTo.value = ui(previewing = false)

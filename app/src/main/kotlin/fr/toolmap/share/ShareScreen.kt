@@ -115,7 +115,6 @@ import fr.toolmap.core.settings.ValueEntry
 import fr.toolmap.core.sms.SmsAlertCancel
 import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.draw.RouteIcons
-import fr.toolmap.map.LocalScreenMessage
 import fr.toolmap.lora.AssociationProblem
 import fr.toolmap.lora.RadioPageActions
 import fr.toolmap.lora.RadioPageContent
@@ -123,6 +122,7 @@ import fr.toolmap.lora.RadioPairContent
 import fr.toolmap.lora.RadioSettingsRow
 import fr.toolmap.lora.RadioShareCard
 import fr.toolmap.lora.rememberRadioAssociation
+import fr.toolmap.map.LocalScreenMessage
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.operation.ShareOperationEntry
@@ -149,12 +149,12 @@ import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private fun problemText(problem: ShareProblem): Int =
     when (problem) {

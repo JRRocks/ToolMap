@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.DropdownMenuItem
-import fr.toolmap.ui.theme.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,13 +48,14 @@ import fr.toolmap.R
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.geo.CoordinateFormat
 import fr.toolmap.core.geo.Navigation
+import fr.toolmap.core.network.CoverageClass
 import fr.toolmap.core.terrain.AspectRose
 import fr.toolmap.core.terrain.TerrainPoint
-import fr.toolmap.core.network.CoverageClass
 import fr.toolmap.datalayers.DataLayerIcons
 import fr.toolmap.datalayers.operatorName
 import fr.toolmap.download.formatBytes
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.toolMap
 import fr.toolmap.waypoints.FormatButton
 
@@ -239,6 +239,7 @@ private fun slopeText(point: TerrainPoint): String {
         stringResource(R.string.point_slope_aspect, point.slope, Navigation.POINTS[index])
     }
 }
+
 /** What the network line of the centre point reads (P41.12.8): the classes of the computed levels under it. */
 data class CenterNetworkFacts(
     /** The operator shown by the layer (chosen, else that of the SIM card). */

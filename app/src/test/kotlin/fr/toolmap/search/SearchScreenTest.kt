@@ -12,11 +12,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import fr.toolmap.core.search.SearchSource
+import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.settings.NightKind
 import fr.toolmap.data.search.GeocodeFailure
 import fr.toolmap.data.search.GeocodeOutcome
 import fr.toolmap.data.search.ProviderFailure
-import fr.toolmap.core.settings.AppSettings
-import fr.toolmap.core.settings.NightKind
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.theme.ToolMapTheme
 import kotlinx.coroutines.Dispatchers

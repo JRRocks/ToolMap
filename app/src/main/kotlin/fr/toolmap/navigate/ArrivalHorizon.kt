@@ -74,7 +74,10 @@ class ArrivalHorizon(
                 val isKnown = h != null && ArrivalTerrain.known(h)
                 if (h != null && !isKnown) {
                     // No elevation around the arrival point: the sunset, said everywhere (spec § 2.3, choice 15 A).
-                    Problems.expected("sortie.limit.relief", MissingElevationException("no elevation near the arrival point"))
+                    Problems.expected(
+                        "sortie.limit.relief",
+                        MissingElevationException("no elevation near the arrival point"),
+                    )
                 }
                 val changed =
                     synchronized(this@ArrivalHorizon) {

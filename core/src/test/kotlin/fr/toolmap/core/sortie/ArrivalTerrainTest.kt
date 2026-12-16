@@ -42,7 +42,10 @@ class ArrivalTerrainTest {
 
     @Test
     fun `whole horizon, the last sun behind the ridge before the sunset, without a reach`() {
-        val info = assertIs<TerrainSunInfo.Known>(ArrivalTerrain.of(horizon(SyntheticRelief(lat, lon, elevation = ridge)), lat, lon, day, zone))
+        val info =
+            assertIs<TerrainSunInfo.Known>(
+                ArrivalTerrain.of(horizon(SyntheticRelief(lat, lon, elevation = ridge)), lat, lon, day, zone),
+            )
         val last = assertNotNull(info.lastSun)
         val sunset = assertNotNull(ReturnLimit.sunDay(day, zone, lat, lon).sunset)
         assertTrue(last < sunset - 30 * 60_000L, "last sun ${last - sunset} ms from the sunset")
@@ -94,7 +97,12 @@ class ArrivalTerrainTest {
         val missing =
             assertNotNull(
                 TurnaroundOuting(start, now, ReturnMode.ROUND_TRIP, zone)
-                    .update(now, way, Leg.ZERO, PaceModel.DIN, LimitChoice(), terrainAt = { _, _ -> TerrainSunInfo.Missing }),
+                    .update(now, way, Leg.ZERO, PaceModel.DIN, LimitChoice(), terrainAt = {
+                        _,
+                        _,
+                        ->
+                        TerrainSunInfo.Missing
+                    }),
             )
         assertEquals(LimitFallback.NO_RELIEF, missing.limit.fallback)
     }

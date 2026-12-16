@@ -166,7 +166,6 @@ import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
-import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.settings.BearingFormat
@@ -218,9 +217,9 @@ import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.antennaText
+import fr.toolmap.datalayers.operatorName
 import fr.toolmap.datalayers.rememberSunFacts
 import fr.toolmap.datalayers.rememberSunQuery
-import fr.toolmap.datalayers.operatorName
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -351,13 +350,6 @@ import fr.toolmap.update.UpdatesDialog
 import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.weather.PressureAlertBanner
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.math.abs
-import kotlin.math.ceil
-import kotlin.math.ln
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -369,6 +361,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.ln
+import kotlin.math.roundToInt
+import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 
 /** The main screen: the map and its controls (position, compass, scale, layers, menu). */
 @Composable
@@ -3489,7 +3489,11 @@ fun MapScreen(
                     share.select(null)
                 } else {
                     val fix = member.fix
-                    CompositionLocalProvider(LocalScreenMessage provides { m -> scope.launch { snackbar.showSnackbar(m) } }) {
+                    CompositionLocalProvider(
+                        LocalScreenMessage provides { m ->
+                            scope.launch { snackbar.showSnackbar(m) }
+                        },
+                    ) {
                         MemberSheet(
                             member = member,
                             state = PeerState.of(member, System.currentTimeMillis(), serverUp(shareUi)),

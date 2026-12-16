@@ -29,8 +29,8 @@ import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointPhoto
-import fr.toolmap.data.photos.AndroidPhotoMedia
 import fr.toolmap.data.datasets.NetworkLevelStore
+import fr.toolmap.data.photos.AndroidPhotoMedia
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.lora.LoRaRadio
