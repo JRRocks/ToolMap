@@ -2197,3 +2197,99 @@ Réponses de l'utilisateur du 15/12/2026 (9e page), toutes sur la recommandation
 ANR, moteur natif aux commandes. La pastille « Légende » n'a pas bougé (Pente 35, aperçu de la version d'essai).
 
 Code prêt pour l'essai : réponses Couches 29 à 33 (`9fd6aac2`)
+
+### 21.27 — 2026-12-16 : fin du codage sans questions (P41.12.6, .8, .10, .3)
+
+Méthode du 16/12/2026 transmise par la session maître : tout ce qui reste est codé sans attendre de réponse ; chaque
+question ouverte prend la recommandation, marquée « (choix par défaut) » ci-dessous et dans la section pour
+l'utilisateur. Ce qui était validé est codé tel quel.
+
+**P41.12.6 (fini, `b4dead7d`)**
+- « Téléchargements » : une zone qui garde le réseau montre l'étape « Calcul du réseau mobile » (en attente, « 1 sur
+  3 », fait, échec en rouge). Le calcul (mode Auto ou Calculé) ou les cartes de l'ARCEP (mode Carte ARCEP) se font
+  dans le travail du téléchargement, après les tuiles, plus au moment d'« Enregistrer ».
+- Âge des données (aperçu 21-mise-a-jour-6-mois, recommandation : comme dessiné, choix par défaut) : au-delà de
+  6 mois pour « Zones affichées » et de 3 mois pour « Réseau affiché », la date passe en rouge avec « il y a N mois »
+  et « Mettre à jour » remplace le chevron ; grisé hors ligne. « Mettre à jour » redemande les zones de l'écran, ou
+  un fichier des antennes plus récent puis le calcul de l'écran s'il a changé.
+- Hors ligne, case jamais demandée (aperçu 21-hors-ligne-pas-de-donnees, choix par défaut) : « Pas de données ici :
+  enregistrez la zone » ; en ligne, une case sans zone : « Aucune zone ici · Biodiv'Sports du … ».
+- « Stockage » (aperçu 21-stockage-donnees, choix par défaut) : ligne « Données ouvertes » sous les cartes, une ligne
+  par jeu (« Zones de quiétude de la faune · 48 Ko · Données Biodiv'Sports du … », « Réseau mobile · 2,6 Mo ·
+  Antennes ANFR du … ») et « Mettre à jour » (zones des zones enregistrées redemandées, réseau recalculé si le
+  fichier des antennes a changé). Cachée tant qu'aucune donnée n'est sur le téléphone.
+- Niveaux du réseau calculés hors d'une zone enregistrée (« Calculer ici ») : un cache de 7 jours, comme les zones
+  de quiétude ; ceux d'une zone supprimée partent après le même délai, « Annuler » de la suppression les retrouve
+  (choix par défaut ; spec § 3.3 : « supprimer la zone supprime ce qu'aucune autre zone ne garde »).
+- Le poids d'une base SQLite compte son journal (`-wal`) : une base tout juste écrite pesait 0 ; une base des zones
+  illisible ne fait plus tomber la ligne « Zones affichées » (`Problems.expected`).
+
+**P41.12.8 (fini, `49a3f67c`)** : ligne du réseau dans le menu du point central, conforme aux aperçus validés 05
+(note 10). Rendus : `img/code-05-point-central-ligne.png`, `img/code-05-point-central-options.png`,
+`img/code-05-point-central-pas-calcule.png`. Écarts, choix par défaut : la ligne lit les niveaux calculés, aussi en
+mode Carte ARCEP (le calcul est la seule donnée par point du téléphone) ; « Free : bon ici » et « Pas de réseau Free
+moyen à moins de 5 km » s'affichent en bas de l'écran (message court) ; la cible d'« Aller vers » est nommée
+« Réseau Free moyen », sa pastille dit distance, cap et dénivelé comme toute cible.
+
+**P41.12.10 (fini, `58f0cf40`)** : « Dernière position sans réseau (calcul) » sous un membre qui n'est pas « En
+ligne » et dont la dernière position tombe dans une case « aucun » de « tous les réseaux » (appels), conforme à
+l'aperçu 11. Calcul fait sur ce téléphone avec les niveaux déjà calculés : rien n'est envoyé, rien n'est dit là où
+le réseau n'est pas calculé (choix par défaut).
+
+**P41.12.3 (fini, `f2864ce5`)** : une antenne hors de la tuile calculée ne lit que les rayons qui la
+traversent (secteur du relief réuni le 2026-12-14) : mêmes niveaux au bit près, calcul plus court. Rien à l'écran.
+
+**Ce qui reste, et pourquoi**
+- **Fichier des antennes et cartes de l'ARCEP** : ils viennent des releases `donnees-anfr-<date>` et
+  `donnees-arcep-<trimestre>` du dépôt public, qui ne seront publiées qu'avec l'accord de l'utilisateur (à la
+  fusion, ADR-124 et ADR-173). L'interrogation directe de data.anfr.fr par le téléphone a été écartée par
+  l'utilisateur (choix 13 b, ADR-172). Sans elles, « Calculer ici » et « Télécharger » s'arrêtent sur la ligne
+  « … n'a pas pu être téléchargé » et « Réessayer » ; le réseau calculé ne s'affiche donc pas encore sur un vrai
+  téléphone.
+- **P41.12.9 (calage)** : il compare le calcul aux cartes de l'ARCEP sur des zones témoins ; les serveurs des
+  données (ANFR, ARCEP) ne sont pas joignables depuis la session cloud. À faire au poste ou en CI, une fois les
+  releases publiées.
+- **P41.12.11 (favori « Couverture »)** : sa pile réunit des calques d'autres sessions (risque d'avalanche, ombre du
+  soleil) qui ne sont pas sur cette branche ; la consigne interdit de fusionner les autres branches. À faire après
+  la réunion des branches par la session maître.
+- **Mesures** : temps du calcul d'une zone sur l'émulateur (avec et sans secteur), à faire au poste.
+
+**Comment c'est vérifié** : `DataAgeTest`, `NetworkLevelsTest`, `NetworkWorkTest`, `DownloadScreenTest`,
+`DataAgeRowTest`, `StorageScreenTest`, `NetworkAtPointTest`, `CenterNetworkTest`, `ShareScreensTest`,
+`CoverageScanTest` ; `./gradlew check assembleDebug` vert à chaque commit ; CI 49739919448 de `49a3f67c` et CI 49745203729 de `093b1737` (qui contient `58f0cf40` et `f2864ce5`) vertes, contrôle
+sur émulateur compris : release et debug lancés, au premier plan, sans plantage ni ANR, moteur natif aux commandes.
+L'APK de debug est l'artefact `toolmap-debug-apk` du dernier run vert de la branche (seul le dernier reste).
+
+## 22. Pour l'utilisateur : ce qui a changé
+
+Sur le téléphone, avec la version de debug de ce run :
+
+- **Téléchargements** : une zone enregistrée avec le réseau mobile montre une étape de plus, « Calcul du réseau
+  mobile », avec son avancement (« 1 sur 3 ») ; si une donnée manque, la ligne le dit en rouge.
+- **Enregistrer une zone** : la ligne « Données » dit ce que le réseau mobile coûtera (tuiles d'altitudes,
+  effacées après le calcul, et ce qui est gardé), ou les cartes de l'ARCEP à télécharger.
+- **Zones affichées** et **Réseau affiché** (fiche du calque) : des données de plus de 6 mois (zones) ou de 3 mois
+  (antennes) ont leur date en rouge, « il y a N mois », et un bouton « Mettre à jour » (grisé hors ligne) (choix
+  par défaut).
+- **Zones affichées hors ligne** : là où rien n'a été enregistré, « Pas de données ici : enregistrez la zone » ;
+  là où le service n'a aucune zone, « Aucune zone ici · Biodiv'Sports du … » (choix par défaut).
+- **Stockage** : une ligne « Données ouvertes » sous les cartes, avec le poids et la date des zones de quiétude et
+  du réseau mobile, et « Mettre à jour » (choix par défaut).
+- **Menu du point central** (appui sur le rond au centre, calque « Réseau mobile » affiché) : une ligne « Free : bon
+  · tous les réseaux : bon ▾ » ; en l'ouvrant : « Réseau le plus proche » (lance « Aller vers » sur l'endroit le
+  plus proche où votre opérateur passe au moins moyen, à 5 km au plus), « Tous les opérateurs ici » (une ligne par
+  opérateur) et « Réseau affiché… ». Là où rien n'est calculé : « Réseau pas encore calculé ici ▾ » et « Calculer
+  ici · ≈ 4,4 Mo ».
+- **Partage de position** : sous un membre silencieux dont la dernière position tombe là où aucun réseau ne passe
+  (d'après le calcul), « Dernière position sans réseau (calcul) » en rouge (choix par défaut : rien n'est dit là où
+  le réseau n'est pas calculé).
+- **Calcul du réseau** : plus rapide pour les antennes lointaines, mêmes résultats (rien à voir à l'écran).
+- **Ce qui manque pour essayer le réseau calculé et les cartes de l'ARCEP** : le fichier des antennes et les cartes
+  de l'ARCEP ne sont pas encore publiés ; ils le seront avec votre accord, à la fusion. D'ici là, « Calculer ici »
+  et « Télécharger » affichent « … n'a pas pu être téléchargé » avec « Réessayer », et le menu du point central dit
+  « Réseau pas encore calculé ici ». Les zones de quiétude, elles, marchent dès maintenant.
+- **Pas encore fait** : le favori « Couverture » (il attend les calques du risque d'avalanche et de l'ombre du
+  soleil, d'autres sessions) et le calage du calcul sur les cartes de l'ARCEP (il attend les données publiées).
+
+Code prêt pour l'essai : P41.12.6 (fini), P41.12.8, P41.12.10 et P41.12.3 (secteur), version 0.4.543 (`f2864ce5`), APK
+de debug du dernier run vert de la branche
