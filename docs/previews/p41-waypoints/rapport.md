@@ -2150,3 +2150,65 @@ Ce que vous verrez sur votre téléphone, depuis la version d'avant ces travaux 
 - Avec TalkBack, le bouton « Nouveau » replié en (+) se lit « Nouveau » (choix par défaut).
 
 Code prêt pour l'essai : P41.14 et P41.15, variante d de « Aller vers ce point », Waypoints 29 a à 33 a, bouton « Nouveau » (49998a9, 0.4.927 ; CI 49740357676 verte sur c8a9c84, contrôle sur émulateur compris).
+
+## État à l'arrêt (16/12/2026)
+
+Arrêt demandé par l'utilisateur le 16/12/2026 (« Wrap up tout les sous session… écrit juste ou chaqu'un en est »),
+transmis par la session maître. Aucun travail en cours au moment de l'arrêt : l'arbre de travail est propre, tout est
+poussé.
+
+**Dernier commit de code** : 49998a9 (0.4.927, `version.properties`). **Dernier commit** : b19588d (rapport seul),
+run « CI » 49745545768 vert ; run 49740357676 vert sur c8a9c84 (même code), contrôle sur émulateur compris. Branche
+`claude/brave-lamport-0fusmm`, privée (`.conception-privee` gardé), aucune release, rien dans `main`.
+
+**Fini et vérifié** (tests unitaires et rendus ; CI verte) :
+
+- P41.14.1 à P41.14.7, photos des waypoints : modèle et base version 4 (ADR-210), galerie, fiche, dialogue,
+  visionneuse, appareil photo et « Direction de la photo », pastille et cônes de la carte, carte qui glisse au-dessus de
+  la fiche, KMZ avec les photos (« Partager », « Exporter »), photo réduite dans le point du groupe, sauvegarde format 3.
+- P41.15.1 à P41.15.3 : bouton « Nouveau » et feuille « Créer », « Effacer une zone… » du stockage, « Effacer ses
+  tuiles » d'une zone téléchargée.
+- Essais sur émulateur de la session maître, conformes : f22213d, 5a6d9fa puis 211bd89 (carte détruite plus appelée,
+  feuilles ouvertes en entier, précision de la puce), 24 b dans la 0.4.1212 (boutons de « Nouveau waypoint »).
+- Codé le 16/12 avec la nouvelle méthode (recommandations prises par défaut) : variante d de « Aller vers ce point »
+  (« Ouvrir avec » dans la fiche, « Modifier » dans le ⋮), guidage Waze / Google Maps à pied (ADR-211), « Ouvrir avec »
+  du membre et de la recherche, description « Nouveau », miroir de Robolectric en CI (ADR-212). Tests verts, CI verte ;
+  **pas encore essayé sur l'émulateur par la session maître**.
+
+**Commencé et non fini** : rien dans le code. Dans `docs/PLAN.md`, P41.14 et P41.15 restent 🔄 : leurs sous-tâches sont
+codées, il ne manque que les essais listés ci-dessous.
+
+**Reste à faire** :
+
+1. Essai sur l'émulateur du code du 16/12 (49998a9) : fiche d'un waypoint (tuile « Ouvrir avec », menu ⋮), message
+   sans application, ⋮ d'un membre et d'un résultat de recherche, TalkBack sur « Nouveau » replié.
+2. Essai sur téléphone : guidage de Waze et de Google Maps (pas de Waze sur l'émulateur), appareil photo et boussole
+   réels, envoi d'une photo entre deux téléphones (P41.14.6), sauvegarde et restauration avec photos sur un vrai
+   téléphone.
+3. Fiche « Position reçue » (session « Sans réseau ») : y ajouter la tuile « Ouvrir avec » par `rememberPointGuide()`
+   de `app/src/main/kotlin/fr/toolmap/map/PointApps.kt` (28 a).
+4. Lignes « Nouveautés » (section « Nouveautés » plus haut) à réunir avec les autres branches dans
+   `app/src/main/assets/nouveautes.md` ; à compléter d'une ligne pour « Ouvrir avec ».
+5. Passer P41.14 et P41.15 à ✅ dans `docs/PLAN.md` une fois les essais consignés au journal.
+
+**Points bloqués** : aucun dans le code. Le guidage des autres applications et les capteurs réels ne se vérifient que
+sur le téléphone de l'utilisateur.
+
+**Pièges pour reprendre** :
+
+- Lancer `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug`, puis `CI=true ./gradlew help` ;
+  `docs/JOURNAL.md` entre dans l'APK : écrire l'entrée avant le dernier build, sinon la version ne correspond plus.
+- Deux pushes rapprochés : le second annule le run « CI » du premier (`cancelled`) ; attendre le run du dernier commit.
+- Robolectric : une fenêtre avec un champ de texte ne se stabilise pas au-delà de 320 dp (`LargeFontTest`,
+  `LibraryCreateRenderTest` testent le dialogue sur 320 dp) ; dialogues et feuilles lisent la taille de police des
+  ressources : passer par `LargeFont` de `app/src/test/kotlin/fr/toolmap/testing/RenderTheme.kt`.
+- `openPoint` doit être appelé depuis une activité (`FLAG_ACTIVITY_NEW_TASK` sinon) ; dans un test, déclarer chaque
+  application avec son propre `ApplicationInfo` (`PointAppsTest`).
+- Un nouveau paquet ou schéma pour « Ouvrir avec » se déclare aussi dans `<queries>` du manifeste, sinon Android 11 et
+  plus ne le voit pas.
+- `MapController.detach()` (avant la destruction de la vue) est ce qui empêche les appels à la carte détruite ;
+  `MapViewTeardownTest` le garde.
+- Le cache Robolectric de la CI peut expirer : le script `scripts/gradle-init/cloud-mirror.init.gradle` donne le
+  miroir de Google à Robolectric (ADR-212) ; ne pas le retirer.
+
+Code prêt pour l'essai : P41.14 et P41.15, variante d de « Aller vers ce point », Waypoints 29 a à 33 a, bouton « Nouveau » (49998a9, 0.4.927 ; CI 49740357676 verte sur c8a9c84).
