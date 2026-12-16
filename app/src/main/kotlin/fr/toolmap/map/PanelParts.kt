@@ -286,6 +286,8 @@ internal fun RowScope.ActionTile(
     modifier: Modifier = Modifier,
     /** In a row of tiles made as high as each other: icon and name from the top, the icons of the row on one line. */
     alignTop: Boolean = false,
+    /** Lines the name may take: more where a large font would otherwise cut a word (« Enregistrer comme waypoint »). */
+    maxLines: Int = 2,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -319,7 +321,7 @@ internal fun RowScope.ActionTile(
         ) {
             Icon(icon, contentDescription = null, tint = iconTint ?: LocalContentColor.current)
             Spacer(Modifier.height(5.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = maxLines)
         }
     }
 }

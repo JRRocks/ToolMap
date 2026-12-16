@@ -349,8 +349,13 @@ private fun ReceivedPositionSheet(
     val figures = listOfNotNull(altitude?.let(fmt::elevation), fmt.position(position.lat, position.lon).text)
     val guide = from?.let { Navigation.guide(it.first, it.second, NavTarget(position.lat, position.lon)) }
     SheetWithBanner(banner, onDismiss, onSheetHeight) {
+        // Scrolls when the screen is too short for it (large font): its last row is never squeezed, no word cut.
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -404,6 +409,8 @@ private fun ReceivedPositionSheet(
                     stringResource(R.string.received_save),
                     modifier = Modifier.fillMaxHeight(),
                     alignTop = true,
+                    // At the font 2.0, three lines (« Enregistrer / comme / waypoint »): no word cut.
+                    maxLines = TILE_MAX_LINES,
                 ) {
                     onSave(WaypointPrefillFromText(position.lat, position.lon, position.label, text, altitude))
                 }
@@ -412,6 +419,7 @@ private fun ReceivedPositionSheet(
                     stringResource(R.string.position_box_copy),
                     modifier = Modifier.fillMaxHeight(),
                     alignTop = true,
+                    maxLines = TILE_MAX_LINES,
                 ) {
                     onCopy(position)
                 }
@@ -683,3 +691,5 @@ private const val SETTLE_SLACK_PX = 2
 
 /** The text on one line, for a subtitle or a quote. */
 private fun oneLine(text: String): String = text.trim().replace(Regex("""\s+"""), " ")
+
+private const val TILE_MAX_LINES = 3
