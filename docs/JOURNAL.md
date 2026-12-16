@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-16 — Session code P41 interface (10) — [P41.16][P41.17] Changement de méthode : tout est codé, liste pour l'utilisateur
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : changement de méthode demandé par l'utilisateur le 2026-12-16, transmis par la session maître : coder jusqu'au bout sans question, chaque question ouverte prenant la recommandation, puis une section « Pour l'utilisateur : ce qui a changé » dans le rapport.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1009 sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - Relu tout le rapport : plus aucune question ouverte. P41.16.1 à P41.16.5 et P41.17.1 à P41.17.5 sont codés ; l'essai de edabc4e par la session maître (clair, sombre, × 1,3, rouge) est conforme.
+  - Ce qui ne peut pas se faire dans cette session, dit au rapport § 34 : les six illustrations du tour (P41.17.4) se refont sur un émulateur, et leur publication (`tuto-1`, dépôt public) attend l'accord de l'utilisateur ; d'ici là, le tour s'affiche sans images (choix par défaut, déjà le comportement du code). P41.16.7 et P41.17.6 sont des essais sur le téléphone.
+  - Rapport : § 34 et section « Pour l'utilisateur : ce qui a changé ».
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 34).
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du tout par la session maître sur l'émulateur du poste, puis par l'utilisateur sur son téléphone.
+
 ## 2026-12-14 — Session code P41 interface (9) — [P41.17] Garde contre les fonds clairs écrits en dur
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : demande de la session maître (réponse au § 32.4 du rapport) : un test de source qui refuse un fond clair écrit en dur hors de `ui/theme`, avec sa liste d'exceptions et sa limite ; le passer aussi sur la version d'essai sans rien y committer.

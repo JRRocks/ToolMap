@@ -1980,3 +1980,65 @@ avec un aperçu si c'est un vrai choix.
 - CI « CI » de b47f676 (49396317253) : verte, contrôle sur l'émulateur compris.
 
 Code prêt pour l'essai : rien de nouveau à l'écran ; `LightBackgroundsTest` à reprendre dans la version d'essai, avec ses 5 relevés (3 à corriger dans « Soleil et vue », 2 exceptions à ajouter) (b47f676)
+
+## 34. 2026-12-16 — Changement de méthode : tout est codé
+
+Demande de l'utilisateur du 2026-12-16, transmise par la session maître : coder jusqu'au bout sans poser de question,
+chaque question ouverte prenant ma recommandation, puis ajouter à la fin du rapport une liste de ce qui a changé.
+
+### 34.1 Où en sont mes tâches
+
+- **P41.16, mode nuit rouge** : P41.16.1 à P41.16.5 sont codés. Il reste P41.16.7 (mesures et essai de nuit), qui se
+  fait sur le téléphone.
+- **P41.17, tuto du premier lancement et guide** : P41.17.1, P41.17.2, P41.17.3 et P41.17.5 sont codés, ainsi que le
+  téléchargement contrôlé et l'effacement des images de P41.17.4. Il reste P41.17.6, l'essai par l'utilisateur.
+- **Questions ouvertes** : aucune. Les questions 1 à 19, « Tuto 20 », 5 a et 7 b ont toutes leur réponse, et elles
+  sont codées.
+- **Essai de edabc4e (0.4.1008)** par la session maître, en clair, en sombre, à × 1,3 et en rouge : conforme, aucun
+  plantage.
+
+### 34.2 Ce qui ne peut pas se faire ici
+
+Les six illustrations du tour (P41.17.4) se refont sur l'application, sur un émulateur, avec des cartes libres. Le
+conteneur de cette session n'a pas d'émulateur. Elles seraient ensuite publiées dans la release `tuto-1` du dépôt
+public, qui attend l'accord de l'utilisateur (règle 5 : rien de public).
+
+**Choix par défaut** : d'ici là, le tour s'affiche sans images. C'est déjà le comportement du code, puisque
+`TutorialAssets.published` est vide. Rien n'est téléchargé, rien n'est publié, et chaque étape montre sa bulle et sa
+mise en avant sans illustration.
+
+### 34.3 Vérifications
+
+Rien n'est nouveau dans le code depuis b47f676 : vert en local et en CI, contrôle sur l'émulateur compris. Ce commit
+ne touche que le journal et le rapport ; le résultat de `./gradlew check assembleDebug` et de la CI est ajouté
+ci-dessous.
+
+## Pour l'utilisateur : ce qui a changé
+
+Sur le téléphone :
+
+- **Mode nuit rouge** : l'interrupteur « Mode nuit » du menu met maintenant tout l'écran en rouge sombre (cartes,
+  menus, fenêtres, sélecteurs de date et d'heure) pour garder la vue de nuit. Il reste tel qu'on l'a laissé d'un
+  lancement à l'autre, sans s'allumer ni s'éteindre seul.
+- **Réglages ▸ Affichage ▸ « Mode nuit »** choisit ce que fait l'interrupteur : « Tout en rouge » (par défaut) ou
+  « Carte sombre » (l'ancien mode). En rouge, un curseur règle la luminosité de l'écran, de celle du téléphone jusqu'au
+  plus bas.
+- **Les cartes en rouge** sont en négatif : fond sombre, traits et écritures clairs.
+- **Les barres du système** (heure, navigation) sont masquées tant que le rouge est allumé.
+- **Les boutons pleins en rouge** ont un fond presque noir, un texte clair et un bord rouge, pour être lisibles.
+- **« Rétablir les réglages par défaut »** éteint aussi le rouge ; le bandeau propose « Annuler » pendant quelques
+  secondes.
+- **Ce qui reste hors du rouge** : ce que dessine Android lui-même (clavier, notifications, partage, choix d'un
+  fichier, sélecteur de photos, appareil photo, écran de verrouillage).
+- **Premier lancement** : un petit tour guidé présente les six grandes fonctions, avec une bulle et la fonction mise
+  en avant. « Passer le tuto » l'arrête à tout moment, et la carte reste telle quelle.
+- **L'accueil du tour** propose des cartes conseillées pour la France. « Changer » ouvre la liste des pays (France,
+  Suisse, Allemagne, États-Unis, Royaume-Uni, autre), et la carte se centre sur le pays choisi.
+- **Le tour s'affiche sans images** pour l'instant : les six illustrations attendent d'être refaites et votre accord
+  pour leur mise en ligne (choix par défaut).
+- **« Guide des fonctions »**, dans le menu « Plus », rouvre à tout moment un petit guide « Où est quoi ». Toucher une
+  ligne montre la fonction sur l'écran.
+- **Thème sombre et grands textes** : au réglage de police du téléphone à 130 %, les noms des tuiles du menu
+  (« Verrouiller »…) se réduisent juste assez pour ne plus être coupés (choix par défaut).
+- **Grands textes encore** : « Changer » reste sur sa ligne dans la liste des pays, et les chiffres des pastilles du
+  tour restent dans leur rond (choix par défaut).
