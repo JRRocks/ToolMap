@@ -161,8 +161,11 @@ class ReliefTiles(
      * Fails the call of a tile the map no longer shows, rather than answer « nothing to draw »: MapLibre would keep
      * that answer for the address, and show no shadow when the sun comes back to this position.
      */
-    private fun giveUpIfStale(sun: SunParam) {
-        if (shownSun.let { it != null && it != sun }) throw IOException("Superseded")
+    private fun giveUpIfStale(
+        sun: SunParam,
+        followsMap: Boolean,
+    ) {
+        if (followsMap && shownSun.let { it != null && it != sun }) throw IOException("Superseded")
     }
 
     fun shadow(
@@ -172,6 +175,8 @@ class ReliefTiles(
         sun: SunParam,
         sampler: ReliefSampler,
         isCancelled: () -> Boolean = { false },
+        // `false` for a picture of the layer ([PICTURE_HEADER]): never given up for the time the map shows.
+        followsMap: Boolean = true,
     ): Result {
         // Throws IOException when the call is cancelled or the map shows another position of the sun.
         if (!sun.isUp || z < MIN_ZOOM) return Result.Empty
@@ -179,17 +184,17 @@ class ReliefTiles(
         val key = "${window.demZ}/${window.demX}/${window.demY}@${sun.query()}"
         val field =
             fields.get(key) ?: run {
-                giveUpIfStale(sun)
+                giveUpIfStale(sun, followsMap)
                 // Few at once, the others wait their turn, and give up when the map has moved on.
                 while (!computing.tryAcquire(WAIT_STEP_MS, TimeUnit.MILLISECONDS)) {
                     if (isCancelled()) throw IOException("Canceled")
-                    giveUpIfStale(sun)
+                    giveUpIfStale(sun, followsMap)
                 }
                 try {
                     // Computed meanwhile by another call for the same elevation tile.
                     fields.get(key) ?: run {
                         if (isCancelled()) throw IOException("Canceled")
-                        giveUpIfStale(sun)
+                        giveUpIfStale(sun, followsMap)
                         ShadowSweep
                             .tile(
                                 ReliefGrid(sampler),
@@ -347,6 +352,12 @@ class ReliefTiles(
 
     companion object {
         const val SHADOW_SOURCE_ID = "relief-shadow"
+
+        /**
+         * The header of a request for a picture of the shadow layer, not for the map: the picture of « Ombre du
+         * soleil » in « Cartes disponibles » (`MapThumbnails`, P41 test version), the shadow of now.
+         */
+        const val PICTURE_HEADER = "X-ToolMap-Picture"
         const val VIEW_SOURCE_ID = "relief-view"
         const val TILE = 256
         const val MIN_ZOOM = 8
