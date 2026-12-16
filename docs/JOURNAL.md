@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-16 — Session 140 (codage `p41-couches`, suite) — [P41.12.3] Secteur de rayons d'une antenne lointaine
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `58f0cf40`. Commit de cette entrée.
+- **Objectif** : le secteur du relief (réuni le 2026-12-14) dans le calcul du réseau (spec § 4.3, point 3).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : une antenne hors de la tuile calculée ne lit plus que les rayons qui la traversent (l'arc entre les
+  coins de la tuile, une marge d'un rayon de chaque côté) : le calcul d'une zone va plus vite, les niveaux sont les
+  mêmes au bit près. Rien ne change à l'écran.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `CoverageScanTest` (antenne à 6 km derrière une crête : mêmes niveaux avec et sans
+  secteur ; arc d'une boîte vue de l'est et à cheval sur le nord) ; `./gradlew spotlessApply` puis
+  `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : le gain de temps n'est pas mesuré sur l'émulateur (pas d'émulateur en session
+  cloud).
+- **Prochaine étape recommandée** : rapport, section « Pour l'utilisateur : ce qui a changé ».
+
 ## 2026-12-16 — Session 139 (codage `p41-couches`, suite) — [P41.12.10] Membre silencieux sans réseau
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `49a3f67c`. Commit de cette entrée.
 - **Objectif** : la mention « Dernière position sans réseau (calcul) » dans la liste des membres (choix 11 a,
