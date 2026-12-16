@@ -51,6 +51,12 @@ feuille « Position reçue » à pleine hauteur et ses tuiles égales, le turquo
 reçu jamais sous les pastilles). Elle corrige deux défauts de leur réunion : la feuille « Position reçue » qui ne
 s'ouvrait plus, et un test de cette feuille qui échouait dans la suite réunie (§ 3.22).
 
+La 0.4.1214 réunit, à la demande de la session maître, le correctif du relief (`9fd21b52` : deux ombres au plus se
+calculent à la fois, contre le manque de mémoire de l'essai 19 pendant la lecture ▶ de « Soleil et vue d'ici ») et
+« Sans réseau » (`525b7adb` : le cadrage d'une position reçue arrête de nouveau le suivi). Elle corrige un défaut de
+leur réunion avec la version d'essai : l'image de « Ombre du soleil » dans « Cartes disponibles », abandonnée quand
+« Soleil et vue » montre une autre heure (§ 3.23).
+
 ## 1. Ce que contient la version 0.4.1200
 
 Base : `conception/groupes-hierarchiques` à `1e9b68a3` (0.4.293). La branche distante de cette session, créée au sommet
@@ -1286,6 +1292,77 @@ vidée ainsi. Vérifié :
 Seule la suite réunie montre ce défaut : il est corrigé ici et signalé à « Sans réseau » (§ 5, point 23), dont le test
 garde la même fragilité.
 
+### 3.23 Correctif du relief et « Sans réseau » réunis ; l'image de « Ombre du soleil » gardée (0.4.1214)
+
+Messages de la session maître, le 2026-12-16. D'abord :
+
+> « Ne pousse pas de 0.4.1214 avant mon prochain message : elle attendra le correctif du relief.
+>
+> L'essai 19 de la 0.4.1212 a trouvé un plantage : un manque de mémoire dans ShadowSweep.tile, pendant que ▶ fait
+> défiler le temps dans « Soleil et vue d'ici ». Je l'ai renvoyé à la session du relief. Ta 0.4.1213 a le même code du
+> relief. […] Ton point 22, les trois turquoises du thème clair, ira à l'utilisateur sur la prochaine page de choix. Ne
+> change rien d'ici là. »
+
+Puis :
+
+> « Tu peux faire la 0.4.1214. Le correctif du relief est prêt : 9fd21b52 (0.4.633). C'est la « Lecture de l'heure :
+> mémoire bornée pour le calcul des ombres ». Son run 49698846557 est vert, contrôle sur émulateur compris, et son
+> rapport est de50e127, § 46. Deux ombres au plus se calculent à la fois. Un appel annulé, ou fait pour une heure que
+> la carte n'affiche plus, s'arrête sans rien calculer. Rien de visible ne change.
+>
+> La 0.4.1214 réunit donc, par-dessus ta 0.4.1213 :
+> - le relief 9fd21b52 et son rapport de50e127 ;
+> - « Sans réseau » 525b7adb, si son run 759 (49700922846) finit vert ; sinon, garde 1dc05e66 et dis-le dans ton
+>   rapport.
+>
+> Vérifie la CI verte de chaque commit avant de le réunir, comme d'habitude. […] C'est la 0.4.1214 que je passerai sur
+> l'émulateur, à la place de la 0.4.1213. »
+
+Le run 759 de `525b7adb` a fini vert à 02:48 UTC, contrôle sur émulateur compris : `525b7adb` est réuni.
+
+**Commits réunis** (dans cet ordre, par-dessus `1dfed7b7` ; CI verte de chaque commit vérifiée par
+`gh api …/actions/runs?head_sha=…`) :
+
+| Branche | Dans la 0.4.1213 | Réuni dans la 0.4.1214 | Runs verts | Commit de fusion | Conflits |
+|---|---|---|---|---|---|
+| relief (`loving-wright`) | `14bb9dcf` | `de50e127` (rapport § 46, `[skip ci]`), qui contient `9fd21b52` : deux ombres au plus se calculent à la fois (`ReliefTiles.SHADOWS_AT_ONCE`) ; une ombre d'une heure que la carte ne montre plus, ou d'un appel annulé, s'arrête sans rien calculer (`ReliefTiles.show`, appelé par `ReliefViewModel`) ; rien de visible | 758 | `f3e50057` | `version.properties`, journal |
+| « Sans réseau » (`sleepy-edison`) | `7b1d100b` | `525b7adb` : le cadrage d'une position reçue arrête de nouveau le suivi (`MapController.stopFollowingForFrame`, `FramingFollowTest`) ; son test de la feuille écrit la position revenue dans un instantané, comme `7a023ff6` | 759 | `330e884d` | `version.properties`, journal |
+
+`525b7adb` répond aux points 21 et 23 du § 5. Sa ligne de `ReceivedSheetHeightTest` est celle de `7a023ff6`, import
+compris : la fusion la garde une fois.
+
+**Le correctif du relief et le calque « Ombre du soleil » de la pile.** Les deux demandent leurs ombres par la même
+adresse (`relief-shadow/{z}/{x}/{y}?sun=…`). Le calque n'est dessiné que l'outil « Soleil et vue » fermé
+(`!reliefUi.active`, raccord de la 0.4.1206), et la fermeture de l'outil remet à zéro l'heure que la carte montre
+(`tiles.show(null)` dans `close()` et `publish()`, `9fd21b52`) : les ombres de maintenant du calque ne sont jamais
+abandonnées. Seule la demande des ombres des tuiles passe par ce calcul (`TileInterceptor`, un seul appel de
+`ReliefTiles.shadow`).
+
+**Défaut de la réunion, corrigé (`13f3515e`) : l'image de « Ombre du soleil » abandonnée.** La version d'essai donne
+une image au calque « Ombre du soleil » dans « Cartes disponibles » : l'ombre de maintenant là où est la carte
+(`142560f7`, aperçu validé `02-cartes-disponibles-un-groupe`). Elle la demande par la même adresse que la carte. Avec
+`9fd21b52`, une ombre d'une autre heure que celle que la carte montre est abandonnée (« Superseded »). Or la barre du
+bas reste utilisable quand « Soleil et vue » est ouvert, et « Cartes » ne ferme pas l'outil. Outil ouvert sur l'onglet
+Soleil à une autre heure (ou pendant ▶), l'image était donc abandonnée, si elle n'avait pas encore été chargée depuis le
+démarrage de l'application : la ligne gardait son image d'attente, et `MapThumbnails` ne réessaie qu'au bout d'une
+minute. Aucune des deux branches ne l'avait seule : l'image n'existe que dans la version d'essai.
+
+Correction : la demande de l'image porte l'en-tête `ReliefTiles.PICTURE_HEADER` (`thumbnailRequest`,
+`MapThumbnails.kt`) ; l'intercepteur le lit et le passe à `ReliefTiles.shadow` (`followsMap = false`) : l'image n'est
+jamais abandonnée pour l'heure que la carte montre. Elle reste dans la limite de deux ombres à la fois, et un appel
+annulé s'arrête toujours. Les demandes vers les serveurs de tuiles sont construites à neuf (`buildRequest`) :
+l'en-tête ne sort pas de l'application. Rien ne change à l'écran.
+
+Tests :
+- `ReliefInterceptorTest.thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` (nouveau, `:data`) : la carte montre
+  une autre heure ; la même tuile, demandée par la carte, est abandonnée (l'appel échoue), demandée comme image, elle
+  est calculée (hors ligne, sans altitudes enregistrées : rien à dessiner, réponse 404). Rouge avant la correction
+  (« java.io.IOException: Superseded » sur la demande de l'image), vert après ;
+- `ThumbnailUrlTest` (1 nouveau, `:app`) : la demande de l'image de l'ombre porte l'en-tête, celle d'une carte non.
+
+`ReliefTiles.shadow` a donc dans la version d'essai un paramètre de plus que dans la branche du relief : signalé à
+la session du relief, pour information (§ 5, point 24).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
@@ -1671,6 +1748,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     branche voulait éviter. Si le retrait est voulu (la cause de l'échelle du monde était la bande étroite, § 33 de la
     branche), il reste à corriger la documentation ; sinon, à remettre le bloc. Non corrigé ici : code d'une seule
     branche.
+    **0.4.1214** : remis par « Sans réseau » `525b7adb` (`MapController.stopFollowingForFrame`, `FramingFollowTest`),
+    réuni (§ 3.23).
 22. **Session maître**, pour information : en thème clair, la version d'essai a maintenant trois turquoises plus foncés
     que celui du thème, chacun venu d'une réponse ou d'une correction de sa branche :
     - #0B5B57 : texte et crayon de la pastille de valeur (`ValuePill`, couleur `accentText` du thème ; pente, réponse
@@ -1682,12 +1761,22 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
 
     Le thème sombre n'en a qu'un, #5CC9C2. Rien à corriger ici ; s'il faut n'en garder qu'un, c'est une question pour
     l'utilisateur.
+
+    **2026-12-16** : la session maître porte la question à l'utilisateur sur sa prochaine page de choix ; rien n'est
+    changé d'ici là.
 23. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`), pour information : son test « the sheet grown
     by the distance once open » (`ReceivedSheetHeightTest`, `1d9524a8`) dépend du répartiteur que Compose partage
     entre les tests d'une même JVM (§ 3.22). Il passe dans sa branche, mais a échoué trois fois sur quatre dans la suite
     réunie. La version d'essai l'a corrigé dans le test (`7a023ff6` : la position écrite dans
     `Snapshot.withMutableSnapshot`) ; la même ligne dans sa branche lui éviterait le même échec à la réunion pour la
     version publique.
+    **0.4.1214** : `525b7adb` met la même ligne dans sa branche, réuni (§ 3.23).
+24. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour information : la version d'essai donne
+    une image au calque « Ombre du soleil » dans « Cartes disponibles » (`142560f7`), qui demande l'ombre de maintenant
+    par l'adresse des tuiles. Pour que `9fd21b52` ne l'abandonne pas quand « Soleil et vue » montre une autre heure,
+    `ReliefTiles.shadow` y a un paramètre de plus, `followsMap` (`false` pour une demande qui porte l'en-tête
+    `ReliefTiles.PICTURE_HEADER`), que `giveUpIfStale` prend en compte (`13f3515e`, § 3.23). Rien à faire dans la
+    branche ; si elle change `shadow` ou `giveUpIfStale`, la réunion suivante gardera ce paramètre.
 
 ## 6. Vérifications
 
@@ -2179,5 +2268,43 @@ Version 0.4.1213 sur GitHub :
 - Artefacts : `toolmap-debug-apk` n° 16952071940, `emulator-check` n° 16950814209.
 - Ce contrôle ne change ni le thème ni la taille du texte : les tuiles et l'avertissement du bandeau au texte
   × 1,3, le turquoise du thème clair et le point reçu à 360 dp reviennent à l'essai de la session maître.
+
+Version 0.4.1214 (correctif du relief et « Sans réseau » réunis, § 3.23), en local :
+
+- CI verte de chaque commit vérifiée avant sa fusion : relief `9fd21b52` (run 758, vert à 02:38 UTC), « Sans
+  réseau » `525b7adb` (run 759, vert à 02:48 UTC), contrôle sur émulateur compris pour les deux ; `de50e127` est un
+  rapport (`[skip ci]`) ;
+- fusion à blanc de chacun avant de le réunir (`git merge-tree`) : conflits sur `docs/JOURNAL.md` et
+  `version.properties` seulement ;
+- après la fusion du relief, verts :
+  - `:data` : `ReliefTilesTest` (10), `ReliefInterceptorTest` (2), `DemReliefSamplerTest` (4),
+    `SunLegendSourceTest` (1) ;
+  - `:core` : `ShadowSweepTest` (5), `SunLayerStyleTest` (5), `SunTest` (5), `SunSheetTest` (2), `SunSortieTest`
+    (4), `HorizonTest` (3), `HorizonCodecTest` (1) ;
+  - `:app` : `ReliefToolTest` (13, 4 sautés), `SunQueryTest` (2), `ThumbnailUrlTest` (4) ;
+- le nouveau test `ReliefInterceptorTest.thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` : rouge avant la
+  correction (« java.io.IOException: Superseded » sur la demande de l'image), vert après ;
+- `SilentFailureTest` (2) et `RegexPortabilityTest` (3), sur le nouveau code : verts ;
+- après la fusion de « Sans réseau » `525b7adb`, verts : `FramingFollowTest` (1, nouveau), `ReceivedSheetHeightTest`
+  (7), `ReceivedOverlayTest` (6), `OpenByDefaultTest` (5, 1 sauté), `TileLabelIntrinsicTest` (2),
+  `MapCameraRecreateTest` (3), `CenterPointTest` (6), `CentreInsetsTest` (3), `MapShiftTest` (6), `ReliefToolTest`
+  (13, 4 sautés), `ThumbnailUrlTest` (4) ;
+- `./gradlew spotlessApply` seul : rien à remettre en forme ;
+- `./gradlew check assembleDebug` : **vert** en 8 min 55 s (« version 0.4.1213 → 0.4.1214 »), aucun échec, lint
+  vert, APK `ToolMap-debug-0.4.1214.apk` :
+
+  | Module | Tests | Sautés | Nouveaux |
+  |---|---|---|---|
+  | `:core` | 1924 | 4 | 0 |
+  | `:app` | 1239 | 346 | 2 |
+  | `:data` | 567 | 1 | 3 |
+  | `:p2p` | 35 | 3 | 0 |
+  | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 | 0 |
+
+- les nouveaux : `ReliefTilesTest` 2 (relief, `9fd21b52`) et `ReliefInterceptorTest` 1 (`:data`) ;
+  `FramingFollowTest` 1 (« Sans réseau », `525b7adb`) et `ThumbnailUrlTest` 1 (`:app`) ;
+- `CI=true ./gradlew help` : vert (les sources correspondent à `version.properties`) ;
+- pas d'émulateur dans la session cloud : la lecture ▶ et la mémoire pendant la lecture, le cadrage d'une position
+  reçue en « Suivi » et l'image de « Ombre du soleil » l'outil ouvert reviennent à l'essai de la session maître.
 
 Code prêt pour l'essai : version 0.4.1213, commit d3a69d46, run « CI » n° 757 vert (contrôle sur émulateur compris).

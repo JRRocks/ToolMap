@@ -20,6 +20,52 @@
 
 ---
 
+## 2026-12-16 — Version d'essai P41 (0.4.1214) — [P41] Correctif du relief (mémoire bornée pour le calcul des ombres) et « Sans réseau » 525b7adb réunis par-dessus la 0.4.1213 ; l'image de « Ombre du soleil » n'est plus abandonnée quand « Soleil et vue » montre une autre heure (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `1dfed7b7` (0.4.1213 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.23 :
+  - « Ne pousse pas de 0.4.1214 avant mon prochain message : elle attendra le correctif du relief. L'essai 19 de la 0.4.1212 a trouvé un plantage : un manque de mémoire dans ShadowSweep.tile, pendant que ▶ fait défiler le temps dans « Soleil et vue d'ici ». […] » ;
+  - « Tu peux faire la 0.4.1214. Le correctif du relief est prêt : 9fd21b52 (0.4.633). […] La 0.4.1214 réunit donc, par-dessus ta 0.4.1213 : le relief 9fd21b52 et son rapport de50e127 ; « Sans réseau » 525b7adb, si son run 759 (49700922846) finit vert ; sinon, garde 1dc05e66 et dis-le dans ton rapport. »
+- **Copies** (CI verte de chaque commit vérifiée avant sa fusion par `gh api …/actions/runs?head_sha=…`) :
+  - relief `de50e127` (son rapport, `[skip ci]`), qui contient `9fd21b52` (run 758, vert à 02:38 UTC, contrôle sur émulateur compris) : fusion `f3e50057` ;
+  - « Sans réseau » `525b7adb` (run 759, vert à 02:48 UTC, contrôle sur émulateur compris) : fusion `330e884d` ; `1dc05e66` n'est donc pas gardé seul ;
+  - les sept autres branches sont au commit réuni ou à son rapport (relevé à 02:50 UTC) ;
+  - `conception/groupes-hierarchiques` n'a toujours de nouveau que des documents de la session maître (journal et plans) : pas réunis, comme avant.
+- **Réalisé** :
+  - fusions ; conflits : `version.properties` (le nôtre) et journal (les deux côtés), rien d'autre ; la correction du test de la feuille que `525b7adb` reprend est la même ligne que `7a023ff6` : fusionnée sans doublon ;
+  - le relief et le calque « Ombre du soleil » de la pile : le calque n'est dessiné que l'outil « Soleil et vue » fermé (`reliefUi.active`, 0.4.1206), et la fermeture de l'outil remet à zéro l'heure que la carte montre (`tiles.show(null)`, `9fd21b52`) : ses ombres de maintenant ne sont jamais abandonnées ;
+  - défaut de la réunion, corrigé (`13f3515e`) :
+    - `9fd21b52` abandonne une ombre d'une autre heure que celle que la carte montre (« Superseded ») ; l'image du calque « Ombre du soleil » dans « Cartes disponibles » (ajoutée par la version d'essai, `142560f7`) demande l'ombre de maintenant par la même adresse ;
+    - « Soleil et vue » ouvert à une autre heure (la barre du bas reste utilisable et « Cartes » ne ferme pas l'outil), l'image était abandonnée : la ligne gardait son image d'attente au moins une minute ;
+    - correction : la demande de l'image porte l'en-tête `ReliefTiles.PICTURE_HEADER`, l'intercepteur la passe à `ReliefTiles.shadow` (`followsMap = false`) : calculée comme avant, deux ombres au plus à la fois ; rien ne change à l'écran ;
+  - rapport : § 3.23, points 21 à 24 du § 5, introduction, § 2, § 6 et dernière ligne.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - après la fusion du relief : `ReliefTilesTest` (10, dont les deux de `9fd21b52`), `ReliefInterceptorTest`, `DemReliefSamplerTest` (4), `SunLegendSourceTest` (1) ; `ShadowSweepTest` (5), `SunLayerStyleTest` (5), `SunTest` (5), `SunSheetTest` (2), `SunSortieTest` (4), `HorizonTest` (3), `HorizonCodecTest` (1) ; `ReliefToolTest` (13, 4 sautés), `SunQueryTest` (2), `ThumbnailUrlTest` : verts ;
+  - nouveau test `ReliefInterceptorTest.thePictureOfTheLayerIsNotGivenUpForTheTimeTheMapShows` : rouge avant la correction (« java.io.IOException: Superseded » sur la demande de l'image), vert après ; `ThumbnailUrlTest` (4, dont 1 nouveau) : l'image de l'ombre porte l'en-tête, celle d'une carte non ;
+  - `SilentFailureTest` (2) et `RegexPortabilityTest` (3) sur le nouveau code : verts ;
+  - après la fusion de « Sans réseau » `525b7adb` : `FramingFollowTest` (1, nouveau), `ReceivedSheetHeightTest` (7), `ReceivedOverlayTest` (6), `OpenByDefaultTest` (5, 1 sauté), `TileLabelIntrinsicTest` (2), `MapCameraRecreateTest` (3), `CenterPointTest` (6), `CentreInsetsTest` (3), `MapShiftTest` (6), `ReliefToolTest`, `ThumbnailUrlTest` : verts ;
+  - `./gradlew spotlessApply` seul : rien à remettre en forme ;
+  - `./gradlew check assembleDebug` : vert en 8 min 55 s (« version 0.4.1213 → 0.4.1214 »), aucun échec, lint vert, APK `ToolMap-debug-0.4.1214.apk` ; tests par module :
+
+    | Module | Tests | Sautés |
+    |---|---|---|
+    | `:core` | 1924 | 4 |
+    | `:app` | 1239 | 346 |
+    | `:data` | 567 | 1 |
+    | `:p2p` | 35 | 3 |
+    | `:engine` | 24, dont `EngineParityTest` 16 (moteur natif inchangé) | 0 |
+
+  - tests nouveaux depuis la 0.4.1213 : `ReliefTilesTest` 2 (relief, `9fd21b52`) et `ReliefInterceptorTest` 1 (`:data`) ; `FramingFollowTest` 1 (« Sans réseau », `525b7adb`) et `ThumbnailUrlTest` 1 (`:app`) ;
+  - `CI=true ./gradlew help` : vert ;
+  - CI : le run et le contrôle sur émulateur sont sur la dernière ligne du rapport.
+- **Problèmes / dette technique** : aucun nouveau d'une seule branche. Pour information, au rapport (§ 5, point 24) : `ReliefTiles.shadow` a dans la version d'essai un paramètre de plus (`followsMap`), pour l'image du calque ; une prochaine réunion du relief le gardera.
+- **Prochaine étape recommandée** : essai de la 0.4.1214 par la session maître, à la place de la 0.4.1213 :
+  - la lecture ▶ de « Soleil et vue d'ici » et la mémoire pendant la lecture, comme à l'essai 19 ;
+  - le cadrage d'une position reçue en « Suivi » : la carte ne revient plus sur l'utilisateur à la position suivante ;
+  - et ce que la 0.4.1213 demandait : la feuille « Position reçue » et ses deux tuiles au texte × 1 et × 1,3, l'avertissement du bandeau au texte × 1,3, le turquoise du thème clair, le point reçu à 360 dp.
+
+  Ensuite : les réponses aux questions 12 à 15, et le choix des turquoises (point 22) sur la prochaine page de l'utilisateur.
+
 ## 2026-12-16 — Version d'essai P41 (0.4.1213) — [P41] Pente, mise à jour et « Sans réseau » réunis par-dessus la 0.4.1212 ; deux défauts de la réunion corrigés, dont la feuille « Position reçue » qui ne s'ouvrait plus (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `41d75ead` (0.4.1212 et son rapport) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître, mot pour mot au rapport, § 3.22 :
