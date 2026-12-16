@@ -37,7 +37,8 @@ class ReliefTilesTest {
         return IntArray(bytes.size / 4) { b.getInt() }
     }
 
-    private val reads = HashMap<String, Int>()
+    // Read by up to [ReliefTiles.SHADOWS_AT_ONCE] sweeps at once (aPlaybackComputesFewShadowsAtOnce).
+    private val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     private val mountains =
         ReliefSampler { z, x, y ->
