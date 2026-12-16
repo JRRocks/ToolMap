@@ -64,7 +64,8 @@ data class AlertUpdate(
  *   a row before the event fires; it repeats every [REPEAT_MILLIS] while it lasts and a [AlertEvent.BackOnTrack]
  *   follows once the position is within [BACK_FACTOR] times the limit.
  * - **Arrival**: once, when the end of the line is within [ARRIVE_METERS] after more than half of it was covered (so
- *   that a loop does not "arrive" at its own start).
+ *   that a loop does not "arrive" at its own start), and only once the position was farther than that from the end
+ *   since the line was set: following a line from its end (the track being recorded, P41.7.0) does not arrive at once.
  */
 class AlertEngine(
     settings: AlertSettings = AlertSettings(),
@@ -81,6 +82,7 @@ class AlertEngine(
     private var offTrack = false
     private var lastOffEventMillis = 0L
     private var arrivedSent = false
+    private var awayFromEnd = false
     private var lastStatus: FollowStatus? = null
 
     fun updateSettings(settings: AlertSettings) {
@@ -104,6 +106,7 @@ class AlertEngine(
         offTrack = false
         lastOffEventMillis = 0L
         arrivedSent = false
+        awayFromEnd = false
         lastStatus = null
     }
 
@@ -172,8 +175,10 @@ class AlertEngine(
             offTrack = false
         }
 
+        if (remaining > ARRIVE_METERS) awayFromEnd = true
         val reached =
             !arrivedSent &&
+                awayFromEnd &&
                 furthest > line.totalMeters / 2 &&
                 remaining <= ARRIVE_METERS &&
                 projection.offMeters <= maxOf(limit, ARRIVE_METERS)

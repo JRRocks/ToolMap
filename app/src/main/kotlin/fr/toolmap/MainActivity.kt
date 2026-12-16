@@ -715,7 +715,10 @@ class MainActivity : ComponentActivity() {
                                                     toMap()
                                                 },
                                                 onFollow = { id ->
-                                                    alertController.follow(ItemRef(ItemKind.TRACK, id))
+                                                    alertController.follow(
+                                                        ItemRef(ItemKind.TRACK, id),
+                                                        recordingTrackId = recordingViewModel.state.value.trackId,
+                                                    )
                                                     toMap()
                                                 },
                                             )

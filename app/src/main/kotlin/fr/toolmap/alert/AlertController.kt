@@ -124,8 +124,18 @@ class AlertController(
 
     // --- what the user asks for ---------------------------------------------------------------------------------
 
-    /** Follows a track or a route; a waypoint cannot be followed. */
-    fun follow(ref: ItemRef) {
+    /**
+     * Follows a track or a route; a waypoint cannot be followed. The track being recorded ([recordingTrackId]) ends
+     * where the walker stands: following it means going back along it, as « Revenir par le même chemin » (P41.7.0).
+     */
+    fun follow(
+        ref: ItemRef,
+        recordingTrackId: Long? = null,
+    ) {
+        if (ref.kind == ItemKind.TRACK && ref.id == recordingTrackId) {
+            followBack(ref.id)
+            return
+        }
         val kind =
             when (ref.kind) {
                 ItemKind.TRACK -> FollowKind.TRACK
