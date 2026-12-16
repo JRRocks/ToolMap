@@ -1666,6 +1666,9 @@ A `img/legende-haut-droite-panneau-A-clair.jpg`, `img/legende-haut-droite-pannea
 2. B : + et − passent sous toutes les pastilles, la règle du coin d'aujourd'hui (celle de la pastille
    d'enregistrement) : le panneau perd 116 à 134 dp (426 et 408 dp sur 411 dp ; 312 et 294 dp sur 360 dp).
 
+Choix par défaut (2026-12-16, changement de méthode, § 3.25) : 1, A, avec la pastille au coin (V1 a) ; codé dans la
+0.4.1216 (`2253c32d`).
+
 Avec le bandeau du risque à l'écran, la pastille n'y est pas (règle 19 a) : A et B ne changent rien, voir la question 14.
 
 **Question 13 : quand la pastille « Légende » ne tient pas à côté des boîtes.** Elle tient à côté sur 411 et 360 dp,
@@ -1676,6 +1679,8 @@ Images : aujourd'hui `img/legende-haut-droite-etroit-actuel.jpg`, A `img/legende
 1. (recommandé) A : sous les boîtes, à droite, comme la pastille d'enregistrement quand elle ne tient pas à côté : la
    pastille reste du côté droit, et le centre de la carte reste libre sous les boîtes.
 2. B : sous les boîtes, à gauche, comme aujourd'hui.
+
+Choix par défaut (2026-12-16, § 3.25) : 1, A ; codé dans la 0.4.1216 (`2253c32d`).
 
 **Question 14 : le bandeau du risque et un panneau de la carte ouverts ensemble.** Sur un écran de 360 × 800 dp,
 quand le bandeau du risque est à l'écran (pas rangé) et qu'un panneau de la carte s'ouvre (« Conditions
@@ -1689,6 +1694,8 @@ que fait la version d'essai aujourd'hui. Images : colonnes « bandeau du risque 
    rend la place au panneau (428 dp sur 360 dp).
 2. Le bandeau s'efface tant qu'un panneau de la carte est ouvert, et revient quand le panneau se ferme ou se réduit :
    les niveaux ne se voient plus pendant ce temps (aperçus à faire d'abord).
+
+Choix par défaut (2026-12-16, § 3.25) : 1, garder ainsi ; rien à coder.
 
 **Question 15 : les titres des bandes coupés par ⌄ sur un écran étroit au texte × 1,3.** Le ⌄ de la réponse 9 prend
 48 dp dans la bande. Sur 411 dp, aucun titre ne se coupe, au texte × 1 comme × 1,3. Sur 360 dp au texte × 1,3, trois
@@ -1707,6 +1714,9 @@ une ligne (ils étaient assez courts avant le ⌄). Images, les bandes des douze
    la bande grandit seulement quand il le faut, de 10 dp sans sous-titre à 30 dp avec : trois bandes sur 360 dp, six
    sur 320 dp (panneau ouvert), autant de carte en moins au-dessus du panneau.
 3. Garder le « … ».
+
+Choix par défaut (2026-12-16, § 3.25) : 1, le titre rapetisse ; codé dans la 0.4.1216 (`2253c32d`, puis `03c4bc88` :
+un titre qui tient garde exactement sa taille).
 
 ## 5. À transmettre aux sessions
 
@@ -1864,6 +1874,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
 
     **2026-12-16** : la session maître porte la question à l'utilisateur sur sa prochaine page de choix ; rien n'est
     changé d'ici là.
+    **0.4.1216** : choix par défaut (changement de méthode) : un seul turquoise fort, #107875, pour les chiffres sur
+    disque et les liens ; #0B5B57 reste celui de la pastille de valeur (`e2af12b3`, § 3.25).
 23. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`), pour information : son test « the sheet grown
     by the distance once open » (`ReceivedSheetHeightTest`, `1d9524a8`) dépend du répartiteur que Compose partage
     entre les tests d'une même JVM (§ 3.22). Il passe dans sa branche, mais a échoué trois fois sur quatre dans la suite
@@ -1877,6 +1889,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     `ReliefTiles.shadow` y a un paramètre de plus, `followsMap` (`false` pour une demande qui porte l'en-tête
     `ReliefTiles.PICTURE_HEADER`), que `giveUpIfStale` prend en compte (`13f3515e`, § 3.23). Rien à faire dans la
     branche ; si elle change `shadow` ou `giveUpIfStale`, la réunion suivante gardera ce paramètre.
+    **0.4.1216** : sans objet depuis `ea577c65` (plus de `giveUpIfStale`) ; `followsMap` et son test retirés
+    (`9569a210`, § 3.25).
 25. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour information : dans sa branche,
     `BarPanel(showContent = …)` (`e52ab52f`) retire de la composition le contenu de « Soleil et vue » réduit par ⌄ ;
     quand ce contenu défile (petit écran, texte agrandi), il revient en haut à la réouverture, comme « Imprimer à
@@ -1888,6 +1902,13 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     (`ConcurrentModificationException` dans `HashMap.merge` : le compteur de lectures rempli par deux calculs d'ombre
     à la fois, § 3.24). Sa branche l'a déjà corrigé (`ea577c65`, `ConcurrentHashMap`) ; la version d'essai a repris
     ces deux lignes telles quelles (`d8ee98a1`). Rien à faire.
+27. **Couverture mobile et zones de quiétude** (`claude/epic-cannon-mlnbm6`), pour information (raccords du relief,
+    message de la session maître du 2026-12-16, § 3.25) : le favori « Couverture » (P41.12.11) doit porter le calque
+    « Ombre du soleil » (source `relief-shadow` du catalogue, P41.4.4) ; la version d'essai l'y mettra à la réunion
+    si la branche ne l'a pas fait. P41.5.4 (hauteur du mât, réfraction radio, union des antennes ; l'union vaut le
+    maximum des dégagements, coût pour 10 antennes à 20 km) se vérifiera sur `RadioHorizon` et `CoverageScan` quand
+    P41.12.4 (stockage par antenne, moteur natif) sera prête ; ce qui manquera sera ajouté à la réunion, avec ses
+    tests.
 
 ## 6. Vérifications
 
