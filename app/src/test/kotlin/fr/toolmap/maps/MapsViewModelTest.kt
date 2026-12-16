@@ -537,6 +537,25 @@ class MapsViewModelTest {
     }
 
     @Test
+    fun `Altitudes soleil vue is checked too while the turnaround time is on, and can still be unchecked`() {
+        build(listOf(osm, topo, stored, terrarium))
+        // « Heure de demi-tour » on, « Soleil et vue » never opened (choice 17 A of the outing, spec sortie, P41.4.6).
+        settings.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = true)) }
+        vm.openSaveArea(visible, 8, stack("osm"))
+        assertTrue(awaitEstimate().rows.single { it.isRelief }.checked, "checked with the turnaround time")
+        vm.setAreaChecked(AreaRow.RELIEF_ROW, false)
+        assertFalse(awaitEstimate().rows.single { it.isRelief }.checked, "unchecked by hand")
+
+        // The turnaround time off again, the tool never opened: unchecked, as before.
+        vm.close()
+        // The panel closed is seen before it opens again, as between two touches.
+        scheduler.runCurrent()
+        settings.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = false)) }
+        vm.openSaveArea(visible, 8, stack("osm"))
+        assertFalse(awaitEstimate().rows.single { it.isRelief }.checked)
+    }
+
+    @Test
     fun `the conditions panel opens on the chosen layer`() {
         vm.openConditions("l2")
         assertEquals(MapsPage.CONDITIONS, vm.page.value)

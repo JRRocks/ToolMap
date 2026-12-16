@@ -713,7 +713,9 @@ class MapsViewModel
 
         /**
          * « Altitudes (soleil, vue) » (P41.4.6, spec relief-soleil-vue § 9): the elevation tiles the shadow and the view
-         * read around the zone, checked once « Soleil et vue » has been opened, always unchecked by hand.
+         * read around the zone, checked once « Soleil et vue » has been opened, and while « Heure de demi-tour » is on
+         * (choice 17 A of the outing, spec sortie: its last sun behind the ridges reads them offline); always unchecked
+         * by hand.
          */
         private fun reliefRow(rows: List<AreaRow>): AreaRow? {
             val dem =
@@ -725,7 +727,7 @@ class MapsViewModel
             if (margins.isEmpty()) return null
             return AreaRow(
                 source = dem,
-                checked = settingsStore.settings.value.maps.reliefUsed,
+                checked = settingsStore.settings.value.let { it.maps.reliefUsed || it.alerts.turnaroundEnabled },
                 minZoom = margins.keys.min(),
                 maxZoom = margins.keys.max(),
                 margins = margins,
