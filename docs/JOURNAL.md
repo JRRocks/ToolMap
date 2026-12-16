@@ -961,6 +961,25 @@
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
 
+## 2026-12-16 — Session code-p41-relief (22) — [P41.4.5] La lecture de l'heure garde une mémoire bornée
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger le manque de mémoire (OutOfMemoryError dans `ShadowSweep.tile`) vu pendant la lecture ▶ à l'essai 19 de la session maître (tas Java jusqu'à 228 Mo pour une limite de 192 Mo).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Cause : chaque appel d'OkHttp (jusqu'à 64 à la fois) calculait son ombre (grille du balayage de plusieurs Mo quand le soleil est bas, tuiles d'altitude décodées) ; la lecture demande un écran de tuiles à une nouvelle position du soleil toutes les 5 secondes, pendant que celles des pas d'avant se calculent encore. La mémoire montait avec le nombre d'appels en attente, sans borne.
+  - `ReliefTiles.shadow` : deux ombres calculées à la fois au plus (`SHADOWS_AT_ONCE`), les autres attendent leur tour ; un appel annulé par MapLibre ou d'une position du soleil que la carte ne montre plus (`ReliefTiles.show`, appelé par `ReliefViewModel.publish`) abandonne sans rien calculer ; le cache est relu après l'attente (même tuile calculée par un autre appel). L'abandon est un échec d'appel, pas « rien à dessiner » : MapLibre ne le garde pas pour l'adresse.
+  - Rien de visible ne change (▶, pas de 5 minutes, ombre) : pas d'aperçu.
+- **Aperçus** : aucun (pas de changement visible).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefTilesTest.aPlaybackComputesFewShadowsAtOnce` (nouveau) : 10 pas de lecture, 16 tuiles par pas, 64 appels à la fois. Avant la correction : `OutOfMemoryError: Java heap space` dans la JVM de test (tas de 512 Mo). Après : 2 ombres à la fois au plus, pic du tas relevé de 276 à 320 Mo avec 512 Mo (déchets pas encore ramassés compris), et le test passe aussi avec un tas limité à 192 Mo comme sur le téléphone de l'essai (essai fait à la main, pic 187 Mo).
+  - `ReliefTilesTest.aShadowOfATimeNoLongerShownIsGivenUp` (nouveau).
+  - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49698846557 (commit 9fd21b52) : verte, contrôle sur émulateur compris.
+- **Problèmes / dette technique** : la question Soleil 23 (rapport § 45) reste ouverte.
+- **Prochaine étape recommandée** : l'essai de la lecture sur l'émulateur (mémoire relevée pendant 20 s) ; la réponse Soleil 23.
+
 ## 2026-12-15 — Session code-p41-relief (21) — [P41.4.5] Faire défiler le temps, « Maintenant » en icône, lettres de l'application
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : coder les réponses de l'utilisateur Soleil 17 à 22 (9e page, 15/12/2026).

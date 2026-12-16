@@ -197,6 +197,7 @@ class ReliefViewModel
         }
 
         fun close() {
+            tiles.show(null)
             playJob?.cancel()
             sheetJob?.cancel()
             viewJob?.cancel()
@@ -555,12 +556,15 @@ class ReliefViewModel
         private fun publish() {
             val ui = mutableUi.value
             if (!ui.active) {
+                tiles.show(null)
                 mutableOverlay.value = ReliefOverlay()
                 return
             }
             val sun = Sun.position(instantOf(ui.date, ui.minute), ui.origin.lat, ui.origin.lon)
             val param = SunParam.of(sun.azimuthDeg, sun.elevationDeg)
             val sunTab = ui.tab == ReliefTab.SUN
+            // The shadow tiles of another time, still waiting, are given up (essai 19 of 2026-12-16).
+            tiles.show(if (sunTab && param.isUp) param else null)
             val features = ArrayList<String>()
             var radius: String? = null
             when (ui.tab) {
