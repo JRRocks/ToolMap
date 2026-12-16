@@ -1665,3 +1665,139 @@ l'application.
 CI verte : run 49700922846 (`525b7adb`, contrôle sur émulateur compris).
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, arrêt du suivi au cadrage rétabli, test de la feuille stable dans la suite réunie (525b7adb)
+
+## 37. Code, 2026-12-16 : radio LoRa MeshCore, tout ce qui se code sans la radio
+
+Changement de méthode demandé par l'utilisateur le 2026-12-16 : coder jusqu'au bout sans questions ; chaque question
+ouverte prend ma recommandation, marquée « (choix par défaut) » dans la section suivante. Pour cette session : la radio
+LoRa, sans le matériel. Commits `3f93039c`, `69f30cbc`, `2e2ac3a3`, `e0e33245`, `bde5f089`, `a8d144b3`, `6ddd8e6b` et
+`fca4a978` ; décisions d'architecture ADR-202 et ADR-203.
+
+**Dans `:core` (testé sur la JVM, sans radio)**
+
+- `MeshCoreChannel` (P41.11.3) : canal « ToolMap », clé de 16 octets tirée de celle du groupe (HKDF-SHA256, étiquette
+  `toolmap-meshcore-channel-v1`), premier emplacement libre (jamais l'emplacement 0, le canal public), même emplacement
+  repris s'il porte déjà le canal du groupe.
+- `RadioPlan` (P41.11.5) : temps d'antenne (formule de Semtech, préambule 32), égal au tableau du § 4.3 de la spec à
+  2 % près ; file d'attente (une seule position, l'alerte devant) ; sans relais ou par les relais selon le type ;
+  rythme (13 A).
+- `MeshCoreSession` (P41.11.2, partie logicielle) : ouverture (`APP_START`, `DEVICE_QUERY`, heure), lecture des
+  canaux, écriture du canal du groupe, trames en attente lues une à une, envoi une trame à la fois, délai de 8 s ;
+  refuse un micrologiciel avant 1.15.0 ; dit quand toutes les places de canal sont prises. Testé avec une radio
+  simulée.
+- `MeshNode` (P41.11.4) : liaison radio à part : pas de PING, état « Par la radio » avec l'âge de la position,
+  trame entendue repassée une fois aux autres liaisons (délai de 0 à 10 s, abandon si elle arrive d'abord par une
+  liaison), interrupteur « Passer au serveur ce que la radio entend ».
+
+**Dans l'application**
+
+- `BleUartLink` : Bluetooth basse consommation, service UART Nordic, MTU 512, écritures une à une ; `LoRaRadio` :
+  réglages de la radio (du téléphone, hors de la sauvegarde), reconnexion de 5 s à 2 min, appairage ; association
+  par la liste d'Android filtrée sur « MeshCore-… » (sans autorisation de localisation), puis « Appareils à
+  proximité ».
+- Partage : la position part par la radio au rythme choisi ; « Envoyer par les relais » ; trames reçues données au
+  groupe ; la radio est lâchée quand on quitte le groupe ; service de premier plan avec le type `connectedDevice`
+  quand une radio est associée et l'autorisation donnée.
+- Écrans, d'après les aperçus validés (rendus Robolectric à côté) :
+
+| Aperçu validé | Rendu du code |
+|---|---|
+| `img/i1-1.png` | `img/c-radio-i1-1.png` |
+| `img/i1-1b.png` | `img/c-radio-i1-1b.png` |
+| `img/i1-2.png` (page sous la liste d'Android) | `img/c-radio-i1-2.png` |
+| `img/i1-4.png` | `img/c-radio-i1-4.png` |
+| `img/i1-5.png` (carte) | `img/c-radio-i1-5.png` |
+| `img/i1-5-sombre.png` (carte) | `img/c-radio-i1-5-sombre.png` |
+
+  Écarts : la page « Associer une radio » a un bouton « Chercher la radio » en bas, qui ouvre la liste d'Android (les
+  aperçus montraient la liste déjà ouverte) ; ses trois étapes sont toutes numérotées (l'aperçu cochait la
+  première). La carte « Radio LoRa reliée » met « Réglages » sous « Envoyer par les relais » sur un écran trop étroit
+  pour les deux.
+
+**Tests** : `MeshCoreChannelTest`, `RadioPlanTest`, `MeshCoreSessionTest`, `MeshNodeTest` (4 tests de la radio),
+`ShareControllerTest` (rythme, par les relais, membre entendu, radio lâchée avec le groupe), `ShareServiceTypesTest`,
+`RadioScreensRenderTest` (textes, boutons, rendus).
+
+**En passant** : `MeasureViewModelTest` (« a line is kept as a route or as a track ») a échoué une fois dans la suite
+complète. Cause : la route est dans la bibliothèque avant que l'enregistrement ferme l'outil, sur un autre fil ; le
+test lisait l'état entre les deux. Il attend maintenant aussi la fermeture. L'application ne change pas.
+
+**Pas vérifié** (pas de Bluetooth dans le conteneur ni sur l'émulateur) : tout ce qui touche une vraie radio
+(association, code, canal écrit et retiré, trames échangées, relais, tenue écran éteint) ; c'est l'essai P41.11.2
+avec deux T1000-E, puis le terrain (P41.11.7).
+
+CI verte : run 49740587015 (`fca4a978`, contrôle sur émulateur compris : démarrage sans plantage ni ANR, moteur natif
+aux commandes, écran du partage hors d'un groupe lu ; le contrôle n'ouvre pas les réglages du partage, où est la ligne de
+la radio : à regarder à l'essai).
+
+## 38. Pour l'utilisateur : ce qui a changé
+
+Version d'essai 0.4.833 : APK de debug du run run 49740587015 (artefact `toolmap-debug-apk`), branche privée, rien de publié.
+
+**Position reçue (P41.10)**
+
+- Un lien `geo:`, un texte partagé vers ToolMap, un texte sélectionné (« ToolMap » dans le menu de la sélection) ou un
+  lien `toolmap://p` ouvre la carte sur la position.
+- « Recherche » lit une phrase entière (« Rdv au parking 45.0921, 6.0703 à 8h »).
+- La fiche du point reçu : altitude, distance, « Y aller », « Enregistrer comme waypoint… » ; plusieurs positions :
+  une liste numérotée et des points numérotés sur la carte ; aucune position : la fiche le dit.
+- La carte se place sur la position reçue, même en « Suivi », et quitte le suivi ; le bouton de position refait
+  suivre.
+- Le point reçu n'est jamais caché par les pastilles du haut : il va entre les pastilles et la feuille, ou à droite
+  des pastilles quand la bande est trop étroite (choix par défaut).
+
+**Ma position par SMS (P41.9)**
+
+- Boîte des coordonnées ▸ menu ▸ « Partager ma position » : SMS (lien seul, 1 SMS) ou « Autre application » ; les
+  destinataires récents sont proposés.
+- Le lien s'ouvre chez le destinataire, dans ToolMap s'il l'a, sinon sur une page qui donne la position.
+- Partage : carte « Serveur injoignable » quand le serveur ne répond plus depuis quelques minutes.
+- Réglages du partage ▸ « Sans réseau » ▸ « Alerte au groupe aussi par SMS » : l'alerte part aussi par SMS aux
+  contacts cochés, avec une nouvelle position si l'on a bougé de plus de 100 m.
+- L'exemple de SMS de ce réglage : lien en turquoise un peu plus foncé, lisible sur le gris (choix par défaut).
+
+**Radio LoRa (P41.11)**
+
+- Réglages du partage ▸ « Sans réseau » ▸ « Radio LoRa (MeshCore) » : sans radio, la ligne est ouverte et dit ce
+  qu'il faut ; « Associer une radio » ouvre la page du code (123456) et « Chercher la radio » la liste d'Android.
+- Une fois la radio associée, la ligne dit « T1000-E · connectée » (ou « non connectée ») et ouvre la page « Radio
+  LoRa » : état et batterie, canal du groupe, radios entendues, « Toujours » ou « Sans serveur », toutes les 2, 5 ou
+  10 min, temps d'antenne, « Passer au serveur ce que la radio entend », « Oublier cette radio ».
+- Ma position part par la radio sans relais, toutes les 2 min par défaut si j'ai bougé de plus de 25 m, au moins
+  toutes les 10 min.
+- L'alerte au groupe et son annulation partent aussi par la radio, par les relais, une seule fois chacune (pas de
+  répétition sur la radio, pour le temps d'antenne) (choix par défaut).
+- Les messages courts du groupe partent aussi par la radio, sans relais (choix par défaut).
+- Page du partage : carte « Radio LoRa reliée » (dernière position envoyée, membres entendus), « Envoyer par les
+  relais » et « Réglages » ; sous-titre « Partage actif · par la radio » et « (vous) · Par la radio » quand seule la
+  radio vous relie aux autres (choix par défaut : ni serveur joignable ni liaison directe ouverte).
+- Un membre entendu par la radio a l'état « Par la radio » (pastille bleu-vert à antenne) et l'âge de sa position,
+  jusqu'à sa position suivante, sans jamais passer à « Synchronisation perdue » (choix par défaut).
+- « Passer au serveur ce que la radio entend » est allumé par défaut : ce que votre radio entend est repassé une fois
+  au serveur (choix par défaut).
+- La batterie de la radio est estimée de 3,3 V (0 %) à 4,2 V (100 %), relue toutes les 5 min (choix par défaut).
+- Sans connexion, ToolMap réessaie après 5 s, puis 10, 20… jusqu'à 2 min entre deux essais (choix par défaut).
+- La liste d'Android ne filtre que sur le nom « MeshCore-… », pas sur le service Bluetooth, pour ne manquer aucune
+  radio (choix par défaut).
+- Un membre jamais vu par le serveur ni par une liaison directe s'affiche « ? » tant qu'il n'est entendu que par la
+  radio : son nom ne passe pas par la radio (limite connue).
+
+**Pour essayer la radio, il faut**
+
+- Deux radios Seeed SenseCAP T1000-E « for MeshCore » (≈ 40 $ HT chacune) ; surtout pas la version LoRaWAN (le
+  micrologiciel MeshCore peut la rendre inutilisable). Une T1000-E Meshtastic se reprogramme.
+- Sur chaque radio, le micrologiciel MeshCore « Companion Bluetooth », version 1.15 ou plus récente : par
+  `https://flasher.meshcore.io` (Chrome ou Edge sur un ordinateur, ou Chrome sur Android), « Seeed Studio SenseCAP
+  T1000-E », rôle « Companion Bluetooth », « Erase Flash » puis « Flash ».
+- Le même réglage radio sur les deux : « EU/UK (Narrow) » en France et en Suisse (869,618 MHz, 62,5 kHz, SF 8), à
+  régler une fois dans l'application MeshCore.
+- Deux téléphones avec cette version, dans le même groupe de partage, Bluetooth allumé ; chaque radio associée à son
+  téléphone (code 123456 quand Android le demande) ; l'autorisation « Appareils à proximité » donnée.
+- La radio déconnectée de l'application MeshCore (elle ne parle qu'à une application à la fois).
+- Pour l'essai « par les relais » : un relais MeshCore public proche (carte `https://map.meshcore.io`), s'il y en a
+  un ; sinon l'essai se fait à portée directe.
+- À regarder : la position de l'autre arrive en moins de 5 s à portée directe ; la page « Radio LoRa » dit
+  « Connectée · batterie … · EU/UK (Narrow) » ; après « Oublier cette radio », l'application MeshCore ne montre plus le
+  canal « ToolMap ».
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 à P41.11.6 (sans radio réelle), radio LoRa reliée au partage et ses écrans (fca4a978)
