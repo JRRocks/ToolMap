@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -276,25 +275,13 @@ private fun ContactRow(
     }
 }
 
-/** The link of the example by day: #107A76 two steps darker in green, 4.55:1 on #E8EFF2 and 5.30:1 on white. */
-private const val EXAMPLE_LINK_LIGHT = 0xFF107875
-
-private const val HALF_LUMINANCE = 0.5f
-
 /** « ALERTE ToolMap : votre message » and the link of the drawn example (the position of the previews). */
 @Composable
 private fun Example() {
     val message = stringResource(R.string.sms_alert_example_message)
     val box = MaterialTheme.colorScheme.surfaceContainerHigh
-    // On the grey of the box, by day, the strong accent is a step darker for 4.5:1 (#107A76 gives 4.44:1 there).
-    val accent =
-        if (box.luminance() >=
-            HALF_LUMINANCE
-        ) {
-            Color(EXAMPLE_LINK_LIGHT)
-        } else {
-            MaterialTheme.toolMap.strongAccent
-        }
+    // The strong accent reads at 4.5:1 on the grey of the box by day too (4.55:1).
+    val accent = MaterialTheme.toolMap.strongAccent
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val text =
         buildAnnotatedString {

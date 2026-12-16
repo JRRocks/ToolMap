@@ -114,9 +114,11 @@ data class ToolMapColors(
     val accent: Color,
     val onAccent: Color,
     /**
-     * The accent behind white figures and in links on white (P41, received positions, SMS link): darker than [accent]
-     * by day for a contrast of 5.16:1 (`docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png`, B), the same by
-     * night.
+     * The accent behind white figures and in links (P41, received positions, SMS link): darker than [accent] by day
+     * (`docs/previews/p41-sans-reseau/img/q-contraste-turquoise.png`, B), the same by night. By day #107875, two steps
+     * darker in green and one in blue than the #107A76 of that choice, a difference the eye does not see: 5.30:1 on
+     * white and 4.55:1 on the grey of the boxes, where the example of the SMS alert had its own turquoise for that
+     * (test version report, § 5, point 22: one turquoise for figures and links, choice by default, 2026-12-16).
      */
     val strongAccent: Color,
     /** Panels over the map and grouped lists. */
@@ -146,7 +148,7 @@ private val LightToolMapColors =
         onNavIndicator = Color(0xFF06302E),
         accent = Turquoise,
         onAccent = Color.White,
-        strongAccent = Color(0xFF107A76),
+        strongAccent = Color(0xFF107875),
         panel = Color.White,
         tile = Color(0xFFE2ECEF),
         onTile = Petrol,
