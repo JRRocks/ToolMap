@@ -326,26 +326,19 @@ class ReliefToolTest {
      * chosen on 2026-12-15), at 360 dp with the text 1,3 times larger too.
      */
     @Test
-    fun keepsTheDateClearOfItsArrows() = checkTheDayRow(listOf(1f, 1.3f), longestAt13 = false)
+    fun keepsTheDateClearOfItsArrows() = checkTheDayRow(listOf(1f, 1.3f))
 
     @Test
     @Config(qualifiers = "fr-rFR-w411dp-h914dp-xxhdpi")
-    fun keepsTheDateClearOfItsArrowsAt411() = checkTheDayRow(listOf(1f, 1.3f), longestAt13 = true)
+    fun keepsTheDateClearOfItsArrowsAt411() = checkTheDayRow(listOf(1f, 1.3f))
 
-    /**
-     * [longestAt13] false: at 360 dp ×1,3, « 30 septembre » does not hold beside ▶ and the round « Maintenant » (rapport
-     * § 45, question Soleil 23); only « 15 décembre » is checked there.
-     */
-    private fun checkTheDayRow(
-        scales: List<Float>,
-        longestAt13: Boolean,
-    ) {
+    /** At 360 dp ×1,3 too, « 30 septembre » holds beside ▶ and the round « Maintenant » (Soleil 23 A, 2026-12-16). */
+    private fun checkTheDayRow(scales: List<Float>) {
         openAtChamonix()
         vm.closeSheet()
         val dp = rule.density.density
         for (scale in scales) {
             for (date in listOf(LocalDate.of(2026, 9, 30), LocalDate.of(2026, 12, 15))) {
-                if (scale > 1f && !longestAt13 && date.monthValue == 9) continue
                 vm.shiftDay(java.time.temporal.ChronoUnit.DAYS.between(vm.ui.value.date, date))
                 fontScale = scale
                 show()

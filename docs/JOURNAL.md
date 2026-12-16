@@ -1053,6 +1053,23 @@
 - **Tests / vérifications** : tests existants des notifications (`OutingAlarmTest`, `TurnaroundControllerTest`) ; build et CI : rapport § 34.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
+## 2026-12-16 — Session code-p41-relief (24) — [P41.4.5] Rangée du jour resserrée (Soleil 23 A), code mené au bout
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : nouvelle méthode demandée par l'utilisateur le 2026-12-16 (relayée par la session maître) : coder jusqu'au bout, chaque question ouverte prend la recommandation, une version debuggable avec la liste de ce qui a changé. Soleil 23 prend A.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Rangée du jour de l'onglet Soleil : ▶ à 40 dp comme les flèches et le bouton rond, 6 dp entre les boutons au lieu de 8, 8 dp des bords au lieu de 12 (Soleil 23 A, choix par défaut) : « 30 septembre » tient à 360 dp avec le texte ×1,3.
+  - Aucune autre question ouverte dans le rapport. Les restes de P41.4.4, P41.4.5, P41.4.6 et P41.5.4 tiennent aux branches des autres sessions (pile des calques, « Heure de demi-tour », P41.12) : la règle « aucune fusion » les laisse à la réunion de la version d'essai.
+  - Rapport § 48, section « Pour l'utilisateur : ce qui a changé ».
+- **Aperçus** : codé d'après l'aperçu 52/53 variante A (rapport § 45), retenu par défaut le 2026-12-16 ; comparaison `img/code-19-rangee-360.jpg`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `ReliefToolTest.keepsTheDateClearOfItsArrows` vérifie maintenant septembre à 360 dp ×1,3 : échoue avant (« 1.3 mercredi 30 septembre cut: [mercredi, 30 septembr] »), passe après.
+  - `./gradlew check assembleDebug` vert avant le push.
+  - CI GitHub run 49734563605 (commit 7b81899e) : verte, contrôle sur émulateur compris.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur du poste, puis sur le téléphone de l'utilisateur.
 
 ## 2026-12-16 — Session code-p41-relief (23) — [P41.4.5] L'ombre reste affichée jusqu'à ce que la suivante soit prête
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.

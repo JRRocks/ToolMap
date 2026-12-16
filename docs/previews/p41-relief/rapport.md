@@ -2125,3 +2125,64 @@ Code prêt pour l'essai : P41.4.5, mémoire bornée pendant la lecture ▶ (9fd2
 - CI GitHub run 49728251517 (commit ea577c65) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16968840858) de ce run, version 0.4.635.
 
 Code prêt pour l'essai : P41.4.5, l'ombre gardée pendant la lecture ▶ jusqu'à la suivante (ea577c65)
+
+## 48. Nouvelle méthode : code mené au bout ; Soleil 23 A, la rangée du jour resserrée (2026-12-16)
+
+Demande de l'utilisateur du 2026-12-16, relayée par la session maître : plus de question avant une version, chaque
+question ouverte prend la recommandation, une version de debug avec la liste de ce qui a changé.
+
+- **Soleil 23 → A (choix par défaut)** : la rangée du jour de l'onglet Soleil est resserrée sur tous les écrans. ▶ passe
+  de 44 à 40 dp, comme les flèches et le bouton rond ; 6 dp entre les boutons au lieu de 8 ; la rangée s'écarte des
+  bords de 8 dp au lieu de 12. À 360 dp avec le texte ×1,3, « 30 septembre » tient en entier. Rendu à 360 dp ×1,3, le
+  30 septembre, clair et sombre : `img/code-19-rangee-360.jpg`, conforme à l'aperçu 52 variante A.
+- Test : `ReliefToolTest.keepsTheDateClearOfItsArrows` vérifie maintenant aussi septembre à 360 dp ×1,3. Avant la
+  correction : « 1.3 mercredi 30 septembre cut: [mercredi, 30 septembr] » ; après : vert.
+- **Plus aucune question ouverte** dans ce rapport : Soleil 1 à 22 ont reçu leur réponse, Soleil 23 prend A.
+- **Ce qui reste hors de cette branche** (la règle « ne fusionne aucune autre branche » le laisse à la réunion de la
+  version d'essai, que fait la session maître) :
+  - P41.4.4 et P41.4.5 : le raccord de « Ombre du soleil » dans la pile des calques, le catalogue et le favori
+    « Couverture » (§ 37). Les pièces sont prêtes ici (`ReliefTiles.nowQuery`, `missingAt`, l'adresse des tuiles) ;
+  - P41.4.6 : la case « Altitudes (soleil, vue) » cochée aussi avec « Heure de demi-tour » (branche `p41-sortie`) ;
+  - P41.5.4 : avec P41.12 (autre session).
+- La version d'essai : l'APK de debug de la CI (artefact `toolmap-debug-apk`). Il n'est pas « debuggable » au sens du
+  débogueur Android (ADR-120) ; un build `-Ptoolmap.debuggable=true` le serait, si l'utilisateur en a besoin.
+
+### Pour l'utilisateur : ce qui a changé
+
+Ouvrir l'outil : touchez un point de la carte, puis la ligne « Soleil et vue d'ici » de son menu.
+
+- Un panneau « Soleil et vue » à trois onglets : Soleil, Vue, Ligne de vue.
+- Le chevron ⌄ du panneau le réduit à sa bande de titre, sans le fermer ; touchez-le de nouveau pour le rouvrir.
+- **Soleil** : la carte s'assombrit là où le relief cache le soleil, à la date et à l'heure choisies ; « Soleil de
+  face » montre en orangé les pentes tournées vers lui.
+- **Soleil** : la nuit, la carte se teinte de bleu sombre.
+- **Soleil** : ‹ et › changent de jour ; le bouton rond ↻ revient à maintenant.
+- **Soleil** : le bouton ▶ fait défiler la journée, une minute par seconde ; l'ombre suit toutes les 5 minutes, sans que
+  la carte se vide entre deux pas ; ‖ l'arrête, et il s'arrête seul au coucher. Il reste visible dans le panneau
+  réduit.
+- **Soleil** : la barre de l'heure montre le lever, le midi solaire et le coucher ; faites glisser le rond pour choisir
+  l'heure (pas de 5 minutes).
+- **Soleil** : sous la barre, la hauteur et l'azimut du soleil, avec les lettres de direction de l'application (SSW,
+  SW, W, NW…).
+- **Soleil** : touchez la carte pour ouvrir la fiche « Soleil ici » (titre sur une ligne) : heures réelles de soleil
+  direct derrière les crêtes, total de soleil, lever et coucher sans relief, midi solaire, heure dorée, heure bleue,
+  nuit, et la bande de l'horizon avec ses directions. Une heure dorée cachée par le relief s'écrit en gris foncé avec
+  « caché ».
+- **Soleil** : une épingle rouge marque le point étudié.
+- **Vue** : depuis le point, ce qui se voit à la ronde se colore sur la carte ; réglez la hauteur d'œil, « Voir » le sol
+  ou une personne, et le rayon (5 km…). Le panneau dit d'où vient l'altitude de départ (waypoint, position ou relief) et
+  la part visible.
+- **Ligne de vue** : A est le point ouvert ; visez B avec la croix et « Viser B ici » ; « Échanger A et B ». Le panneau
+  dit si B est visible depuis A ; sinon, le relief qui gêne est marqué sur la carte (trait sarcelle puis rouge pointillé
+  après l'obstacle) et sur le profil d'altitude.
+- **Ligne de vue**, la nuit : la carte d'alerte a un fond foncé teinté, lisible.
+- Texte agrandi : les libellés trop longs passent sur deux lignes au lieu d'être coupés (« Ligne de vue », « Viser B
+  ici », la date).
+- La rangée du jour est un peu plus serrée : ▶ a la taille des flèches, et « 30 septembre » tient sur un petit écran
+  avec un texte agrandi (choix par défaut).
+- Téléchargement d'une zone : une ligne « Altitudes (soleil, vue) » à cocher, pour que l'outil marche hors ligne ; sans
+  ces altitudes, le panneau le dit (« Altitudes manquantes ici : enregistrez la zone »).
+
+CI GitHub run 49734563605 (commit 7b81899e) : verte, contrôle sur émulateur compris ; APK de debug : artefact `toolmap-debug-apk` (16971775232) de ce run, version 0.4.636.
+
+Code prêt pour l'essai : P41.4.5, P41.5.3, toute la branche p41-relief, rangée du jour resserrée et ombre gardée pendant la lecture (7b81899e)
