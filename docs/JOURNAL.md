@@ -23,7 +23,7 @@
 ## 2026-12-16 — Version d'essai P41 (0.4.1216) — [P41] Changement de méthode : choix par défaut de la 10e page codés (« Légende » au coin en haut à droite, + et − sous elle, titres des bandes qui rapetissent), un seul turquoise fort ; relief, pente, mise à jour et « Sans réseau » réunis ; « Altitudes (soleil, vue) » cochée avec « Heure de demi-tour » (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw`, par-dessus `711f6dc5` (0.4.1215, run 765 vert) ; commit de cette entrée ; son run vert est sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : messages de la session maître du 2026-12-16, mot pour mot au rapport, § 3.25 : changement de méthode demandé par l'utilisateur (« code jusqu'à la fin […] Délivre moi une version debuggable avec la liste de ce qui a été fait/changer ») ; chaque question ouverte prend la recommandation, codée ; réunir chaque branche dès que son rapport dit « Code prêt pour l'essai » et que sa CI est verte ; raccords du relief P41.4.4 à P41.4.6 et P41.5.4 à la réunion.
-- **Copies** (relevé à 07:40 UTC ; commit de chaque branche réuni, CI verte de son code vérifiée) :
+- **Copies** (relevé à 07:20 UTC ; commit de chaque branche réuni, CI verte de son code vérifiée) :
 
   | Fonction | Branche | Commit réuni | Run vert du code |
   |---|---|---|---|
@@ -34,7 +34,7 @@
   | demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `25b18505` (inchangé ; `cbb9c535` vert, pas annoncé prêt) | — |
   | SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `7d864593` (nouveau, documents ; code `525b7adb`) | 759 |
   | photos des waypoints | `claude/brave-lamport-0fusmm` | `3530c1ea` (inchangé ; le rapport finit par une question) | — |
-  | mode nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | INTERFACE_JOURNAL | — |
+  | mode nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | `eacd3bd9` (nouveau, documents ; code `f33c6bd5` inchangé) | 769, 774 |
   | mise à jour, APK plus léger | `claude/eager-fermi-sh7zkz` | `c930c11f` (nouveau, documents) | 767 |
 
   `conception/groupes-hierarchiques` : rien de nouveau à réunir.
@@ -50,7 +50,13 @@
   - rapport : introduction, § 3.25, § 4 (choix par défaut des questions 12 à 15), § 5 (points 22, 24, 27), § 6, § 7 « Pour l'utilisateur : ce qui a changé depuis la 0.4.1209 », dernière ligne.
 - **Décisions (ADR)** : aucune.
 - **Tests / vérifications** :
-TESTS
+  - tests nouveaux, rouges avant leur correction, verts après : `LegendCornerTest` (7) et `BandTitleTest` (3 + 1, « a title that holds keeps the size chosen in Android, whatever the text size » : « × 1.3. Expected 148.5 … actual 146.5 » avant `ShrinkToFit`), `TopBarSubtitleTest` (+ 1), `TurquoiseTest` (4), `MapsViewModelTest` (+ 1, « Altitudes soleil vue is checked too while the turnaround time is on, and can still be unchecked ») ;
+  - après la pente : `:core` `*MassifLabels*` (7) et `:app` `*ZoneSheet*`, `*LegendCorner*`, `*PanelFold*`, `*AvalancheBanner*` (41, 2 rendus sautés) : verts ;
+  - `./gradlew spotlessApply` seul : rien à remettre en forme ;
+  - `./gradlew check assembleDebug --continue` : **vert** en 8 min 39 s (« version 0.4.1215 → 0.4.1216 »), aucun échec, lint vert, moteur natif compilé, APK `ToolMap-debug-0.4.1216.apk` ; `:core` 1925 (4 sautés), `:app` 1276 (346 sautés), `:data` 565 (1 sauté ; 2 de moins : le test de `followsMap` retiré), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16 ;
+  - `CI=true ./gradlew help` : vert ;
+  - la réunion de l'interface `eacd3bd9` (documents seuls) après le build ne change pas les sources ;
+  - pas d'émulateur dans la session cloud : le contrôle sur émulateur est celui du run « CI », dernière ligne du rapport.
 - **Prochaine étape recommandée** : la session maître passe la 0.4.1216 sur l'émulateur du poste ; la version d'essai réunit chaque branche dès que son rapport dit « Code prêt pour l'essai » (couverture, sortie, photos, « Sans réseau » P41.11) ; à la réunion de la couverture, le favori « Couverture » avec l'ombre du soleil (P41.4.4) et les critères de P41.5.4 ; quand les neuf fonctions sont prêtes, la version complète.
 
 ## 2026-12-16 — Version d'essai P41 (0.4.1215) — [P41] ⌄ des panneaux : un panneau réduit puis rouvert revient tel qu'il était (même défilement, mêmes parties dépliées, même recherche) ; aucune branche réunie de nouveau (Claude, session cloud « version d'essai »)
@@ -790,6 +796,19 @@ TESTS
 - **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : relecture des lignes « Nouveautés » par le Master.
+## 2026-12-16 — Session code P41 interface (10) — [P41.16][P41.17] Changement de méthode : tout est codé, liste pour l'utilisateur
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : changement de méthode demandé par l'utilisateur le 2026-12-16, transmis par la session maître : coder jusqu'au bout sans question, chaque question ouverte prenant la recommandation, puis une section « Pour l'utilisateur : ce qui a changé » dans le rapport.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1009 sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - Relu tout le rapport : plus aucune question ouverte. P41.16.1 à P41.16.5 et P41.17.1 à P41.17.5 sont codés ; l'essai de edabc4e par la session maître (clair, sombre, × 1,3, rouge) est conforme.
+  - Ce qui ne peut pas se faire dans cette session, dit au rapport § 34 : les six illustrations du tour (P41.17.4) se refont sur un émulateur, et leur publication (`tuto-1`, dépôt public) attend l'accord de l'utilisateur ; d'ici là, le tour s'affiche sans images (choix par défaut, déjà le comportement du code). P41.16.7 et P41.17.6 sont des essais sur le téléphone.
+  - Rapport : § 34 et section « Pour l'utilisateur : ce qui a changé ».
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 34).
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du tout par la session maître sur l'émulateur du poste, puis par l'utilisateur sur son téléphone.
 
 ## 2026-12-14 — Session code P41 interface (9) — [P41.17] Garde contre les fonds clairs écrits en dur
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.

@@ -1535,7 +1535,7 @@ les raccords. La couverture, la sortie et les photos codent encore ce qui leur r
 | « Sans réseau » (`sleepy-edison`) | `525b7adb` | `7d864593` : rapport § 36, « Code prêt pour l'essai » (documents seuls, `[skip ci]`) | 759 (`525b7adb`) | `f8e07b17` | aucun |
 | relief (`loving-wright`) | `cf9f9e90` | `0931253c` : `7b81899e` (rangée du jour resserrée, Soleil 23 A) et son rapport § 48 (`[skip ci]`) | 768 | `e0d0613b` | journal, `version.properties` |
 | pente (`modest-albattani`) | `019f5fad` | `59b3de28` : `d9456738` (chiffres des massifs attachés à la carte quand elle glisse), `45fd812d` (noms des onglets de « Zone du calque » entiers sur un écran étroit), `59b3de28` (« appliqué tout de suite » sous Dedans \| Dehors quand la place manque) | 763, 772 (le 761 de `d9456738` annulé par le push suivant) | `a1cd7d7b` | `ZoneSheet.kt`, journal, `version.properties` |
-INTERFACE_ROW
+| nuit rouge et tuto (`amazing-wright`) | `f33c6bd5` | `eacd3bd9` : `c0c90cc2` (changement de méthode, tout est codé, « Pour l'utilisateur ») et son rapport § 34 (documents seuls) | 769, 774 | commit de fusion de l'interface | journal, `version.properties` |
 
 **Le relief `ea577c65` et `followsMap`.** Avec `ea577c65`, une ombre demandée pour une autre heure que celle que la
 carte montre n'est plus abandonnée : `ReliefTiles` n'a plus `show` ni `giveUpIfStale`. Pendant la lecture ▶, la carte
