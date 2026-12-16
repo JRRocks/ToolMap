@@ -139,6 +139,7 @@ class LoRaRadio
                 remove(KEY_MODEL)
             }
             mutableState.update { it.copy(prefs = it.prefs.copy(associated = true), btName = btName, model = null) }
+            bond(address)
             handler.post { reconnect() }
         }
 
@@ -356,6 +357,17 @@ class LoRaRadio
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
                 PackageManager.PERMISSION_GRANTED
+
+        /** Asks Android to pair with the radio, which shows the window of the code (`img/i1-3.png`). */
+        @android.annotation.SuppressLint("MissingPermission")
+        private fun bond(address: String) {
+            if (!permitted()) return
+            val adapter = context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter ?: return
+            catchExpected("lora.bond", IllegalArgumentException::class, SecurityException::class) {
+                val device = adapter.getRemoteDevice(address)
+                if (device.bondState == android.bluetooth.BluetoothDevice.BOND_NONE) device.createBond()
+            }
+        }
 
         private fun disassociate(address: String) {
             val cdm = context.getSystemService(CompanionDeviceManager::class.java) ?: return

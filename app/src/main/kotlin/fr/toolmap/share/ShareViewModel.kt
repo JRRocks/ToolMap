@@ -26,6 +26,8 @@ import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
+import fr.toolmap.lora.LoRaRadio
+import fr.toolmap.lora.RadioState
 import fr.toolmap.smsshare.AndroidSmsAlerts
 import fr.toolmap.smsshare.SmsAlertSettings
 import fr.toolmap.smsshare.SmsAlertStore
@@ -88,8 +90,45 @@ class ShareViewModel
         @ApplicationContext private val context: Context,
         private val smsAlerts: AndroidSmsAlerts,
         private val smsStore: SmsAlertStore,
+        private val loRa: LoRaRadio,
     ) : ViewModel() {
         val ui: StateFlow<ShareUi> = controller.state
+
+        /** The LoRa radio of this phone (P41.11.6). */
+        val radio: StateFlow<RadioState> = loRa.state
+
+        fun associateRadio(
+            address: String,
+            name: String?,
+        ) {
+            loRa.associate(address, name)
+            controller.radioChanged()
+        }
+
+        fun forgetRadio() {
+            loRa.forget()
+            controller.radioChanged()
+        }
+
+        fun setRadioMode(mode: RadioSendMode) {
+            loRa.setMode(mode)
+            controller.radioChanged()
+        }
+
+        fun setRadioInterval(minutes: Int) {
+            loRa.setInterval(minutes)
+            controller.radioChanged()
+        }
+
+        fun setRadioUplink(on: Boolean) {
+            loRa.setUplink(on)
+            controller.radioChanged()
+        }
+
+        fun radioPermissionGiven() = loRa.permissionGiven()
+
+        /** « Envoyer par les relais »: `false` when the radio is not ready. */
+        fun sendByRelays(): Boolean = controller.sendByRelays()
 
         /** « Alerte au groupe aussi par SMS » (P41.9.5): the setting, and what the card of the alert says of it. */
         val smsAlert: StateFlow<SmsAlertSettings> = smsStore.state

@@ -121,6 +121,13 @@ import fr.toolmap.operation.ShareOperationEntry
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.sketch.SketchIcons
 import fr.toolmap.smsshare.SmsAlertActions
+import fr.toolmap.lora.AssociationProblem
+import fr.toolmap.lora.RadioPageActions
+import fr.toolmap.lora.RadioPageContent
+import fr.toolmap.lora.RadioPairContent
+import fr.toolmap.lora.RadioSettingsRow
+import fr.toolmap.lora.RadioShareCard
+import fr.toolmap.lora.rememberRadioAssociation
 import fr.toolmap.smsshare.SmsAlertCard
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.GroupBlock
@@ -158,7 +165,7 @@ private fun problemText(problem: ShareProblem): Int =
     }
 
 /** The pages of the sharing screen (P29.8): the main one, and those its lines and its ⋮ open. */
-private enum class SharePage { MAIN, PROFILE, SETTINGS, MESSAGES, PICK }
+private enum class SharePage { MAIN, PROFILE, SETTINGS, MESSAGES, PICK, RADIO, RADIO_PAIR }
 
 /**
  * The sharing screen in « Cordée » (P29.8): your line first, your token as the others see it beside the switch that
@@ -186,6 +193,7 @@ fun ShareScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val smsAlert by vm.smsAlert.collectAsStateWithLifecycle()
     val smsLine by vm.smsLine.collectAsStateWithLifecycle()
+    val radio by vm.radio.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
@@ -200,7 +208,24 @@ fun ShareScreen(
     var shareChoice by remember { mutableStateOf(false) }
     var newWaypoint by remember { mutableStateOf(false) }
     var showIntro by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = page != SharePage.MAIN) { page = SharePage.MAIN }
+    // The pages of the radio come from the settings and go back to them.
+    BackHandler(enabled = page != SharePage.MAIN) {
+        page = if (page == SharePage.RADIO || page == SharePage.RADIO_PAIR) SharePage.SETTINGS else SharePage.MAIN
+    }
+    var radioProblem by rememberSaveable { mutableStateOf<AssociationProblem?>(null) }
+    val searchRadio =
+        rememberRadioAssociation(
+            onAssociated = { address, name ->
+                radioProblem = null
+                vm.associateRadio(address, name)
+                page = SharePage.RADIO
+            },
+            onProblem = { radioProblem = it },
+        )
+    val radioPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) vm.radioPermissionGiven()
+        }
     // Leaving the group closes its pages.
     LaunchedEffect(ui.inGroup) {
         if (!ui.inGroup && (page == SharePage.MESSAGES || page == SharePage.PICK)) page = SharePage.MAIN
@@ -280,7 +305,65 @@ fun ShareScreen(
                 operationEntry = operationEntry,
                 smsLine = smsLine,
                 smsCancel = vm::smsCancelPreview,
+                radioName = radio.title,
+                onRadioRelays = {
+                    val done = vm.sendByRelays()
+                    scope.launch {
+                        snackbar.showSnackbar(
+                            resources.getString(
+                                if (done) R.string.lora_card_relays_done else R.string.lora_card_relays_failed,
+                            ),
+                        )
+                    }
+                },
+                onRadioSettings = { page = SharePage.RADIO },
             )
+        }
+
+        SharePage.RADIO_PAIR -> {
+            SubPage(stringResource(R.string.lora_associate), onBack = { page = SharePage.SETTINGS }) {
+                RadioPairContent(
+                    onSearch = {
+                        radioProblem = null
+                        searchRadio()
+                    },
+                    problem =
+                        radioProblem?.let {
+                            stringResource(
+                                if (it == AssociationProblem.NONE_FOUND) {
+                                    R.string.lora_pair_none
+                                } else {
+                                    R.string.lora_pair_unavailable
+                                },
+                            )
+                        },
+                )
+            }
+        }
+
+        SharePage.RADIO -> {
+            SubPage(stringResource(R.string.lora_page_title), onBack = { page = SharePage.SETTINGS }) {
+                RadioPageContent(
+                    state = radio,
+                    heard = ui.others.filter { it.status == MemberStatus.RADIO },
+                    nowMs = nowMs(),
+                    actions =
+                        RadioPageActions(
+                            setMode = vm::setRadioMode,
+                            setInterval = vm::setRadioInterval,
+                            setUplink = vm::setRadioUplink,
+                            forget = {
+                                vm.forgetRadio()
+                                page = SharePage.SETTINGS
+                            },
+                            allow = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    radioPermission.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                                }
+                            },
+                        ),
+                )
+            }
         }
 
         SharePage.PROFILE -> {
@@ -313,17 +396,26 @@ fun ShareScreen(
                 )
                 GroupBlock(
                     rows =
-                        listOf({
-                            SmsAlertCard(
-                                smsAlert,
-                                SmsAlertActions(
-                                    recent = vm::smsRecent,
-                                    setOn = vm::setSmsAlertOn,
-                                    add = vm::addSmsContact,
-                                    remove = vm::removeSmsContact,
-                                ),
-                            )
-                        }),
+                        listOf(
+                            {
+                                SmsAlertCard(
+                                    smsAlert,
+                                    SmsAlertActions(
+                                        recent = vm::smsRecent,
+                                        setOn = vm::setSmsAlertOn,
+                                        add = vm::addSmsContact,
+                                        remove = vm::removeSmsContact,
+                                    ),
+                                )
+                            },
+                            {
+                                RadioSettingsRow(
+                                    radio,
+                                    onAssociate = { page = SharePage.RADIO_PAIR },
+                                    onOpen = { page = SharePage.RADIO },
+                                )
+                            },
+                        ),
                 )
             }
         }
@@ -541,6 +633,9 @@ internal fun MainPage(
     operationEntry: ShareOperationEntry? = null,
     smsLine: SmsAlertLine? = null,
     smsCancel: () -> SmsAlertCancel? = { null },
+    radioName: String? = null,
+    onRadioRelays: () -> Unit = {},
+    onRadioSettings: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     Scaffold(
@@ -653,6 +748,7 @@ internal fun MainPage(
                 } else {
                     GroupBlock(rows = listOf({ SendAlertLine(onSos) }))
                 }
+                ui.radio?.let { RadioShareCard(it, radioName, onRelays = onRadioRelays, onSettings = onRadioSettings) }
                 if (ui.gpsUnavailable) {
                     Text(stringResource(R.string.share_gps_unavailable), color = MaterialTheme.colorScheme.error)
                 }
@@ -718,7 +814,9 @@ internal fun MainPage(
 /** « Partage actif · 1 connecté(s) » or « Groupe · 4 membres » (you included): the words of the strip on the map. */
 @Composable
 private fun hudText(ui: ShareUi): String =
-    if (ui.sharing) {
+    if (ui.sharing && ui.radio?.selfByRadio == true) {
+        stringResource(R.string.share_hud_radio)
+    } else if (ui.sharing) {
         stringResource(R.string.share_hud_sharing, ui.others.count { it.status == MemberStatus.DIRECT })
     } else {
         pluralStringResource(R.plurals.share_hud_watching, ui.members.size, ui.members.size)
@@ -781,7 +879,9 @@ private fun SelfSendLine(
                 Text(stringResource(R.string.share_sharing), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     stringResource(R.string.share_self, ui.myName) + " · " +
-                        if (ui.sharing && self != null) {
+                        if (ui.sharing && ui.radio?.selfByRadio == true) {
+                            stringResource(R.string.share_peer_radio)
+                        } else if (ui.sharing && self != null) {
                             peerStateLabel(PeerState.of(self, now, up))
                         } else {
                             stringResource(R.string.share_peer_listening)
@@ -1275,9 +1375,10 @@ internal fun FoldCard(
     title: String,
     summary: String?,
     titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    initiallyOpen: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var open by rememberSaveable(title) { mutableStateOf(false) }
+    var open by rememberSaveable(title) { mutableStateOf(initiallyOpen) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier =
