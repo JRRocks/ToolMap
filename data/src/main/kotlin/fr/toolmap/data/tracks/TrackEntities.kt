@@ -176,6 +176,8 @@ data class WaypointEntity(
     val visible: Boolean = true,
     val createdAt: Long,
     val format: String? = null,
+    /** A colour of its own for the disc (2026-12-17); `null`: the colour of its icon. */
+    val colorArgb: Int? = null,
 )
 
 /**

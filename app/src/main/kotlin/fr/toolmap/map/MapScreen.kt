@@ -3299,6 +3299,18 @@ fun MapScreen(
                             }
                         }
                     },
+                    onConvertSketch = { ref, label ->
+                        tracks.onMapTap(null)
+                        scope.launch {
+                            val message =
+                                if (tracks.convertRouteToSketch(ref.id, label)) {
+                                    resources.getString(R.string.route_converted_sketch, label)
+                                } else {
+                                    resources.getString(R.string.route_convert_sketch_failed)
+                                }
+                            snackbar.showSnackbar(message)
+                        }
+                    },
                     onDownloadAround = { ref, label ->
                         tracks.onMapTap(null)
                         scope.launch {

@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import fr.toolmap.core.route.RouteMarkers
+import fr.toolmap.core.track.WaypointInk
 
 /** White glyphs of the waypoint icons, drawn on the coloured disc of the map marker (P16.6). */
 object WaypointGlyphs {
@@ -30,9 +31,11 @@ object WaypointGlyphs {
         ) {
             return letter(iconId.removePrefix(RouteMarkers.LETTER_PREFIX))
         }
-        val res = WaypointIconRes.drawables[iconId] ?: return null
+        // A near-black glyph for a light disc of a waypoint's own colour (2026-12-17, WaypointInk).
+        val dark = iconId.endsWith(WaypointInk.DARK_SUFFIX)
+        val res = WaypointIconRes.drawables[iconId.removeSuffix(WaypointInk.DARK_SUFFIX)] ?: return null
         val drawable = ContextCompat.getDrawable(context, res)?.mutate() ?: return null
-        drawable.setTint(Color.WHITE)
+        drawable.setTint(if (dark) WaypointInk.NEAR_BLACK else Color.WHITE)
         val px = LOGICAL_SIZE * SCALE
         val bitmap = drawable.toBitmap(px, px)
         bitmap.density = SCALE * android.util.DisplayMetrics.DENSITY_DEFAULT

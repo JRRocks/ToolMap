@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -121,8 +122,12 @@ class PhotosSaveTest {
 
     // One test for the camera: FileProvider keeps its folders in a static cache, from the data folder of the first test
     // of the JVM, which Robolectric changes for each test.
+    // Not on Windows (the unit tests of a workstation, 2026-12-17): FileProvider tells whether a file is under one of
+    // its folders by a "/" after the folder's path, which a Windows path (backslashes) never has, so it refuses every
+    // file there; Android and the CI (Linux) run it.
     @Test
     fun `the camera writes into a file of ToolMap, kept for a new waypoint until saved, gone when given up`() {
+        Assume.assumeFalse("FileProvider needs \"/\" paths", File.separatorChar == '\\')
         val uri = assertNotNull(vm.prepareCapture(PhotoHost.NEW))
         // Never into a pending entry of the gallery (essai du 2026-12-13).
         assertTrue(uri.authority!!.startsWith(app.packageName), "authority ${uri.authority}")

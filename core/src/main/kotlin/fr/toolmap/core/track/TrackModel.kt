@@ -71,6 +71,8 @@ data class Waypoint(
     val extras: List<RawXml> = emptyList(),
     /** Name of the KML folder it came from; GPX has no such notion. */
     val folder: String? = null,
+    /** A colour of its own for its disc (2026-12-17), instead of its icon's; `null`: the icon's. */
+    val colorArgb: Int? = null,
 )
 
 /** How a line is drawn. */

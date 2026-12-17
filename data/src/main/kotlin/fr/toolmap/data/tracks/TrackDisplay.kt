@@ -11,6 +11,7 @@ import fr.toolmap.core.track.PointFeature
 import fr.toolmap.core.track.TrackGeoJson
 import fr.toolmap.core.track.TrackJson
 import fr.toolmap.core.track.TrackPoint
+import fr.toolmap.core.track.WaypointInk
 import fr.toolmap.core.track.WaypointSymbols
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -105,7 +106,7 @@ class TrackDisplay(
                 .filter { lib.isShown(it.folderId, it.visible) }
                 .map {
                     val icon = WaypointSymbols.iconOf(it.sym)
-                    PrintWaypoint(it.name, it.lat, it.lon, icon.colorArgb, icon.id)
+                    PrintWaypoint(it.name, it.lat, it.lon, it.colorArgb ?: icon.colorArgb, icon.id)
                 }
         return PrintItems(tracks, places)
     }
@@ -136,7 +137,15 @@ class TrackDisplay(
         }
         lib.waypoints
             .filter { lib.isShown(it.folderId, it.visible) }
-            .mapTo(places) { PointFeature(it.id, it.name, it.lat, it.lon, it.sym) }
+            .mapTo(places) { w ->
+                val own = w.colorArgb
+                if (own == null) {
+                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym)
+                } else {
+                    val icon = WaypointSymbols.iconOf(w.sym)
+                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym, own, WaypointInk.glyphId(icon.id, own))
+                }
+            }
         return DisplayData(
             linesGeoJson = TrackGeoJson.lines(lines, toleranceMeters = 0.0),
             pointsGeoJson = TrackGeoJson.points(places),

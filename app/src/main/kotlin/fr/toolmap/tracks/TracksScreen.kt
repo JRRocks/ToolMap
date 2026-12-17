@@ -287,6 +287,12 @@ private sealed interface Dialog {
         val name: String,
     ) : Dialog
 
+    /** « Couleur du dossier » of folder [folderId]. */
+    data class FolderColor(
+        val folderId: Long,
+        val name: String,
+    ) : Dialog
+
     /** A new folder under [parentId] (`null` = top of the library). */
     data class NewFolder(
         val parentId: Long?,
@@ -650,6 +656,17 @@ fun TracksScreen(
                 )
             }
 
+            is Dialog.FolderColor -> {
+                FolderColorDialog(
+                    folderName = d.name,
+                    onConfirm = {
+                        vm.setFolderColor(d.folderId, it)
+                        dialog = null
+                    },
+                    onDismiss = { dialog = null },
+                )
+            }
+
             is Dialog.NewFolder -> {
                 RenameDialog(
                     title =
@@ -970,6 +987,7 @@ private fun LibraryRowView(
                         { menu = it },
                         listOf(
                             R.string.tracks_rename to { onDialog(Dialog.Rename(null, f.id, f.name)) },
+                            R.string.tracks_folder_color to { onDialog(Dialog.FolderColor(f.id, f.name)) },
                             R.string.library_create_in_folder to { onCreateIn(CreateTarget(f.id, f.name)) },
                             R.string.tracks_move to { onDialog(Dialog.Move(null, f.id, f.name, f.parentId)) },
                             R.string.tracks_export to { onExport(folderSelection, f.name) },
@@ -1063,7 +1081,9 @@ private fun LibraryRowView(
                 ItemColumn(
                     mark = {
                         val photos by vm.photoCounts.collectAsStateWithLifecycle()
-                        PhotoMark(w.id in photos) { WaypointIconBadge(WaypointSymbols.iconOf(w.sym), MARK_SIZE) }
+                        PhotoMark(w.id in photos) {
+                            WaypointIconBadge(WaypointSymbols.iconOf(w.sym), MARK_SIZE, w.colorArgb)
+                        }
                     },
                     kind = stringResource(R.string.tracks_waypoint),
                     title = w.name ?: unnamed,

@@ -11,6 +11,7 @@ import fr.toolmap.data.photos.PhotoStore
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
+import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackDatabase
 import fr.toolmap.data.tracks.TrackDisplay
 import fr.toolmap.data.tracks.TrackLibrary
@@ -40,6 +41,7 @@ class TracksFixture {
             TerrainSlopes(ElevationTiles { _, _, _ -> null }),
             SettingsStore(File(dir, "settings.json")),
             KmzFiles(repository, PhotoStore.None, File(dir, "kmz")),
+            SketchRepository(db),
         )
 
     var fbt = 0L

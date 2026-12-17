@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
@@ -56,6 +57,7 @@ import fr.toolmap.core.geo.CoordinateParser
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.ParsedCoordinate
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointInk
 import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.core.track.WaypointSymbols
 import fr.toolmap.map.MenuIcons
@@ -63,11 +65,13 @@ import fr.toolmap.maps.MapsIcons
 import fr.toolmap.photos.DialogPhotoBlock
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.share.ColorWheelDialog
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.FilledTonalButton
+import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.delay
@@ -156,6 +160,8 @@ fun WaypointDialog(
     var describing by remember { mutableStateOf(description.isNotEmpty()) }
     var symbol by remember { mutableStateOf(WaypointSymbols.canonical(seed?.sym)) }
     var picking by remember { mutableStateOf(false) }
+    var color by remember { mutableStateOf(seed?.colorArgb) }
+    var wheel by remember { mutableStateOf(false) }
     var system by remember { mutableStateOf(fmt.coordinates) }
     var formatMenu by remember { mutableStateOf(false) }
     var coordinates by remember {
@@ -202,6 +208,21 @@ fun WaypointDialog(
             name = name.text.trim().takeIf { it.isNotEmpty() },
             desc = description.trim().takeIf { it.isNotEmpty() },
             sym = symbol,
+            colorArgb = color,
+        )
+    }
+
+    if (wheel) {
+        ColorWheelDialog(
+            title = stringResource(R.string.waypoint_color_title),
+            badge = { WaypointIconBadge(WaypointSymbols.iconOf(symbol), 40.dp, it) },
+            initial = color ?: WaypointSymbols.iconOf(symbol).colorArgb,
+            palette = WaypointInk.PALETTE,
+            onPick = {
+                color = it
+                wheel = false
+            },
+            onDismiss = { wheel = false },
         )
     }
 
@@ -233,7 +254,7 @@ fun WaypointDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    SymbolButton(symbol, onClick = { picking = true })
+                    SymbolButton(symbol, color, onClick = { picking = true })
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
@@ -241,6 +262,23 @@ fun WaypointDialog(
                         singleLine = true,
                         modifier = Modifier.weight(1f).focusRequester(nameFocus),
                     )
+                }
+                // Its own colour (2026-12-17): the wheel of the members' icons; « Couleur de l'icône » gives it back.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(onClick = { wheel = true }) {
+                        Box(
+                            Modifier
+                                .size(18.dp)
+                                .background(Color(color ?: WaypointSymbols.iconOf(symbol).colorArgb), CircleShape),
+                        )
+                        Text(stringResource(R.string.waypoint_color), modifier = Modifier.padding(start = 8.dp))
+                    }
+                    if (color != null) {
+                        TextButton(onClick = { color = null }) { Text(stringResource(R.string.waypoint_color_reset)) }
+                    }
                 }
                 if (editing) {
                     OutlinedTextField(
@@ -403,13 +441,14 @@ private fun dialogColor() =
 @Composable
 private fun SymbolButton(
     symbol: String,
+    colorArgb: Int?,
     onClick: () -> Unit,
 ) {
     val label = stringResource(R.string.waypoint_icon_change)
     Box(
         modifier = Modifier.clip(CircleShape).clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
     ) {
-        WaypointIconBadge(WaypointSymbols.iconOf(symbol), 48.dp)
+        WaypointIconBadge(WaypointSymbols.iconOf(symbol), 48.dp, colorArgb)
         Box(
             modifier =
                 Modifier

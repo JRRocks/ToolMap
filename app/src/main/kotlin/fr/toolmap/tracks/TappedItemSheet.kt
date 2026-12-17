@@ -107,6 +107,8 @@ fun TappedItemSheet(
     onDismiss: () -> Unit,
     /** « Convertir en trace » of a route (in its ⋮ since P30.2), with the name shown in the message. */
     onConvert: (ItemRef, String) -> Unit = { _, _ -> },
+    /** « Convertir en croquis » of a route (2026-12-17): its line becomes a tinted zone of a new sketch. */
+    onConvertSketch: (ItemRef, String) -> Unit = { _, _ -> },
     /** « Télécharger autour » of a track or a route (P30.2): the band around it in « Enregistrer une zone ». */
     onDownloadAround: (ItemRef, String) -> Unit = { _, _ -> },
     /** The profile of a track, for the small one of its sheet. */
@@ -164,7 +166,7 @@ fun TappedItemSheet(
         ItemKind.WAYPOINT -> {
             val w = library.waypoints.firstOrNull { it.id == ref.id } ?: return
             name = w.name
-            leading = { WaypointIconBadge(WaypointSymbols.iconOf(w.sym), 40.dp) }
+            leading = { WaypointIconBadge(WaypointSymbols.iconOf(w.sym), 40.dp, w.colorArgb) }
             w.ele?.let { figures += fmt.elevation(it) }
             figures += fmt.position(w.lat, w.lon).text
             w.cmt?.takeIf { it.isNotBlank() }?.let { notes += it }
@@ -222,6 +224,8 @@ fun TappedItemSheet(
                             R.string.tracks_sheet_export to { onExport(ref, name) },
                             // Its tile went to « Télécharger autour » (P30.2, variant B of p30-itineraires.html).
                             (R.string.route_convert_track to { onConvert(ref, name ?: unnamed) })
+                                .takeIf { ref.kind == ItemKind.ROUTE },
+                            (R.string.route_convert_sketch to { onConvertSketch(ref, name ?: unnamed) })
                                 .takeIf { ref.kind == ItemKind.ROUTE },
                             R.string.tracks_map_card_hide to { onHide(ref) },
                             R.string.tracks_delete to { askDelete = true },

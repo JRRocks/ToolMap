@@ -11,6 +11,8 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefSampler
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 
 /**
@@ -58,9 +60,17 @@ class NetworkLevelStore(
         file.parentFile?.mkdirs()
         val part = File(file.parentFile, file.name + ".part")
         part.writeBytes(LevelTileCodec.encode(tile))
-        if (!part.renameTo(file)) {
+        try {
+            // Not File.renameTo: on Windows (the unit tests of a workstation) it refuses to replace an existing file.
+            Files.move(
+                part.toPath(),
+                file.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE,
+            )
+        } catch (e: IOException) {
             part.delete()
-            throw IOException("level tile not moved into place")
+            throw IOException("level tile not moved into place", e)
         }
     }
 

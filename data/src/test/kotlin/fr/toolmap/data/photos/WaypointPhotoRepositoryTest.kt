@@ -294,7 +294,7 @@ class WaypointPhotoRepositoryTest {
         }
 
     @Test
-    fun `a version 3 library opens as version 4 with its data kept`() {
+    fun `a version 3 library opens as the current version with its data kept`() {
         val context = RuntimeEnvironment.getApplication()
         val name = "tracks-v3-test.db"
         context.deleteDatabase(name)
@@ -338,8 +338,8 @@ class WaypointPhotoRepositoryTest {
                 assertNotNull(repository.addPhoto(gallery(5, 1)))
                 assertEquals(1, repository.photos(5).size)
             }
-            assertEquals(4, migrated.openHelper.readableDatabase.version)
-            assertTrue(TrackDatabase.VERSION == 4)
+            assertEquals(TrackDatabase.VERSION, migrated.openHelper.readableDatabase.version)
+            assertTrue(TrackDatabase.VERSION == 5, "the colour of a waypoint, 2026-12-17")
         } finally {
             migrated.close()
             context.deleteDatabase(name)

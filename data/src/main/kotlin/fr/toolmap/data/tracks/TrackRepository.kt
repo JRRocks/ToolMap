@@ -480,6 +480,7 @@ class TrackRepository(
                     timeMillis = waypoint.timeMillis,
                     sym = waypoint.sym,
                     type = waypoint.type,
+                    colorArgb = waypoint.colorArgb,
                 ),
             )
         }
@@ -684,8 +685,23 @@ class TrackRepository(
         dao.folder(folderId)?.let { dao.update(it.copy(name = value)) }
     }
 
-    /** Deletes the folder and everything in it; the photos of its waypoints stay in the gallery. */
-    suspend fun deleteFolder(folderId: Long) {
+    /**
+     * « Couleur du dossier »: the tracks, routes and waypoints of the folder and of its sub-folders take [colorArgb]
+     * (lines keep their width, dashes and arrows; waypoints keep their icon, drawn on a disc of that colour).
+     */
+    suspend fun setFolderColor(
+        folderId: Long,
+        colorArgb: Int,
+    ) {
+        val inside = folderAndDescendants(folderId)
+        db.withTransaction {
+            dao.setTracksColor(inside, colorArgb)
+            dao.setRoutesColor(inside, colorArgb)
+            dao.setWaypointsColor(inside, colorArgb)
+        }
+    }
+
+    private suspend fun folderAndDescendants(folderId: Long): List<Long> {
         val folders = dao.allFolders()
         val inside = mutableSetOf(folderId)
         var grew = true
@@ -693,7 +709,13 @@ class TrackRepository(
             grew =
                 folders.filter { it.parentId in inside }.map { it.id }.fold(false) { any, id -> inside.add(id) || any }
         }
-        val photos = dao.photosInFolders(inside.toList())
+        return inside.toList()
+    }
+
+    /** Deletes the folder and everything in it; the photos of its waypoints stay in the gallery. */
+    suspend fun deleteFolder(folderId: Long) {
+        val inside = folderAndDescendants(folderId)
+        val photos = dao.photosInFolders(inside)
         dao.deleteFolder(folderId)
         photos.forEach { forget(it) }
     }
@@ -1035,6 +1057,7 @@ class TrackRepository(
         extrasJson = TrackJson.encodeExtras(w.extras),
         createdAt = created,
         format = format,
+        colorArgb = w.colorArgb,
     )
 
     private fun waypointOf(e: WaypointEntity) =
@@ -1051,6 +1074,7 @@ class TrackRepository(
             sym = e.sym,
             type = e.type,
             extras = TrackJson.decodeExtras(e.extrasJson),
+            colorArgb = e.colorArgb,
         )
 
     private fun <T, R : Any> List<T>.lastNotNullOfOrNull(transform: (T) -> R?): R? {

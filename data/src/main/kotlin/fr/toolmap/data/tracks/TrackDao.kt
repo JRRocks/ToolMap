@@ -137,6 +137,24 @@ interface TrackDao {
     )
     suspend fun photosInFolders(folderIds: List<Long>): List<WaypointPhotoEntity>
 
+    @Query("UPDATE tracks SET colorArgb = :colorArgb WHERE folderId IN (:folderIds)")
+    suspend fun setTracksColor(
+        folderIds: List<Long>,
+        colorArgb: Int,
+    )
+
+    @Query("UPDATE routes SET colorArgb = :colorArgb WHERE folderId IN (:folderIds)")
+    suspend fun setRoutesColor(
+        folderIds: List<Long>,
+        colorArgb: Int,
+    )
+
+    @Query("UPDATE waypoints SET colorArgb = :colorArgb WHERE folderId IN (:folderIds)")
+    suspend fun setWaypointsColor(
+        folderIds: List<Long>,
+        colorArgb: Int,
+    )
+
     @Query("DELETE FROM waypoint_photos WHERE id = :id")
     suspend fun deletePhoto(id: Long)
 }

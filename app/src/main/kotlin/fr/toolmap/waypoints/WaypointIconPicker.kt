@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.track.WaypointCatalog
+import fr.toolmap.core.track.WaypointInk
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.TextButton
 
@@ -55,13 +56,23 @@ fun iconLabel(icon: WaypointCatalog.Icon): String =
 fun WaypointIconBadge(
     icon: WaypointCatalog.Icon,
     size: Dp,
+    /** The waypoint's own colour (2026-12-17); `null`: the icon's. */
+    colorArgb: Int? = null,
 ) {
-    Box(Modifier.size(size).clip(CircleShape).background(Color(icon.colorArgb)), contentAlignment = Alignment.Center) {
+    val disc = colorArgb ?: icon.colorArgb
+    Box(Modifier.size(size).clip(CircleShape).background(Color(disc)), contentAlignment = Alignment.Center) {
         WaypointIconRes.drawables[icon.id]?.let {
             Icon(
                 painterResource(it),
                 contentDescription = null,
-                tint = Color.White,
+                tint =
+                    if (colorArgb == null ||
+                        WaypointInk.isDark(disc)
+                    ) {
+                        Color.White
+                    } else {
+                        Color(WaypointInk.NEAR_BLACK)
+                    },
                 modifier =
                     Modifier.size(size * 0.62f),
             )

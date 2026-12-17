@@ -1,10 +1,13 @@
 package fr.toolmap.data.tracks
 
+import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.RawXml
 import fr.toolmap.core.track.Track
 import fr.toolmap.core.track.TrackDocument
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointCatalog
+import fr.toolmap.core.track.WaypointSymbols
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -146,5 +149,39 @@ class TrackFoldersTest {
                     .xml
             assertTrue("xmlns:gpxtpx=" in xml, xml)
             assertNotNull(imported.folderId)
+        }
+
+    @Test
+    fun `a folder colour reaches its lines and all its waypoints, inside sub-folders too, icons kept`() =
+        run {
+            val folder = assertNotNull(repo.createFolder(null, "Itinéraires"))
+            val sub = assertNotNull(repo.createFolder(folder, "Jour 1"))
+            val outside = repo.createTrack("Ailleurs", track("Ailleurs").segments)
+            val trackId = repo.createTrack("Boucle", track("Boucle").segments, PathStyle(widthDp = 7f, dashed = true))
+            val routeId = repo.createRoute("Tour", List(3) { i -> Waypoint(lat = 45.0 + i * 0.01, lon = 6.0) })
+            val pin = repo.createWaypoint(Waypoint(name = "Étape", lat = 45.0, lon = 6.0), sub)
+            val summitKey = WaypointCatalog.CATEGORIES[1].icons[0].key
+            val summit = repo.createWaypoint(Waypoint(name = "Sommet", lat = 45.0, lon = 6.0, sym = summitKey), folder)
+            repo.moveItem(ItemRef(ItemKind.TRACK, trackId), folder)
+            repo.moveItem(ItemRef(ItemKind.ROUTE, routeId), sub)
+            val blue = 0xFF1E88E5.toInt()
+
+            repo.setFolderColor(folder, blue)
+
+            val lib = repo.library.first()
+            val boucle = lib.tracks.first { it.id == trackId }
+            assertEquals(blue, boucle.colorArgb)
+            assertEquals(7f, boucle.widthDp, "the width stays")
+            assertTrue(boucle.dashed, "the dashes stay")
+            assertEquals(blue, lib.routes.single().colorArgb)
+            assertEquals(PathStyle.DEFAULT_COLOR, lib.tracks.first { it.id == outside }.colorArgb)
+            assertEquals(blue, lib.waypoints.first { it.id == pin }.colorArgb)
+            assertEquals(blue, lib.waypoints.first { it.id == summit }.colorArgb)
+            assertEquals(summitKey, lib.waypoints.first { it.id == summit }.sym, "the icon stays")
+            // Its own colour goes through an edit and back to the icon's.
+            val loaded = assertNotNull(repo.loadWaypoint(pin))
+            assertEquals(blue, loaded.colorArgb)
+            repo.updateWaypoint(pin, loaded.copy(colorArgb = null))
+            assertEquals(null, repo.library.first().waypoints.first { it.id == pin }.colorArgb)
         }
 }

@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.settings.LibraryViewSettings
+import fr.toolmap.core.sketch.SketchFromLine
 import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.track.ElevationProfile
 import fr.toolmap.core.track.GpxWriter
@@ -31,6 +33,7 @@ import fr.toolmap.data.tracks.DisplayData
 import fr.toolmap.data.tracks.ImportSummary
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
+import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackDisplay
 import fr.toolmap.data.tracks.TrackEntity
 import fr.toolmap.data.tracks.TrackLibrary
@@ -97,6 +100,7 @@ class TracksViewModel
         private val slopes: TerrainSlopes,
         private val settings: SettingsStore,
         private val kmz: KmzFiles,
+        private val sketches: SketchRepository,
     ) : ViewModel() {
         /** Number of photos of each waypoint that has some: the pastille of the list (P41.14.4). */
         val photoCounts: StateFlow<Map<Long, Int>> =
@@ -408,6 +412,31 @@ class TracksViewModel
             repository.createTrack(route.name, listOf(points), route.style ?: PathStyle())
             return true
         }
+
+        /**
+         * « Convertir en croquis » of a route's sheet (2026-12-17): its line becomes a new sketch holding one closed
+         * zone, tinted inside, in the sketch colour nearest to the route's; the route stays. `false` when the route is
+         * gone or has fewer than three distinct points.
+         */
+        suspend fun convertRouteToSketch(
+            id: Long,
+            name: String,
+        ): Boolean {
+            val route = repository.loadRoute(id) ?: return false
+            val points = route.points.map { LonLat(it.lon, it.lat) }
+            val stroke =
+                withContext(Dispatchers.Default) {
+                    SketchFromLine.zone(points, route.style?.colorArgb ?: PathStyle.DEFAULT_COLOR)
+                } ?: return false
+            sketches.save(null, name, listOf(stroke))
+            return true
+        }
+
+        /** « Couleur du dossier »: everything in the folder and its sub-folders takes [colorArgb] at once. */
+        fun setFolderColor(
+            id: Long,
+            colorArgb: Int,
+        ) = launch { repository.setFolderColor(id, colorArgb) }
 
         fun createFolder(
             parentId: Long?,

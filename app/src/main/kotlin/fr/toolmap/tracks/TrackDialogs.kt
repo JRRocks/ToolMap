@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.track.PathStyle
+import fr.toolmap.core.track.WaypointInk
+import fr.toolmap.share.ColorWheelDialog
 import fr.toolmap.ui.CheckRow
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.TextButton
@@ -214,3 +216,23 @@ fun StyleDialog(
 
 private const val MIN_WIDTH = 1f
 private const val MAX_WIDTH = 12f
+
+/**
+ * « Couleur du dossier » (2026-12-17): one colour for everything the folder holds, its tracks, routes and waypoints,
+ * picked on the colour wheel of the members' icons.
+ */
+@Composable
+fun FolderColorDialog(
+    folderName: String,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ColorWheelDialog(
+        title = stringResource(R.string.tracks_folder_color_title, folderName),
+        badge = { Box(Modifier.size(32.dp).background(Color(it), CircleShape)) },
+        initial = PathStyle.DEFAULT_COLOR,
+        palette = WaypointInk.PALETTE,
+        onPick = onConfirm,
+        onDismiss = onDismiss,
+    )
+}

@@ -434,6 +434,8 @@
   <string name="tracks_export_failed">Export impossible : %1$s</string>
 
   <string name="tracks_style_title">Style de la ligne</string>
+  <string name="tracks_folder_color">Couleur du dossier</string>
+  <string name="tracks_folder_color_title">Couleur de « %1$s »</string>
   <string name="tracks_style_width">Épaisseur : %1$d</string>
   <string name="tracks_style_dashed">Pointillés</string>
   <string name="tracks_style_arrows">Flèches de sens</string>
@@ -685,6 +687,12 @@
   <string name="route_profile_none">Pas encore d\'altitudes sur cet itinéraire.</string>
   <string name="route_convert_track">Convertir en trace</string>
   <string name="route_converted">Trace créée : %1$s</string>
+  <string name="waypoint_color">Couleur</string>
+  <string name="waypoint_color_title">Couleur du waypoint</string>
+  <string name="waypoint_color_reset">Couleur de l\'icône</string>
+  <string name="route_convert_sketch">Convertir en croquis</string>
+  <string name="route_converted_sketch">Croquis créé : %1$s</string>
+  <string name="route_convert_sketch_failed">Impossible d\'en faire une zone : il faut au moins trois points</string>
   <string name="settings_routing_no_data">Sans données BRouter</string>
   <string name="settings_routing_no_data_ask">Quand BRouter n\'a pas les données d\'une zone, ou ne trouve pas de chemin :</string>
   <string name="settings_routing_leg_by_hand">Tracer le tronçon à la main</string>
