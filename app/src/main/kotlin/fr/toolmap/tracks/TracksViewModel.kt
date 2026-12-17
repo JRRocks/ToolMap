@@ -492,7 +492,12 @@ class TracksViewModel
             lon: Double,
             name: String,
         ): QuickWaypoint {
-            val symbol = library.value?.waypoints?.maxByOrNull { it.createdAt }?.sym
+            // Two waypoints created within the same millisecond: the later id is the last one.
+            val symbol =
+                library.value
+                    ?.waypoints
+                    ?.maxWithOrNull(compareBy({ it.createdAt }, { it.id }))
+                    ?.sym
             val ele = withTimeoutOrNull(QUICK_ELEVATION_MILLIS) { terrainElevation(lat, lon) }
             val waypoint = Waypoint(lat, lon, ele = ele, name = name, sym = WaypointSymbols.canonical(symbol))
             val id = withContext(Dispatchers.IO) { repository.createWaypoint(waypoint) }

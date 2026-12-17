@@ -3220,6 +3220,9 @@
   <string name="sketch_shape_line">Ligne</string>
   <string name="sketch_shape_zone">Zone</string>
   <string name="sketch_shape_finish">Terminer</string>
+  <!-- 2026-12-17 : une forme finie (une zone venue d'un itinéraire aussi) se choisit d'un appui pour changer son motif. -->
+  <string name="sketch_shape_hint">Touchez une forme pour changer son motif ou sa couleur, ou placez des points : appui sur la carte, ou « Ajouter ici ».</string>
+  <string name="sketch_shape_chosen">Forme choisie : le motif et la couleur s\'y appliquent aussitôt. « Terminer » la laisse.</string>
   <string name="sketch_pattern">Motif</string>
   <string name="sketch_fill_none">Aucun</string>
   <string name="sketch_fill_tint">Teinte</string>

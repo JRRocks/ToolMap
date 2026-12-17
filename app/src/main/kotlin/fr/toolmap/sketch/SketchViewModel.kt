@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.core.sketch.RawStroke
 import fr.toolmap.core.sketch.SketchEraser
 import fr.toolmap.core.sketch.SketchFill
+import fr.toolmap.core.sketch.SketchHit
 import fr.toolmap.core.sketch.SketchPalette
 import fr.toolmap.core.sketch.SketchPath
 import fr.toolmap.core.sketch.SketchScale
@@ -64,8 +65,16 @@ data class SketchUi(
     val draft: List<XY> = emptyList(),
     /** The width of the shape being placed, fixed at its first point as a pen stroke's is. */
     val draftWidthMeters: Double = 0.0,
+    /**
+     * The finished shape chosen again by a tap in the Forme mode (index in [strokes]): « Ligne | Zone », the pattern and
+     * the colour then change it at once.
+     */
+    val selected: Int? = null,
 ) {
     val color: Int get() = SketchPalette.COLORS[colorIndex]
+
+    /** The shape chosen again, if any. */
+    val selectedStroke: EditStroke? get() = selected?.let { strokes.getOrNull(it) }?.takeIf { it.raw.shape != null }
 
     /** A line needs two points, a zone three, before « Terminer ». */
     val draftComplete: Boolean get() = draft.size >= if (shapeClosed) MIN_ZONE_POINTS else MIN_LINE_POINTS
@@ -136,6 +145,7 @@ class SketchViewModel
                     mode = SketchMode.HAND,
                     strokes = strokes,
                     draft = emptyList(),
+                    selected = null,
                     canUndo = false,
                     canRedo = false,
                     dirty = false,
@@ -153,6 +163,7 @@ class SketchViewModel
                     editingId = null,
                     strokes = emptyList(),
                     draft = emptyList(),
+                    selected = null,
                     dirty = false,
                     forGroup = false,
                 )
@@ -160,6 +171,7 @@ class SketchViewModel
 
         /** Leaving the shape mode keeps a shape that has its points, and drops one that has too few. */
         fun setMode(mode: SketchMode) {
+            deselect()
             if (mode != SketchMode.SHAPE) {
                 if (mutableUi.value.draftComplete) {
                     finishShape()
@@ -173,10 +185,76 @@ class SketchViewModel
         /** « Ligne | Zone »: also changes the shape being placed. */
         fun setShapeClosed(closed: Boolean) {
             mutableUi.value = mutableUi.value.copy(shapeClosed = closed)
+            restyleSelected()
         }
 
         fun setFill(fill: SketchFill) {
             mutableUi.value = mutableUi.value.copy(fill = fill)
+            restyleSelected()
+        }
+
+        /**
+         * A tap on the map in the Forme mode: with no shape being placed, a tap on a finished shape chooses it again
+         * (its pattern, colour and kind come back in the panel) and a tap beside the chosen one lets it go; otherwise
+         * the tap places a point ([addShapePoint]).
+         */
+        fun tapShape(
+            point: XY,
+            cameraZoom: Double,
+            reach: Double = 0.0,
+        ) {
+            val ui = mutableUi.value
+            if (ui.draft.isEmpty()) {
+                val hit = SketchHit.shapeAt(ui.strokes.map { it.raw }, point, reach)
+                if (hit != null && hit != ui.selected) {
+                    select(hit)
+                    return
+                }
+                if (ui.selected != null) {
+                    deselect()
+                    return
+                }
+            }
+            addShapePoint(point, cameraZoom, reach)
+        }
+
+        private fun select(index: Int) {
+            val ui = mutableUi.value
+            val raw = ui.strokes.getOrNull(index)?.raw ?: return
+            val shape = raw.shape ?: return
+            val colorIndex = SketchPalette.COLORS.indexOf(raw.style.color).takeIf { it >= 0 } ?: ui.colorIndex
+            mutableUi.value =
+                ui.copy(
+                    selected = index,
+                    shapeClosed = shape.closed,
+                    fill = if (shape.closed) shape.fill else ui.fill,
+                    colorIndex = colorIndex,
+                )
+        }
+
+        private fun deselect() {
+            if (mutableUi.value.selected != null) mutableUi.value = mutableUi.value.copy(selected = null)
+        }
+
+        /** The chosen shape takes the kind, the pattern and the colour of the panel: one step to undo. */
+        private fun restyleSelected() {
+            val ui = mutableUi.value
+            val index = ui.selected ?: return
+            val stroke = ui.selectedStroke ?: return
+            if (ui.shapeClosed && stroke.raw.points.size < SketchUi.MIN_ZONE_POINTS) {
+                deselect()
+                return
+            }
+            val shape = SketchShape(ui.shapeClosed, if (ui.shapeClosed) ui.fill else SketchFill.NONE)
+            val raw = stroke.raw.copy(style = stroke.raw.style.copy(color = ui.color), shape = shape)
+            if (raw == stroke.raw) return
+            val smooth =
+                if (shape.closed == stroke.raw.shape?.closed) {
+                    stroke.smooth
+                } else {
+                    SketchPath.through(raw.points, shape.closed)
+                }
+            change(ui.strokes.toMutableList().also { it[index] = EditStroke(raw, smooth) }, ui.draft)
         }
 
         /**
@@ -188,6 +266,7 @@ class SketchViewModel
             cameraZoom: Double,
             reach: Double = 0.0,
         ) {
+            deselect()
             val ui = mutableUi.value
             if (ui.shapeClosed && ui.draft.size >= SketchUi.MIN_ZONE_POINTS && point.distanceTo(ui.draft[0]) <= reach) {
                 finishShape()
@@ -205,6 +284,10 @@ class SketchViewModel
 
         /** « Terminer »: the shape joins the strokes, in the colour and the fill chosen now. */
         fun finishShape() {
+            if (mutableUi.value.selected != null) {
+                deselect()
+                return
+            }
             val ui = mutableUi.value
             if (!ui.draftComplete) return
             val style = SketchStyle(ui.color, ui.draftWidthMeters, ui.draftWidthMeters)
@@ -215,6 +298,7 @@ class SketchViewModel
 
         fun setColor(index: Int) {
             mutableUi.value = mutableUi.value.copy(colorIndex = index.coerceIn(SketchPalette.COLORS.indices))
+            restyleSelected()
         }
 
         fun setWidth(px: Int) {
@@ -245,6 +329,7 @@ class SketchViewModel
 
         /** Starts an eraser gesture: everything it removes until the finger lifts is one step to undo. */
         fun beginErase() {
+            deselect()
             undo.addLast(snapshot())
         }
 
@@ -297,6 +382,7 @@ class SketchViewModel
                 mutableUi.value.copy(
                     strokes = previous.strokes,
                     draft = previous.draft,
+                    selected = null,
                     canUndo = undo.isNotEmpty(),
                     canRedo = true,
                     dirty = true,
@@ -310,6 +396,7 @@ class SketchViewModel
                 mutableUi.value.copy(
                     strokes = next.strokes,
                     draft = next.draft,
+                    selected = null,
                     canUndo = true,
                     canRedo = redo.isNotEmpty(),
                     dirty = true,
@@ -329,6 +416,7 @@ class SketchViewModel
 
         /** Before « Enregistrer » or « Envoyer »: a shape that has its points is kept, one with too few is dropped. */
         fun commitShape() {
+            deselect()
             if (mutableUi.value.draftComplete) finishShape()
             mutableUi.value = mutableUi.value.copy(draft = emptyList())
         }

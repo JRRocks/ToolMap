@@ -568,7 +568,7 @@ private fun ShapeTier(
                 Icons.Filled.Check,
                 stringResource(R.string.sketch_shape_finish),
                 filled = false,
-                enabled = ui.draftComplete,
+                enabled = ui.draftComplete || ui.selectedStroke != null,
                 onClick = vm::finishShape,
                 modifier = Modifier.weight(1f),
             )
@@ -579,10 +579,13 @@ private fun ShapeTier(
 /** « 186 ha  périmètre 5,6 km · 4 points », as the measure of a surface; the length for a line. */
 @Composable
 private fun ShapeFigures(ui: SketchUi) {
-    val n = ui.draft.size
+    val chosen = ui.selectedStroke
+    val shown = chosen?.raw?.points ?: ui.draft
+    val n = shown.size
     if (n == 0) {
+        val hasShapes = ui.strokes.any { it.raw.shape != null }
         Text(
-            stringResource(R.string.measure_hint),
+            stringResource(if (hasShapes) R.string.sketch_shape_hint else R.string.measure_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -590,7 +593,7 @@ private fun ShapeFigures(ui: SketchUi) {
         return
     }
     val fmt = LocalFormats.current
-    val result = Measure.measure(ui.draft.map { it.toLonLat() })
+    val result = remember(shown) { Measure.measure(shown.map { it.toLonLat() }) }
     val count = pluralStringResource(R.plurals.sketch_shape_points, n, n)
     val area = result.areaSquareMeters
     val perimeter = result.perimeterMeters
@@ -623,6 +626,14 @@ private fun ShapeFigures(ui: SketchUi) {
                 modifier = Modifier.alignByBaseline(),
             )
         }
+    }
+    if (chosen != null) {
+        Text(
+            stringResource(R.string.sketch_shape_chosen),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 
@@ -889,6 +900,7 @@ private fun SketchCanvas(
             drawCircle(Color.White.copy(alpha = 0.35f), eraserPx, at)
             drawCircle(Color(0xFF263238), eraserPx, at, style = Stroke(1.5.dp.toPx()))
         }
+        ui.selectedStroke?.let { drawChosen(it, projector) }
         if (ui.draft.isNotEmpty()) drawDraft(ui, projector, cross)
         // The centre point, turquoise ringed with white as on the map.
         cross?.let {
@@ -937,6 +949,40 @@ private fun DrawScope.drawDraft(
     for (p in points) {
         drawCircle(Color.White, VERTEX_RADIUS.toPx(), p)
         drawCircle(color, VERTEX_RADIUS.toPx(), p, style = Stroke(2.5.dp.toPx()))
+    }
+}
+
+/**
+ * The shape chosen again: a dashed white outline over its sides, and white points at its corners when they are few
+ * enough to tell apart (a zone converted from a route can have thousands).
+ */
+private fun DrawScope.drawChosen(
+    stroke: EditStroke,
+    projector: Projector,
+) {
+    val closed = stroke.raw.shape?.closed == true
+    val points = stroke.raw.points.map(projector::screen)
+    if (points.size >= 2) {
+        val sides =
+            Path().apply {
+                moveTo(points[0].x, points[0].y)
+                for (p in points.drop(1)) lineTo(p.x, p.y)
+                if (closed) close()
+            }
+        val dash = 6.dp.toPx()
+        drawPath(sides, Color(0xFF263238), style = Stroke(4.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(
+            sides,
+            Color.White,
+            style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+        )
+    }
+    if (points.size <= MAX_CHOSEN_CORNERS) {
+        val color = Color(stroke.raw.style.color)
+        for (p in points) {
+            drawCircle(Color.White, VERTEX_RADIUS.toPx(), p)
+            drawCircle(color, VERTEX_RADIUS.toPx(), p, style = Stroke(2.5.dp.toPx()))
+        }
     }
 }
 
@@ -1047,6 +1093,9 @@ private val SWATCH_PAPER = Color(0xFFEEF0E0)
 private const val DISABLED_ALPHA = 0.38f
 private val CROSS_RADIUS = 8.dp
 private val VERTEX_RADIUS = 5.5.dp
+
+/** Above this many corners, a chosen shape shows only its dashed outline. */
+private const val MAX_CHOSEN_CORNERS = 200
 
 /** A tap or « Ajouter ici » this close to the first point of a zone closes it. */
 private const val SHAPE_REACH_DP = 24.0

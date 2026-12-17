@@ -6,6 +6,7 @@
 - 🎨 Couleur d'un dossier : traces, itinéraires et waypoints d'un coup
 - 🎨 Couleur libre d'un waypoint : bouton « Couleur » sous son nom
 - 🗺️ « Convertir en croquis » : un itinéraire devient une zone colorée
+- 🎨 Croquis, Forme : touchez une forme finie pour changer son motif
 
 ## 2026-12-16
 - 🗺️ Favori « Couverture » : réseau, avalanche, faune et soleil

@@ -296,6 +296,78 @@ class SketchToolTest {
         }
 
     @Test
+    fun aZoneConvertedFromARouteTakesEveryPatternAndColourAgain() =
+        runBlocking {
+            // « Convertir en croquis » of a route: a closed zone of many vertices, tinted.
+            val ring =
+                (0 until 720).map { i ->
+                    val a = Math.toRadians(i / 2.0)
+                    (origin + XY(400 * mpp * kotlin.math.cos(a), 400 * mpp * kotlin.math.sin(a))).toLonLat()
+                }
+            val zone = fr.toolmap.core.sketch.SketchFromLine.zone(ring, 0xFF1565C0.toInt())!!
+            val id = repo.save(null, "Itinéraire", listOf(zone))
+            for (fill in SketchFill.entries) {
+                val vm = newVm()
+                vm.open(id)
+                withTimeout(5_000) { vm.ui.first { it.active } }
+                vm.setMode(SketchMode.SHAPE)
+                val inside = origin + XY(10 * mpp, 10 * mpp)
+                vm.tapShape(inside, zoom, reach = 24 * mpp)
+                assertEquals(0, vm.ui.value.selected)
+                assertTrue(vm.ui.value.draft.isEmpty(), "a tap on a finished zone places no point")
+                vm.setFill(fill)
+                vm.setColor(fill.ordinal % SketchPalette.COLORS.size)
+                val edited = vm.ui.value.strokes.single().raw
+                assertEquals(SketchShape(closed = true, fill = fill), edited.shape)
+                assertEquals(SketchPalette.COLORS[fill.ordinal % SketchPalette.COLORS.size], edited.style.color)
+                // « Terminer » lets the zone go; « Enregistrer » keeps the pattern.
+                vm.finishShape()
+                assertNull(vm.ui.value.selected)
+                assertEquals(id, vm.saveNow())
+                val back = repo.load(id)!!
+                assertEquals(SketchShape(closed = true, fill = fill), back.sketch.strokes.single().shape)
+                val props =
+                    JSONObject(SketchLayers.geoJson(listOf(back), zoom, null))
+                        .getJSONArray("features")
+                        .getJSONObject(0)
+                        .getJSONObject("properties")
+                if (fill == SketchFill.NONE) {
+                    assertFalse(props.has("fill"))
+                } else {
+                    assertEquals(fill.code, props.getString("fill"))
+                    assertEquals(fill.patterned, props.has("pattern"))
+                }
+            }
+        }
+
+    @Test
+    fun aChosenShapeChangesInOneStepAndATapBesideLetsItGo() {
+        val vm = newVm()
+        vm.startNew("Croquis")
+        vm.setMode(SketchMode.SHAPE)
+        val corners = listOf(origin, origin + XY(200 * mpp, 0.0), origin + XY(100 * mpp, 150 * mpp))
+        corners.forEach { vm.tapShape(it, zoom, reach = 24 * mpp) }
+        vm.finishShape()
+        assertEquals(SketchFill.HATCH, vm.ui.value.strokes.single().raw.shape?.fill)
+        vm.setFill(SketchFill.DOTS)
+        vm.tapShape(origin + XY(100 * mpp, 50 * mpp), zoom, reach = 24 * mpp)
+        assertEquals(0, vm.ui.value.selected)
+        assertEquals(SketchFill.HATCH, vm.ui.value.fill, "the panel shows the pattern of the chosen zone")
+        vm.setFill(SketchFill.WAVES)
+        assertEquals(SketchFill.WAVES, vm.ui.value.strokes.single().raw.shape?.fill)
+        vm.undo()
+        assertEquals(SketchFill.HATCH, vm.ui.value.strokes.single().raw.shape?.fill)
+        assertNull(vm.ui.value.selected)
+        // A tap beside a chosen zone lets it go without placing a point; the next one places a point.
+        vm.tapShape(origin + XY(100 * mpp, 50 * mpp), zoom, reach = 24 * mpp)
+        vm.tapShape(origin + XY(0.0, 800 * mpp), zoom, reach = 24 * mpp)
+        assertNull(vm.ui.value.selected)
+        assertTrue(vm.ui.value.draft.isEmpty())
+        vm.tapShape(origin + XY(0.0, 800 * mpp), zoom, reach = 24 * mpp)
+        assertEquals(1, vm.ui.value.draft.size)
+    }
+
+    @Test
     fun mapLayerFillsAZoneUnderItsOutline() {
         val corners = listOf(origin, origin + XY(200 * mpp, 0.0), origin + XY(100 * mpp, 150 * mpp))
         val style = SketchStyle(SketchPalette.COLORS[0], 6 * mpp, 6 * mpp)

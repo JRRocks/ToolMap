@@ -1071,7 +1071,7 @@ fun MapScreen(
                 sketchUi.active && sketchUi.mode == SketchMode.SHAPE -> {
                     { lat, lon ->
                         val zoom = controller.liveCamera.zoom
-                        sketch.addShapePoint(
+                        sketch.tapShape(
                             XY.of(LonLat(lon, lat)),
                             zoom,
                             TAP_REACH_DP * SketchScale.metersPerPixel(zoom),

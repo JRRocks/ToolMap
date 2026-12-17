@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-17 — Croquis : une forme finie se choisit d'un appui pour changer son motif (défaut de « Convertir en croquis ») (Claude, session sur le poste)
+
+- **Branche / commit** : `claude/determined-bell-eysbyw` (version d'essai, privée), à partir de `fe9dff85` (0.4.1225) ; 0.4.1227. Copies relevées en début de session : local = GitHub (branche) 0.4.1225, référence ; Drive 0.4.292 (miroir de `main`, non touché).
+- **Demande de l'utilisateur** (17/12/2026), mot pour mot : « La convertion d'un tracé en croquis porte un défaut. Celui de ne pas pouvoir changer de motif. Le problème vient probablement de la nature du tracé une fois convertie en croquis. Qui ne deviens pas une forme à plusieurs sommet comme ceux que l'on créé depuis le menu de croquis. Après correctifs, faire des test de changement de motif pour voir si les motif sont bien pris en compte. »
+- **Cause trouvée** : la zone convertie est bien une forme à sommets (`SketchShape(closed = true, TINT)`, comme une zone posée avec Forme). Mais le panneau Forme ne réglait que la forme **en cours** : une fois « Terminer » touché, aucune forme (convertie ou dessinée) ne pouvait plus changer de motif ni de couleur. La zone convertie arrive déjà finie, d'où le défaut.
+- **Réalisé** (méthode du 2026-12-16, choix par défaut) :
+  - Mode Forme, sans forme en cours : un appui dans une zone ou près des côtés d'une forme la **choisit** (`SketchViewModel.tapShape`, `SketchHit.shapeAt` de `:core` : intérieur par la règle pair-impair, côtés à 24 dp + demi-épaisseur ; la plus récente au-dessus). Ligne · Zone, Motif et couleur reprennent les siens et la changent aussitôt, un pas d'Annuler chacun. Contour pointillé blanc sur la forme choisie, sommets blancs seulement s'ils sont 200 au plus (choix par défaut : une zone convertie en a jusqu'à 4 000). Chiffres (surface, périmètre, points) de la forme choisie et « Forme choisie : le motif et la couleur s'y appliquent aussitôt. « Terminer » la laisse. ». Un appui à côté (sans poser de point), « Terminer », « Ajouter ici », un autre mode, la gomme, Annuler ou Rétablir la laissent. Avec des formes et rien en cours, l'aide dit « Touchez une forme pour changer son motif ou sa couleur, ou placez des points… ». « Ajouter ici » pose toujours un point, même dans une zone.
+  - `nouveautes.md`, `docs/specs/ui-index.md` (§ 6.0.1) à jour.
+  - Test instable corrigé, vu au `check` : `TracksViewModelTest` « Waypoint ici … symbol of the last waypoint » rouge une fois : deux waypoints créés dans la même milliseconde, `maxByOrNull { createdAt }` gardait le premier. « Le dernier » se départage maintenant par l'id (`TracksViewModel.quickWaypoint`).
+- **Tests / vérifications** :
+  - Nouveaux : `SketchToolTest.aZoneConvertedFromARouteTakesEveryPatternAndColourAgain` (zone de 720 sommets venue de `SketchFromLine.zone`, enregistrée, rouverte ; pour **chacun des 8 motifs** : appui dans la zone, motif et couleur changés, « Terminer », « Enregistrer », relue en base avec le bon motif, et couche de carte (`SketchLayers.geoJson`) avec `fill` et `pattern` du motif) ; `SketchToolTest.aChosenShapeChangesInOneStepAndATapBesideLetsItGo` ; `SketchHitTest` (2 tests).
+  - `./gradlew :app:testDebugUnitTest --tests '*TracksViewModelTest*' --tests '*SketchToolTest*' --tests '*WhatsNewFileTest*' :core:test --tests '*SketchHitTest*' --tests '*SketchFromLineTest*'` : vert (18 + 11 + 1 + 2 tests, 0 échec) ; `spotlessCheck :app:lintDebug` vert ; `assembleDebug` vert (0.4.1227).
+  - **`./gradlew check` complet non passé sur le poste** : coupé trois fois par la garde « tour de rôle » (RAM du PC > 90 % : un jeu ouvert prenait 3,3 Go), une fois avec un seul ouvrier. La CI fait le `check` complet et le contrôle sur émulateur.
+  - **Émulateur du poste non lancé** pour la même raison (RAM) : l'essai à la main du choix d'une forme reste à faire.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai sur l'émulateur (RAM libre) : importer un GPX à un itinéraire, « Convertir en croquis », ouvrir le croquis, Forme, toucher la zone, passer les 8 motifs ; puis sur le téléphone.
+
 ## 2026-12-17 — Couleur d'un dossier entier, couleur libre d'un waypoint et « Convertir en croquis » d'un itinéraire (Claude, session unique sur le poste)
 
 - **Branche / commit** : `claude/determined-bell-eysbyw` (version d'essai, privée), à partir de `d9bdc1d7` (0.4.1218).
