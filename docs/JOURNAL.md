@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-18 — Taille des icônes de waypoint au dézoom, réglable par waypoint et par dossier (Claude, session sur le poste)
+
+- **Branche / commit** : `claude/determined-bell-eysbyw` (version d'essai, privée), à partir de `10cdd95c` (0.4.1227) ; commit `aae3c0c7`, 0.4.1228. Copies : local = GitHub (branche) 0.4.1227 au départ, référence ; Drive 0.4.292 (miroir de `main`, non touché).
+- **Demande de l'utilisateur** (18/12/2026, relayée par la session Master), mot pour mot : « Permet de régler le niveau de zoom jusqu'à lequel les icônes de waypoint garde leur taille avant de rétrécir avec le dezoom. Paramètrable par object et au niveau dossiers également ». Méthode du 2026-12-16 : pas d'aperçu ni de question, choix par défaut marqués.
+- **Réalisé** :
+  - Dialogue d'un waypoint : bouton **« Taille au dézoom : … »** sous la couleur ; ⋮ d'un dossier : **« Taille des icônes »**. Même liste (`IconZoomDialog`) : « Comme le dossier » (ou « Comme le dossier parent (sinon taille pleine) » pour un dossier), « Toujours en taille pleine », « Taille pleine jusqu'au zoom 5 » à « 18 ».
+  - Héritage : réglage du waypoint, sinon de son dossier, sinon des dossiers parents ; rien nulle part = jamais réduit, comme avant (`IconZoom.resolve` de `:core`, `TrackLibrary.iconZoomOf`).
+  - Sous le zoom choisi, disque, glyphe et ombre rétrécissent de moitié tous les deux crans, jamais sous 30 % (`IconZoom.factor`) ; le nom suit le bord de l'icône (décalage), sa taille de texte ne change pas. Carte : propriété `fz` de chaque point du GeoJSON ; tailles des couches par une expression `interpolate(zoom)` 0 à 22 dont chaque palier fait un `match` sur `fz` (`TrackOverlay.byIconZoom`).
+  - Base Room 5 → 6 (migration automatique) : colonnes nulles `waypoints.fullSizeZoom` et `folders.waypointFullSizeZoom` (`data/schemas/…/6.json`) ; valeurs hors liste ramenées à « hériter » (`IconZoom.sanitize`).
+  - `strings.xml`, `nouveautes.md`, `docs/specs/ui-index.md` à jour.
+  - Choix par défaut : zooms proposés 5 à 18 ; moitié tous les deux crans, plancher 30 % ; taille du texte du nom inchangée ; réglage absent du GPX exporté et du partage au groupe (comme la couleur), présent dans la sauvegarde (fichier de la base) ; seuls les waypoints de la bibliothèque (repères d'itinéraire calculé : jamais réduits).
+- **Décisions (ADR)** : aucune (deux colonnes nulles, migration automatique comme les versions 2 à 5).
+- **Tests / vérifications** :
+  - Nouveaux : `IconZoomTest` (`:core`, 5 tests), `TrackFoldersTest` (héritage waypoint / dossier / parent, valeur 99 refusée, `fz` du GeoJSON de `TrackDisplay`), `WaypointPhotoRepositoryTest` (une base 3 s'ouvre en version 6, colonne nulle puis réglable), `IconZoomLayerTest` (Robolectric : valeurs de l'expression aux zooms 20, 15, 13, 2, et « toujours » constant).
+  - `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug --max-workers=2` : rouge au premier passage (`WindowWrappersTest` : `IconZoomDialog` prenait l'`AlertDialog` de Material au lieu de celui du thème, filtre nuit rouge), corrigé, puis **vert** (9 min 22 s), `CI=true ./gradlew help` sans erreur.
+  - Commit `aae3c0c7` poussé ; run CI 50285906369 **vert** (style, lint, tests, APK, contrôle sur émulateur). Pas de release `android-0.4.1228` (branche d'essai).
+  - Émulateur sans fenêtre (`branch-check.sh start`, `ToolMap_Essai`, Android 16). APK local 0.4.1228 à la main (`adb input`, `uiautomator`, captures hors dépôt) : Waypoint 1 réglé « pleine jusqu'au zoom 16 », Waypoint 2 par défaut ; à l'échelle 1:29 708 (≈ zoom 14) Waypoint 1 nettement plus petit, nom collé ; deux crans de zoom plus loin (1:7 427), taille pleine. Dossier « Essai » créé, Waypoint 2 déplacé dedans, ⋮ → « Taille des icônes » → « zoom 17 » : à 1:29 708, Waypoint 2 plus petit que Waypoint 1. Aucune erreur d'expression MapLibre ni plantage dans logcat.
+  - `smoke` avec l'APK de debug de la CI (application de l'émulateur désinstallée d'abord, signature différente) : « OK: ToolMap started, in front, no crash, no ANR, native engine in charge », mode « Opération » (101 écrans) et baromètre OK. Premier passage rouge à cause du chemin de sortie (voir Problèmes), refait avec un dossier relatif.
+  - **APK de debug non copié dans le Drive « APK debug »** : Google Drive pour ordinateur n'était pas lancé sur le poste (aucun lecteur monté), à faire à la prochaine session. Émulateur fermé, `gradlew --stop`.
+- **Problèmes / dette technique** : sur le poste Windows, `tools/emulator/operation-release.sh` (appelé par `smoke.sh`) échoue si le dossier de sortie est un chemin absolu `/c/…` : avec `MSYS_NO_PATHCONV=1`, `adb pull` reçoit le chemin non converti et le vidage d'écran n'arrive jamais (« the card « Opération » is not on the screen »), alors que la carte est bien là (capture). Un dossier de sortie relatif contourne. Sans effet en CI (Linux).
+- **Prochaine étape recommandée** : essai sur le téléphone de l'utilisateur (APK de debug 0.4.1228) : rendu réel, et carte chargée de nombreux waypoints.
+
 ## 2026-12-17 — Croquis : une forme finie se choisit d'un appui pour changer son motif (défaut de « Convertir en croquis ») (Claude, session sur le poste)
 
 - **Branche / commit** : `claude/determined-bell-eysbyw` (version d'essai, privée), à partir de `fe9dff85` (0.4.1225) ; 0.4.1227. Copies relevées en début de session : local = GitHub (branche) 0.4.1225, référence ; Drive 0.4.292 (miroir de `main`, non touché).
