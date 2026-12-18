@@ -1,5 +1,7 @@
 package fr.toolmap.data.tracks
 
+import fr.toolmap.core.track.IconZoom
+
 /** Everything in the library at one moment: what the list screen and the map layer are drawn from. */
 class TrackLibrary(
     val folders: List<FolderEntity>,
@@ -31,6 +33,10 @@ class TrackLibrary(
         folderId: Long?,
         itemVisible: Boolean,
     ): Boolean = itemVisible && chain(folderId).all { it.visible }
+
+    /** Zoom down to which the icon of [waypoint] keeps its full size: its own, else its folders' ([IconZoom]). */
+    fun iconZoomOf(waypoint: WaypointEntity): Int =
+        IconZoom.resolve(waypoint.fullSizeZoom, chain(waypoint.folderId).map { it.waypointFullSizeZoom })
 
     /** Ids of the folder and of every folder below it. */
     fun descendants(folderId: Long): Set<Long> {

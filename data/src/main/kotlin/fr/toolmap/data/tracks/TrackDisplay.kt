@@ -139,11 +139,12 @@ class TrackDisplay(
             .filter { lib.isShown(it.folderId, it.visible) }
             .mapTo(places) { w ->
                 val own = w.colorArgb
+                val fz = lib.iconZoomOf(w)
                 if (own == null) {
-                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym)
+                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym, fullSizeZoom = fz)
                 } else {
                     val icon = WaypointSymbols.iconOf(w.sym)
-                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym, own, WaypointInk.glyphId(icon.id, own))
+                    PointFeature(w.id, w.name, w.lat, w.lon, w.sym, own, WaypointInk.glyphId(icon.id, own), fz)
                 }
             }
         return DisplayData(

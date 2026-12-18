@@ -438,6 +438,12 @@ class TracksViewModel
             colorArgb: Int,
         ) = launch { repository.setFolderColor(id, colorArgb) }
 
+        /** « Taille des icônes » of a folder (2026-12-18): `null` takes the parent folder's. */
+        fun setFolderIconZoom(
+            id: Long,
+            fullSizeZoom: Int?,
+        ) = launch { repository.setFolderIconZoom(id, fullSizeZoom) }
+
         fun createFolder(
             parentId: Long?,
             name: String,

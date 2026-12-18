@@ -73,6 +73,8 @@ data class Waypoint(
     val folder: String? = null,
     /** A colour of its own for its disc (2026-12-17), instead of its icon's; `null`: the icon's. */
     val colorArgb: Int? = null,
+    /** Zoom down to which its icon keeps its full size ([IconZoom], 2026-12-18); `null`: its folder's. */
+    val fullSizeZoom: Int? = null,
 )
 
 /** How a line is drawn. */

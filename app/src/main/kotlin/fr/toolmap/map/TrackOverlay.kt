@@ -7,6 +7,7 @@ import android.graphics.Path
 import androidx.core.graphics.createBitmap
 import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.settings.PlacemarkSettings
+import fr.toolmap.core.track.IconZoom
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import org.maplibre.android.maps.Style
@@ -168,18 +169,28 @@ object TrackOverlay {
         style.getLayerAs<SymbolLayer>(ARROWS_LAYER)?.setProperties(
             PropertyFactory.visibility(visible(placemarks.trackArrows)),
         )
+        // Each waypoint shrinks out from its own « taille pleine jusqu'au zoom » (`fz`, IconZoom, 2026-12-18).
         style.getLayerAs<CircleLayer>(POINTS_SHADOW_LAYER)?.setProperties(
             PropertyFactory.visibility(visible(placemarks.shadows)),
-            PropertyFactory.circleRadius(POINT_RADIUS * factor + SHADOW_EXTRA_RADIUS),
+            PropertyFactory.circleRadius(
+                byIconZoom { s -> Expression.literal(POINT_RADIUS * factor * s + SHADOW_EXTRA_RADIUS) },
+            ),
         )
         style.getLayerAs<CircleLayer>(POINTS_LAYER)?.setProperties(
-            PropertyFactory.circleRadius(POINT_RADIUS * factor),
+            PropertyFactory.circleRadius(byIconZoom { s -> Expression.literal(POINT_RADIUS * factor * s) }),
             PropertyFactory.circleStrokeWidth(if (placemarks.borders) POINT_STROKE else 0f),
         )
-        style.getLayerAs<SymbolLayer>(POINTS_ICON_LAYER)?.setProperties(PropertyFactory.iconSize(factor))
+        style.getLayerAs<SymbolLayer>(POINTS_ICON_LAYER)?.setProperties(
+            PropertyFactory.iconSize(byIconZoom { s -> Expression.literal(factor * s) }),
+        )
         style.getLayerAs<SymbolLayer>(POINTS_LABEL_LAYER)?.setProperties(
             PropertyFactory.visibility(visible(placemarks.labels)),
             *MapLabels.sized(POINT_RADIUS * factor, factor),
+            PropertyFactory.textOffset(
+                byIconZoom { s ->
+                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(POINT_RADIUS * factor * s, factor), 0f))
+                },
+            ),
         )
     }
 
@@ -197,6 +208,31 @@ object TrackOverlay {
     }
 
     private fun visible(on: Boolean): String = if (on) Property.VISIBLE else Property.NONE
+
+    /**
+     * A size that follows the zoom and each point's `fz` (2026-12-18): at each map zoom of [IconZoom.MAP_ZOOMS], the
+     * value [at] gives for the shrink [IconZoom.factor] of that point's setting; MapLibre interpolates in between. A
+     * zoom stop must be a literal, so the settings a point may carry ([IconZoom.ZOOMS]) are listed in a `match`.
+     */
+    internal fun byIconZoom(at: (Float) -> Expression): Expression {
+        val stops =
+            IconZoom.MAP_ZOOMS.map { z ->
+                val shrinking = IconZoom.ZOOMS.filter { z < it }
+                val value =
+                    if (shrinking.isEmpty()) {
+                        at(1f)
+                    } else {
+                        Expression.match(
+                            Expression.toNumber(Expression.get("fz")),
+                            at(1f),
+                            *shrinking.map { f -> Expression.stop(f, at(IconZoom.factor(z.toDouble(), f).toFloat())) }
+                                .toTypedArray(),
+                        )
+                    }
+                Expression.stop(z, value)
+            }
+        return Expression.interpolate(Expression.linear(), Expression.zoom(), *stops.toTypedArray())
+    }
 
     fun setLines(
         style: Style,

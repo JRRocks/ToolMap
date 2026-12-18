@@ -27,6 +27,8 @@ data class FolderEntity(
     val createdAt: Long,
     /** XML namespace prefixes the raw extensions of the folder's items rely on (top-level import folders only). */
     val namespacesJson: String? = null,
+    /** Zoom down to which the icons of its waypoints keep their full size (2026-12-18); `null`: the parent's. */
+    val waypointFullSizeZoom: Int? = null,
 )
 
 /**
@@ -178,6 +180,8 @@ data class WaypointEntity(
     val format: String? = null,
     /** A colour of its own for the disc (2026-12-17); `null`: the colour of its icon. */
     val colorArgb: Int? = null,
+    /** Zoom down to which the icon keeps its full size (2026-12-18, `IconZoom`); `null`: the folder's. */
+    val fullSizeZoom: Int? = null,
 )
 
 /**

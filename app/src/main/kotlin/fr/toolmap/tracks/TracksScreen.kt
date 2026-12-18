@@ -126,6 +126,7 @@ import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.minTouchTarget
 import fr.toolmap.ui.theme.toolMap
+import fr.toolmap.waypoints.IconZoomDialog
 import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.waypoints.WaypointIconBadge
 import kotlinx.coroutines.delay
@@ -291,6 +292,13 @@ private sealed interface Dialog {
     data class FolderColor(
         val folderId: Long,
         val name: String,
+    ) : Dialog
+
+    /** « Taille des icônes » of folder [folderId] (2026-12-18), set to [current] now. */
+    data class FolderIconZoom(
+        val folderId: Long,
+        val name: String,
+        val current: Int?,
     ) : Dialog
 
     /** A new folder under [parentId] (`null` = top of the library). */
@@ -667,6 +675,19 @@ fun TracksScreen(
                 )
             }
 
+            is Dialog.FolderIconZoom -> {
+                IconZoomDialog(
+                    title = stringResource(R.string.icon_zoom_title_folder, d.name),
+                    current = d.current,
+                    folder = true,
+                    onPick = {
+                        vm.setFolderIconZoom(d.folderId, it)
+                        dialog = null
+                    },
+                    onDismiss = { dialog = null },
+                )
+            }
+
             is Dialog.NewFolder -> {
                 RenameDialog(
                     title =
@@ -988,6 +1009,9 @@ private fun LibraryRowView(
                         listOf(
                             R.string.tracks_rename to { onDialog(Dialog.Rename(null, f.id, f.name)) },
                             R.string.tracks_folder_color to { onDialog(Dialog.FolderColor(f.id, f.name)) },
+                            R.string.tracks_folder_icon_zoom to {
+                                onDialog(Dialog.FolderIconZoom(f.id, f.name, f.waypointFullSizeZoom))
+                            },
                             R.string.library_create_in_folder to { onCreateIn(CreateTarget(f.id, f.name)) },
                             R.string.tracks_move to { onDialog(Dialog.Move(null, f.id, f.name, f.parentId)) },
                             R.string.tracks_export to { onExport(folderSelection, f.name) },

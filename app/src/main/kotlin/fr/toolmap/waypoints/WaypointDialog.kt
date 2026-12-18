@@ -162,6 +162,8 @@ fun WaypointDialog(
     var picking by remember { mutableStateOf(false) }
     var color by remember { mutableStateOf(seed?.colorArgb) }
     var wheel by remember { mutableStateOf(false) }
+    var iconZoom by remember { mutableStateOf(seed?.fullSizeZoom) }
+    var zoomPicking by remember { mutableStateOf(false) }
     var system by remember { mutableStateOf(fmt.coordinates) }
     var formatMenu by remember { mutableStateOf(false) }
     var coordinates by remember {
@@ -209,6 +211,7 @@ fun WaypointDialog(
             desc = description.trim().takeIf { it.isNotEmpty() },
             sym = symbol,
             colorArgb = color,
+            fullSizeZoom = iconZoom,
         )
     }
 
@@ -223,6 +226,19 @@ fun WaypointDialog(
                 wheel = false
             },
             onDismiss = { wheel = false },
+        )
+    }
+
+    if (zoomPicking) {
+        IconZoomDialog(
+            title = stringResource(R.string.icon_zoom_title_waypoint),
+            current = iconZoom,
+            folder = false,
+            onPick = {
+                iconZoom = it
+                zoomPicking = false
+            },
+            onDismiss = { zoomPicking = false },
         )
     }
 
@@ -279,6 +295,10 @@ fun WaypointDialog(
                     if (color != null) {
                         TextButton(onClick = { color = null }) { Text(stringResource(R.string.waypoint_color_reset)) }
                     }
+                }
+                // How far out its icon keeps its size (2026-12-18); « comme le dossier » by default.
+                OutlinedButton(onClick = { zoomPicking = true }) {
+                    Text(stringResource(R.string.icon_zoom_button, iconZoomShort(iconZoom, folder = false)))
                 }
                 if (editing) {
                     OutlinedTextField(

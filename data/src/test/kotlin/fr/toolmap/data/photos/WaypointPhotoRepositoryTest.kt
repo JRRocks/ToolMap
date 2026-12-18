@@ -337,9 +337,14 @@ class WaypointPhotoRepositoryTest {
                 assertEquals("Refuge", repository.loadWaypoint(5)?.name)
                 assertNotNull(repository.addPhoto(gallery(5, 1)))
                 assertEquals(1, repository.photos(5).size)
+                // 5 to 6 (2026-12-18): the new setting starts as « comme le dossier » and is kept.
+                val kept = assertNotNull(repository.loadWaypoint(5))
+                assertNull(kept.fullSizeZoom)
+                repository.updateWaypoint(5, kept.copy(fullSizeZoom = 14))
+                assertEquals(14, repository.loadWaypoint(5)?.fullSizeZoom)
             }
             assertEquals(TrackDatabase.VERSION, migrated.openHelper.readableDatabase.version)
-            assertTrue(TrackDatabase.VERSION == 5, "the colour of a waypoint, 2026-12-17")
+            assertTrue(TrackDatabase.VERSION == 6, "the icon size of a waypoint and of a folder, 2026-12-18")
         } finally {
             migrated.close()
             context.deleteDatabase(name)

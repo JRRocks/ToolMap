@@ -1,5 +1,6 @@
 package fr.toolmap.data.tracks
 
+import fr.toolmap.core.track.IconZoom
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.RawXml
 import fr.toolmap.core.track.Track
@@ -183,5 +184,40 @@ class TrackFoldersTest {
             assertEquals(blue, loaded.colorArgb)
             repo.updateWaypoint(pin, loaded.copy(colorArgb = null))
             assertEquals(null, repo.library.first().waypoints.first { it.id == pin }.colorArgb)
+        }
+
+    @Test
+    fun `the icon size of a waypoint comes from itself, else its folder, else the parent folder`() =
+        run {
+            val top = assertNotNull(repo.createFolder(null, "Randos"))
+            val day = assertNotNull(repo.createFolder(top, "Jour 1"))
+            val own = repo.createWaypoint(Waypoint(name = "Col", lat = 45.0, lon = 6.0, fullSizeZoom = 16), day)
+            val inDay = repo.createWaypoint(Waypoint(name = "Lac", lat = 45.0, lon = 6.0), day)
+            val loose = repo.createWaypoint(Waypoint(name = "Gite", lat = 45.0, lon = 6.0))
+
+            fun zooms() =
+                runBlocking {
+                    val lib = repo.library.first()
+                    listOf(own, inDay, loose).map { id -> lib.iconZoomOf(lib.waypoints.first { it.id == id }) }
+                }
+            assertEquals(listOf(16, IconZoom.NEVER, IconZoom.NEVER), zooms(), "nothing set: as before")
+
+            repo.setFolderIconZoom(top, 12)
+            assertEquals(listOf(16, 12, IconZoom.NEVER), zooms(), "the parent folder's")
+            repo.setFolderIconZoom(day, IconZoom.NEVER)
+            assertEquals(listOf(16, IconZoom.NEVER, IconZoom.NEVER), zooms(), "the folder's own wins")
+            repo.setFolderIconZoom(day, null)
+            repo.setFolderIconZoom(top, 99)
+            assertEquals(listOf(16, IconZoom.NEVER, IconZoom.NEVER), zooms(), "a value not offered is « inherit »")
+            assertNull(repo.library.first().folders.first { it.id == top }.waypointFullSizeZoom)
+
+            // The map gets the setting in force of each point.
+            repo.setFolderIconZoom(top, 13)
+            val points = TrackDisplay(repo).data.first().pointsGeoJson
+            val fzByName =
+                Regex("\"name\":\"([^\"]+)\"[^}]*\"fz\":(\\d+)").findAll(points).associate {
+                    it.groupValues[1] to it.groupValues[2].toInt()
+                }
+            assertEquals(mapOf("Col" to 16, "Lac" to 13, "Gite" to IconZoom.NEVER), fzByName)
         }
 }

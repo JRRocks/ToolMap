@@ -25,6 +25,8 @@ class PointFeature(
     val colorArgb: Int? = null,
     /** Glyph instead of the symbol's (a letter on the ends of a computed route). */
     val iconId: String? = null,
+    /** Zoom down to which the icon keeps its full size ([IconZoom]); [IconZoom.NEVER]: it never shrinks. */
+    val fullSizeZoom: Int = IconZoom.NEVER,
 )
 
 /**
@@ -78,6 +80,7 @@ object TrackGeoJson {
             val icon = WaypointSymbols.iconOf(p.sym)
             out.append(",\"color\":\"").append(hex(p.colorArgb ?: icon.colorArgb)).append('"')
             out.append(",\"icon\":\"").append(p.iconId ?: icon.id).append('"')
+            out.append(",\"fz\":").append(p.fullSizeZoom)
             out.append("},\"geometry\":{\"type\":\"Point\",\"coordinates\":[")
             appendDegrees(out, p.lon)
             out.append(',')

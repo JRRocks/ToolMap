@@ -7,6 +7,7 @@ import fr.toolmap.core.track.BearingQuality
 import fr.toolmap.core.track.GalleryAccess
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.GpxLink
+import fr.toolmap.core.track.IconZoom
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.PointCodec
@@ -481,6 +482,7 @@ class TrackRepository(
                     sym = waypoint.sym,
                     type = waypoint.type,
                     colorArgb = waypoint.colorArgb,
+                    fullSizeZoom = IconZoom.sanitize(waypoint.fullSizeZoom),
                 ),
             )
         }
@@ -699,6 +701,17 @@ class TrackRepository(
             dao.setRoutesColor(inside, colorArgb)
             dao.setWaypointsColor(inside, colorArgb)
         }
+    }
+
+    /**
+     * « Taille des icônes » of a folder (2026-12-18): the zoom down to which the icons of its waypoints, and of its
+     * sub-folders' that set nothing, keep their full size; `null` takes the parent folder's ([IconZoom]).
+     */
+    suspend fun setFolderIconZoom(
+        folderId: Long,
+        fullSizeZoom: Int?,
+    ) {
+        dao.folder(folderId)?.let { dao.update(it.copy(waypointFullSizeZoom = IconZoom.sanitize(fullSizeZoom))) }
     }
 
     private suspend fun folderAndDescendants(folderId: Long): List<Long> {
@@ -1058,6 +1071,7 @@ class TrackRepository(
         createdAt = created,
         format = format,
         colorArgb = w.colorArgb,
+        fullSizeZoom = IconZoom.sanitize(w.fullSizeZoom),
     )
 
     private fun waypointOf(e: WaypointEntity) =
@@ -1075,6 +1089,7 @@ class TrackRepository(
             type = e.type,
             extras = TrackJson.decodeExtras(e.extrasJson),
             colorArgb = e.colorArgb,
+            fullSizeZoom = e.fullSizeZoom,
         )
 
     private fun <T, R : Any> List<T>.lastNotNullOfOrNull(transform: (T) -> R?): R? {

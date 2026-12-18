@@ -39,6 +39,12 @@ object MapLabels {
             *sized(radius, 1f),
         )
 
+    /** The distance of the text from the centre of a marker of [radius] dp, in ems of the text at [factor]. */
+    fun offsetEms(
+        radius: Float,
+        factor: Float,
+    ): Float = (radius + GAP * factor) / (TEXT_SIZE * factor)
+
     /** The size of the text and its distance from the centre of the marker, which follow the placemark size. */
     fun sized(
         radius: Float,
