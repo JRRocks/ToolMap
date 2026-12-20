@@ -28,6 +28,7 @@
 - **Décisions (ADR)** : aucune.
 - **Tests / vérifications** : nouveau `BulletinStoreTest` (4 tests : un seul passage par fichier après 200 appels, `newest` n'analyse que le plus récent, 500 tâches sur 32 fils → 2 analyses pour 2 fichiers, nouveau bulletin relu et fichier purgé oublié). `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug --max-workers=2` : rouge deux fois sur `WhatsNewFileTest` (🛠️ hors liste, puis ligne de 74 caractères), corrigé ; troisième passage : tests verts, `packageDebug` en échec passager, `assembleDebug` relancé seul vert ; `CI=true ./gradlew help` sans erreur.
 - **Émulateur** : `branch-check.sh` (ToolMap_Essai, Android 16), `smoke` de l'APK local 0.4.1231 : démarrage sans plantage ni ANR, mode « Opération » (101 écrans) et baromètre OK ; émulateur fermé. **Non reproduit** : le scénario réel (clé Météo-France, bulletins gardés, carte déplacée longtemps) ; vérifié par le test JVM de concurrence et par le contrôle de démarrage.
+- **CI** : commit `fa74fec5` poussé, run 50671722921 **vert** (contrôle sur émulateur compris) ; branche privée, pas de release ; APK de debug de la CI copié dans le Drive « APK debug » (`ToolMap-debug-0.4.1231.apk`).
 - **Prochaine étape recommandée** : essai sur le téléphone avec la couche avalanche ; mise en place de l'envoi des rapports (entrée suivante).
 
 ## 2026-12-20 — [P36] Rapports d'erreur vers GitHub : pourquoi rien n'arrive (Claude, session sur le poste)
