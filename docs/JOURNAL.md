@@ -20,6 +20,16 @@
 
 ---
 
+## 2026-12-20 — [P41] Plantage natif de la carte avalanche corrigé (table des références JNI) (Claude, session sur le poste)
+
+- **Branche / commit** : `claude/determined-bell-eysbyw`, à partir de `3a06621b` (0.4.1228) ; 0.4.1231 (trois builds locaux : deux refusés par `WhatsNewFileTest`, emoji puis longueur).
+- **Demande de l'utilisateur** (20/12/2026) : « Corrige en prenant prenant en compte la version 4.1228 ».
+- **Réalisé** : `BulletinStore` garde chaque bulletin analysé en mémoire par fichier (date et taille du fichier : un fichier changé est relu, un fichier purgé est oublié) ; `ConcurrentHashMap.compute` fait attendre les tuiles qui demandent le même fichier au lieu de l'analyser chacune. Nouveau `newest(massif)` qui ne lit que jusqu'au premier bulletin lisible (`known`, `forMap`, `BulletinRepository.newestNow`) ; `newestNow` passe de `getOrPut` (non atomique) à `computeIfAbsent`. Avant : chaque tuile ré-analysait tous les bulletins gardés du massif, et `foundNoneNow` → `known` aussi. Ligne de `nouveautes.md`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : nouveau `BulletinStoreTest` (4 tests : un seul passage par fichier après 200 appels, `newest` n'analyse que le plus récent, 500 tâches sur 32 fils → 2 analyses pour 2 fichiers, nouveau bulletin relu et fichier purgé oublié). `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug --max-workers=2` : rouge deux fois sur `WhatsNewFileTest` (🛠️ hors liste, puis ligne de 74 caractères), corrigé ; troisième passage : tests verts, `packageDebug` en échec passager, `assembleDebug` relancé seul vert ; `CI=true ./gradlew help` sans erreur.
+- **Émulateur** : `branch-check.sh` (ToolMap_Essai, Android 16), `smoke` de l'APK local 0.4.1231 : démarrage sans plantage ni ANR, mode « Opération » (101 écrans) et baromètre OK ; émulateur fermé. **Non reproduit** : le scénario réel (clé Météo-France, bulletins gardés, carte déplacée longtemps) ; vérifié par le test JVM de concurrence et par le contrôle de démarrage.
+- **Prochaine étape recommandée** : essai sur le téléphone avec la couche avalanche ; mise en place de l'envoi des rapports (entrée suivante).
+
 ## 2026-12-20 — [P36] Rapports d'erreur vers GitHub : pourquoi rien n'arrive (Claude, session sur le poste)
 
 - **Branche / commit** : `claude/determined-bell-eysbyw`, sans changement de code (0.4.1228). Copies : local = GitHub (branche) 0.4.1228, référence ; `main` 0.4.292.

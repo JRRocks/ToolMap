@@ -94,7 +94,8 @@ class BulletinRepository(
 
     /** The newest bulletin kept of [massif], valid or not (the banner says « Bulletin du 7 déc. expiré »). */
     fun newestNow(massif: Int): AvalancheBulletin? =
-        newest.getOrPut(massif) { listOfNotNull(store.history(massif).firstOrNull()) }.firstOrNull()?.bulletin
+        // computeIfAbsent, not getOrPut: the tile threads that miss at once wait for one read instead of each reading.
+        newest.computeIfAbsent(massif) { listOfNotNull(store.newest(massif)) }.firstOrNull()?.bulletin
 
     /** Whether the last request of [massif] found no bulletin (out of season, spec § 5.4); read without the lock. */
     fun foundNoneNow(massif: Int): Boolean = store.known(massif).lastFoundNone
