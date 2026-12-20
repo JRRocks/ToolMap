@@ -28,12 +28,14 @@ object IconZoom {
 
     /**
      * The setting in force: the waypoint's own, else the first one set along [folders] (the waypoint's folder first,
-     * then its parents), else [NEVER].
+     * then its parents), else [NEVER]. A value the app does not offer (a database restored from elsewhere) counts as
+     * « Hériter », as on the map, whose expression only knows [ZOOMS] (P41 battery, 2026-12-20: a folder at 99 hid its
+     * parent's setting, and the map drew full size a point whose `fz` was 3).
      */
     fun resolve(
         own: Int?,
         folders: List<Int?>,
-    ): Int = own ?: folders.firstNotNullOfOrNull { it } ?: NEVER
+    ): Int = sanitize(own) ?: folders.firstNotNullOfOrNull { sanitize(it) } ?: NEVER
 
     /** The size of the icon at [zoom], a fraction of its full size, for the setting [fullSizeZoom]. */
     fun factor(

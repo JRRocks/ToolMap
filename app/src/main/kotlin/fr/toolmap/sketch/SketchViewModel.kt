@@ -218,10 +218,17 @@ class SketchViewModel
             addShapePoint(point, cameraZoom, reach)
         }
 
+        /**
+         * Whether a colour was touched in the panel since the shape was chosen: until then a restyle (pattern, Ligne /
+         * Zone) keeps the shape's own colour, even one the palette lacks (P41 battery, 2026-12-20: it took the panel's).
+         */
+        private var colorPicked = false
+
         private fun select(index: Int) {
             val ui = mutableUi.value
             val raw = ui.strokes.getOrNull(index)?.raw ?: return
             val shape = raw.shape ?: return
+            colorPicked = false
             val colorIndex = SketchPalette.COLORS.indexOf(raw.style.color).takeIf { it >= 0 } ?: ui.colorIndex
             mutableUi.value =
                 ui.copy(
@@ -246,7 +253,8 @@ class SketchViewModel
                 return
             }
             val shape = SketchShape(ui.shapeClosed, if (ui.shapeClosed) ui.fill else SketchFill.NONE)
-            val raw = stroke.raw.copy(style = stroke.raw.style.copy(color = ui.color), shape = shape)
+            val color = if (colorPicked) ui.color else stroke.raw.style.color
+            val raw = stroke.raw.copy(style = stroke.raw.style.copy(color = color), shape = shape)
             if (raw == stroke.raw) return
             val smooth =
                 if (shape.closed == stroke.raw.shape?.closed) {
@@ -298,6 +306,7 @@ class SketchViewModel
 
         fun setColor(index: Int) {
             mutableUi.value = mutableUi.value.copy(colorIndex = index.coerceIn(SketchPalette.COLORS.indices))
+            if (mutableUi.value.selected != null) colorPicked = true
             restyleSelected()
         }
 
