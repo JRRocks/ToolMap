@@ -20,6 +20,15 @@
 
 ---
 
+## 2026-12-20 — [P36] Rapports d'erreur vers GitHub : pourquoi rien n'arrive (Claude, session sur le poste)
+
+- **Branche / commit** : `claude/determined-bell-eysbyw`, sans changement de code (0.4.1228). Copies : local = GitHub (branche) 0.4.1228, référence ; `main` 0.4.292.
+- **Demande de l'utilisateur** (20/12/2026), avec le rapport d'un plantage natif de 0.4.1227 collé : « Fait en sorte que les message d'erreur s'envoie automatiquement sur Github ».
+- **Constat** : le circuit de P36 est codé (file sur le téléphone, envoi au serveur de coordination, workflow `problems.yml` toutes les quelques heures), l'APK de debug envoie aussi (la file `problems/test` ne sert qu'aux réglages d'essai de mise à jour). Mais la mise en place de `docs/specs/problems.md` § 5 n'a jamais été faite : le secret GitHub `TOOLMAP_REPORTS_PASSWORD` est absent (`gh secret list`), chaque passage du workflow le dit (« … missing: no report read », run 50643150606, vert sans rien lire) ; aucun ticket `rapport-auto` n'existe. Publication des règles Firebase (nœud `reports`) non vérifiable d'ici. Ces étapes demandent la console Firebase et un mot de passe : à faire par l'utilisateur.
+- **Plantage collé** (à corriger, non fait dans cette session) : `JNI ERROR global reference table overflow` ; 51 200 références globales, presque toutes des chaînes du bulletin avalanche. Chaque tuile (`TileInterceptor.riskTile` / `masked` → `BulletinRepository.forMapNow` → `newestNow` → `BulletinStore.history`) relit et ré-analyse tous les bulletins XML gardés ; l'analyseur Expat d'Android garde ses chaînes en références globales jusqu'à sa finalisation : en parallèle sur de nombreuses tuiles, la table déborde. Piste : garder en mémoire le dernier bulletin analysé (par fichier et date de modification).
+- **Tests / vérifications** : `gh secret list`, `gh run list/view` du workflow Problems, `gh issue list --label rapport-auto` (vide).
+- **Prochaine étape recommandée** : l'utilisateur fait les étapes 1 à 4 de `docs/specs/problems.md` § 5, puis lancer Actions › Problems à la main et vérifier le premier ticket ; corriger le plantage du bulletin.
+
 ## 2026-12-18 — Taille des icônes de waypoint au dézoom, réglable par waypoint et par dossier (Claude, session sur le poste)
 
 - **Branche / commit** : `claude/determined-bell-eysbyw` (version d'essai, privée), à partir de `10cdd95c` (0.4.1227) ; commit `aae3c0c7`, 0.4.1228. Copies : local = GitHub (branche) 0.4.1227 au départ, référence ; Drive 0.4.292 (miroir de `main`, non touché).
