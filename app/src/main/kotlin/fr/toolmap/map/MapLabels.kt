@@ -1,5 +1,6 @@
 package fr.toolmap.map
 
+import fr.toolmap.core.track.IconZoom
 import fr.toolmap.data.text.GlyphInterceptor
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.Property
@@ -39,21 +40,32 @@ object MapLabels {
             *sized(radius, 1f),
         )
 
-    /** The distance of the text from the centre of a marker of [radius] dp, in ems of the text at [factor]. */
+    /**
+     * The size of the text for the placemark size [factor], when the marker is at [scale] of its full size (a waypoint
+     * shrunk out of its « taille pleine jusqu'au zoom », [IconZoom.labelSize]).
+     */
+    fun textSize(
+        factor: Float,
+        scale: Float = 1f,
+    ): Float = IconZoom.labelSize((TEXT_SIZE * factor).toDouble(), scale.toDouble()).toFloat()
+
+    /**
+     * The distance of the text from the centre of a marker of [radius] dp at full size, in ems of the text, when the
+     * marker is at [scale]: the edge of the shrunk marker plus a gap that shrinks with it, in ems of the shrunk text.
+     */
     fun offsetEms(
         radius: Float,
         factor: Float,
-    ): Float = (radius + GAP * factor) / (TEXT_SIZE * factor)
+        scale: Float = 1f,
+    ): Float = (radius + GAP * factor) * scale / textSize(factor, scale)
 
     /** The size of the text and its distance from the centre of the marker, which follow the placemark size. */
     fun sized(
         radius: Float,
         factor: Float,
-    ): Array<PropertyValue<*>> {
-        val size = TEXT_SIZE * factor
-        return arrayOf(
-            PropertyFactory.textSize(size),
-            PropertyFactory.textOffset(arrayOf((radius + GAP * factor) / size, 0f)),
+    ): Array<PropertyValue<*>> =
+        arrayOf(
+            PropertyFactory.textSize(textSize(factor)),
+            PropertyFactory.textOffset(arrayOf(offsetEms(radius, factor), 0f)),
         )
-    }
 }

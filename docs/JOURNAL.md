@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-21 — [P41] Au dézoom, le nom d'un waypoint rétrécit avec son icône (Claude, session cloud)
+
+- **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1235) ; 0.4.1236.
+- **Demande de l'utilisateur** (relayée par la session principale, 21/12/2026, en retour sur la ligne des Nouveautés « 🔍 Taille des icônes au dézoom ») : « les libellés doivent aussi être limité en taille avec les leurs icônes ». Méthode du 2026-12-16 : codé jusqu'au bout sans aperçu ni question, l'utilisateur juge sur son téléphone ; les choix ouverts prennent la recommandation (choix par défaut).
+- **Réalisé** :
+  - le nom du waypoint (`TrackOverlay`, calque `tm-t-points-label`) suit le facteur de son icône : même « Taille pleine jusqu'au zoom » hérité (waypoint, dossier, dossiers parents ; `fz` du GeoJSON), même moitié tous les deux crans, par la même expression `byIconZoom` ;
+  - plancher de lisibilité : **9 sp** (choix par défaut), soit environ 70 % des 13 sp du nom à la taille normale ; jamais plus grand que sa taille pleine (petite taille des repères dans les réglages : le nom garde sa taille, il ne grandit pas) ; `IconZoom.labelSize`, `IconZoom.MIN_LABEL_SP` ;
+  - décalage : le texte commence au bord de l'icône réduite, plus un écart réduit dans la même proportion (`MapLabels.offsetEms(radius, factor, scale)`, exprimé en ems de la taille réduite) ;
+  - sans réglage (« jamais ») : taille et décalage inchangés. Les autres noms écrits par `MapLabels` (membres du groupe, étapes d'itinéraire, éléments partagés) n'ont pas ce réglage : inchangés ;
+  - ligne des Nouveautés : « 🔍 Au dézoom, le nom d'un waypoint rétrécit avec son icône ».
+- **Tests** : `IconZoomLabelTest` (2, `:core` : bornes, plancher, petite taille des repères ; 5 000 tirages à graine fixe : entre plancher et taille pleine, jamais plus grand au dézoom, jamais plus petit que le facteur de l'icône) ; `IconZoomExpressionTest` (+1 : taille du nom évaluée comme MapLibre à chaque zoom 0 à 22 et chaque `fz`, plancher tenu aussi entre les zooms au dixième, distance du texte en sp = (rayon + écart) × facteur ; le test du décalage suit la nouvelle signature).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*IconZoom*' :app:testDebugUnitTest --tests '*IconZoom*' --tests '*WhatsNew*'` : vert. `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** (10 min 39 s, 0.4.1236) ; `CI=true ./gradlew help` sans erreur.
+- **Prochaine étape recommandée** : la session principale passe l'APK sur l'émulateur du poste (captures au dézoom, waypoint ou dossier réglé, nuit rouge comprise) ; l'utilisateur juge le plancher de 9 sp sur son téléphone.
+
 ## 2026-12-21 — [P41] Gels sous rotations : l'émulateur mis en cause ; mort du système plus signalée en bogue (Claude, session cloud)
 
 - **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1234, run 50763449368) ; 0.4.1235.

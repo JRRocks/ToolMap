@@ -185,10 +185,11 @@ object TrackOverlay {
         )
         style.getLayerAs<SymbolLayer>(POINTS_LABEL_LAYER)?.setProperties(
             PropertyFactory.visibility(visible(placemarks.labels)),
-            *MapLabels.sized(POINT_RADIUS * factor, factor),
+            // The name shrinks with its icon (2026-12-21), not under MapLabels' floor; its offset follows both.
+            PropertyFactory.textSize(byIconZoom { s -> Expression.literal(MapLabels.textSize(factor, s)) }),
             PropertyFactory.textOffset(
                 byIconZoom { s ->
-                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(POINT_RADIUS * factor * s, factor), 0f))
+                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(POINT_RADIUS * factor, factor, s), 0f))
                 },
             ),
         )

@@ -1,6 +1,7 @@
 package fr.toolmap.core.track
 
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 
 /**
@@ -45,6 +46,22 @@ object IconZoom {
         if (fullSizeZoom <= NEVER || zoom >= fullSizeZoom) return 1.0
         return max(MIN_FACTOR, 2.0.pow((zoom - fullSizeZoom) / HALVING_LEVELS))
     }
+
+    /**
+     * The smallest text of a waypoint's name, in sp, once it shrinks with its icon (2026-12-21, choix par défaut): below
+     * 9 sp a name no longer reads on a phone, while the icon may go down to [MIN_FACTOR].
+     */
+    const val MIN_LABEL_SP: Double = 9.0
+
+    /**
+     * The size of a waypoint's name whose icon is at [factor] of its full size (2026-12-21: « les libellés doivent
+     * aussi être limités en taille avec leurs icônes »): the same shrink, but never under [MIN_LABEL_SP], nor above
+     * [fullSize] (a small placemark size already writes smaller names).
+     */
+    fun labelSize(
+        fullSize: Double,
+        factor: Double,
+    ): Double = max(min(MIN_LABEL_SP, fullSize), fullSize * factor)
 
     /** A value read from a file or a backup, brought back into what the app offers; anything else is `null`. */
     fun sanitize(value: Int?): Int? = value?.takeIf { it == NEVER || it in ZOOMS }

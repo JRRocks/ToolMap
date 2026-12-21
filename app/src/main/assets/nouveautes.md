@@ -2,6 +2,9 @@
 <!-- Une ligne courte par changement que l'utilisateur voit ou peut faire : un émoji, puis des mots simples.
      Quatre lignes au plus par date. Rien pour un changement invisible. Règles : docs/specs/app-update.md § 3.5. -->
 
+## 2026-12-21
+- 🔍 Au dézoom, le nom d'un waypoint rétrécit avec son icône
+
 ## 2026-12-20
 - 🔧 Carte avalanche : plus d'arrêt soudain en déplaçant la carte
 

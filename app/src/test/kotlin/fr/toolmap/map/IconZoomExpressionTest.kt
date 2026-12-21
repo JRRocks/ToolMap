@@ -126,7 +126,7 @@ class IconZoomExpressionTest {
         val offsets =
             JSONArray(
                 TrackOverlay.byIconZoom { s ->
-                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(8f * s, 1f), 0f))
+                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(8f, 1f, s), 0f))
                 }.toString(),
             )
         for (z in IconZoom.MAP_ZOOMS) {
@@ -134,7 +134,7 @@ class IconZoomExpressionTest {
                 val v = evaluate(offsets, z.toDouble(), fz)
                 assertEquals(2, v.size, "an [x, y] offset at zoom $z")
                 val s = IconZoom.factor(z.toDouble(), fz).toFloat()
-                assertEquals(MapLabels.offsetEms(8f * s, 1f).toDouble(), v[0], 1e-4)
+                assertEquals(MapLabels.offsetEms(8f, 1f, s).toDouble(), v[0], 1e-4)
                 assertEquals(0.0, v[1])
             }
         }
@@ -156,6 +156,47 @@ class IconZoomExpressionTest {
                     emptyList()
                 }
             assertEquals(IconZoom.ZOOMS.filter { k < it }, labels, "zoom $k")
+        }
+    }
+
+    @Test
+    fun `the name shrinks with its icon, not under the readable floor, and stays beside the shrunk icon`() {
+        val factor = 1f
+        val sizes =
+            JSONArray(
+                TrackOverlay.byIconZoom { s ->
+                    Expression.literal(MapLabels.textSize(factor, s))
+                }.toString(),
+            )
+        val offsets =
+            JSONArray(
+                TrackOverlay.byIconZoom { s ->
+                    Expression.literal(arrayOf<Any>(MapLabels.offsetEms(8f, factor, s), 0f))
+                }.toString(),
+            )
+        val full = MapLabels.textSize(factor).toDouble()
+        assertEquals(13.0, full, 1e-6)
+        for (fz in listOf(IconZoom.NEVER) + IconZoom.ZOOMS) {
+            var previous = 0.0
+            for (z in IconZoom.MAP_ZOOMS) {
+                val size = evaluate(sizes, z.toDouble(), fz).single()
+                val s = IconZoom.factor(z.toDouble(), fz)
+                assertEquals(IconZoom.labelSize(full, s), size, 1e-4, "fz $fz, zoom $z")
+                assertTrue(size >= IconZoom.MIN_LABEL_SP - 1e-6 && size <= full + 1e-6, "fz $fz, zoom $z: $size")
+                if (fz == IconZoom.NEVER || z >= fz) assertEquals(full, size, 1e-4)
+                assertTrue(size >= previous - 1e-6, "fz $fz: the name never grows when zooming out")
+                previous = size
+                // In sp, the text starts at the edge of the shrunk icon plus the shrunk gap (4 sp at full size).
+                val distance = evaluate(offsets, z.toDouble(), fz)[0] * size
+                assertEquals((8.0 + 4.0) * s, distance, 1e-3, "fz $fz, zoom $z")
+            }
+        }
+        // Between two zooms, MapLibre interpolates: never under the floor there either.
+        for (fz in IconZoom.ZOOMS) {
+            for (tenth in 0..220) {
+                val size = evaluate(sizes, tenth / 10.0, fz).single()
+                assertTrue(size >= IconZoom.MIN_LABEL_SP - 1e-6, "fz $fz, zoom ${tenth / 10.0}: $size")
+            }
         }
     }
 }
