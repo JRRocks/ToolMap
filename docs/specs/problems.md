@@ -49,6 +49,10 @@
 - **Récepteur** (`AppProblems`, installé dans `ToolMapApp.attachBaseContext`, processus principal) : un même problème
   (lieu + type) est écrit au plus une fois par 10 s dans logcat et le journal ; la ligne suivante dit combien ont été
   sautés (`skipped`).
+- **Mort du système** (2026-12-21) : un échec ou un plantage dont la cause est `android.os.DeadSystemException`
+  (serveur système d'Android mort ou figé, souvent `DeadSystemRuntimeException`) n'est pas un bogue de l'application :
+  le récepteur l'écrit comme un échec prévu (`problem.expected`, champ `deadSystem=true`), sans ticket, et un plantage
+  ainsi causé n'est pas mis en file (`fr.toolmap.core.problem.DeadSystem`, `DeadSystemTest`, `DeadSystemProblemTest`).
 - **File d'attente** (`ProblemQueue`) : `files/problems/queue/<empreinte>.json`, un fichier par bogue ; un bogue
   rencontré mille fois est un seul rapport avec son compte (ajouté au fichier au plus une fois par minute). 40
   fichiers au plus, rien de plus vieux que 30 jours. Un plantage Java est écrit à l'instant, avant l'écran de rapport.

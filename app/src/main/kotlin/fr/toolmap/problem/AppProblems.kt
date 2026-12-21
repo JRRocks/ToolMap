@@ -6,6 +6,7 @@ import android.util.Log
 import fr.toolmap.BuildConfig
 import fr.toolmap.core.crash.CrashDevice
 import fr.toolmap.core.eventlog.EventLog
+import fr.toolmap.core.problem.DeadSystem
 import fr.toolmap.core.problem.LocalRedaction
 import fr.toolmap.core.problem.Problem
 import fr.toolmap.core.problem.ProblemDevice
@@ -86,6 +87,8 @@ object AppProblems {
         error: Throwable,
         atMs: Long,
     ) {
+        // The system server died under the app: its death, not a bug of the app (the crash is still logged).
+        if (DeadSystem.isIn(error)) return
         val q = queue ?: return
         val d = device ?: return
         q.add(ProblemReport.of(ProblemKind.CRASH, "uncaught", error, thread.name, d, atMs))
@@ -102,9 +105,25 @@ object AppProblems {
     fun device(): ProblemDevice? = device
 
     private fun take(problem: Problem) {
-        log(problem)
-        if (!problem.expected) enqueue(problem)
+        val taken = asTaken(problem)
+        log(taken)
+        if (!taken.expected) enqueue(taken)
     }
+
+    /** A failure caused by the death of the system server is expected: logged, no issue ([DeadSystem]). */
+    internal fun asTaken(problem: Problem): Problem =
+        if (problem.expected || !DeadSystem.isIn(problem.error)) {
+            problem
+        } else {
+            Problem(
+                problem.where,
+                problem.error,
+                expected = true,
+                context = problem.context + ("deadSystem" to true),
+                timeMs = problem.timeMs,
+                thread = problem.thread,
+            )
+        }
 
     private fun log(problem: Problem) {
         val key = problem.where + '|' + problem.error.javaClass.name

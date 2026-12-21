@@ -20,6 +20,16 @@
 
 ---
 
+## 2026-12-21 — [P41] Gels sous rotations : l'émulateur mis en cause ; mort du système plus signalée en bogue (Claude, session cloud)
+
+- **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1234, run 50763449368) ; 0.4.1235.
+- **Retour de la session principale** (21/12/2026, émulateur du poste, APK du run 50763449368, monkey graines 1003 à 1006, nuit rouge allumée puis éteinte) : avec `-gpu host`, gels reproduits (1005 : ANR nuit rouge allumée ; watchdog puis mort de `system_server` nuit rouge éteinte) ; avec `-gpu swiftshader_indirect`, même APK, mêmes graines : **0 ANR, 0 watchdog, 0 plantage** sur 8. Lignes `map.*` : `alive` au plus 2, `map.view.destroy` au plus 169 ms, `map.render.drain` au plus 480 ms, jamais `drained=false`. Conclusion partagée : ni fuite de vues ni longue attente du fil principal ; les gels viennent du pilote graphique de l'hôte de l'émulateur sous recréations rapides de surfaces. Non vérifiable pour un vrai téléphone.
+- **Défaut secondaire corrigé** (signalé par la session principale) : à la mort de `system_server`, `CrashReporter.device` (`ActivityManager.getDeviceConfigurationInfo`) levait `DeadSystemRuntimeException`, signalée en bogue (`crash.device.gles`) : sur un téléphone, un ticket pour une panne qui n'est pas de l'application. Le récepteur (`AppProblems.asTaken`) traite maintenant tout échec causé par `android.os.DeadSystemException` comme prévu (journal, `deadSystem=true`, pas de ticket), et un plantage ainsi causé n'est pas mis en file ; reconnu par `fr.toolmap.core.problem.DeadSystem` (nom de classe dans la chaîne des causes, boucle de causes bornée). Spécification : `docs/specs/problems.md` § 3.
+- **Tests** : `DeadSystemTest` (3, `:core` : seule, enveloppée avant et après Android 12L, autres échecs, boucle de causes) ; `DeadSystemProblemTest` (2, Robolectric : devenu prévu avec `deadSystem`, autre échec gardé en bogue, prévu inchangé).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DeadSystemTest*' --tests '*SilentFailureTest*' :app:testDebugUnitTest --tests '*DeadSystemProblemTest*'` : vert. `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** (12 min 6 s, 0.4.1235) ; `CI=true ./gradlew help` sans erreur.
+- **Prochaine étape recommandée** : rien de plus sur les gels côté code ; pour les essais monkey avec rotations, lancer l'émulateur en `-gpu swiftshader_indirect`. Sur le téléphone de l'utilisateur : surveiller seulement un éventuel gel en nuit rouge avec rotations.
+
 ## 2026-12-21 — [P41] Carte sous rotations : source de MapLibre laissée en place, mesures au journal d'événements (Claude, session cloud)
 
 - **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1233, run 50748123785) ; 0.4.1234.
