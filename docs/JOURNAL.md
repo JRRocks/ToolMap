@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-21 — [P41] Noms des waypoints au dézoom (0.4.1236) vérifiés sur l'émulateur, APK de debug dans le Drive (Claude, session sur le poste)
+
+- **Demande de l'utilisateur** (21/12/2026), en retour sur la ligne « 🔍 Taille des icônes au dézoom, par waypoint ou par dossier » : « les libellés doivent aussi être limité en taille avec les leurs icônes ». Confiée à la session cloud « Batterie de tests des derniers ajouts ToolMap », qui a la branche la plus récente.
+- **Livré par la session cloud** sur `claude/festive-curie-heh0j1` :
+  - 0.4.1235 (`a9003ca3`, run 50777639412 vert) : quand le serveur système meurt (DeadSystemException), c'est désormais un échec prévu, sans ticket.
+  - 0.4.1236 (`5c4ea1da`, run 50785108863 vert, contrôle sur émulateur compris) : au dézoom, le nom rétrécit avec l'icône (même seuil hérité, même pas), avec un plancher de 9 sp (choix par défaut). Sans réglage, rien ne change.
+- **Vérifié sur le poste** (`ToolMap_Essai`, APK de debug du run 50785108863) :
+  - `smoke` OK après une installation propre : moteur natif aux commandes, 101 écrans du mode « Opération », 15 écrans du baromètre. Deux premiers passages rouges, dus aux données restées sur l'émulateur après la navigation aléatoire (mode avion allumé, groupe déjà créé). Ce n'était pas un défaut du code.
+  - Waypoint réglé « taille pleine jusqu'au zoom 15 », dézoom cran par cran (échelles 1:8 674 à 1:554 012) : nom en taille pleine au zoom 15, puis réduit et lisible aux zooms 13, 11 et 9, l'icône réduite davantage. Planche de captures envoyée à l'utilisateur (dans le dossier de travail, hors dépôt).
+- **APK de debug** `ToolMap-debug-0.4.1236.apk` copié dans le Drive « APK debug ». Pas de release : la branche reste privée.
+- **Non vérifié** : le téléphone.
+- **Prochaine étape recommandée** : retour de l'utilisateur sur son téléphone (taille du nom au dézoom, plancher de 9 sp).
+
 ## 2026-12-21 — [P41] Navigation aléatoire sur 0.4.1234 : les gels ne viennent que du pilote graphique de l'émulateur (Claude, session sur le poste)
 
 - **Origine** : la session cloud a poussé 0.4.1234 (`claude/festive-curie-heh0j1`, commit `5b332a94`, run 50763449368 vert). Elle y retire l'appel en boucle qui voulait supprimer la source `org.maplibre.annotations`, et ajoute au journal d'événements les lignes `map.view.create`, `map.view.destroy` et `map.render.drain`. Elle a demandé de relancer les gels.
