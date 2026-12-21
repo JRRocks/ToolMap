@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-21 — [P41] Navigation aléatoire sur l'émulateur : plantage natif MapLibre au passage en arrière-plan (Claude, session sur le poste)
+
+- **Demande de l'utilisateur** (21/12/2026) : « Fait pousser les corrections de la session cloud, puis sur l'emulator de mon ordi, fait pas des tests mais de la navigation aléatoire avec pour objective de casser l'application. Et si tu la casse, envoie le fichier log à la session correctif ».
+- **Session cloud** « Batterie de tests des derniers ajouts ToolMap » : déjà poussée sur `claude/festive-curie-heh0j1` (0.4.1232, commits `19576b1f` et `fd1898c8`, run 50680903336 vert ; 67 tests, 2 défauts corrigés : valeur de zoom hors liste traitée comme « hériter », couleur hors palette gardée en changeant le motif d'une forme ; 4 signalés).
+- **Navigation aléatoire** : APK de debug de la CI (0.4.1232) sur `ToolMap_Essai` (Android 16), `adb shell monkey` (touches 45 %, gestes 25 %, pincements 8 %, rotations 5 %, changement d'appli 3 %, 2 500 événements, graines 1001 à 1006) :
+  - 1001 et 1002 : rien ;
+  - 1003 : ANR (« Waited 18958ms for FocusEvent ») ;
+  - 1004, 1005 et 1006 : le même **SIGSEGV** dans `mln::android::MapRenderer::render`, fil `TextureViewRend` (`GLTextureViewRenderThread`), juste après `app.background`, au milieu de rotations et de relances de l'activité ;
+  - sans rotation ni changement d'appli (graines 2001 à 2005, 15 000 événements) : rien ; 12 rotations seules : rien ;
+  - APK local 0.4.1231 : ANR avec les graines 1004 et 1005, SIGSEGV pas vu : défauts probablement antérieurs à la branche cloud.
+- **Envoyé** à la session cloud (message du 21/12) : tombstone, événements du monkey, journal de l'appli, commande et graines pour reproduire, pistes (cycle de vie du `MapView` en TextureView, recréation sur changement de configuration ; fil principal chargé : « Skipped 35 frames »). Journaux complets hors dépôt, sur le poste. Émulateur fermé.
+- **Prochaine étape recommandée** : quand la session cloud a poussé son correctif, relancer les graines 1003 à 1006 sur l'APK de sa branche.
+
 ## 2026-12-20 — [P41] Plantage natif de la carte avalanche corrigé (table des références JNI) (Claude, session sur le poste)
 
 - **Branche / commit** : `claude/determined-bell-eysbyw`, à partir de `3a06621b` (0.4.1228) ; 0.4.1231 (trois builds locaux : deux refusés par `WhatsNewFileTest`, emoji puis longueur).
