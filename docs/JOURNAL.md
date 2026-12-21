@@ -20,6 +20,16 @@
 
 ---
 
+## 2026-12-21 — [P41] Navigation aléatoire sur 0.4.1234 : les gels ne viennent que du pilote graphique de l'émulateur (Claude, session sur le poste)
+
+- **Origine** : la session cloud a poussé 0.4.1234 (`claude/festive-curie-heh0j1`, commit `5b332a94`, run 50763449368 vert). Elle y retire l'appel en boucle qui voulait supprimer la source `org.maplibre.annotations`, et ajoute au journal d'événements les lignes `map.view.create`, `map.view.destroy` et `map.render.drain`. Elle a demandé de relancer les gels.
+- **Essai** : `ToolMap_Essai` (Android 16), monkey de 2 500 événements, graines 1003 à 1006 avec la nuit rouge allumée, puis éteinte.
+  - `-gpu host` : les deux gels reviennent sur la graine 1005. Nuit rouge allumée : ANR, fr.toolmap à 204 % de CPU, tout en noyau. Nuit rouge éteinte : watchdog de system_server bloqué 70 s, puis mort du système, et ToolMap meurt avec lui (DeadSystemException). Les lignes `map.*` ne montrent rien d'anormal : au plus 2 vues de carte en vie, destruction en 169 ms au plus, vidage du rendu en 480 ms au plus et toujours terminé, environ une recréation par seconde sous les rotations.
+  - `-gpu swiftshader_indirect` (même APK, mêmes graines, même ordre) : aucun gel, aucun plantage de ToolMap sur 8 essais.
+- **Bilan** : aucune fuite et aucune attente longue de ToolMap. Les gels viennent très probablement du pilote graphique de l'hôte sur l'émulateur ; un vrai téléphone n'a pas été essayé. Défaut secondaire signalé : quand le système meurt, `CrashReporter.device` (CrashReporter.kt:241) lève `DeadSystemRuntimeException` et le signale en bogue (`crash.device.gles`), ce qui ferait un ticket pour une panne qui n'est pas la nôtre.
+- **Transmis** à la session cloud ; lecture non confirmée. Journaux gardés sur le poste (dossier temporaire `chaos-keep/1234`). Émulateur fermé.
+- **Prochaine étape recommandée** : décision de la session cloud sur `DeadSystemException` (Problems.expected), puis essai sur téléphone de la branche, rotations comprises.
+
 ## 2026-12-21 — [P41] Navigation aléatoire sur 0.4.1233 : le plantage natif MapLibre ne revient plus, des gels du système restent (Claude, session sur le poste)
 
 - **Origine** : la session cloud « Batterie de tests des derniers ajouts ToolMap » a poussé le correctif du SIGSEGV `TextureViewRend` (`claude/festive-curie-heh0j1`, commit `b075042d`, 0.4.1233, run 50748123785 vert, émulateur compris) et demandé de relancer les graines 1003 à 1006, nuit rouge allumée puis éteinte.
