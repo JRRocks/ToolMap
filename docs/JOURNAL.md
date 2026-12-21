@@ -20,6 +20,16 @@
 
 ---
 
+## 2026-12-21 — [P41] Navigation aléatoire sur 0.4.1233 : le plantage natif MapLibre ne revient plus, des gels du système restent (Claude, session sur le poste)
+
+- **Origine** : la session cloud « Batterie de tests des derniers ajouts ToolMap » a poussé le correctif du SIGSEGV `TextureViewRend` (`claude/festive-curie-heh0j1`, commit `b075042d`, 0.4.1233, run 50748123785 vert, émulateur compris) et demandé de relancer les graines 1003 à 1006, nuit rouge allumée puis éteinte.
+- **Essai** : APK de debug du run 50748123785 sur `ToolMap_Essai` (Android 16, `-gpu host`), même `monkey` que l'entrée précédente (2 500 événements, throttle 80).
+  - Nuit rouge allumée (capture vérifiée ; le monkey l'a éteinte pendant 1005) : 1003, 1004 et 1006 sans rien. 1005 : **aucun plantage**, ANR à l'événement 2262, en même temps que le lanceur et systemui. fr.toolmap à 137 % de CPU, presque tout en noyau. En boucle avant l'ANR : « Source 'org.maplibre.annotations' is in use, cannot remove ».
+  - Nuit rouge éteinte : 1003 et 1004 sans rien. 1005 : watchdog de system_server (WindowManagerService et fil d'affichage bloqués 67 s) après des rotations. 1006 : ANR « no focused window » dès l'événement 1. fr.toolmap à 190 % de CPU, tout en noyau.
+- **Bilan** : SIGSEGV 0 fois sur 8 (3 sur 3 avant). Les gels, eux, restent : avec ou sans nuit rouge, et 0.4.1231 se bloquait déjà. Cause possible : le pilote graphique de l'émulateur, ou une recréation en boucle de la carte sous rotation. Trace des fils impossible à obtenir (pas de root, APK non debuggable).
+- **Transmis** à la session cloud par message, avec les chiffres et les pistes ; lecture non confirmée. Journaux gardés sur le poste (dossier temporaire `chaos-keep/1233`). Émulateur fermé.
+- **Prochaine étape recommandée** : selon la réponse de la session cloud (instrumentation de l'attente de vidage, ou APK débogable), relancer 1005 avec la nuit rouge allumée, et 1005 et 1006 avec la nuit rouge éteinte.
+
 ## 2026-12-21 — [P41] Navigation aléatoire sur l'émulateur : plantage natif MapLibre au passage en arrière-plan (Claude, session sur le poste)
 
 - **Demande de l'utilisateur** (21/12/2026) : « Fait pousser les corrections de la session cloud, puis sur l'emulator de mon ordi, fait pas des tests mais de la navigation aléatoire avec pour objective de casser l'application. Et si tu la casse, envoie le fichier log à la session correctif ».
