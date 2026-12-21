@@ -41,4 +41,14 @@ class StyleApplierTest {
         assertFalse(StyleApplier.isMapLayer(StyleApplier.ANCHOR_LAYER))
         assertFalse(StyleApplier.isMapLayer(StyleApplier.COVERAGE_LAYER))
     }
+
+    @Test
+    fun `rebuilding the maps leaves MapLibre's own sources, the location's and the app's`() {
+        assertTrue(StyleApplier.isMapSource("ign-scan25"))
+        assertTrue(StyleApplier.isMapSource("osm"))
+        assertFalse(StyleApplier.isMapSource("org.maplibre.annotations"))
+        assertFalse(StyleApplier.isMapSource("mapbox-location-source"))
+        assertFalse(StyleApplier.isMapSource(StyleApplier.COVERAGE_SOURCE))
+        assertFalse(StyleApplier.isMapSource("tm-g-grid"))
+    }
 }

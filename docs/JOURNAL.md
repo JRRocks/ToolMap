@@ -20,6 +20,16 @@
 
 ---
 
+## 2026-12-21 — [P41] Carte sous rotations : source de MapLibre laissée en place, mesures au journal d'événements (Claude, session cloud)
+
+- **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1233, run 50748123785) ; 0.4.1234.
+- **Retour de la session principale** (21/12/2026, monkey graines 1003 à 1006 sur l'émulateur du poste, APK du run 50748123785) : le SIGSEGV « TextureViewRend » ne revient plus (nuit rouge allumée). Restent des gels de tout le système de l'émulateur, nuit rouge allumée (1005 : ANR du lanceur, de systemui et de ToolMap) comme éteinte (1005 : watchdog de `system_server` bloqué 67 s ; 1006 : ANR « no focused window ») ; ToolMap y passe presque tout son temps de calcul dans le noyau (130 à 190 %), avec `-gpu host`. Avant l'ANR, en boucle : « Mbgl [General]: Source 'org.maplibre.annotations' is in use, cannot remove ». `/data/anr` illisible (image de production).
+- **Trouvé** : `StyleApplier.clear` (reconstruction des cartes, à chaque nouveau style après rotation) retirait toute source qui ne commençait pas par `tm-` ni `mapbox-`, donc aussi la source interne de MapLibre `org.maplibre.annotations`, que MapLibre refuse de retirer : d'où la ligne en boucle. Sans effet sur la carte, mais un appel natif et une ligne de journal pour rien à chaque reconstruction. Corrigé : `StyleApplier.isMapSource` laisse les sources `org.maplibre.` (test dans `StyleApplierTest`).
+- **Gels** : non reproduits ici (pas d'émulateur). L'attente du fil de rendu n'existe qu'en nuit rouge, or le gel arrive aussi nuit rouge éteinte : elle n'en est pas la cause seule. Pour la suite, journal d'événements (`TMEvent` dans logcat, APK de debug) : `map.view.create` (mode texture, vues vivantes, vues créées depuis le lancement), `map.render.drain` (durée en ms, fini ou non), `map.view.destroy` (vues vivantes, durée de `MapView.onDestroy` en ms). Une vue vivante qui monte, ou une durée longue, désignera la cause.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** (0.4.1234) ; `CI=true ./gradlew help` sans erreur.
+- **Prochaine étape recommandée** : la session principale relance 1005 (nuit rouge allumée), 1005 et 1006 (éteinte) et relève les lignes `TMEvent` `map.view.*` et `map.render.drain` avant le gel.
+
 ## 2026-12-21 — [P41] Plantage natif de la carte en mode nuit rouge (rendu TextureView) corrigé (Claude, session cloud)
 
 - **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1232, run 50680903336) ; 0.4.1233.

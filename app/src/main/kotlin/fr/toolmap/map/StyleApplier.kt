@@ -34,6 +34,9 @@ object StyleApplier {
     private const val GHOST_PREFIX = "tm-ghost-"
     private const val OWN_PREFIX = "tm-"
     private const val LOCATION_PREFIX = "mapbox-"
+
+    /** MapLibre's own sources (`org.maplibre.annotations`): drawn by its layers, it refuses to remove them. */
+    private const val MAPLIBRE_PREFIX = "org.maplibre."
     const val COVERAGE_SOURCE = "tm-coverage"
     const val COVERAGE_LAYER = "tm-coverage-layer"
     private const val COVERAGE_OPACITY = 0.7f
@@ -125,9 +128,17 @@ object StyleApplier {
             .forEach { style.removeLayer(it) }
         style.sources
             .map { it.id }
-            .filter { !it.startsWith(OWN_PREFIX) && !it.startsWith(LOCATION_PREFIX) }
+            .filter(::isMapSource)
             .forEach { style.removeSource(it) }
     }
+
+    /**
+     * True for a source of the maps, removed by [clear]. Not the app's own (`tm-`), the location's (`mapbox-`) nor
+     * MapLibre's: removing its annotation source was refused and logged at each rebuild (« Source
+     * 'org.maplibre.annotations' is in use, cannot remove », monkey du 2026-12-21, rotations).
+     */
+    fun isMapSource(id: String): Boolean =
+        !id.startsWith(OWN_PREFIX) && !id.startsWith(LOCATION_PREFIX) && !id.startsWith(MAPLIBRE_PREFIX)
 
     /**
      * Shows the stored coverage of the maps of [spans] above everything else, each over its zoom range, or removes the

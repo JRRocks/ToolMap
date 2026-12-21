@@ -8,12 +8,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.problem.Problems
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A [MapView] whose lifecycle follows the current [androidx.lifecycle.LifecycleOwner], except that it is kept stopped
@@ -82,12 +84,24 @@ internal interface MapViewSteps {
     fun destroy()
 
     companion object {
+        /** Map views alive and created since the start, for the event log (rotations in a row, monkey du 2026-12-21). */
+        private val alive = AtomicInteger()
+        private val created = AtomicInteger()
+
         fun of(
             mapView: MapView,
             textureMode: Boolean,
         ): MapViewSteps =
             object : MapViewSteps {
-                override fun create() = mapView.onCreate(null)
+                override fun create() {
+                    mapView.onCreate(null)
+                    EventLog.event(
+                        "map.view.create",
+                        "texture" to textureMode,
+                        "alive" to alive.incrementAndGet(),
+                        "created" to created.incrementAndGet(),
+                    )
+                }
 
                 override fun start() = mapView.onStart()
 
@@ -99,10 +113,26 @@ internal interface MapViewSteps {
 
                 override fun drain() {
                     // Only the TextureView renderer needs it: GLSurfaceView.onPause already waits for its thread.
-                    if (textureMode) drainRenderThread(mapView::queueEvent)
+                    if (!textureMode) return
+                    val start = System.nanoTime()
+                    val drained = drainRenderThread(mapView::queueEvent)
+                    EventLog.event(
+                        "map.render.drain",
+                        "ms" to TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
+                        "drained" to drained,
+                    )
                 }
 
-                override fun destroy() = mapView.onDestroy()
+                override fun destroy() {
+                    val start = System.nanoTime()
+                    mapView.onDestroy()
+                    EventLog.event(
+                        "map.view.destroy",
+                        "texture" to textureMode,
+                        "alive" to alive.decrementAndGet(),
+                        "ms" to TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),
+                    )
+                }
             }
     }
 }
