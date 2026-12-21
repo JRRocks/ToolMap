@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-21 — [P41] Plantage natif de la carte en mode nuit rouge (rendu TextureView) corrigé (Claude, session cloud)
+
+- **Branche / commit** : `claude/festive-curie-heh0j1`, suite de l'entrée précédente (0.4.1232, run 50680903336) ; 0.4.1233.
+- **Demande** (session principale, 21/12/2026, monkey sur l'APK de debug 0.4.1232) : SIGSEGV reproductible dans le fil « TextureViewRend », `mln::android::MapRenderer::render(_JNIEnv&)+151` (pointeur nul), juste après « app.background », au milieu de rotations et de relances par le lanceur (graines 1004, 1005, 1006) ; ANR à la graine 1003 (« Waited 18958ms for FocusEvent »). Rien sans rotation ni changement d'application ; défaut probablement plus ancien que la branche.
+- **Cause** (lue dans le bytecode de MapLibre 13.6.1, `javap`) : la carte n'est dessinée dans une TextureView qu'en mode nuit rouge (P41.16). Dans ce mode, `MapView.onStop` met seulement un drapeau « en pause » sur le fil de rendu, sans attendre l'image en cours (`GLSurfaceView.onPause`, en mode SurfaceView, attend), et `MapView.onDestroy` détruit la carte native **avant** d'arrêter ce fil. À une rotation, l'arrêt et la destruction de l'activité se suivent dans le même message : une image encore en cours lit une carte détruite.
+- **Correctif** (logique seule, rien de visible) : `MapViewLifecycle.kt`. Entre l'arrêt et la destruction de la vue, en mode TextureView, `drainRenderThread` dépose un repère dans la file du fil de rendu (que MapLibre vide même en pause) et attend qu'il passe, donc que l'image en cours soit finie ; au plus 1 s (fil déjà terminé : attente coupée, signalée `Problems.expected("map.render.drain")`). Les appels à la vue passent par `MapViewSteps` pour que leur ordre se vérifie sans MapLibre.
+- **Tests** : `MapViewRenderDrainTest` (5) : ordre pause, arrêt, attente, destruction, une seule fois ; vue couverte ; vue jamais créée ; l'attente rend la main après l'image en cours ; fil disparu : pas de blocage, signalé ; 300 arrêts et destructions d'affilée sur un fil de rendu construit comme celui de MapLibre (file d'abord même en pause, drapeau lu sous verrou, image dessinée hors verrou, carte libérée avant l'arrêt du fil) : aucune image ne lit la carte détruite. **Sans l'attente, ce dernier test échoue dès le premier tour** (vérifié, puis remis).
+- **Non vérifié ici** : le vrai rendu natif (pas d'émulateur en session cloud) : la CI lance l'APK, la session principale relance les graines 1003 à 1006. L'ANR de la graine 1003 n'est pas reproduit : le fil principal peut attendre le fil de rendu dans `onSurfaceTextureDestroyed` et `onDestroy` de MapLibre ; s'il revient avec ce correctif, il faudra la trace des fils (`/data/anr/`) pour voir où le fil principal attend.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*MapViewRenderDrainTest*' --tests '*MapViewTeardownTest*'` : vert (5 + 2) ; sans l'attente : rouge (« round 0: a frame read the map after it was destroyed »). `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** (10 min 13 s) ; `CI=true ./gradlew help` sans erreur.
+- **Prochaine étape recommandée** : la session principale relance le monkey (graines 1003 à 1006, avec rotations) sur l'APK de debug de ce run, nuit rouge allumée et éteinte.
+
 ## 2026-12-20 — [P41] Batterie de tests autour des trois derniers ajouts : deux défauts corrigés (Claude, session cloud)
 
 - **Branche / commit** : `claude/festive-curie-heh0j1`, créée depuis `claude/determined-bell-eysbyw` à `f095aaa0` (0.4.1231) ; 0.4.1232. Copies : GitHub (branche de départ) 0.4.1231, référence ; `main` 0.4.292 ; Drive non joignable d'une session cloud.

@@ -8,8 +8,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import fr.toolmap.core.problem.Problems
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * A [MapView] whose lifecycle follows the current [androidx.lifecycle.LifecycleOwner], except that it is kept stopped
@@ -35,7 +39,7 @@ fun rememberMapViewWithLifecycle(
             }
         }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val phases = remember(mapView) { MapViewPhases(mapView) }
+    val phases = remember(mapView) { MapViewPhases(MapViewSteps.of(mapView, textureMode)) }
     SideEffect {
         phases.beforeDestroy = beforeDestroy
         phases.covered = covered
@@ -60,9 +64,84 @@ fun rememberMapViewWithLifecycle(
     return mapView
 }
 
+/** The lifecycle calls of a [MapView], one by one, so that their order can be checked without MapLibre. */
+internal interface MapViewSteps {
+    fun create()
+
+    fun start()
+
+    fun resume()
+
+    fun pause()
+
+    fun stop()
+
+    /** Waits until the renderer draws no more, once it is stopped and before the native map is destroyed. */
+    fun drain()
+
+    fun destroy()
+
+    companion object {
+        fun of(
+            mapView: MapView,
+            textureMode: Boolean,
+        ): MapViewSteps =
+            object : MapViewSteps {
+                override fun create() = mapView.onCreate(null)
+
+                override fun start() = mapView.onStart()
+
+                override fun resume() = mapView.onResume()
+
+                override fun pause() = mapView.onPause()
+
+                override fun stop() = mapView.onStop()
+
+                override fun drain() {
+                    // Only the TextureView renderer needs it: GLSurfaceView.onPause already waits for its thread.
+                    if (textureMode) drainRenderThread(mapView::queueEvent)
+                }
+
+                override fun destroy() = mapView.onDestroy()
+            }
+    }
+}
+
+/**
+ * Waits, at most [timeoutMs], until the render thread has run everything before a marker [queue]d on it, the frame it
+ * may still be drawing included; true when it has.
+ *
+ * In TextureView mode MapLibre (13.6) stops rendering by setting a flag, without waiting for the frame in progress, and
+ * its `MapView.onDestroy` destroys the native map before it stops the render thread. On a rotation the activity is
+ * stopped and destroyed in the same message, so a frame could still be drawn with a destroyed map: SIGSEGV in
+ * `mln::android::MapRenderer::render` (monkey on 0.4.1232, essai du 2026-12-21). The render thread runs its queued
+ * events even while paused, so the marker runs once that frame is done. A thread that has already ended never runs it:
+ * the wait then ends at [timeoutMs], signalled.
+ */
+internal fun drainRenderThread(
+    queue: (Runnable) -> Unit,
+    timeoutMs: Long = DRAIN_TIMEOUT_MS,
+): Boolean {
+    val done = CountDownLatch(1)
+    queue(Runnable { done.countDown() })
+    val drained =
+        try {
+            done.await(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            Problems.expected("map.render.drain", e)
+            return false
+        }
+    if (!drained) Problems.expected("map.render.drain", TimeoutException("render thread busy after $timeoutMs ms"))
+    return drained
+}
+
+/** Long enough for a slow frame, short enough not to freeze the screen if the render thread is gone. */
+internal const val DRAIN_TIMEOUT_MS = 1_000L
+
 /** Where a [MapView] is in its lifecycle, so that it is moved one step at a time whatever the order of the calls. */
-private class MapViewPhases(
-    private val mapView: MapView,
+internal class MapViewPhases(
+    private val steps: MapViewSteps,
 ) {
     var covered = false
 
@@ -75,7 +154,7 @@ private class MapViewPhases(
     fun create() {
         if (created || destroyed) return
         created = true
-        mapView.onCreate(null)
+        steps.create()
     }
 
     /** Moves the view to the phase the owner is in, or to the stopped one while covered. */
@@ -90,10 +169,10 @@ private class MapViewPhases(
             }
         while (level < target) {
             level++
-            if (level == STARTED) mapView.onStart() else mapView.onResume()
+            if (level == STARTED) steps.start() else steps.resume()
         }
         while (level > target) {
-            if (level == RESUMED) mapView.onPause() else mapView.onStop()
+            if (level == RESUMED) steps.pause() else steps.stop()
             level--
         }
     }
@@ -103,7 +182,10 @@ private class MapViewPhases(
         if (created) beforeDestroy()
         covered = true
         follow(Lifecycle.State.CREATED)
-        if (created) mapView.onDestroy()
+        if (created) {
+            steps.drain()
+            steps.destroy()
+        }
         destroyed = true
     }
 
